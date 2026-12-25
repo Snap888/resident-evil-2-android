@@ -95,4 +95,9 @@
     <string name="setting_fps_hud">FPS-Anzeige im Spiel: %1$s</string>
     <string name="fps_hud_on">EIN</string>
     <string name="fps_hud_off">AUS</string>
+    <string name="ui_graphics_title">Grafik &amp; Leistung</string>
+    <string name="ui_driver_title">Treiber &amp; Steuerung</string>
+    <string name="ui_extra_title">Zusätzlich</string>
+    <string name="ui_async_loading_unavailable">Asynchrones Laden: wird von der aktuellen Laufzeit noch nicht angeboten.</string>
+    <string name="ui_legal_footer">Erfordert eine eigene PC-Kopie von Resident Evil 2.</string>
 </resources>

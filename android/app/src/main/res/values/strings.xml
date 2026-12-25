@@ -95,4 +95,9 @@
     <string name="setting_fps_hud">FPS HUD: %1$s</string>
     <string name="fps_hud_on">ON (show in-game FPS)</string>
     <string name="fps_hud_off">OFF</string>
+    <string name="ui_graphics_title">Graphics &amp; Performance</string>
+    <string name="ui_driver_title">Driver &amp; Controls</string>
+    <string name="ui_extra_title">Additional</string>
+    <string name="ui_async_loading_unavailable">Async asset loading: not exposed by the current runtime yet.</string>
+    <string name="ui_legal_footer">Requires your own PC copy of Resident Evil 2.</string>
 </resources>

@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,7 +17,11 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -51,7 +56,8 @@ public class Launcher extends Activity {
 
     private TextView status, helpView;
     private ProgressBar bar;
-    private Button play, importBtn, packBtn, cancelBtn;
+    private View play;
+    private Button importBtn, packBtn, cancelBtn;
     private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn, fpsHudBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
@@ -171,6 +177,58 @@ public class Launcher extends Activity {
     static File jitCacheDir(Activity a) { return new File(userDir(a), "jit_cache"); }
 
     private int dp(int v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
+
+
+    private GradientDrawable rounded(int color, int stroke, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        if (stroke != 0) d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    private void styleButton(Button b, boolean primary) {
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, primary ? 19 : 12);
+        b.setTypeface(Typeface.DEFAULT, primary ? Typeface.BOLD : Typeface.NORMAL);
+        b.setTextColor(Color.WHITE);
+        b.setMinHeight(dp(primary ? 82 : 46));
+        b.setPadding(dp(10), dp(7), dp(10), dp(7));
+        b.setBackground(rounded(primary ? Color.rgb(196,30,58) : Color.rgb(42,42,47),
+                primary ? Color.rgb(226,62,84) : Color.rgb(67,67,74), primary ? 14 : 12));
+        b.setElevation(dp(primary ? 7 : 2));
+    }
+
+    private TextView sectionLabel(String value) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextColor(Color.rgb(244,241,240));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, 0, 0, dp(10));
+        return t;
+    }
+
+    private LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
+        c.setBackground(rounded(Color.argb(232, 29,29,33), Color.rgb(55,55,61), 16));
+        c.setElevation(dp(3));
+        return c;
+    }
+
+    private LinearLayout horizontalRow() {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        return r;
+    }
+
+    private void addGap(LinearLayout parent, int height) {
+        View gap = new View(this);
+        parent.addView(gap, new LinearLayout.LayoutParams(1, dp(height)));
+    }
 
     private static long dirSize(File f) {
         if (f == null || !f.exists()) return 0L;
@@ -459,6 +517,7 @@ public class Launcher extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        applyImmersiveMode();
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())
                 && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
             finish();
@@ -468,78 +527,146 @@ public class Launcher extends Activity {
         userDir(this).mkdirs();
         saveDir(this);
 
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(28), dp(22), dp(28), dp(22));
-        col.setBackgroundColor(Color.rgb(18, 14, 16));
+        final int bg = Color.rgb(11,11,11);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(12), dp(18), dp(8));
+        root.setBackgroundColor(bg);
+
+        LinearLayout main = new LinearLayout(this);
+        main.setOrientation(LinearLayout.HORIZONTAL);
+        main.setGravity(android.view.Gravity.FILL);
+        root.addView(main, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // LEFT: primary launch and data actions.
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setPadding(dp(14), dp(12), dp(14), dp(12));
+        left.setBackground(rounded(Color.rgb(20,20,23), Color.rgb(48,48,53), 18));
+        main.addView(left, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 0.40f));
 
         TextView title = new TextView(this);
-        title.setText(R.string.app_name);
-        title.setTextColor(Color.rgb(218, 56, 58));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
+        title.setText("RESIDENT EVIL 2");
+        title.setTextColor(Color.rgb(244,241,240));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        col.addView(title);
+        left.addView(title);
 
-        TextView sub = new TextView(this);
-        sub.setText(getString((!BuildConfig.LAZY_JIT || Re2Activity.hasBundledAot(this)) ? R.string.subtitle_aot : R.string.subtitle_lazy, BuildConfig.VERSION_NAME));
-        sub.setTextColor(Color.rgb(182, 174, 170));
-        sub.setPadding(0, 0, 0, dp(14));
-        col.addView(sub);
+        TextView subtitle = new TextView(this);
+        subtitle.setText(getString((!BuildConfig.LAZY_JIT || Re2Activity.hasBundledAot(this))
+                ? R.string.subtitle_aot : R.string.subtitle_lazy, BuildConfig.VERSION_NAME));
+        subtitle.setTextColor(Color.rgb(151,151,158));
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        subtitle.setPadding(0, 0, 0, dp(10));
+        left.addView(subtitle);
 
         status = new TextView(this);
-        status.setTextColor(Color.rgb(236, 232, 228));
-        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        status.setPadding(0, 0, 0, dp(8));
-        col.addView(status);
+        status.setTextColor(Color.rgb(185,185,192));
+        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        status.setMaxLines(2);
+        status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        left.addView(status, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(38)));
 
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
         bar.setVisibility(View.GONE);
-        col.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(14)));
+        left.addView(bar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(7)));
 
-        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        FrameLayout playCard = new FrameLayout(this);
+        playCard.setBackgroundColor(Color.rgb(35, 12, 17));
+        playCard.setClipToOutline(true);
+        playCard.setClickable(true);
+        playCard.setFocusable(true);
+        playCard.setContentDescription(getString(R.string.btn_play));
+        ImageView playCover = new ImageView(this);
+        playCover.setImageResource(R.drawable.re2_cover);
+        playCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        playCard.addView(playCover, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View playShade = new View(this);
+        playShade.setBackgroundColor(0x55000000);
+        playCard.addView(playShade, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView playLabel = new TextView(this);
+        playLabel.setText(R.string.btn_play);
+        playLabel.setTextColor(Color.WHITE);
+        playLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        playLabel.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
+        playLabel.setGravity(android.view.Gravity.CENTER);
+        playLabel.setShadowLayer(dp(5), 0, dp(2), Color.BLACK);
+        playCard.addView(playLabel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        playCard.setOnClickListener(v -> startGame());
+        play = playCard;
+        LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        playLp.topMargin = dp(10);
+        playLp.bottomMargin = dp(10);
+        left.addView(playCard, playLp);
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(8), 0, 0);
-        play = new Button(this);
-        play.setText(R.string.btn_play);
-        play.setOnClickListener(v -> startGame());
+        LinearLayout importRow = horizontalRow();
         importBtn = new Button(this);
         importBtn.setText(R.string.btn_import_folder);
+        styleButton(importBtn, false);
         importBtn.setOnClickListener(v -> pickFolder());
         packBtn = new Button(this);
         packBtn.setText(R.string.btn_import_pack);
+        styleButton(packBtn, false);
         packBtn.setOnClickListener(v -> pickPack());
+        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        half.rightMargin = dp(5);
+        importRow.addView(importBtn, half);
+        LinearLayout.LayoutParams half2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        half2.leftMargin = dp(5);
+        importRow.addView(packBtn, half2);
+        left.addView(importRow);
+
         cancelBtn = new Button(this);
         cancelBtn.setText(R.string.btn_cancel);
+        styleButton(cancelBtn, false);
         cancelBtn.setVisibility(View.GONE);
         cancelBtn.setOnClickListener(v -> { if (importer != null) importer.cancel(); });
-        row.addView(play, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.8f));
-        row.addView(importBtn, wp);
-        row.addView(packBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.2f));
-        row.addView(cancelBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        col.addView(row);
+        left.addView(cancelBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
 
-        LinearLayout externalRow = new LinearLayout(this);
-        externalRow.setOrientation(LinearLayout.HORIZONTAL);
-        externalRow.setPadding(0, dp(6), 0, 0);
         externalGameBtn = new Button(this);
         externalGameBtn.setText(R.string.btn_run_external);
+        styleButton(externalGameBtn, false);
+        externalGameBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         externalGameBtn.setOnClickListener(v -> pickExternalGameFolder());
         externalGameBtn.setOnLongClickListener(v -> {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                    .remove(PREF_EXTERNAL_GAME).remove(PREF_EXTERNAL_URI).remove(PREF_PENDING_EXTERNAL_URI).apply();
+                    .remove(PREF_EXTERNAL_GAME).remove(PREF_EXTERNAL_URI)
+                    .remove(PREF_PENDING_EXTERNAL_URI).apply();
             externalGameBtn.setText(R.string.btn_run_external);
             refresh();
             return true;
         });
-        externalRow.addView(externalGameBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(externalRow);
+        LinearLayout.LayoutParams extLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        extLp.topMargin = dp(8);
+        left.addView(externalGameBtn, extLp);
 
-        LinearLayout settingsRow1 = new LinearLayout(this);
-        settingsRow1.setOrientation(LinearLayout.HORIZONTAL);
-        settingsRow1.setPadding(0, dp(8), 0, 0);
+        // RIGHT: compact settings cards, independently scrollable on smaller landscape screens.
+        ScrollView settingsScroll = new ScrollView(this);
+        settingsScroll.setFillViewport(false);
+        settingsScroll.setClipToPadding(false);
+        LinearLayout settings = new LinearLayout(this);
+        settings.setOrientation(LinearLayout.VERTICAL);
+        settings.setPadding(dp(12), 0, 0, dp(4));
+        settingsScroll.addView(settings);
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 0.60f);
+        rightLp.leftMargin = dp(8);
+        main.addView(settingsScroll, rightLp);
+
+        LinearLayout graphics = card();
+        graphics.addView(sectionLabel(getString(R.string.ui_graphics_title)));
+        LinearLayout graphicsRow = horizontalRow();
         presetBtn = new Button(this);
         presetBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -552,30 +679,58 @@ public class Launcher extends Activity {
         resBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
             String cur = p.getString(PREF_RES, defaultRes());
-            String next = "720".equals(cur) ? "900" : "900".equals(cur) ? "1080" : "1080".equals(cur) ? "native" : "native".equals(cur) ? "540" : "720";
+            String next = "720".equals(cur) ? "900" : "900".equals(cur) ? "1080"
+                    : "1080".equals(cur) ? "native" : "native".equals(cur) ? "540" : "720";
             p.edit().putString(PREF_RES, next).apply();
             updateSettingButtons();
         });
         fpsBtn = new Button(this);
         fpsBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-            int next = p.getInt(PREF_FPS, defaultFps()) == 60 ? 30 : 60;
-            p.edit().putInt(PREF_FPS, next).apply();
+            p.edit().putInt(PREF_FPS, p.getInt(PREF_FPS, defaultFps()) == 60 ? 30 : 60).apply();
             updateSettingButtons();
         });
-        settingsRow1.addView(presetBtn, wp);
-        settingsRow1.addView(resBtn, wp);
-        settingsRow1.addView(fpsBtn, wp);
-        col.addView(settingsRow1);
+        styleButton(presetBtn, false); styleButton(resBtn, false); styleButton(fpsBtn, false);
+        LinearLayout.LayoutParams settingWeight = new LinearLayout.LayoutParams(0, dp(54), 1f);
+        settingWeight.rightMargin = dp(5);
+        graphicsRow.addView(presetBtn, settingWeight);
+        LinearLayout.LayoutParams settingWeight2 = new LinearLayout.LayoutParams(0, dp(54), 1f);
+        settingWeight2.leftMargin = dp(3); settingWeight2.rightMargin = dp(3);
+        graphicsRow.addView(resBtn, settingWeight2);
+        LinearLayout.LayoutParams settingWeight3 = new LinearLayout.LayoutParams(0, dp(54), 1f);
+        settingWeight3.leftMargin = dp(5);
+        graphicsRow.addView(fpsBtn, settingWeight3);
+        graphics.addView(graphicsRow);
+        perfBtn = new Button(this);
+        perfBtn.setText(R.string.btn_performance_profile);
+        styleButton(perfBtn, false);
+        perfBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        perfBtn.setOnClickListener(v -> applyPerformanceProfile());
+        LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        full.topMargin = dp(8);
+        graphics.addView(perfBtn, full);
+        settings.addView(graphics);
 
-        LinearLayout settingsRow2 = new LinearLayout(this);
-        settingsRow2.setOrientation(LinearLayout.HORIZONTAL);
-        settingsRow2.setPadding(0, dp(6), 0, 0);
+        addGap(settings, 9);
+        LinearLayout driver = card();
+        driver.addView(sectionLabel(getString(R.string.ui_driver_title)));
+        LinearLayout driverTop = horizontalRow();
         drvBtn = new Button(this);
         drvBtn.setOnClickListener(v -> cycleDriver());
         importDrvBtn = new Button(this);
         importDrvBtn.setText(R.string.btn_import_driver);
         importDrvBtn.setOnClickListener(v -> pickDriver());
+        styleButton(drvBtn, false); styleButton(importDrvBtn, false);
+        LinearLayout.LayoutParams driverCell = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        driverCell.rightMargin = dp(5);
+        driverTop.addView(drvBtn, driverCell);
+        LinearLayout.LayoutParams driverCell2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        driverCell2.leftMargin = dp(5);
+        driverTop.addView(importDrvBtn, driverCell2);
+        driver.addView(driverTop);
+
+        LinearLayout driverBottom = horizontalRow();
         removeDrvBtn = new Button(this);
         removeDrvBtn.setText(R.string.btn_remove_driver);
         removeDrvBtn.setOnClickListener(v -> {
@@ -592,53 +747,62 @@ public class Launcher extends Activity {
         touchBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
             String cur = p.getString(PREF_TOUCH, "auto");
-            String next = "auto".equals(cur) ? "on" : "on".equals(cur) ? "off" : "auto";
-            p.edit().putString(PREF_TOUCH, next).apply();
+            p.edit().putString(PREF_TOUCH, "auto".equals(cur) ? "on" : "on".equals(cur) ? "off" : "auto").apply();
             updateSettingButtons();
         });
-        settingsRow2.addView(drvBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.3f));
-        settingsRow2.addView(importDrvBtn, wp);
-        settingsRow2.addView(removeDrvBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        settingsRow2.addView(touchBtn, wp);
-        col.addView(settingsRow2);
+        styleButton(removeDrvBtn, false); styleButton(touchBtn, false);
+        LinearLayout.LayoutParams driverCell3 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        driverCell3.rightMargin = dp(5);
+        driverBottom.addView(removeDrvBtn, driverCell3);
+        LinearLayout.LayoutParams driverCell4 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        driverCell4.leftMargin = dp(5);
+        driverBottom.addView(touchBtn, driverCell4);
+        LinearLayout.LayoutParams driverRowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        driverRowLp.topMargin = dp(7);
+        driver.addView(driverBottom, driverRowLp);
+        settings.addView(driver);
 
-        LinearLayout settingsRow3 = new LinearLayout(this);
-        settingsRow3.setOrientation(LinearLayout.HORIZONTAL);
-        settingsRow3.setPadding(0, dp(6), 0, 0);
+        addGap(settings, 9);
+        LinearLayout extra = card();
+        extra.addView(sectionLabel(getString(R.string.ui_extra_title)));
         dxvkAsyncBtn = new Button(this);
         dxvkAsyncBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
             p.edit().putBoolean(PREF_DXVK_ASYNC, !p.getBoolean(PREF_DXVK_ASYNC, true)).apply();
             updateSettingButtons();
         });
-        settingsRow3.addView(dxvkAsyncBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(settingsRow3);
-
-        LinearLayout performanceRow = new LinearLayout(this);
-        performanceRow.setOrientation(LinearLayout.HORIZONTAL);
-        performanceRow.setPadding(0, dp(6), 0, 0);
-        perfBtn = new Button(this);
-        perfBtn.setText(R.string.btn_performance_profile);
-        perfBtn.setOnClickListener(v -> applyPerformanceProfile());
-        performanceRow.addView(perfBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(performanceRow);
-
-        LinearLayout fpsHudRow = new LinearLayout(this);
-        fpsHudRow.setOrientation(LinearLayout.HORIZONTAL);
-        fpsHudRow.setPadding(0, dp(6), 0, 0);
         fpsHudBtn = new Button(this);
         fpsHudBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
             p.edit().putBoolean(PREF_FPS_HUD, !p.getBoolean(PREF_FPS_HUD, false)).apply();
             updateSettingButtons();
         });
-        fpsHudRow.addView(fpsHudBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(fpsHudRow);
+        styleButton(dxvkAsyncBtn, false); styleButton(fpsHudBtn, false);
+        extra.addView(dxvkAsyncBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        extraGap.topMargin = dp(6);
+        extra.addView(fpsHudBtn, extraGap);
+        TextView asyncNote = new TextView(this);
+        asyncNote.setText(R.string.ui_async_loading_unavailable);
+        asyncNote.setTextColor(Color.rgb(145,145,152));
+        asyncNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        asyncNote.setPadding(dp(3), dp(7), dp(3), 0);
+        extra.addView(asyncNote);
+        settings.addView(extra);
         updateSettingButtons();
 
-        LinearLayout toolsRow = new LinearLayout(this);
-        toolsRow.setOrientation(LinearLayout.HORIZONTAL);
-        toolsRow.setPadding(0, dp(6), 0, 0);
+        // Full-width footer: ROG mark and runtime tools.
+        LinearLayout footer = horizontalRow();
+        footer.setPadding(dp(2), dp(7), dp(2), 0);
+        TextView rog = new TextView(this);
+        rog.setText("ROG");
+        rog.setTextColor(Color.rgb(196,30,58));
+        rog.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        rog.setTypeface(Typeface.DEFAULT_BOLD);
+        footer.addView(rog, new LinearLayout.LayoutParams(dp(52), dp(38)));
         if (BuildConfig.LAZY_JIT) {
             clearJitBtn = new Button(this);
             clearJitBtn.setOnClickListener(v -> {
@@ -652,34 +816,59 @@ public class Launcher extends Activity {
                 updateJitCacheButton();
                 status.setText(R.string.status_jit_cache_cleared);
             });
-            toolsRow.addView(clearJitBtn, wp);
+            styleButton(clearJitBtn, false);
+            footer.addView(clearJitBtn, new LinearLayout.LayoutParams(0, dp(38), 1f));
             updateJitCacheButton();
         }
         copyLogBtn = new Button(this);
         copyLogBtn.setText(R.string.btn_copy_log);
         copyLogBtn.setOnClickListener(v -> copyRuntimeLog());
-        toolsRow.addView(copyLogBtn, wp);
+        styleButton(copyLogBtn, false);
+        LinearLayout.LayoutParams toolLp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        toolLp.leftMargin = dp(6);
+        footer.addView(copyLogBtn, toolLp);
         exportLogBtn = new Button(this);
         exportLogBtn.setText(R.string.btn_export_log);
         exportLogBtn.setOnClickListener(v -> exportRuntimeLog());
-        toolsRow.addView(exportLogBtn, wp);
-        col.addView(toolsRow);
+        styleButton(exportLogBtn, false);
+        LinearLayout.LayoutParams toolLp2 = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        toolLp2.leftMargin = dp(6);
+        footer.addView(exportLogBtn, toolLp2);
+        root.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
 
         helpView = new TextView(this);
-        helpView.setTextColor(Color.rgb(164, 156, 154));
-        helpView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        helpView.setPadding(0, dp(14), 0, 0);
-        col.addView(helpView);
+        helpView.setTextColor(Color.rgb(105,105,112));
+        helpView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+        helpView.setText(R.string.ui_legal_footer);
+        root.addView(helpView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(15)));
 
-        ScrollView sv = new ScrollView(this);
-        sv.setFillViewport(true);
-        sv.setBackgroundColor(Color.rgb(18, 14, 16));
-        sv.addView(col);
-        setContentView(sv);
+        setContentView(root);
         refresh();
         if (getIntent().getBooleanExtra("autostart", false) && GameImporter.installed(gameDir(this))) {
             startGame();
         }
+    }
+
+    private void applyImmersiveMode() {
+        final int flags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams attrs = getWindow().getAttributes();
+            attrs.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(attrs);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveMode();
     }
 
     @Override protected void onResume() {
@@ -695,16 +884,8 @@ public class Launcher extends Activity {
     }
 
     private void refresh() {
-        File target = bestImportDir(this);
-        String targetKind = getString(isSdCard(this, target) ? R.string.status_source_sdcard : R.string.status_source_internal);
         File obb = getObbDir();
-        helpView.setText(getString(R.string.help_text,
-                targetKind,
-                GameImporter.freeBytes(target) / 1e9,
-                target.getAbsolutePath(),
-                obb != null ? obb.getAbsolutePath() : "Android/obb/ch.plum.re2recomp",
-                saveDir(this).getAbsolutePath(),
-                userDir(this).getAbsolutePath()));
+        helpView.setText(R.string.ui_legal_footer);
 
         String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
         boolean externalSelected = externalPath != null;
