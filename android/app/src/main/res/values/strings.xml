@@ -90,4 +90,6 @@
     <string name="external_unsupported_volume">Select a removable SD card or USB drive provided by the Android system file picker.</string>
     <string name="external_game_not_found">Game files are not readable on this drive. Check that re2.exe and re_chunk_000.pak are in the selected folder and grant all-files access.</string>
     <string name="external_game_selected">Direct game folder selected: %1$s</string>
+    <string name="btn_performance_profile">Optimize for performance (720p Balanced)</string>
+    <string name="status_performance_applied">Performance profile applied: 720p, Balanced, 60 FPS, DXVK Async ON. Restart the game to apply.</string>
 </resources>
