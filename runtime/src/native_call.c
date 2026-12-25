@@ -175,10 +175,9 @@ void w64_native_log_unknown(CPU *c, uint64_t target)
         }
     }
     if (native_readable(target, 32)) {
-        const uint64_t *p = (const uint64_t *)(uintptr_t)target;
         w64_log("[dispatch] target_data qwords=%#llx,%#llx,%#llx,%#llx",
-                (unsigned long long)p[0], (unsigned long long)p[1],
-                (unsigned long long)p[2], (unsigned long long)p[3]);
+                (unsigned long long)rd64(target), (unsigned long long)rd64(target + 8),
+                (unsigned long long)rd64(target + 16), (unsigned long long)rd64(target + 24));
     }
     if (c && c->rax <= UINT64_MAX - 0x28 &&
         native_readable(c->rax + 0x28, 8)) {
