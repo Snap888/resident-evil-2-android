@@ -718,6 +718,62 @@ public class Launcher extends Activity {
         startActivityForResult(i, PICK_FOLDER);
     }
 
+    private void pickExternalGameFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(i, PICK_EXTERNAL_GAME);
+    }
+
+    private void requestAllFilesAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+            } catch (Exception e) {
+                status.setText(getString(R.string.external_permission_failed, String.valueOf(e.getMessage())));
+            }
+        }
+    }
+
+    private void acceptExternalGameUri(Uri tree) {
+        String path = ExternalGameStorage.resolveTreePath(tree);
+        if (path == null) { status.setText(R.string.external_unsupported_volume); return; }
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(PREF_PENDING_EXTERNAL_URI, tree.toString()).apply();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            status.setText(R.string.external_permission_required);
+            requestAllFilesAccess();
+            return;
+        }
+        activatePendingExternalGame();
+    }
+
+    private void activatePendingExternalGame() {
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String uriText = p.getString(PREF_PENDING_EXTERNAL_URI, null);
+        if (uriText == null) return;
+        Uri tree = Uri.parse(uriText);
+        String path = ExternalGameStorage.resolveTreePath(tree);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return;
+        if (path == null || !ExternalGameStorage.canReadGame(path)) {
+            status.setText(R.string.external_game_not_found);
+            return;
+        }
+        p.edit().putString(PREF_EXTERNAL_GAME, path).putString(PREF_EXTERNAL_URI, uriText)
+                .remove(PREF_PENDING_EXTERNAL_URI).apply();
+        status.setText(getString(R.string.external_game_selected, path));
+        refresh();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        activatePendingExternalGame();
+        if (externalGameBtn != null) {
+            String path = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
+            externalGameBtn.setText(path == null ? R.string.btn_run_external : R.string.btn_change_external);
+        }
+    }
+
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == EXPORT_LOG && res == RESULT_OK && data != null && data.getData() != null) {
