@@ -242,6 +242,11 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
         /* Collect lightweight per-frame / pipeline wait telemetry for performance tuning. */
         nativeSetenv("HP_STUTTER", "1");
+        // Temporary guest-thread diagnostics for the post-prologue 100% loading hang.
+        // W64_WATCH reports each guest thread RIP/stack every 10 seconds;
+        // W64_PROF samples guest functions and host imports in 20-second windows.
+        nativeSetenv("W64_WATCH", "10");
+        nativeSetenv("W64_PROF", "1");
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
