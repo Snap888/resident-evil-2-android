@@ -1050,6 +1050,18 @@ static wobj_t *wobj(uint64_t h)
     if (t == H_EVENT || t == H_MUTEX || t == H_SEM || t == H_THREAD) return w64_handle_get(h, t);
     return NULL;
 }
+void w64_event_reset_handle(uint64_t h)
+{
+    if (!h) return;
+    wobj_t *o = wobj(h & ~1ull);
+    if (o && o->kind == H_EVENT) event_reset_fast(o);
+}
+void w64_event_set_handle(uint64_t h)
+{
+    if (!h) return;
+    wobj_t *o = wobj(h & ~1ull);
+    if (o && o->kind == H_EVENT) event_set_fast(o);
+}
 
 static void CreateEventW_(CPU *c)
 {
@@ -1196,7 +1208,13 @@ uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
     for (int i = 0; i < n; i++) {
         o[i] = wobj(hs[i]);
         if (!o[i]) {
-            if (hs[i] == (uint64_t)-1 || hs[i] == (uint64_t)-2) { if (ms == INFINITE_) for (;;) sleep(1000); usleep(ms * 1000); return WAIT_TIMEOUT; }
+            /* INVALID_HANDLE_VALUE is not waitable. Sleeping forever here
+             * converts a failed file/event operation into a permanent load hang. */
+            if (hs[i] == (uint64_t)-2 && n == 1) {
+                if (ms == INFINITE_) for (;;) sleep(1000);
+                if (ms) usleep((useconds_t)ms * 1000u);
+                return WAIT_TIMEOUT;
+            }
             w64_set_last_error(ERROR_INVALID_HANDLE);
             return WAIT_FAILED;
         }
