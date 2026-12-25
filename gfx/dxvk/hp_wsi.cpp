@@ -33,6 +33,10 @@
 #include "src/wsi/wsi_monitor.h"
 #include "src/dxvk/dxvk_platform_exts.h"
 
+#ifdef __ANDROID__
+extern "C" void w64_user32_set_screen(int w, int h);
+#endif
+
 namespace {
 std::mutex g_mu;
 uint32_t g_screen_w = 1280, g_screen_h = 720;
@@ -74,6 +78,10 @@ void hp_wsi_set_screen(uint32_t w, uint32_t h) {
     std::lock_guard<std::mutex> l(g_mu);
     const uint32_t oldW = g_screen_w, oldH = g_screen_h;
     g_screen_w = w; g_screen_h = h; g_screen_fixed = true;
+    // Keep Win32's logical desktop in lockstep with the Android surface target.
+    // Otherwise user32 can report 2448x1080 while DXVK is fixed at 1920x1080,
+    // causing repeated WM_SIZE / ResizeBuffers oscillation.
+    w64_user32_set_screen((int)w, (int)h);
     if (g_window) {
         int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
         g_buf_w = w; g_buf_h = h;
@@ -99,6 +107,7 @@ void* hp_wsi_set_window(ANativeWindow* window) {
                 g_screen_w = (uint32_t)ANativeWindow_getWidth(window);
                 g_screen_h = (uint32_t)ANativeWindow_getHeight(window);
                 g_buf_w = g_screen_w; g_buf_h = g_screen_h;
+                w64_user32_set_screen((int)g_screen_w, (int)g_screen_h);
                 __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
                     "[wsi] attach surface gen=%llu native=%ux%u",
                     (unsigned long long)(g_surface_gen.load() + 1), g_screen_w, g_screen_h);
