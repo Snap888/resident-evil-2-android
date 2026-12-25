@@ -141,18 +141,50 @@ void w64_native_log_unknown(CPU *c, uint64_t target)
     /* The NT CALL helper has already pushed the guest return address at [RSP].
      * c->rip can still contain the dispatched target here, so use the guest
      * stack to recover the actual caller instead of labelling target as caller. */
-    if (c && native_readable(c->rsp, 8)) {
-        uint64_t ret0 = rd64(c->rsp), ret1 = 0, ret2 = 0, ret3 = 0;
-        if (native_readable(c->rsp + 8, 24)) {
-            ret1 = rd64(c->rsp + 8);
-            ret2 = rd64(c->rsp + 16);
-            ret3 = rd64(c->rsp + 24);
+    uint64_t caller = 0, caller_off = 0;
+    if (c) {
+        /* The JIT bridge can enter dispatch with Win64 shadow-space still visible.
+         * Do not assume [RSP] is the return address: locate the nearest PE return
+         * address in the first 0x400 bytes of the guest stack. */
+        for (uint64_t off = 0; off <= 0x400; off += 8) {
+            if (!native_readable(c->rsp + off, 8)) break;
+            uint64_t v = rd64(c->rsp + off);
+            if (w64_module_by_va(v)) { caller = v; caller_off = off; break; }
         }
-        w64_log("[dispatch] context target=%#llx rip=%#llx rsp=%#llx return=%#llx stack1=%#llx stack2=%#llx stack3=%#llx",
+        uint64_t s0 = native_readable(c->rsp, 8) ? rd64(c->rsp) : 0;
+        uint64_t s1 = native_readable(c->rsp + 8, 8) ? rd64(c->rsp + 8) : 0;
+        uint64_t s2 = native_readable(c->rsp + 16, 8) ? rd64(c->rsp + 16) : 0;
+        uint64_t s3 = native_readable(c->rsp + 24, 8) ? rd64(c->rsp + 24) : 0;
+        w64_log("[dispatch] context target=%#llx rip=%#llx rsp=%#llx stack0=%#llx stack1=%#llx stack2=%#llx stack3=%#llx caller_guess=%#llx caller_stack_off=%#llx rdi=%#llx rsi=%#llx r8=%#llx r9=%#llx",
                 (unsigned long long)target, (unsigned long long)c->rip,
-                (unsigned long long)c->rsp, (unsigned long long)ret0,
-                (unsigned long long)ret1, (unsigned long long)ret2,
-                (unsigned long long)ret3);
+                (unsigned long long)c->rsp, (unsigned long long)s0,
+                (unsigned long long)s1, (unsigned long long)s2,
+                (unsigned long long)s3, (unsigned long long)caller,
+                (unsigned long long)caller_off, (unsigned long long)c->rdi,
+                (unsigned long long)c->rsi, (unsigned long long)c->r8,
+                (unsigned long long)c->r9);
+        if (caller && caller >= 16 && native_readable(caller - 16, 32)) {
+            char bytes[128]; size_t n = 0;
+            const uint8_t *p = (const uint8_t *)(uintptr_t)(caller - 16);
+            for (int i = 0; i < 32; i++)
+                n += (size_t)snprintf(bytes + n, sizeof bytes - n, "%02x", p[i]);
+            w64_module_t *m = w64_module_by_va(caller);
+            w64_log("[dispatch] caller_code module_base=%#llx rva=%#llx bytes[-16..+15]=%s",
+                    (unsigned long long)(m ? m->base : 0),
+                    (unsigned long long)(m ? caller - m->base : 0), bytes);
+        }
+    }
+    if (native_readable(target, 32)) {
+        const uint64_t *p = (const uint64_t *)(uintptr_t)target;
+        w64_log("[dispatch] target_data qwords=%#llx,%#llx,%#llx,%#llx",
+                (unsigned long long)p[0], (unsigned long long)p[1],
+                (unsigned long long)p[2], (unsigned long long)p[3]);
+    }
+    if (c && c->rax <= UINT64_MAX - 0x28 &&
+        native_readable(c->rax + 0x28, 8)) {
+        w64_log("[dispatch] rax_slot28 address=%#llx value=%#llx",
+                (unsigned long long)(c->rax + 0x28),
+                (unsigned long long)rd64(c->rax + 0x28));
     }
     Dl_info di;
     if (dladdr((void *)(uintptr_t)target, &di) && di.dli_fname)
