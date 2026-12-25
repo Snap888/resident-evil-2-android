@@ -463,10 +463,10 @@ typedef struct {
     mf_guid_t gval;
 } mf_attr_kv_t;
 
-typedef struct {
+typedef struct mf_obj {
     uint64_t vtbl;
     int32_t refs;
-    int kind; /* 0=attr/mediatype, 1=bytestream, 2=sourcereader, 3=dxgimgr */
+    int kind; /* 0=attr/mediatype, 1=bytestream, 2=sourcereader, 3=dxgimgr, 4=sample, 5=buffer */
     int nkv;
     mf_attr_kv_t kv[32];
     uint8_t wfx[24]; /* WAVEFORMATEX for IMFAudioMediaType::GetAudioFormat */
