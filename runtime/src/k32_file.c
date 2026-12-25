@@ -1036,7 +1036,7 @@ static void GetOverlappedResult_(CPU *c)
     uint64_t status = rd64(ov);
     if (status == 0x103u) {
         if (!AU(3)) { w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0); }
-        uint64_t event = rd64(ov + 24);
+        uint64_t event = rd64(ov + 24) & ~1ull;
         if (!event || w64_wait_objs(1, &event, 0, 0xFFFFFFFFu) != 0) {
             w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0);
         }
