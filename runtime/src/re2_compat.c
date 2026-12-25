@@ -626,6 +626,9 @@ static void mf_mt_GetAudioFormat_(CPU *c)
     mf_obj_t *o = (mf_obj_t *)AP(0);
     RET(o ? (uint64_t)(uintptr_t)o->wfx : 0);
 }
+/* Forward declaration: Media Foundation source-reader methods trace calls below. */
+static void mf_trace_call(CPU *c, const char *name, uint64_t a, uint64_t b);
+
 static void mf_sr_GetStreamSelection_(CPU *c) { if (A(2)) wr32(A(2), 1); RET(0); }
 static void mf_sr_SetStreamSelection_(CPU *c) { RET(0); }
 static void mf_sr_GetNativeMediaType_(CPU *c)
