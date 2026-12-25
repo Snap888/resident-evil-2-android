@@ -186,6 +186,11 @@ public class Re2Activity extends SDLActivity {
         int fpsCap = (in != null && in.hasExtra("fps_cap")) ? in.getIntExtra("fps_cap", 60) : prefs.getInt(Launcher.PREF_FPS, 60);
         nativeSetenv("W64_GFX_PRESET", preset);
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
+        boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
+                ? in.getBooleanExtra("dxvk_async", true)
+                : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
+        nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
+        Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
         /* Most 120 Hz OLED panels reject 30 Hz and fall back to 120 Hz; request 60 Hz (exact 2x divider) for 30 FPS. */
         lp.preferredRefreshRate = (fpsCap <= 30) ? 60f : (float) fpsCap;
