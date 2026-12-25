@@ -80,7 +80,7 @@
     <string name="boot_jit_cached">Loaded %1$d cached functions — initializing Vulkan…</string>
     <string name="boot_jit_compiling">Compiling JIT: %1$d new (%2$d cached) — please wait…</string>
     <string name="btn_run_external">Run from SD / USB</string>
-    <string name="btn_change_external">Change SD / USB folder</string>
+    <string name="btn_change_external">Change SD / USB folder (hold to clear)</string>
     <string name="status_source_external">External SD / USB</string>
     <string name="external_permission_required">Allow all-files access so the game engine can read the selected removable drive directly. No game files will be copied.</string>
     <string name="external_permission_failed">Could not open storage permission settings: %1$s</string>
