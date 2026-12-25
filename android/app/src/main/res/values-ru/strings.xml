@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_run_external">Запуск с SD / USB</string>
+    <string name="btn_change_external">Выбрать другую папку SD / USB</string>
+    <string name="status_source_external">Внешний накопитель SD / USB</string>
+    <string name="external_permission_required">Разрешите доступ ко всем файлам, чтобы движок мог читать выбранный накопитель напрямую. Игровые файлы копироваться не будут.</string>
+    <string name="external_permission_failed">Не удалось открыть настройки доступа к накопителю: %1$s</string>
+    <string name="external_unsupported_volume">Выберите съёмную SD-карту или USB-накопитель в системном файловом диалоге Android.</string>
+    <string name="external_game_not_found">Не удалось прочитать игровые файлы на накопителе. Проверьте наличие re2.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
+    <string name="external_game_selected">Выбрана папка игры для прямого запуска: %1$s</string>
+</resources>
