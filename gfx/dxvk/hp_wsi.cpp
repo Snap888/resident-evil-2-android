@@ -17,6 +17,7 @@
 
 #ifdef __ANDROID__
 #include <android/native_window.h>
+#include <android/log.h>
 #define VK_USE_PLATFORM_ANDROID_KHR
 #else
 #define VK_USE_PLATFORM_XLIB_KHR
@@ -71,8 +72,15 @@ uint64_t hp_wsi_surface_gen(void) { return g_surface_gen.load(std::memory_order_
 int hp_wsi_has_window(void) { std::lock_guard<std::mutex> l(g_mu); return g_window != nullptr; }
 void hp_wsi_set_screen(uint32_t w, uint32_t h) {
     std::lock_guard<std::mutex> l(g_mu);
+    const uint32_t oldW = g_screen_w, oldH = g_screen_h;
     g_screen_w = w; g_screen_h = h; g_screen_fixed = true;
-    if (g_window) ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
+    if (g_window) {
+        int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
+        g_buf_w = w; g_buf_h = h;
+        __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+            "[wsi] set_screen %ux%u -> %ux%u rc=%d actual=%dx%d",
+            oldW, oldH, w, h, rc, ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+    }
 }
 void* hp_wsi_set_window(ANativeWindow* window) {
     {
@@ -80,8 +88,21 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         if (window == g_window) return g_handle;
         if (window) {
             ANativeWindow_acquire(window);
-            if (g_screen_fixed) ANativeWindow_setBuffersGeometry(window, (int32_t)g_screen_w, (int32_t)g_screen_h, 0);
-            else { g_screen_w = (uint32_t)ANativeWindow_getWidth(window); g_screen_h = (uint32_t)ANativeWindow_getHeight(window); }
+            if (g_screen_fixed) {
+                int rc = ANativeWindow_setBuffersGeometry(window, (int32_t)g_screen_w, (int32_t)g_screen_h, 0);
+                g_buf_w = g_screen_w; g_buf_h = g_screen_h;
+                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                    "[wsi] attach surface gen=%llu target=%ux%u rc=%d actual=%dx%d",
+                    (unsigned long long)(g_surface_gen.load() + 1), g_screen_w, g_screen_h,
+                    rc, ANativeWindow_getWidth(window), ANativeWindow_getHeight(window));
+            } else {
+                g_screen_w = (uint32_t)ANativeWindow_getWidth(window);
+                g_screen_h = (uint32_t)ANativeWindow_getHeight(window);
+                g_buf_w = g_screen_w; g_buf_h = g_screen_h;
+                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                    "[wsi] attach surface gen=%llu native=%ux%u",
+                    (unsigned long long)(g_surface_gen.load() + 1), g_screen_w, g_screen_h);
+            }
         }
         if (g_window) ANativeWindow_release(g_window);
         g_window = window;
@@ -231,7 +252,23 @@ void getWindowSize(HWND window, uint32_t* w, uint32_t* h) {
 void resizeWindow(HWND window, DxvkWindowState*, uint32_t w, uint32_t h) {
     std::lock_guard<std::mutex> l(g_mu);
 #ifdef __ANDROID__
-    if (g_window && window && ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) == 0) { g_buf_w = w; g_buf_h = h; }
+    if (g_window && window) {
+        const uint32_t requestedW = w, requestedH = h;
+        if (g_screen_fixed) { w = g_screen_w; h = g_screen_h; }
+        if (w == g_buf_w && h == g_buf_h) {
+            if (requestedW != w || requestedH != h)
+                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                    "[wsi] resize ignored requested=%ux%u fixed=%ux%u (already active)",
+                    requestedW, requestedH, w, h);
+            return;
+        }
+        int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
+        if (rc == 0) { g_buf_w = w; g_buf_h = h; }
+        __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+            "[wsi] resize requested=%ux%u applied=%ux%u fixed=%d rc=%d actual=%dx%d",
+            requestedW, requestedH, w, h, g_screen_fixed ? 1 : 0, rc,
+            ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+    }
 #else
     (void)window; (void)w; (void)h;
 #endif
