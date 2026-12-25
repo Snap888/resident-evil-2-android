@@ -44,6 +44,7 @@ public class Launcher extends Activity {
     static final String PREF_FPS = "fps_cap";      // 30 | 60
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
+    static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
     private static final String PREF_EXTERNAL_URI = "external_game_uri";
     private static final String PREF_PENDING_EXTERNAL_URI = "pending_external_game_uri";
@@ -51,7 +52,7 @@ public class Launcher extends Activity {
     private TextView status, helpView;
     private ProgressBar bar;
     private Button play, importBtn, packBtn, cancelBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn, fpsHudBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -244,6 +245,8 @@ public class Launcher extends Activity {
         touchBtn.setText(getString(R.string.setting_touch, getString(tStr)));
 
         drvBtn.setText(getString(R.string.setting_driver, driverLabel(p)));
+        fpsHudBtn.setText(getString(R.string.setting_fps_hud,
+                getString(p.getBoolean(PREF_FPS_HUD, false) ? R.string.fps_hud_on : R.string.fps_hud_off)));
         dxvkAsyncBtn.setText(getString(R.string.setting_dxvk_async,
                 getString(p.getBoolean(PREF_DXVK_ASYNC, true) ? R.string.dxvk_async_on : R.string.dxvk_async_off)));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
@@ -619,6 +622,18 @@ public class Launcher extends Activity {
         perfBtn.setOnClickListener(v -> applyPerformanceProfile());
         performanceRow.addView(perfBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(performanceRow);
+
+        LinearLayout fpsHudRow = new LinearLayout(this);
+        fpsHudRow.setOrientation(LinearLayout.HORIZONTAL);
+        fpsHudRow.setPadding(0, dp(6), 0, 0);
+        fpsHudBtn = new Button(this);
+        fpsHudBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_FPS_HUD, !p.getBoolean(PREF_FPS_HUD, false)).apply();
+            updateSettingButtons();
+        });
+        fpsHudRow.addView(fpsHudBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(fpsHudRow);
         updateSettingButtons();
 
         LinearLayout toolsRow = new LinearLayout(this);
@@ -771,6 +786,7 @@ public class Launcher extends Activity {
         i.putExtra("fps_cap", p.getInt(PREF_FPS, defaultFps()));
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
+        i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             i.putExtra("vk_driver", "custom");
