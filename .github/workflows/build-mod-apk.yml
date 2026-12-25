@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - mod
+      - mod_sd
     paths-ignore:
       - '**.md'
       - 'docs/**'
