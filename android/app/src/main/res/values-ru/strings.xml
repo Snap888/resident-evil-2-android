@@ -16,4 +16,11 @@
     <string name="setting_fps_hud">Счётчик FPS в игре: %1$s</string>
     <string name="fps_hud_on">ВКЛ</string>
     <string name="fps_hud_off">ВЫКЛ</string>
+
+    <string name="ui_graphics_title">Графика и производительность</string>
+    <string name="ui_driver_title">Драйвер и управление</string>
+    <string name="ui_extra_title">Дополнительно</string>
+    <string name="ui_async_loading_unavailable">Асинхронная загрузка: пока не поддерживается текущим движком.</string>
+    <string name="ui_legal_footer">Требуется собственная копия Resident Evil 2 для ПК.</string>
+
 </resources>
