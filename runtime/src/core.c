@@ -449,6 +449,8 @@ void dispatch(CPU *c, uint64_t target)
     if (tm && w64_jit_dispatch(c, target)) return;
 #endif
     if (target == 0) w64_fatal(c, "call to NULL");
+    extern void w64_native_log_unknown(CPU *, uint64_t);
+    w64_native_log_unknown(c, target);
     w64_fatal(c, "dispatch to unknown guest address %#llx", (unsigned long long)target);
 }
 
