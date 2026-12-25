@@ -824,6 +824,13 @@ public class Launcher extends Activity {
             }
             return;
         }
+        if (req == PICK_EXTERNAL_GAME && res == RESULT_OK && data != null && data.getData() != null) {
+            Uri tree = data.getData();
+            try { getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+            catch (Exception ignored) { }
+            acceptExternalGameUri(tree);
+            return;
+        }
         if (req != PICK_FOLDER || res != RESULT_OK || data == null || data.getData() == null) return;
         Uri tree = data.getData();
         setBusy(true);
