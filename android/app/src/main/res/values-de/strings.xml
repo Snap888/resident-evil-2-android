@@ -80,7 +80,7 @@
     <string name="boot_jit_cached">%1$d Cache-Funktionen geladen — starte Vulkan…</string>
     <string name="boot_jit_compiling">JIT-Kompilierung: %1$d neu (%2$d im Cache) — bitte warten…</string>
     <string name="btn_run_external">Von SD / USB starten</string>
-    <string name="btn_change_external">SD-/USB-Ordner ändern</string>
+    <string name="btn_change_external">SD-/USB-Ordner ändern (zum Löschen halten)</string>
     <string name="status_source_external">Externe SD / USB</string>
     <string name="external_permission_required">Erlaube den Zugriff auf alle Dateien, damit die Engine das Wechsellaufwerk direkt lesen kann. Es werden keine Spieldateien kopiert.</string>
     <string name="external_permission_failed">Speicherberechtigungen konnten nicht geöffnet werden: %1$s</string>
