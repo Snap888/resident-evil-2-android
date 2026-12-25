@@ -823,55 +823,6 @@ public class Launcher extends Activity {
         }
     }
 
-col.addView(fpsHudRow);
-        updateSettingButtons();
-
-        LinearLayout toolsRow = new LinearLayout(this);
-        toolsRow.setOrientation(LinearLayout.HORIZONTAL);
-        toolsRow.setPadding(0, dp(6), 0, 0);
-        if (BuildConfig.LAZY_JIT) {
-            clearJitBtn = new Button(this);
-            clearJitBtn.setOnClickListener(v -> {
-                File u = userDir(this);
-                deleteRecursive(jitCacheDir(this));
-                deleteRecursive(new File(u, "dxvk_cache"));
-                deleteRecursive(new File(u, "mesa_cache"));
-                deleteRecursive(new File(getCacheDir(), "mesa_cache"));
-                new File(u, "app_process64.dxvk-cache").delete();
-                new File(u, "vk_pipeline.cache").delete();
-                updateJitCacheButton();
-                status.setText(R.string.status_jit_cache_cleared);
-            });
-            toolsRow.addView(clearJitBtn, wp);
-            updateJitCacheButton();
-        }
-        copyLogBtn = new Button(this);
-        copyLogBtn.setText(R.string.btn_copy_log);
-        copyLogBtn.setOnClickListener(v -> copyRuntimeLog());
-        toolsRow.addView(copyLogBtn, wp);
-        exportLogBtn = new Button(this);
-        exportLogBtn.setText(R.string.btn_export_log);
-        exportLogBtn.setOnClickListener(v -> exportRuntimeLog());
-        toolsRow.addView(exportLogBtn, wp);
-        col.addView(toolsRow);
-
-        helpView = new TextView(this);
-        helpView.setTextColor(Color.rgb(164, 156, 154));
-        helpView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        helpView.setPadding(0, dp(14), 0, 0);
-        col.addView(helpView);
-
-        ScrollView sv = new ScrollView(this);
-        sv.setFillViewport(true);
-        sv.setBackgroundColor(Color.rgb(18, 14, 16));
-        sv.addView(col);
-        setContentView(sv);
-        refresh();
-        if (getIntent().getBooleanExtra("autostart", false) && GameImporter.installed(gameDir(this))) {
-            startGame();
-        }
-    }
-
     @Override protected void onResume() {
         super.onResume();
         activatePendingExternalGame();
