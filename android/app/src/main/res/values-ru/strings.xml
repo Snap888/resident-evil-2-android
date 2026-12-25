@@ -23,4 +23,5 @@
     <string name="ui_async_loading_unavailable">Асинхронная загрузка: пока не поддерживается текущим движком.</string>
     <string name="ui_legal_footer">Требуется собственная копия Resident Evil 2 для ПК.</string>
 
+    <string name="drv_turnip">Turnip Gen8 V37</string>
 </resources>
