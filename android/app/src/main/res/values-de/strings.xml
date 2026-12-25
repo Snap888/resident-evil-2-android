@@ -92,4 +92,7 @@
     <string name="external_game_selected">Spielordner für direkten Zugriff ausgewählt: %1$s</string>
     <string name="btn_performance_profile">Leistungsprofil anwenden (720p Ausgewogen)</string>
     <string name="status_performance_applied">Leistungsprofil angewendet: 720p, Ausgewogen, 60 FPS, DXVK Async EIN. Spiel zum Anwenden neu starten.</string>
+    <string name="setting_fps_hud">FPS-Anzeige im Spiel: %1$s</string>
+    <string name="fps_hud_on">EIN</string>
+    <string name="fps_hud_off">AUS</string>
 </resources>
