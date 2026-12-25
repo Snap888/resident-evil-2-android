@@ -125,7 +125,7 @@ typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, ui
  * avoiding 768-byte SeCpu<->CPU + XMM copy on thousands of per-frame D3D11 calls. */
 int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
 {
-    if (__builtin_expect(!g_code_hi || fn < g_code_lo || fn >= g_code_hi, 0))
+    if (__builtin_expect(!w64_native_code(fn), 0))
         return 0;
     uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 10)) & 63u;
     int kind = 0;
