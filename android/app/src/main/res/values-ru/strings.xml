@@ -13,4 +13,7 @@
     <string name="external_game_selected">Выбрана папка игры для прямого запуска: %1$s</string>
     <string name="btn_performance_profile">Оптимизация производительности (720p Balanced)</string>
     <string name="status_performance_applied">Профиль производительности применён: 720p, Balanced, 60 FPS, DXVK Async ВКЛ. Перезапустите игру для применения.</string>
+    <string name="setting_fps_hud">Счётчик FPS в игре: %1$s</string>
+    <string name="fps_hud_on">ВКЛ</string>
+    <string name="fps_hud_off">ВЫКЛ</string>
 </resources>
