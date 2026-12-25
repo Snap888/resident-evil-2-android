@@ -631,6 +631,7 @@ static void mf_sr_SetStreamSelection_(CPU *c) { RET(0); }
 static void mf_sr_GetNativeMediaType_(CPU *c)
 {
     uint32_t stream = AU(1), idx = AU(2);
+    mf_trace_call(c, "IMFSourceReader::GetNativeMediaType", stream, idx);
     if (!A(3)) RET(0x80004003u);
     if (idx > 0) { wr64(A(3), 0); RET(0xC00D36B9u); /* MF_E_NO_MORE_TYPES */ }
     if (stream == 0 || stream == 0xFFFFFFFCu) {
@@ -647,6 +648,7 @@ static void mf_sr_GetNativeMediaType_(CPU *c)
 static void mf_sr_GetCurrentMediaType_(CPU *c)
 {
     uint32_t stream = AU(1);
+    mf_trace_call(c, "IMFSourceReader::GetCurrentMediaType", stream, 0);
     if (!A(2)) RET(0x80004003u);
     if (stream == 1 || stream == 0xFFFFFFFDu) {
         wr64(A(2), (uint64_t)(uintptr_t)mf_new_audio_type());
@@ -659,6 +661,7 @@ static void mf_sr_ReadSample_(CPU *c)
 {
     /* ReadSample(this, dwStreamIndex, dwControlFlags, pdwActualStreamIndex, pdwStreamFlags, pllTimestamp, ppSample) */
     uint32_t stream = AU(1);
+    mf_trace_call(c, "IMFSourceReader::ReadSample", stream, AU(2));
     uint64_t pActual = A(3), pFlags = A(4), pTs = A(5), pSample = A(6);
     if (pActual) wr32(pActual, (stream == 1 || stream == 0xFFFFFFFDu) ? 1u : 0u);
     if (pFlags) wr32(pFlags, 0x00000002u); /* MF_SOURCE_READERF_ENDOFSTREAM */
@@ -669,6 +672,7 @@ static void mf_sr_ReadSample_(CPU *c)
 static void mf_sr_GetPresAttr_(CPU *c)
 {
     /* GetPresentationAttribute(this, dwStreamIndex, guidAttribute, pvarAttribute) */
+    mf_trace_call(c, "IMFSourceReader::GetPresentationAttribute", AU(1), A(2));
     uint64_t pv = A(3);
     if (pv) {
         memset(AP(3), 0, 24);
@@ -740,18 +744,42 @@ static void mf_CreateMediaType_(CPU *c)
     wr64(A(0), (uint64_t)(uintptr_t)mf_new_obj(0, g_mf_vt_attr));
     RET(0);
 }
+static int mf_trace_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) enabled = getenv("W64_MF_TRACE") != NULL;
+    return enabled;
+}
+static volatile int g_mf_trace_count;
+static void mf_trace_call(CPU *c, const char *name, uint64_t a, uint64_t b)
+{
+    if (!mf_trace_enabled()) return;
+    int n = __sync_fetch_and_add(&g_mf_trace_count, 1);
+    if (n >= 256) return;
+    w64_log("[mf-trace] tid=%#llx %s caller=%#llx rsp=%#llx a=%#llx b=%#llx",
+            (unsigned long long)w64_thread_id(), name,
+            (unsigned long long)(c->rsp ? rd64(c->rsp) : 0),
+            (unsigned long long)c->rsp,
+            (unsigned long long)a, (unsigned long long)b);
+}
+
 static void mf_CreateByteStream_(CPU *c)
 {
     pthread_once(&g_mf_once, mf_init_vtables);
+    mf_trace_call(c, "MFCreateMFByteStreamOnStream", A(0), A(1));
     if (!A(1)) RET(0x80004003u);
-    wr64(A(1), (uint64_t)(uintptr_t)mf_new_obj(1, g_mf_vt_bs));
+    uint64_t obj = (uint64_t)(uintptr_t)mf_new_obj(1, g_mf_vt_bs);
+    wr64(A(1), obj);
     RET(0);
 }
 static void mf_CreateSourceReader_(CPU *c)
 {
     pthread_once(&g_mf_once, mf_init_vtables);
+    mf_trace_call(c, "MFCreateSourceReaderFromByteStream", A(0), A(1));
     if (!A(2)) RET(0x80004003u);
-    wr64(A(2), (uint64_t)(uintptr_t)mf_new_obj(2, g_mf_vt_sr));
+    uint64_t obj = (uint64_t)(uintptr_t)mf_new_obj(2, g_mf_vt_sr);
+    wr64(A(2), obj);
+    if (mf_trace_enabled()) w64_log("[mf-trace] source-reader=%#llx", (unsigned long long)obj);
     w64_log("[mf] MFCreateSourceReaderFromByteStream -> shim reader (EOS)");
     RET(0);
 }
