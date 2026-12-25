@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: re2-android-mod-apk-${{ github.ref }}
+  group: re2-android-mod-apk-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
