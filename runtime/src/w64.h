@@ -138,6 +138,9 @@ int w64_native_code(uint64_t va);
 void w64_native_call(CPU *c, uint64_t fn);
 void    *w64_handle_get(uint64_t h, int type);
 int      w64_handle_type(uint64_t h);
+void w64_event_reset_handle(uint64_t h);
+void w64_event_set_handle(uint64_t h);
+uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms);
 void     w64_handle_close(uint64_t h);
 
 /* last error lives in the TEB like on Windows */
