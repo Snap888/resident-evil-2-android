@@ -109,6 +109,8 @@ public class Re2Activity extends SDLActivity {
         String g = getIntent() != null ? getIntent().getStringExtra("game_dir") : null;
         String u = getIntent() != null ? getIntent().getStringExtra("user_dir") : null;
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
+        String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
+        nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
