@@ -641,7 +641,7 @@ public class Launcher extends Activity {
             else src = getString(R.string.status_source_internal);
             status.setText(getString(R.string.status_data_found, src, found.getAbsolutePath()));
         } else {
-            status.setText(R.string.status_no_data);
+            status.setText(externalSelected ? R.string.external_game_not_found : R.string.status_no_data);
         }
     }
 
