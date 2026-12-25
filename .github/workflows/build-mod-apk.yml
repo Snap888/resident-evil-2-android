@@ -5,6 +5,7 @@ on:
     branches:
       - mod
       - mod_sd
+      - mod_launcher
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Checkout mod branch
+      - name: Checkout selected branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
