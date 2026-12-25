@@ -92,4 +92,7 @@
     <string name="external_game_selected">Direct game folder selected: %1$s</string>
     <string name="btn_performance_profile">Optimize for performance (720p Balanced)</string>
     <string name="status_performance_applied">Performance profile applied: 720p, Balanced, 60 FPS, DXVK Async ON. Restart the game to apply.</string>
+    <string name="setting_fps_hud">FPS HUD: %1$s</string>
+    <string name="fps_hud_on">ON (show in-game FPS)</string>
+    <string name="fps_hud_off">OFF</string>
 </resources>
