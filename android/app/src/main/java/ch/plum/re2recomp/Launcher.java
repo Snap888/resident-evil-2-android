@@ -17,7 +17,11 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -52,7 +56,8 @@ public class Launcher extends Activity {
 
     private TextView status, helpView;
     private ProgressBar bar;
-    private Button play, importBtn, packBtn, cancelBtn;
+    private View play;
+    private Button importBtn, packBtn, cancelBtn;
     private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn, fpsHudBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
@@ -512,6 +517,7 @@ public class Launcher extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        applyImmersiveMode();
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())
                 && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
             finish();
@@ -570,15 +576,37 @@ public class Launcher extends Activity {
         left.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(7)));
 
-        play = new Button(this);
-        play.setText("▶  " + getString(R.string.btn_play));
-        styleButton(play, true);
-        play.setOnClickListener(v -> startGame());
+        FrameLayout playCard = new FrameLayout(this);
+        playCard.setBackgroundColor(Color.rgb(35, 12, 17));
+        playCard.setClipToOutline(true);
+        playCard.setClickable(true);
+        playCard.setFocusable(true);
+        playCard.setContentDescription(getString(R.string.btn_play));
+        ImageView playCover = new ImageView(this);
+        playCover.setImageResource(R.drawable.re2_cover);
+        playCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        playCard.addView(playCover, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View playShade = new View(this);
+        playShade.setBackgroundColor(0x55000000);
+        playCard.addView(playShade, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView playLabel = new TextView(this);
+        playLabel.setText(R.string.btn_play);
+        playLabel.setTextColor(Color.WHITE);
+        playLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        playLabel.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
+        playLabel.setGravity(android.view.Gravity.CENTER);
+        playLabel.setShadowLayer(dp(5), 0, dp(2), Color.BLACK);
+        playCard.addView(playLabel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        playCard.setOnClickListener(v -> startGame());
+        play = playCard;
         LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         playLp.topMargin = dp(10);
         playLp.bottomMargin = dp(10);
-        left.addView(play, playLp);
+        left.addView(playCard, playLp);
 
         LinearLayout importRow = horizontalRow();
         importBtn = new Button(this);
@@ -821,6 +849,26 @@ public class Launcher extends Activity {
         if (getIntent().getBooleanExtra("autostart", false) && GameImporter.installed(gameDir(this))) {
             startGame();
         }
+    }
+
+    private void applyImmersiveMode() {
+        final int flags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams attrs = getWindow().getAttributes();
+            attrs.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(attrs);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveMode();
     }
 
     @Override protected void onResume() {
