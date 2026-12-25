@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -35,8 +36,32 @@ public class Re2Activity extends SDLActivity {
     private PadView padView;
     private String touchMode = "auto";
     private LinearLayout bootOverlay;
-    private TextView bootTitleView, bootSubView;
+    private TextView bootTitleView, bootSubView, fpsHudView;
+    private boolean fpsHudEnabled;
+    private long fpsHudLastFrames = -1L, fpsHudLastTime = 0L;
     private final Handler bootHandler = new Handler(Looper.getMainLooper());
+    private final Handler fpsHudHandler = new Handler(Looper.getMainLooper());
+    private final Runnable fpsHudPoll = new Runnable() {
+        @Override public void run() {
+            if (!fpsHudEnabled || fpsHudView == null) return;
+            long now = SystemClock.elapsedRealtime();
+            try {
+                long[] stats = nativeBootStats();
+                if (stats != null && stats.length >= 3) {
+                    long frames = stats[2];
+                    if (fpsHudLastFrames >= 0L && now > fpsHudLastTime && frames >= fpsHudLastFrames) {
+                        float fps = (frames - fpsHudLastFrames) * 1000.0f / (now - fpsHudLastTime);
+                        fpsHudView.setText(String.format(java.util.Locale.US, "FPS: %.1f", fps));
+                    } else {
+                        fpsHudView.setText("FPS: --");
+                    }
+                    fpsHudLastFrames = frames;
+                    fpsHudLastTime = now;
+                }
+            } catch (Throwable ignored) { }
+            fpsHudHandler.postDelayed(this, 500L);
+        }
+    };
     private final Runnable bootPoll = new Runnable() {
         @Override public void run() {
             if (bootOverlay == null) return;
@@ -177,6 +202,35 @@ public class Re2Activity extends SDLActivity {
             bootHandler.postDelayed(bootPoll, 500);
         }
 
+        fpsHudEnabled = (in != null && in.hasExtra("fps_hud"))
+                ? in.getBooleanExtra("fps_hud", false)
+                : prefs.getBoolean(Launcher.PREF_FPS_HUD, false);
+        if (fpsHudEnabled && mLayout != null) {
+            fpsHudView = new TextView(this);
+            fpsHudView.setText("FPS: --");
+            fpsHudView.setTextColor(Color.WHITE);
+            fpsHudView.setTextSize(14f);
+            fpsHudView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            int hudPad = Math.round(10 * getResources().getDisplayMetrics().density);
+            fpsHudView.setPadding(hudPad, hudPad / 2, hudPad, hudPad / 2);
+            GradientDrawable hudBg = new GradientDrawable();
+            hudBg.setColor(Color.argb(190, 12, 14, 18));
+            hudBg.setCornerRadius(8 * getResources().getDisplayMetrics().density);
+            hudBg.setStroke(1, Color.argb(150, 255, 255, 255));
+            fpsHudView.setBackground(hudBg);
+            fpsHudView.setClickable(false);
+            fpsHudView.setFocusable(false);
+            RelativeLayout.LayoutParams flp = new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            flp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+            flp.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+            int margin = Math.round(12 * getResources().getDisplayMetrics().density);
+            flp.setMargins(margin, margin, 0, 0);
+            mLayout.addView(fpsHudView, flp);
+            fpsHudHandler.postDelayed(fpsHudPoll, 750L);
+            Log.i("RE2Recomp", "FPS HUD enabled (DXGI Present counter)");
+        }
+
         /* Accessible saves in Android/media/<pkg>/saves */
         String saveDir = (in != null && in.hasExtra("save_dir")) ? in.getStringExtra("save_dir") : Launcher.saveDir(this).getAbsolutePath();
         nativeSetenv("W64_SAVEDIR", saveDir);
@@ -270,6 +324,7 @@ public class Re2Activity extends SDLActivity {
 
     @Override protected void onDestroy() {
         bootHandler.removeCallbacks(bootPoll);
+        fpsHudHandler.removeCallbacks(fpsHudPoll);
         super.onDestroy();
         /* Clean native process teardown so relaunch never hits SDL single-window state */
         Process.killProcess(Process.myPid());
