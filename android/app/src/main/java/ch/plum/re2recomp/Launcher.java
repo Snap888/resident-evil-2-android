@@ -51,7 +51,7 @@ public class Launcher extends Activity {
     private TextView status, helpView;
     private ProgressBar bar;
     private Button play, importBtn, packBtn, cancelBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -248,6 +248,18 @@ public class Launcher extends Activity {
                 getString(p.getBoolean(PREF_DXVK_ASYNC, true) ? R.string.dxvk_async_on : R.string.dxvk_async_off)));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
+    }
+
+    private void applyPerformanceProfile() {
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        p.edit()
+                .putString(PREF_RES, "720")
+                .putString(PREF_PRESET, "balanced")
+                .putInt(PREF_FPS, 60)
+                .putBoolean(PREF_DXVK_ASYNC, true)
+                .apply();
+        updateSettingButtons();
+        status.setText(R.string.status_performance_applied);
     }
 
     private void cycleDriver() {
@@ -598,6 +610,15 @@ public class Launcher extends Activity {
         });
         settingsRow3.addView(dxvkAsyncBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(settingsRow3);
+
+        LinearLayout performanceRow = new LinearLayout(this);
+        performanceRow.setOrientation(LinearLayout.HORIZONTAL);
+        performanceRow.setPadding(0, dp(6), 0, 0);
+        perfBtn = new Button(this);
+        perfBtn.setText(R.string.btn_performance_profile);
+        perfBtn.setOnClickListener(v -> applyPerformanceProfile());
+        performanceRow.addView(perfBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(performanceRow);
         updateSettingButtons();
 
         LinearLayout toolsRow = new LinearLayout(this);
