@@ -53,8 +53,8 @@ jobs:
         run: |
           APK="$(find out -maxdepth 1 -type f -name 'ResidentEvil2-Android-Lazy-*.apk' -print -quit)"
           test -n "$APK"
-          /sdk/build-tools/35.0.0/zipalign -c -P 16 4 "$APK"
-          /sdk/build-tools/35.0.0/apksigner verify --verbose "$APK"
+          docker run --rm -v "$PWD:/w" -w /w re2recomp-build:1 sh -lc \
+            "/sdk/build-tools/35.0.0/zipalign -c -P 16 4 \"$APK\" && /sdk/build-tools/35.0.0/apksigner verify --verbose \"$APK\""
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
