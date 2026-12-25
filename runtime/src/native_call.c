@@ -28,15 +28,28 @@ int32_t hp_dxgi_create_factory(uint32_t flags, const void *riid, void **out);
 
 enum { NK_UNKNOWN = 0, NK_GENERIC, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16 };
 
-/* ---- the native image: code range (call targets) and whole range (vtables) ---- */
-/* Cache executable PT_LOAD segments for every loaded ELF image. Guest PE images live
- * in their reserved 0x14... range; callbacks handed to the game by Android/native
- * libraries live in other .so mappings and must be dispatched with the host ABI too. */
-#define NATIVE_RANGES_MAX 512
+/* ---- native ELF image ranges ----
+ *
+ * dlopen()/android_dlopen_ext() may add ELF images after the first game call.
+ * Keep an append-only snapshot: the hot lookup is lock-free, and only a miss
+ * takes the refresh mutex and asks the dynamic loader for its current images.
+ * Never classify anonymous executable mappings as callbacks here; those need
+ * an explicit ABI/registration path, not merely PROT_EXEC.
+ */
+#define NATIVE_RANGES_MAX 1024
 static struct { uint64_t lo, hi; } g_exec_ranges[NATIVE_RANGES_MAX];
 static struct { uint64_t lo, hi; } g_image_ranges[NATIVE_RANGES_MAX];
 static unsigned g_exec_count, g_image_count;
-static pthread_once_t g_range_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t g_range_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static int range_seen(const struct { uint64_t lo, hi; } *ranges, unsigned count,
+                      uint64_t lo, uint64_t hi)
+{
+    for (unsigned i = 0; i < count; i++)
+        if (ranges[i].lo == lo && ranges[i].hi == hi) return 1;
+    return 0;
+}
+
 static int phdr_cb(struct dl_phdr_info *info, size_t size, void *data)
 {
     (void)size; (void)data;
@@ -44,34 +57,92 @@ static int phdr_cb(struct dl_phdr_info *info, size_t size, void *data)
     for (int i = 0; i < info->dlpi_phnum; i++) {
         const ElfW(Phdr) *p = &info->dlpi_phdr[i];
         if (p->p_type != PT_LOAD || !p->p_memsz) continue;
-        uint64_t a = info->dlpi_addr + p->p_vaddr, b = a + p->p_memsz;
+        uint64_t a = (uint64_t)info->dlpi_addr + p->p_vaddr;
+        uint64_t b = a + p->p_memsz;
         if (a < lo) lo = a;
         if (b > hi) hi = b;
-        if ((p->p_flags & PF_X) && g_exec_count < NATIVE_RANGES_MAX)
-            g_exec_ranges[g_exec_count++] = (typeof(g_exec_ranges[0])){ a, b };
+        if (p->p_flags & PF_X) {
+            unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_RELAXED);
+            if (n < NATIVE_RANGES_MAX && !range_seen(g_exec_ranges, n, a, b)) {
+                g_exec_ranges[n] = (typeof(g_exec_ranges[0])){ a, b };
+                __atomic_store_n(&g_exec_count, n + 1, __ATOMIC_RELEASE);
+            }
+        }
     }
-    if (lo < hi && g_image_count < NATIVE_RANGES_MAX)
-        g_image_ranges[g_image_count++] = (typeof(g_image_ranges[0])){ lo, hi };
+    if (lo < hi) {
+        unsigned n = __atomic_load_n(&g_image_count, __ATOMIC_RELAXED);
+        if (n < NATIVE_RANGES_MAX && !range_seen(g_image_ranges, n, lo, hi)) {
+            g_image_ranges[n] = (typeof(g_image_ranges[0])){ lo, hi };
+            __atomic_store_n(&g_image_count, n + 1, __ATOMIC_RELEASE);
+        }
+    }
     return 0;
 }
-static void range_init(void)
+
+static void range_refresh(void)
 {
+    pthread_mutex_lock(&g_range_mu);
     dl_iterate_phdr(phdr_cb, NULL);
-    if (!g_exec_count) w64_fatal(NULL, "native_call: no executable ELF segments found");
+    pthread_mutex_unlock(&g_range_mu);
 }
+
+static int range_contains(const struct { uint64_t lo, hi; } *ranges,
+                          unsigned count, uint64_t va)
+{
+    for (unsigned i = 0; i < count; i++)
+        if (va >= ranges[i].lo && va < ranges[i].hi) return 1;
+    return 0;
+}
+
 int w64_native_code(uint64_t va)
 {
-    pthread_once(&g_range_once, range_init);
-    for (unsigned i = 0; i < g_exec_count; i++)
-        if (va >= g_exec_ranges[i].lo && va < g_exec_ranges[i].hi) return 1;
-    return 0;
+    unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
+    if (range_contains(g_exec_ranges, n, va)) return 1;
+    range_refresh(); /* a library may have been loaded since the previous lookup */
+    n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
+    return range_contains(g_exec_ranges, n, va);
 }
+
 int w64_native_image(uint64_t va)
 {
-    pthread_once(&g_range_once, range_init);
-    for (unsigned i = 0; i < g_image_count; i++)
-        if (va >= g_image_ranges[i].lo && va < g_image_ranges[i].hi) return 1;
-    return 0;
+    unsigned n = __atomic_load_n(&g_image_count, __ATOMIC_ACQUIRE);
+    if (range_contains(g_image_ranges, n, va)) return 1;
+    range_refresh();
+    n = __atomic_load_n(&g_image_count, __ATOMIC_ACQUIRE);
+    return range_contains(g_image_ranges, n, va);
+}
+
+/* Called only on a fatal dispatch miss. Include the caller and the mapping
+ * containing the target so logs distinguish an ELF callback, anonymous JIT
+ * mapping, readable data, and an unmapped/corrupt pointer. */
+void w64_native_log_unknown(CPU *c, uint64_t target)
+{
+    Dl_info di;
+    if (dladdr((void *)(uintptr_t)target, &di) && di.dli_fname)
+        w64_log("[dispatch] target=%#llx dladdr=%s symbol=%s caller=%#llx rsi=%#llx rcx=%#llx rax=%#llx",
+                (unsigned long long)target, di.dli_fname, di.dli_sname ? di.dli_sname : "?",
+                (unsigned long long)(c ? c->rip : 0), (unsigned long long)(c ? c->rsi : 0),
+                (unsigned long long)(c ? c->rcx : 0), (unsigned long long)(c ? c->rax : 0));
+    else
+        w64_log("[dispatch] target=%#llx dladdr=<none> caller=%#llx rsi=%#llx rcx=%#llx rax=%#llx",
+                (unsigned long long)target, (unsigned long long)(c ? c->rip : 0),
+                (unsigned long long)(c ? c->rsi : 0), (unsigned long long)(c ? c->rcx : 0),
+                (unsigned long long)(c ? c->rax : 0));
+
+    FILE *maps = fopen("/proc/self/maps", "r");
+    if (!maps) return;
+    char line[1024];
+    while (fgets(line, sizeof line, maps)) {
+        unsigned long long lo = 0, hi = 0;
+        char perms[8] = {0};
+        if (sscanf(line, "%llx-%llx %7s", &lo, &hi, perms) == 3 &&
+            target >= lo && target < hi) {
+            line[strcspn(line, "\n")] = 0;
+            w64_log("[dispatch] target_mapping=%s", line);
+            break;
+        }
+    }
+    fclose(maps);
 }
 
 /* ---- method address -> kind, filled on first call ---- */
