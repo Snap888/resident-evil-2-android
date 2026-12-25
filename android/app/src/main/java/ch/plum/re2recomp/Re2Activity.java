@@ -247,6 +247,7 @@ public class Re2Activity extends SDLActivity {
         // W64_PROF samples guest functions and host imports in 20-second windows.
         nativeSetenv("W64_WATCH", "10");
         nativeSetenv("W64_PROF", "1");
+        nativeSetenv("W64_MF_TRACE", "1");
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
