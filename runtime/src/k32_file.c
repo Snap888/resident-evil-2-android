@@ -326,18 +326,36 @@ static void ReadFile_(CPU *c)
 {
     fobj_t *o = fobj(A(0));
     if (!o) { w64_set_last_error(ERROR_INVALID_HANDLE); RET(0); }
-    uint64_t ov = A(4);
+    uint64_t ov = A(4), event = ov ? rd64(ov + 24) : 0;
     ssize_t n;
     if (ov) {
+        /* Complete pread synchronously, but preserve Win32 OVERLAPPED
+         * completion semantics for callers that wait on hEvent. */
+        if (event) w64_event_reset_handle(event);
+        wr64(ov, 0x103u); /* STATUS_PENDING while the host operation runs */
+        wr64(ov + 8, 0);
         off_t off = (off_t)(rd32(ov + 16) | ((uint64_t)rd32(ov + 20) << 32));
         n = pread(o->fd, AP(1), AU(2), off);
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
+        else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
     } else {
         n = read(o->fd, AP(1), AU(2));
     }
-    if (n < 0) { w64_set_last_error(errno_to_win(errno)); if (A(3)) wr32(A(3), 0); RET(0); }
+    if (n < 0) {
+        if (event) w64_event_set_handle(event);
+        w64_set_last_error(errno_to_win(errno));
+        if (A(3)) wr32(A(3), 0);
+        RET(0);
+    }
+    if (ov && n == 0 && AU(2)) {
+        wr64(ov, 0xC0000011u); /* STATUS_END_OF_FILE */
+        if (event) w64_event_set_handle(event);
+        w64_set_last_error(38 /* ERROR_HANDLE_EOF */);
+        if (A(3)) wr32(A(3), 0);
+        RET(0);
+    }
+    if (event) w64_event_set_handle(event);
     if (A(3)) wr32(A(3), (uint32_t)n);
-    if (ov && n == 0 && AU(2)) { w64_set_last_error(38 /* ERROR_HANDLE_EOF */); RET(0); }
     RET(1);
 }
 /* W64_LOGTRAP="text": when the game writes a line containing it (its log file), the guest call
@@ -366,8 +384,10 @@ static void WriteFile_(CPU *c)
     fobj_t *o = fobj(A(0));
     if (!o) { w64_set_last_error(ERROR_INVALID_HANDLE); RET(0); }
     logtrap(c, AP(1), AU(2));
-    uint64_t ov = A(4);
+    uint64_t ov = A(4), event = ov ? rd64(ov + 24) : 0;
     ssize_t n;
+    if (event) w64_event_reset_handle(event);
+    if (ov) { wr64(ov, 0x103u); wr64(ov + 8, 0); }
     if (o->std) {
         if (o->fd == 1 || o->fd == 2) { char b[4096]; size_t k = AU(2) < sizeof b - 1 ? AU(2) : sizeof b - 1; memcpy(b, AP(1), k); b[k] = 0; w64_log("[guest] %s", b); }
         n = AU(2);
@@ -377,7 +397,15 @@ static void WriteFile_(CPU *c)
     } else {
         n = write(o->fd, AP(1), AU(2));
     }
-    if (n < 0) { w64_set_last_error(errno_to_win(errno)); RET(0); }
+    if (n < 0) {
+        if (ov) wr64(ov, 0xC0000001u);
+        if (event) w64_event_set_handle(event);
+        w64_set_last_error(errno_to_win(errno));
+        if (A(3)) wr32(A(3), 0);
+        RET(0);
+    }
+    if (ov) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
+    if (event) w64_event_set_handle(event);
     if (A(3)) wr32(A(3), (uint32_t)n);
     RET(1);
 }
@@ -1000,7 +1028,27 @@ static void LockFileEx_(CPU *c) { RET(1); }
 static void UnlockFileEx_(CPU *c) { RET(1); }
 static void AreFileApisANSI_(CPU *c) { RET(1); }
 static void DeviceIoControl_(CPU *c) { w64_set_last_error(1); RET(0); }
-static void GetOverlappedResult_(CPU *c) { if (A(2)) wr32(A(2), (uint32_t)rd64(A(1) + 8)); RET(1); }
+static void GetOverlappedResult_(CPU *c)
+{
+    fobj_t *o = fobj(A(0));
+    uint64_t ov = A(1);
+    if (!o || !ov) { w64_set_last_error(ERROR_INVALID_HANDLE); RET(0); }
+    uint64_t status = rd64(ov);
+    if (status == 0x103u) {
+        if (!AU(3)) { w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0); }
+        uint64_t event = rd64(ov + 24);
+        if (!event || w64_wait_objs(1, &event, 0, 0xFFFFFFFFu) != 0) {
+            w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0);
+        }
+        status = rd64(ov);
+    }
+    if (status != 0) {
+        w64_set_last_error(status == 0xC0000011u ? 38 /* ERROR_HANDLE_EOF */ : 31 /* ERROR_GEN_FAILURE */);
+        RET(0);
+    }
+    if (A(2)) wr32(A(2), (uint32_t)rd64(ov + 8));
+    RET(1);
+}
 static void CancelIo_(CPU *c) { RET(1); }
 
 /* CopyFileW(src, dst, failIfExists) -> CopyFileExW semantics */
