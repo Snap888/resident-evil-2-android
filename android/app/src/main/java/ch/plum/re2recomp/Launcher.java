@@ -616,8 +616,10 @@ public class Launcher extends Activity {
                 saveDir(this).getAbsolutePath(),
                 userDir(this).getAbsolutePath()));
 
-        File found = gameDir(this);
-        boolean ok = GameImporter.installed(found);
+        String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
+        boolean externalOk = externalPath != null && ExternalGameStorage.canReadGame(externalPath);
+        File found = externalOk ? new File(externalPath) : gameDir(this);
+        boolean ok = externalOk || GameImporter.installed(found);
         List<File> packSearch = new ArrayList<>(allObbDirs(this));
         packSearch.add(GameImporter.HUB_FALLBACK);
         File pack = ok ? null : GameImporter.findPack(packSearch);
@@ -625,7 +627,8 @@ public class Launcher extends Activity {
         play.setEnabled(ok);
         if (ok) {
             String src;
-            if (isSdCard(this, found)) src = getString(R.string.status_source_sdcard);
+            if (externalOk) src = getString(R.string.status_source_external);
+            else if (isSdCard(this, found)) src = getString(R.string.status_source_sdcard);
             else if (obb != null && found.getAbsolutePath().startsWith(obb.getAbsolutePath())) src = getString(R.string.status_source_hub);
             else src = getString(R.string.status_source_internal);
             status.setText(getString(R.string.status_data_found, src, found.getAbsolutePath()));
@@ -635,7 +638,8 @@ public class Launcher extends Activity {
     }
 
     private void setBusy(boolean busy) {
-        play.setEnabled(!busy && GameImporter.installed(gameDir(this)));
+        String ext = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
+        play.setEnabled(!busy && ((ext != null && ExternalGameStorage.canReadGame(ext)) || GameImporter.installed(gameDir(this))));
         importBtn.setEnabled(!busy);
         packBtn.setEnabled(!busy);
         cancelBtn.setVisibility(busy ? View.VISIBLE : View.GONE);
@@ -679,7 +683,10 @@ public class Launcher extends Activity {
     private void startGame() {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         Intent i = new Intent(this, Re2Activity.class);
-        i.putExtra("game_dir", gameDir(this).getAbsolutePath());
+        String externalPath = p.getString(PREF_EXTERNAL_GAME, null);
+        File selectedGame = externalPath != null && ExternalGameStorage.canReadGame(externalPath) ? new File(externalPath) : gameDir(this);
+        i.putExtra("game_dir", selectedGame.getAbsolutePath());
+        i.putExtra("game_storage", externalPath != null && selectedGame.getAbsolutePath().equals(externalPath) ? "removable-direct" : "app-storage");
         i.putExtra("user_dir", userDir(this).getAbsolutePath());
         i.putExtra("save_dir", saveDir(this).getAbsolutePath());
         i.putExtra("res_mode", p.getString(PREF_RES, defaultRes()));
