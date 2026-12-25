@@ -466,7 +466,50 @@ public class Launcher extends Activity {
         File[] extras = u.listFiles((dir, name) -> {
             String lo = name.toLowerCase(Locale.US);
             return lo.startsWith("crash") || lo.startsWith("stopdump") || lo.startsWith("port-last-trap")
-                    || lo.endsWith("_d3d11
+                    || lo.endsWith("_d3d11.log") || lo.endsWith(".dmp.txt");
+        });
+        if (extras != null && extras.length > 0) {
+            java.util.Arrays.sort(extras, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+            int count = Math.min(extras.length, 4);
+            for (int i = 0; i < count; i++) {
+                if (!extras[i].isFile() || extras[i].length() <= 0L) continue;
+                sb.append("\n=== ").append(extras[i].getName()).append(" ===\n");
+                appendTailFiltered(sb, extras[i], 256L * 1024L, "export-log");
+            }
+        }
+
+        sb.append("\n=== logcat (recent process lines) ===\n");
+        try {
+            Process proc = new ProcessBuilder("logcat", "-d", "-t", "200", "--pid=" + android.os.Process.myPid())
+                    .redirectErrorStream(true).start();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                int totalChars = 0;
+                while ((line = br.readLine()) != null && totalChars < 65536) {
+                    sb.append(line).append('\n');
+                    totalChars += line.length() + 1;
+                }
+            }
+            proc.destroy();
+        } catch (Exception e) {
+            sb.append("(logcat unavailable: ").append(e.getMessage()).append(")\n");
+        }
+        return sb.toString();
+    }
+
+    private void exportRuntimeLog() {
+        String ts = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new java.util.Date());
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TITLE, "re2-log-" + ts + ".txt");
+        try {
+            startActivityForResult(i, EXPORT_LOG);
+        } catch (Exception e) {
+            status.setText(getString(R.string.status_log_export_failed, String.valueOf(e.getMessage())));
+        }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())
