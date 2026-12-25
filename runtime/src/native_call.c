@@ -37,12 +37,13 @@ enum { NK_UNKNOWN = 0, NK_GENERIC, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, N
  * an explicit ABI/registration path, not merely PROT_EXEC.
  */
 #define NATIVE_RANGES_MAX 1024
-static struct { uint64_t lo, hi; } g_exec_ranges[NATIVE_RANGES_MAX];
-static struct { uint64_t lo, hi; } g_image_ranges[NATIVE_RANGES_MAX];
+typedef struct { uint64_t lo, hi; } native_range_t;
+static native_range_t g_exec_ranges[NATIVE_RANGES_MAX];
+static native_range_t g_image_ranges[NATIVE_RANGES_MAX];
 static unsigned g_exec_count, g_image_count;
 static pthread_mutex_t g_range_mu = PTHREAD_MUTEX_INITIALIZER;
 
-static int range_seen(const struct { uint64_t lo, hi; } *ranges, unsigned count,
+static int range_seen(const native_range_t *ranges, unsigned count,
                       uint64_t lo, uint64_t hi)
 {
     for (unsigned i = 0; i < count; i++)
@@ -86,7 +87,7 @@ static void range_refresh(void)
     pthread_mutex_unlock(&g_range_mu);
 }
 
-static int range_contains(const struct { uint64_t lo, hi; } *ranges,
+static int range_contains(const native_range_t *ranges,
                           unsigned count, uint64_t va)
 {
     for (unsigned i = 0; i < count; i++)
@@ -96,6 +97,8 @@ static int range_contains(const struct { uint64_t lo, hi; } *ranges,
 
 int w64_native_code(uint64_t va)
 {
+    /* Guest PE dispatch is the hot path; never rescan the dynamic loader for it. */
+    if (w64_module_by_va(va) || W64_IS_SENTINEL(va)) return 0;
     unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
     if (range_contains(g_exec_ranges, n, va)) return 1;
     range_refresh(); /* a library may have been loaded since the previous lookup */
