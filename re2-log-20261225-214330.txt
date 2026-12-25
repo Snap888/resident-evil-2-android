@@ -1,0 +1,1040 @@
+=== Resident Evil 2 Android Diagnostic Header ===
+App: v0.3.5 (code 15, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=native preset=high fps=60 driver=custom:drv_1798215856286 touch=auto
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798215856286/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798215856286/libvulkan_freedreno.so, gpu='Adreno740v2')
+Render: 2448x1080 | Preset: high | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game
+=================================================
+
+=== runtime.log ===
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798215856286/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 2448x1080 | Preset: high | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/13C1-8869/Download/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x740b0fef90
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] Lazy JIT ready (1 PE images, 52211 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via 1920x1080 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1920x1080)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x71889e52fc
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x70e5b4cad0 (CSteamID)
+[dxvk] hp: loaded VkPipelineCache (2240 KB)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x7188cc7298 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x7188cd3150 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd2bd4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d56f84 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x7188d56e40 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5aa74 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5b7c0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d56cd0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d57b80 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccd434 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccbbf4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccb648 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc72a8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc7a54 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc7fc4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccb364 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc75d4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8448 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc742c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8940 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc7820 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x7188d54da0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[native] callback target=0x7188d55824 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x7188d5652c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d469a4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5654c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[native] callback target=0x7188d5655c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d50aa4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5656c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188d2f058 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdba1c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d044fc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdca18 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce26cc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc9854 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd3acc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca2dc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4570 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8cac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccaf74 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cca9a8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccace0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ce1cbc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdf804 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5651c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188cca7b0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5218c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188cd5530 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[user32] resize 0x10010: 1920x1080 -> 2448x1080 (at 0,0)
+[native] callback target=0x7188d4f8ac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca46c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4ab0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca620 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4ff0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce84d4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x7188cec75c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9584 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cea634 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ceb6c4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ced80c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cedfe0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cee2c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7140 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc9c24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4014 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[wasapi] MMDeviceEnumerator created
+[xaudio2.9] XAudio2Create -> 0x7189754388
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x70c77fa778
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[dxgi] 60.0 fps
+[dxgi] 60.0 fps
+[user32] resize 0x10010: 2448x1080 -> 1920x1080 (at 0,0)
+[user32] ShowWindow(0x10010, 5)
+[xaudio2] last 10.0s: peak 0.000 frames 483328 (48.3kHz) cbs 472 q 0..4096 qlow 2 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[native] callback target=0x7188d4694c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d536b8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x7188ce29b8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cedbb0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce3714 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d006d0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cee1b4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cecf38 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x7188cdcb90 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x7188cf1354 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf14d8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf0098 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf053c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf0d7c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7800 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7514 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cecb00 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ced110 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x7188ce63c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x7188ce7310 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce8878 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x7188ce8cb0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 2448x1080, fmt 28, flags 0x2)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188ce7a4c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x7188ce7df4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce6578 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[user32] resize 0x10010: 1920x1080 -> 2448x1080 (at 0,0)
+[dxgi] 28.0 fps
+[xaudio2] last 10.0s: peak 0.000 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[dxgi] 1000 presents
+[dxgi] 30.0 fps
+[xaudio2] last 10.0s: peak 0.000 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[steam] SteamUser019#1 -> 0x1
+[native] callback target=0x7188cd45c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x71889ed5a6
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188d5657c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5653c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d2f474 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d2fc84 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxgi] 37.1 fps
+[xaudio2] last 10.0s: peak 0.309 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 38.7 fps
+[steam] SteamUtils008#3 -> 0x6b2eb750
+[native] callback target=0x7188cd3b24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d02480 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[xaudio2] last 10.0s: peak 0.303 frames 480512 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 39.7 fps
+[native] callback target=0x7188cdcc4c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce692c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce6b24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 34.7 fps
+[xaudio2] last 10.0s: peak 0.010 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 33.3 fps
+[native] callback target=0x7188ce8e88 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d52134 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9b00 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ceabac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d00678 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdbc94 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdc6fc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[xaudio2] last 10.0s: peak 0.006 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 23.5 fps
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[native] callback target=0x7188d46a80 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d46ad8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9928 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[mf] MFCreateSourceReaderFromByteStream -> shim reader (EOS)
+[dxgi] 23.1 fps
+[xaudio2] last 10.0s: peak 0.071 frames 462080 (46.0kHz) cbs 452 q 0..4096 qlow 26 underruns 0
+[xaudio2] last 10.0s: peak 0.101 frames 477184 (47.7kHz) cbs 466 q 0..4096 qlow 31 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 663020 B) -> ok
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#0 -> 0x1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0xa1dec
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0xa1dec
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b2eb795
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[dxgi] 14.4 fps
+[xaudio2] last 10.0s: peak 0.108 frames 475392 (47.5kHz) cbs 464 q 0..4096 qlow 19 underruns 0
+[xaudio2] last 10.0s: peak 0.042 frames 480000 (48.0kHz) cbs 469 q 768..4096 qlow 0 underruns 0
+[android] gamepad GameSir-X4A for Xbox
+[dxgi] 13.5 fps
+[xaudio2] last 10.0s: peak 0.095 frames 480000 (48.0kHz) cbs 468 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.048 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.170 frames 480000 (48.0kHz) cbs 469 q 1024..4096 qlow 0 underruns 0
+[dxgi] 13.3 fps
+[xaudio2] last 10.0s: peak 0.265 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.115 frames 478208 (47.8kHz) cbs 467 q 0..4096 qlow 3 underruns 0
+[dxgi] 12.5 fps
+[xaudio2] last 10.0s: peak 0.309 frames 480000 (48.0kHz) cbs 468 q 2816..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.055 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 14.4 fps
+[xaudio2] last 10.0s: peak 0.055 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.130 frames 480000 (48.0kHz) cbs 469 q 2816..4096 qlow 0 underruns 0
+[dxgi] 14.1 fps
+[xaudio2] last 10.0s: peak 0.278 frames 474624 (47.4kHz) cbs 463 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.335 frames 466432 (46.6kHz) cbs 456 q 0..4096 qlow 41 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 666812 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.233 frames 481792 (48.2kHz) cbs 470 q 0..4096 qlow 5 underruns 0
+[dxgi] 10.5 fps
+[xaudio2] last 10.0s: peak 0.994 frames 480000 (48.0kHz) cbs 469 q 3072..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.650 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.302 frames 469760 (47.0kHz) cbs 458 q 0..4096 qlow 49 underruns 29
+[dxgi] 9.1 fps
+[xaudio2] last 10.0s: peak 0.641 frames 476160 (47.6kHz) cbs 465 q 0..4096 qlow 25 underruns 0
+[xaudio2] last 10.0s: peak 0.799 frames 480000 (48.0kHz) cbs 469 q 1280..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.179 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[dxgi] 12.1 fps
+[xaudio2] last 10.0s: peak 0.300 frames 480768 (48.1kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.551 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 12.1 fps
+[xaudio2] last 10.0s: peak 0.568 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.684 frames 480000 (48.0kHz) cbs 469 q 768..4096 qlow 0 underruns 0
+[android] paused (surface detached)
+[android] exit 0
+[export-log] filtered 94 noisy lines
+
+=== stderr.log ===
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798215856286/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 2448x1080 | Preset: high | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/13C1-8869/Download/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x740b0fef90
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-5118e72ea821d68f.bin loaded=52211 bytes=205775036
+[jit] init base=0x140000000 size=0x7731000 code=0x140001000..0x143e10b47 pdata=253362 eh=6235 cached=52211 sha16=5118e72ea821d68f
+[jit] Lazy JIT ready (1 PE images, 52211 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via 1920x1080 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1920x1080)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x71889e52fc
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x70e5b4cad0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    dxvk.numCompilerThreads = 3
+info:    d3d11.relaxedBarriers = True
+info:    d3d11.disableMsaa = True
+info:    d3d11.floatControls = False
+info:    dxgi.maxFrameLatency = 3
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (2240 KB)
+[dxvk] hp: loaded VkPipelineCache (2240 KB)
+info:  DXVK: Read 238 valid state cache entries
+info:  DXVK: Using 3 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (2 threads)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x7188cc7298 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x7188cd3150 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd2bd4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d56f84 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  GetAdapterLUID: native stub
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x7188d56e40 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5aa74 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5b7c0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d56cd0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d57b80 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccd434 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccbbf4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccb648 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc72a8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc7a54 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc7fc4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccb364 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc75d4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8448 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc742c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8940 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cc7820 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x7188d54da0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  6
+info:    Exclusive FS: 1
+[native] callback target=0x7188d55824 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x7188d5652c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d469a4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5654c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[native] callback target=0x7188d5655c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d50aa4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5656c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188d2f058 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdba1c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d044fc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdca18 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce26cc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc9854 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd3acc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca2dc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4570 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc8cac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccaf74 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cca9a8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ccace0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188ce1cbc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdf804 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d5651c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  7
+info:    Exclusive FS: 1
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188cca7b0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5218c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188cd5530 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[user32] resize 0x10010: 1920x1080 -> 2448x1080 (at 0,0)
+[native] callback target=0x7188d4f8ac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca46c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4ab0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cca620 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4ff0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce84d4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x7188cec75c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9584 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cea634 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ceb6c4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ced80c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cedfe0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cee2c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7140 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cc9c24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188cd4014 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[wasapi] MMDeviceEnumerator created
+[xaudio2.9] XAudio2Create -> 0x7189754388
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x70c77fa778
+Low latency audio enabled
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[dxgi] 60.0 fps
+[dxgi] 60.0 fps
+[user32] resize 0x10010: 2448x1080 -> 1920x1080 (at 0,0)
+[user32] ShowWindow(0x10010, 5)
+[xaudio2] last 10.0s: peak 0.000 frames 483328 (48.3kHz) cbs 472 q 0..4096 qlow 2 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[native] callback target=0x7188d4694c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d536b8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x7188ce29b8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cedbb0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce3714 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d006d0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cee1b4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cecf38 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x7188cdcb90 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x7188cf1354 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf14d8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf0098 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf053c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cf0d7c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7800 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce7514 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cecb00 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ced110 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x7188ce63c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x7188ce7310 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce8878 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x7188ce8cb0 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[dxgi] ResizeBuffers(3, 2448x1080, fmt 28, flags 0x2)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7188ce7a4c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x7188ce7df4 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce6578 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  7
+info:    Exclusive FS: 1
+[user32] resize 0x10010: 1920x1080 -> 2448x1080 (at 0,0)
+[dxgi] 28.0 fps
+[xaudio2] last 10.0s: peak 0.000 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[dxgi] 1000 presents
+[dxgi] 30.0 fps
+[xaudio2] last 10.0s: peak 0.000 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[steam] SteamUser019#1 -> 0x1
+[native] callback target=0x7188cd45c8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x71889ed5a6
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_FIFO_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  7
+info:    Exclusive FS: 1
+[native] callback target=0x7188d5657c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7188d5653c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_FIFO_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  6
+info:    Exclusive FS: 1
+[native] callback target=0x7188d2f474 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d2fc84 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxgi] 37.1 fps
+[xaudio2] last 10.0s: peak 0.309 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 38.7 fps
+[steam] SteamUtils008#3 -> 0x6b2eb750
+[native] callback target=0x7188cd3b24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d02480 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[xaudio2] last 10.0s: peak 0.303 frames 480512 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 39.7 fps
+[native] callback target=0x7188cdcc4c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce692c image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce6b24 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 34.7 fps
+[xaudio2] last 10.0s: peak 0.010 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 33.3 fps
+[native] callback target=0x7188ce8e88 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d52134 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9b00 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ceabac image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d00678 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdbc94 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188cdc6fc image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[xaudio2] last 10.0s: peak 0.006 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 23.5 fps
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[native] callback target=0x7188d46a80 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188d46ad8 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[native] callback target=0x7188ce9928 image=/data/app/~~nnyEy5iqGlh9Hy6f1Etc2w==/ch.plum.re2recomp-8tpwMi-dBtDV_1YTMZNyuQ==/lib/arm64/libmain.so symbol=?
+[jit] compiled count=1 target=0x14214b410 insns=31 bytes=720 eh=0
+[jit] compiled count=2 target=0x141ed1340 insns=4 bytes=228 eh=0
+[jit] compiled count=3 target=0x141ed1351 insns=9 bytes=368 eh=0
+[jit] compiled count=4 target=0x141ed13b4 insns=6 bytes=268 eh=0
+[jit] compiled count=5 target=0x141ed13d3 insns=14 bytes=548 eh=0
+[jit] compiled count=6 target=0x1421805b0 insns=4 bytes=228 eh=0
+[jit] compiled count=7 target=0x1421805c1 insns=49 bytes=1268 eh=0
+[jit] compiled count=8 target=0x142180662 insns=14 bytes=500 eh=0
+[jit] compiled count=16 target=0x142372b4c insns=30 bytes=1392 eh=0
+[jit] compiled count=32 target=0x143da7b20 insns=41 bytes=996 eh=0
+[jit] compiled count=64 target=0x142341a2e insns=12 bytes=360 eh=0
+[jit] compiled count=128 target=0x1436c3740 insns=46 bytes=1072 eh=0
+[jit] compiled count=256 target=0x1421e7cd0 insns=28 bytes=412 eh=0
+[jit] compiled count=512 target=0x1425608d1 insns=42 bytes=2532 eh=0
+[mf] MFCreateSourceReaderFromByteStream -> shim reader (EOS)
+[jit] compiled count=1024 target=0x14103efa7 insns=3 bytes=60 eh=0
+[dxgi] 23.1 fps
+[jit] compiled count=2048 target=0x1406aeda4 insns=48 bytes=1692 eh=0
+[xaudio2] last 10.0s: peak 0.071 frames 462080 (46.0kHz) cbs 452 q 0..4096 qlow 26 underruns 0
+[xaudio2] last 10.0s: peak 0.101 frames 477184 (47.7kHz) cbs 466 q 0..4096 qlow 31 underruns 0
+[jit] compiled count=4096 target=0x141082bc0 insns=118 bytes=3564 eh=0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 663020 B) -> ok
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#0 -> 0x1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0xa1dec
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0xa1dec
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b2eb795
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[dxgi] 14.4 fps
+[xaudio2] last 10.0s: peak 0.108 frames 475392 (47.5kHz) cbs 464 q 0..4096 qlow 19 underruns 0
+[xaudio2] last 10.0s: peak 0.042 frames 480000 (48.0kHz) cbs 469 q 768..4096 qlow 0 underruns 0
+[android] gamepad GameSir-X4A for Xbox
+[dxgi] 13.5 fps
+[xaudio2] last 10.0s: peak 0.095 frames 480000 (48.0kHz) cbs 468 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.048 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.170 frames 480000 (48.0kHz) cbs 469 q 1024..4096 qlow 0 underruns 0
+[dxgi] 13.3 fps
+[xaudio2] last 10.0s: peak 0.265 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.115 frames 478208 (47.8kHz) cbs 467 q 0..4096 qlow 3 underruns 0
+[dxgi] 12.5 fps
+[xaudio2] last 10.0s: peak 0.309 frames 480000 (48.0kHz) cbs 468 q 2816..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.055 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 14.4 fps
+[xaudio2] last 10.0s: peak 0.055 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.130 frames 480000 (48.0kHz) cbs 469 q 2816..4096 qlow 0 underruns 0
+[dxgi] 14.1 fps
+[xaudio2] last 10.0s: peak 0.278 frames 474624 (47.4kHz) cbs 463 q 2560..4096 qlow 0 underruns 0
+[jit] compiled count=8192 target=0x140477b42 insns=7 bytes=68 eh=0
+[xaudio2] last 10.0s: peak 0.335 frames 466432 (46.6kHz) cbs 456 q 0..4096 qlow 41 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 666812 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666812 B) -> 666812
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.233 frames 481792 (48.2kHz) cbs 470 q 0..4096 qlow 5 underruns 0
+[dxgi] 10.5 fps
+[xaudio2] last 10.0s: peak 0.994 frames 480000 (48.0kHz) cbs 469 q 3072..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.650 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.302 frames 469760 (47.0kHz) cbs 458 q 0..4096 qlow 49 underruns 29
+[dxgi] 9.1 fps
+[xaudio2] last 10.0s: peak 0.641 frames 476160 (47.6kHz) cbs 465 q 0..4096 qlow 25 underruns 0
+[xaudio2] last 10.0s: peak 0.799 frames 480000 (48.0kHz) cbs 469 q 1280..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.179 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[dxgi] 12.1 fps
+[xaudio2] last 10.0s: peak 0.300 frames 480768 (48.1kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.551 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 12.1 fps
+[xaudio2] last 10.0s: peak 0.568 frames 480000 (48.0kHz) cbs 469 q 2304..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.684 frames 480000 (48.0kHz) cbs 469 q 768..4096 qlow 0 underruns 0
+[jit] compiled count=16384 target=0x1411e8479 insns=44 bytes=1736 eh=0
+[android] paused (surface detached)
+[android] exit 0
+[export-log] filtered 188 noisy lines
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+12-25 21:43:31.237 21703 21703 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-25 21:43:34.121 21703 21703 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-25 21:43:34.121 21703 21703 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
