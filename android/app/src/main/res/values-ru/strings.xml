@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="btn_run_external">Запуск с SD / USB</string>
-    <string name="btn_change_external">Выбрать другую папку SD / USB</string>
+    <string name="btn_change_external">Выбрать другую папку SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Внешний накопитель SD / USB</string>
     <string name="external_permission_required">Разрешите доступ ко всем файлам, чтобы движок мог читать выбранный накопитель напрямую. Игровые файлы копироваться не будут.</string>
     <string name="external_permission_failed">Не удалось открыть настройки доступа к накопителю: %1$s</string>
