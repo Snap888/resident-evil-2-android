@@ -805,11 +805,21 @@ static void mf_CreateSourceReader_(CPU *c)
     pthread_once(&g_mf_once, mf_init_vtables);
     mf_trace_call(c, "MFCreateSourceReaderFromByteStream", A(0), A(1));
     if (!A(2)) RET(0x80004003u);
-    uint64_t obj = (uint64_t)(uintptr_t)mf_new_obj(2, g_mf_vt_sr);
-    wr64(A(2), obj);
-    if (mf_trace_enabled()) w64_log("[mf-trace] source-reader=%#llx", (unsigned long long)obj);
-    w64_log("[mf] MFCreateSourceReaderFromByteStream -> shim reader (EOS)");
-    RET(0);
+
+    /*
+     * Do not publish a fake SourceReader. The previous EOS-only reader
+     * advertised synthetic video/audio streams but could never produce a
+     * sample. RE Engine kept polling ReadSample(ANY_STREAM) during the
+     * post-prologue media transition and never completed the load.
+     *
+     * Until a real MF byte-stream parser/decoder is available, fail reader
+     * creation explicitly so the game's media layer can take its unsupported
+     * media path instead of entering an endless empty-sample loop.
+     */
+    wr64(A(2), 0);
+    if (mf_trace_enabled())
+        w64_log("[mf] MFCreateSourceReaderFromByteStream -> unsupported (no decoder), returning MF_E_UNSUPPORTED_BYTESTREAM_TYPE");
+    RET(0xC00D36C4u); /* MF_E_UNSUPPORTED_BYTESTREAM_TYPE */
 }
 static void mf_CreateDXGIDeviceManager_(CPU *c)
 {
