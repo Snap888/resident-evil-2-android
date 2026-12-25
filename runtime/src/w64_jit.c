@@ -165,6 +165,22 @@ static int32_t se_xgetbv_cb(void *ctx, uint32_t xcr, uint64_t *out)
 static int32_t se_dispatch_bridge(SeCpu *sc, uint64_t target)
 {
     uint64_t ret_addr = rd64(sc->r[4]);
+    /* Capture the original guest register file before the CPU mirror or native
+     * dispatch can alter it. This is emitted only for targets that are neither
+     * guest PE code, registered HLE thunks, nor executable host callbacks. */
+    if (!w64_module_by_va(target) && !W64_IS_SENTINEL(target) &&
+        !w64_native_code(target)) {
+        uint64_t sp = sc->r[4];
+        uint64_t s0 = sp ? rd64(sp) : 0;
+        uint64_t s20 = sp ? rd64(sp + 0x20) : 0;
+        w64_log("[jit-dispatch] invalid target=%#llx guest_rip=%#llx rsp=%#llx ret0=%#llx ret20=%#llx rax=%#llx rcx=%#llx rdx=%#llx rsi=%#llx rdi=%#llx r8=%#llx r9=%#llx",
+                (unsigned long long)target, (unsigned long long)sc->rip,
+                (unsigned long long)sp, (unsigned long long)s0,
+                (unsigned long long)s20, (unsigned long long)sc->r[0],
+                (unsigned long long)sc->r[1], (unsigned long long)sc->r[2],
+                (unsigned long long)sc->r[6], (unsigned long long)sc->r[7],
+                (unsigned long long)sc->r[8], (unsigned long long)sc->r[9]);
+    }
     if (__builtin_expect(w64_native_call_fast_r(sc->r, target), 1)) {
         sc->rip = ret_addr;
         return SE_OK;
