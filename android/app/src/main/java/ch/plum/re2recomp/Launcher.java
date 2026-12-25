@@ -476,6 +476,15 @@ public class Launcher extends Activity {
         row.addView(cancelBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
         col.addView(row);
 
+        LinearLayout externalRow = new LinearLayout(this);
+        externalRow.setOrientation(LinearLayout.HORIZONTAL);
+        externalRow.setPadding(0, dp(6), 0, 0);
+        externalGameBtn = new Button(this);
+        externalGameBtn.setText(R.string.btn_run_external);
+        externalGameBtn.setOnClickListener(v -> pickExternalGameFolder());
+        externalRow.addView(externalGameBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(externalRow);
+
         LinearLayout settingsRow1 = new LinearLayout(this);
         settingsRow1.setOrientation(LinearLayout.HORIZONTAL);
         settingsRow1.setPadding(0, dp(8), 0, 0);
