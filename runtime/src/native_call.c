@@ -115,6 +115,24 @@ int w64_native_image(uint64_t va)
     return range_contains(g_image_ranges, n, va);
 }
 
+/* Fatal-path-only memory probe. Never dereference the guest object/vtable
+ * until /proc/self/maps confirms the complete word is readable. */
+static int native_readable(uint64_t address, size_t bytes)
+{
+    FILE *maps = fopen("/proc/self/maps", "r");
+    if (!maps) return 0;
+    char line[1024], perms[8];
+    unsigned long long lo, hi;
+    int ok = 0;
+    while (fgets(line, sizeof line, maps)) {
+        if (sscanf(line, "%llx-%llx %7s", &lo, &hi, perms) == 3 &&
+            perms[0] == 'r' && address >= lo && address <= hi &&
+            bytes <= hi - address) { ok = 1; break; }
+    }
+    fclose(maps);
+    return ok;
+}
+
 /* Called only on a fatal dispatch miss. Include the caller and the mapping
  * containing the target so logs distinguish an ELF callback, anonymous JIT
  * mapping, readable data, and an unmapped/corrupt pointer. */
@@ -131,6 +149,20 @@ void w64_native_log_unknown(CPU *c, uint64_t target)
                 (unsigned long long)target, (unsigned long long)(c ? c->rip : 0),
                 (unsigned long long)(c ? c->rsi : 0), (unsigned long long)(c ? c->rcx : 0),
                 (unsigned long long)(c ? c->rax : 0));
+
+    if (c && native_readable(c->rsi, sizeof(uint64_t))) {
+        uint64_t vt = rd64(c->rsi), slot = 0;
+        int have_slot = vt <= UINT64_MAX - 0x30 &&
+                        native_readable(vt + 0x28, sizeof(uint64_t));
+        if (have_slot) slot = rd64(vt + 0x28);
+        w64_log("[dispatch] vcall object=%#llx vtable=%#llx slot28=%s%#llx",
+                (unsigned long long)c->rsi, (unsigned long long)vt,
+                have_slot ? "" : "<unreadable> ",
+                (unsigned long long)slot);
+    } else if (c) {
+        w64_log("[dispatch] vcall object=%#llx unreadable",
+                (unsigned long long)c->rsi);
+    }
 
     FILE *maps = fopen("/proc/self/maps", "r");
     if (!maps) return;
