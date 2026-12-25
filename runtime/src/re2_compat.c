@@ -472,11 +472,20 @@ typedef struct {
     uint8_t wfx[24]; /* WAVEFORMATEX for IMFAudioMediaType::GetAudioFormat */
     uint32_t sr_eos_mask; /* per-stream EOS state for ANY_STREAM reads */
     uint32_t sr_last_stream;
+    uint32_t sr_sample_mask; /* one compatibility sample per stream before EOS */
+    uint8_t *data;
+    uint32_t data_len;
+    uint32_t data_current;
+    int64_t sample_time;
+    int64_t sample_duration;
+    struct mf_obj *sample_buffer;
 } mf_obj_t;
 
 static uint64_t g_mf_vt_attr[40];
 static uint64_t g_mf_vt_bs[20];
 static uint64_t g_mf_vt_sr[16];
+static uint64_t g_mf_vt_sample[48];
+static uint64_t g_mf_vt_buffer[8];
 static uint64_t g_mf_vt_dxgi[12];
 static pthread_once_t g_mf_once = PTHREAD_ONCE_INIT;
 
@@ -565,10 +574,108 @@ static void mf_Release_(CPU *c)
     mf_obj_t *o = (mf_obj_t *)AP(0);
     if (!o) RET(0);
     int32_t r = __atomic_sub_fetch(&o->refs, 1, __ATOMIC_ACQ_REL);
-    if (r <= 0) { free(o); RET(0); }
+    if (r <= 0) {
+        if (o->kind == 4 && o->sample_buffer) {
+            mf_obj_t *b = o->sample_buffer;
+            if (__atomic_sub_fetch(&b->refs, 1, __ATOMIC_ACQ_REL) <= 0) {
+                free(b->data);
+                free(b);
+            }
+        }
+        if (o->kind == 5) free(o->data);
+        free(o);
+        RET(0);
+    }
     RET((uint32_t)r);
 }
 static void mf_ok_(CPU *c) { RET(0); }
+
+/* Small valid IMFSample/IMFMediaBuffer objects let RE Engine consume a
+ * deterministic black video frame and silent audio packet, then observe EOS.
+ * This is a transition fallback, not a movie decoder. */
+static mf_obj_t *mf_new_buffer(uint32_t len, int video)
+{
+    mf_obj_t *b = mf_new_obj(5, g_mf_vt_buffer);
+    b->data = (uint8_t *)calloc(1, len ? len : 1);
+    b->data_len = len;
+    b->data_current = len;
+    if (video && len >= 640u * 360u * 3u / 2u) {
+        memset(b->data, 16, 640u * 360u);
+        memset(b->data + 640u * 360u, 128, len - 640u * 360u);
+    }
+    return b;
+}
+static mf_obj_t *mf_new_sample(uint32_t stream, int64_t timestamp)
+{
+    mf_obj_t *s = mf_new_obj(4, g_mf_vt_sample);
+    uint32_t len = stream == 0 ? (640u * 360u * 3u / 2u) : 4096u;
+    s->sample_buffer = mf_new_buffer(len, stream == 0);
+    s->sample_time = timestamp;
+    s->sample_duration = stream == 0 ? 333333 : 213333;
+    return s;
+}
+static void mf_buffer_Lock_(CPU *c)
+{
+    mf_obj_t *b = (mf_obj_t *)AP(0);
+    if (!b || b->kind != 5) RET(0x80004003u);
+    if (A(1)) wr64(A(1), (uint64_t)(uintptr_t)b->data);
+    if (A(2)) wr32(A(2), b->data_len);
+    if (A(3)) wr32(A(3), b->data_current);
+    RET(0);
+}
+static void mf_buffer_Unlock_(CPU *c) { RET(0); }
+static void mf_buffer_GetCurrentLength_(CPU *c)
+{
+    mf_obj_t *b=(mf_obj_t *)AP(0); if (!b || !A(1)) RET(0x80004003u);
+    wr32(A(1), b->data_current); RET(0);
+}
+static void mf_buffer_SetCurrentLength_(CPU *c)
+{
+    mf_obj_t *b=(mf_obj_t *)AP(0); uint32_t n=AU(1);
+    if (!b || b->kind!=5 || n>b->data_len) RET(0xC00D36B4u);
+    b->data_current=n; RET(0);
+}
+static void mf_sample_GetFlags_(CPU *c) { if (A(1)) wr32(A(1),0); RET(0); }
+static void mf_sample_SetFlags_(CPU *c) { RET(0); }
+static void mf_sample_GetTime_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0); if (!s || !A(1)) RET(0x80004003u);
+    wr64(A(1),(uint64_t)s->sample_time); RET(0);
+}
+static void mf_sample_SetTime_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0); if (!s) RET(0x80004003u);
+    s->sample_time=(int64_t)A(1); RET(0);
+}
+static void mf_sample_GetDuration_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0); if (!s || !A(1)) RET(0x80004003u);
+    wr64(A(1),(uint64_t)s->sample_duration); RET(0);
+}
+static void mf_sample_SetDuration_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0); if (!s) RET(0x80004003u);
+    s->sample_duration=(int64_t)A(1); RET(0);
+}
+static void mf_sample_GetBufferCount_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0); if (!s || !A(1)) RET(0x80004003u);
+    wr32(A(1),s->sample_buffer?1:0); RET(0);
+}
+static void mf_sample_GetBufferByIndex_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0);
+    if (!s || AU(1)!=0 || !s->sample_buffer || !A(2)) RET(0xC00D36B9u);
+    __atomic_add_fetch(&s->sample_buffer->refs,1,__ATOMIC_RELAXED);
+    wr64(A(2),(uint64_t)(uintptr_t)s->sample_buffer); RET(0);
+}
+static void mf_sample_ConvertToContiguousBuffer_(CPU *c)
+{
+    mf_obj_t *s=(mf_obj_t *)AP(0);
+    if (!s || !s->sample_buffer || !A(1)) RET(0x80004003u);
+    __atomic_add_fetch(&s->sample_buffer->refs,1,__ATOMIC_RELAXED);
+    wr64(A(1),(uint64_t)(uintptr_t)s->sample_buffer); RET(0);
+}
 static void mf_attr_GetUINT32_(CPU *c)
 {
     mf_obj_t *o = (mf_obj_t *)AP(0);
@@ -677,24 +784,43 @@ static void mf_sr_ReadSample_(CPU *c)
      * that wait for both the video and audio streams to finish.
      */
     if (requested == 0xFFFFFFFEu) {
-        uint32_t mask = o ? __atomic_load_n(&o->sr_eos_mask, __ATOMIC_ACQUIRE) : 3u;
-        if (!(mask & 1u)) stream = 0;
-        else if (!(mask & 2u)) stream = 1;
-        else stream = o ? o->sr_last_stream : 0;
+        uint32_t sm = o ? __atomic_load_n(&o->sr_sample_mask, __ATOMIC_ACQUIRE) : 3u;
+        uint32_t em = o ? __atomic_load_n(&o->sr_eos_mask, __ATOMIC_ACQUIRE) : 3u;
+        if (!(sm & 1u)) stream = 0;
+        else if (!(sm & 2u)) stream = 1;
+        else if (!(em & 1u)) stream = 0;
+        else stream = 1;
     } else if (requested == 0xFFFFFFFCu) {
-        stream = 0; /* MF_SOURCE_READER_FIRST_VIDEO_STREAM */
+        stream = 0;
     } else if (requested == 0xFFFFFFFDu) {
-        stream = 1; /* MF_SOURCE_READER_FIRST_AUDIO_STREAM */
+        stream = 1;
     }
 
+    int deliver_sample = 0;
     if (o && stream < 2) {
-        __atomic_fetch_or(&o->sr_eos_mask, 1u << stream, __ATOMIC_ACQ_REL);
+        uint32_t bit = 1u << stream;
+        uint32_t sm = __atomic_load_n(&o->sr_sample_mask, __ATOMIC_ACQUIRE);
+        uint32_t em = __atomic_load_n(&o->sr_eos_mask, __ATOMIC_ACQUIRE);
+        if (!(sm & bit)) {
+            __atomic_fetch_or(&o->sr_sample_mask, bit, __ATOMIC_ACQ_REL);
+            deliver_sample = 1;
+        } else {
+            __atomic_fetch_or(&o->sr_eos_mask, bit, __ATOMIC_ACQ_REL);
+        }
         __atomic_store_n(&o->sr_last_stream, stream, __ATOMIC_RELEASE);
     }
     if (pActual) wr32(pActual, stream < 2 ? stream : 0u);
-    if (pFlags) wr32(pFlags, 0x00000002u); /* MF_SOURCE_READERF_ENDOFSTREAM */
-    if (pTs) wr64(pTs, 0);
-    if (pSample) wr64(pSample, 0);
+    if (deliver_sample) {
+        int64_t ts = stream == 0 ? 0 : 333333;
+        mf_obj_t *sample = mf_new_sample(stream, ts);
+        if (pFlags) wr32(pFlags, 0);
+        if (pTs) wr64(pTs, (uint64_t)ts);
+        if (pSample) wr64(pSample, (uint64_t)(uintptr_t)sample);
+    } else {
+        if (pFlags) wr32(pFlags, 0x00000002u);
+        if (pTs) wr64(pTs, 666666);
+        if (pSample) wr64(pSample, 0);
+    }
     RET(0);
 }
 static void mf_sr_GetPresAttr_(CPU *c)
@@ -727,6 +853,27 @@ static void mf_init_vtables(void)
     g_mf_vt_attr[30] = w64_hostfn("IMFAttributes::GetCount", mf_attr_GetCount_);
     g_mf_vt_attr[33] = w64_hostfn("IMFMediaType::GetMajorType", mf_mt_GetMajorType_);
     g_mf_vt_attr[38] = w64_hostfn("IMFAudioMediaType::GetAudioFormat", mf_mt_GetAudioFormat_);
+
+    for (int i = 0; i < 48; i++) g_mf_vt_sample[i] = w64_hostfn("IMFSample::stub", mf_ok_);
+    memcpy(g_mf_vt_sample, g_mf_vt_attr, 33 * sizeof(uint64_t));
+    g_mf_vt_sample[33] = w64_hostfn("IMFSample::GetSampleFlags", mf_sample_GetFlags_);
+    g_mf_vt_sample[34] = w64_hostfn("IMFSample::SetSampleFlags", mf_sample_SetFlags_);
+    g_mf_vt_sample[35] = w64_hostfn("IMFSample::GetSampleTime", mf_sample_GetTime_);
+    g_mf_vt_sample[36] = w64_hostfn("IMFSample::SetSampleTime", mf_sample_SetTime_);
+    g_mf_vt_sample[37] = w64_hostfn("IMFSample::GetSampleDuration", mf_sample_GetDuration_);
+    g_mf_vt_sample[38] = w64_hostfn("IMFSample::SetSampleDuration", mf_sample_SetDuration_);
+    g_mf_vt_sample[39] = w64_hostfn("IMFSample::GetBufferCount", mf_sample_GetBufferCount_);
+    g_mf_vt_sample[40] = w64_hostfn("IMFSample::GetBufferByIndex", mf_sample_GetBufferByIndex_);
+    g_mf_vt_sample[41] = w64_hostfn("IMFSample::ConvertToContiguousBuffer", mf_sample_ConvertToContiguousBuffer_);
+
+    for (int i = 0; i < 8; i++) g_mf_vt_buffer[i] = w64_hostfn("IMFMediaBuffer::stub", mf_ok_);
+    g_mf_vt_buffer[0] = w64_hostfn("IMFMediaBuffer::QueryInterface", mf_QI_);
+    g_mf_vt_buffer[1] = w64_hostfn("IMFMediaBuffer::AddRef", mf_AddRef_);
+    g_mf_vt_buffer[2] = w64_hostfn("IMFMediaBuffer::Release", mf_Release_);
+    g_mf_vt_buffer[3] = w64_hostfn("IMFMediaBuffer::Lock", mf_buffer_Lock_);
+    g_mf_vt_buffer[4] = w64_hostfn("IMFMediaBuffer::Unlock", mf_buffer_Unlock_);
+    g_mf_vt_buffer[5] = w64_hostfn("IMFMediaBuffer::GetCurrentLength", mf_buffer_GetCurrentLength_);
+    g_mf_vt_buffer[6] = w64_hostfn("IMFMediaBuffer::SetCurrentLength", mf_buffer_SetCurrentLength_);
 
     for (int i = 0; i < 20; i++) g_mf_vt_bs[i] = w64_hostfn("IMFByteStream::stub", mf_ok_);
     g_mf_vt_bs[0] = w64_hostfn("IMFByteStream::QueryInterface", mf_QI_);
