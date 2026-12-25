@@ -522,6 +522,593 @@ pub unsafe extern "C" fn se_jit_call_nt_direct(c: *mut SeCpu, target: u64, resum
     nt_finish_call(c, rc, resume)
 }
 
+/// Android-only probe for indirect calls that resolve into writable, non-executable
+/// process memory. This catches corrupted/stale vtable entries without ever executing them.
+#[cfg(target_os = "android")]
+fn log_nonexec_indirect_target(cpu: &SeCpu, target: u64, resume: u64) {
+    // PE guest code and low HLE sentinels are handled by the normal dispatch path.
+    if target < 0x1000_0000_0000 { return; }
+    let Ok(maps) = std::fs::read_to_string("/proc/self/maps") else { return; };
+    for line in maps.lines() {
+        let mut fields = line.split_whitespace();
+        let Some(range) = fields.next() else { continue; };
+        let Some(perms) = fields.next() else { continue; };
+        let Some((lo, hi)) = range.split_once('-') else { continue; };
+        let (Ok(lo), Ok(hi)) = (u64::from_str_radix(lo, 16), u64::from_str_radix(hi, 16)) else { continue; };
+        if target >= lo && target < hi {
+            if !perms.as_bytes().get(2).is_some_and(|p| *p == b'x') {
+                eprintln!(
+                    "[jit] NONEXEC indirect target=0x{target:x} map={range} perms={perms} resume=0x{resume:x} rsp=0x{:x} rax=0x{:x} rcx=0x{:x} rdx=0x{:x} rbx=0x{:x} rbp=0x{:x} rsi=0x{:x} rdi=0x{:x} r8=0x{:x} r9=0x{:x} r10=0x{:x} r11=0x{:x}",
+                    cpu.r[4], cpu.r[0], cpu.r[1], cpu.r[2], cpu.r[3], cpu.r[5], cpu.r[6], cpu.r[7],
+                    cpu.r[8], cpu.r[9], cpu.r[10], cpu.r[11]
+                );
+            }
+            return;
+        }
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[inline(always)]
+fn log_nonexec_indirect_target(_cpu: &SeCpu, _target: u64, _resume: u64) {}
+
+/// Fast parallel NT CALL helper (`identity_mem == true`) for indirect / HLE / COM calls.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_call_nt_guest(c: *mut SeCpu, target: u64, resume: u64) -> i32 {
+//! Runtime helpers callable from JIT-compiled Cranelift code (prefix safe region access,
+//! fast parallel NT call/tail/import/bridge dispatch, CPUID/XGETBV, atomics, REP strings,
+//! x87 fallback, and relocatable helper table for persistent on-device code cache).
+
+use crate::cpu::*;
+use core::ffi::c_void;
+use core::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering};
+
+// Optional NT hooks bound by nt_driver64.h at arming.
+pub static NT_TURN_ENTER: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+pub static NT_TURN_LEAVE: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+pub static NT_TURN_QUANTUM: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+pub static NT_IMPORT_TABLE: AtomicPtr<SeImportEntry64> = AtomicPtr::new(core::ptr::null_mut());
+pub static NT_IMPORT_COUNT: AtomicU32 = AtomicU32::new(0);
+pub static NT_EXIT_POLL: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+pub static NT_BRIDGE_FN: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+
+/// Direct NT JIT/kernel lookup callback registered by `lib.rs` (avoids circular init).
+pub static NT_DIRECT_LOOKUP: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+
+/// Stable helper IDs for position-independent relocatable machine code (`cache.rs`).
+#[repr(u16)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum HelperId {
+    LoadU64 = 0,
+    StoreU64 = 1,
+    LoadXmm = 2,
+    StoreXmm = 3,
+    CallGuest = 4,
+    TailGuest = 5,
+    CallNtGuest = 6,
+    TailNtGuest = 7,
+    Cpuid = 8,
+    Xgetbv = 9,
+    Poll = 10,
+    PollNt = 11,
+    LockCmpxchg = 12,
+    LockXadd = 13,
+    LockRmw = 14,
+    LockCmpxchg16b = 15,
+    Idiv = 16,
+    Mul128 = 17,
+    RepString = 18,
+    X87Op = 19,
+    Unsupported = 20,
+    CallNtDirect = 21,
+}
+
+pub const HELPER_COUNT: usize = 22;
+
+/// Resolve a `HelperId` to its current process virtual address (ASLR-safe across runs).
+pub fn helper_address(id: u16) -> Option<u64> {
+    use crate::lower::{se_jit_idiv, se_jit_mul128, se_jit_unsupported};
+    let ptr: usize = match id {
+        0 => se_jit_load_u64 as *const () as usize,
+        1 => se_jit_store_u64 as *const () as usize,
+        2 => se_jit_load_xmm as *const () as usize,
+        3 => se_jit_store_xmm as *const () as usize,
+        4 => se_jit_call_guest as *const () as usize,
+        5 => se_jit_tail_guest as *const () as usize,
+        6 => se_jit_call_nt_guest as *const () as usize,
+        7 => se_jit_tail_nt_guest as *const () as usize,
+        8 => se_jit_cpuid as *const () as usize,
+        9 => se_jit_xgetbv as *const () as usize,
+        10 => se_jit_poll as *const () as usize,
+        11 => se_jit_poll_nt as *const () as usize,
+        12 => se_jit_lock_cmpxchg as *const () as usize,
+        13 => se_jit_lock_xadd as *const () as usize,
+        14 => se_jit_lock_rmw as *const () as usize,
+        15 => se_jit_lock_cmpxchg16b as *const () as usize,
+        16 => se_jit_idiv as *const () as usize,
+        17 => se_jit_mul128 as *const () as usize,
+        18 => se_jit_rep_string as *const () as usize,
+        19 => se_jit_x87_op as *const () as usize,
+        20 => se_jit_unsupported as *const () as usize,
+        21 => se_jit_call_nt_direct as *const () as usize,
+        _ => return None,
+    };
+    Some(ptr as u64)
+}
+
+#[inline]
+unsafe fn region_ptr(c: *mut SeCpu, addr: u64, size: usize, write: bool) -> *mut u8 {
+    let cpu = &mut *c;
+    if cpu.error != SE_OK {
+        return core::ptr::null_mut();
+    }
+    let regs = cpu.regions;
+    let count = cpu.region_count;
+    if regs.is_null() {
+        cpu.error = SE_MEMORY;
+        return core::ptr::null_mut();
+    }
+    let sz = size as u64;
+    for i in 0..count {
+        let r = &*regs.add(i);
+        if addr >= r.base && r.size >= sz && (addr - r.base) <= (r.size - sz) {
+            if write && r.writable == 0 {
+                cpu.error = SE_MEMORY;
+                return core::ptr::null_mut();
+            }
+            return r.data.add((addr - r.base) as usize);
+        }
+    }
+    cpu.error = SE_MEMORY;
+    core::ptr::null_mut()
+}
+
+#[inline]
+unsafe fn mem_ptr_flex(c: *mut SeCpu, addr: u64, size: usize, write: bool, identity: bool) -> *mut u8 {
+    if identity {
+        if addr < 0x10000 {
+            (*c).error = SE_MEMORY;
+            return core::ptr::null_mut();
+        }
+        addr as *mut u8
+    } else {
+        region_ptr(c, addr, size, write)
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_load_u64(c: *mut SeCpu, addr: u64, size: u32) -> u64 {
+    let n = size as usize;
+    let p = region_ptr(c, addr, n, false);
+    if p.is_null() {
+        return 0;
+    }
+    match n {
+        1 => core::ptr::read_unaligned(p) as u64,
+        2 => core::ptr::read_unaligned(p as *const u16) as u64,
+        4 => core::ptr::read_unaligned(p as *const u32) as u64,
+        8 => core::ptr::read_unaligned(p as *const u64),
+        _ => {
+            (*c).error = SE_MEMORY;
+            0
+        }
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_store_u64(c: *mut SeCpu, addr: u64, val: u64, size: u32) {
+    let n = size as usize;
+    let p = region_ptr(c, addr, n, true);
+    if p.is_null() {
+        return;
+    }
+    match n {
+        1 => core::ptr::write_unaligned(p, val as u8),
+        2 => core::ptr::write_unaligned(p as *mut u16, val as u16),
+        4 => core::ptr::write_unaligned(p as *mut u32, val as u32),
+        8 => core::ptr::write_unaligned(p as *mut u64, val),
+        _ => {
+            (*c).error = SE_MEMORY;
+        }
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_load_xmm(c: *mut SeCpu, addr: u64, dst_idx: u32, size: u32) {
+    let n = size as usize;
+    let p = region_ptr(c, addr, n, false);
+    if p.is_null() || dst_idx >= 16 {
+        return;
+    }
+    let dst = &mut (*c).xmm[dst_idx as usize];
+    *dst = [0u8; 16];
+    core::ptr::copy_nonoverlapping(p, dst.as_mut_ptr(), n.min(16));
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_store_xmm(c: *mut SeCpu, addr: u64, src_idx: u32, size: u32) {
+    let n = size as usize;
+    let p = region_ptr(c, addr, n, true);
+    if p.is_null() || src_idx >= 16 {
+        return;
+    }
+    let src = &(*c).xmm[src_idx as usize];
+    core::ptr::copy_nonoverlapping(src.as_ptr(), p, n.min(16));
+}
+
+#[inline]
+fn parity_even(v: u64) -> u64 {
+    if ((v as u8).count_ones() & 1) == 0 { FLAG_PF } else { 0 }
+}
+
+#[inline]
+fn width_mask(size: usize) -> u64 {
+    match size {
+        1 => 0xff,
+        2 => 0xffff,
+        4 => 0xffff_ffff,
+        _ => u64::MAX,
+    }
+}
+
+#[inline]
+fn sign_bit(size: usize) -> u64 {
+    match size {
+        1 => 0x80,
+        2 => 0x8000,
+        4 => 0x8000_0000,
+        _ => 0x8000_0000_0000_0000,
+    }
+}
+
+fn compute_sub_flags(a: u64, b: u64, size: usize) -> u64 {
+    let mask = width_mask(size);
+    let sb = sign_bit(size);
+    let am = a & mask;
+    let bm = b & mask;
+    let r = am.wrapping_sub(bm) & mask;
+    let mut fl = 2u64;
+    if am < bm { fl |= FLAG_CF; }
+    if r == 0 { fl |= FLAG_ZF; }
+    if (r & sb) != 0 { fl |= FLAG_SF; }
+    if (((am ^ bm) & (am ^ r)) & sb) != 0 { fl |= FLAG_OF; }
+    if ((am ^ bm ^ r) & 0x10) != 0 { fl |= FLAG_AF; }
+    fl |= parity_even(r);
+    fl
+}
+
+fn compute_add_flags(a: u64, b: u64, size: usize) -> u64 {
+    let mask = width_mask(size);
+    let sb = sign_bit(size);
+    let am = a & mask;
+    let bm = b & mask;
+    let r = am.wrapping_add(bm) & mask;
+    let mut fl = 2u64;
+    if r < am { fl |= FLAG_CF; }
+    if r == 0 { fl |= FLAG_ZF; }
+    if (r & sb) != 0 { fl |= FLAG_SF; }
+    if ((!(am ^ bm) & (am ^ r)) & sb) != 0 { fl |= FLAG_OF; }
+    if ((am ^ bm ^ r) & 0x10) != 0 { fl |= FLAG_AF; }
+    fl |= parity_even(r);
+    fl
+}
+
+fn compute_logic_flags(r: u64, size: usize) -> u64 {
+    let mask = width_mask(size);
+    let sb = sign_bit(size);
+    let rm = r & mask;
+    let mut fl = 2u64;
+    if rm == 0 { fl |= FLAG_ZF; }
+    if (rm & sb) != 0 { fl |= FLAG_SF; }
+    fl |= parity_even(rm);
+    fl
+}
+
+/// Atomic LOCK CMPXCHG (1/2/4/8 bytes). Returns 1 if exchanged, 0 otherwise; writes old value into RAX.
+/// High bit of `size` (`0x100`) indicates identity-mapped NT memory.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_lock_cmpxchg(
+    c: *mut SeCpu,
+    addr: u64,
+    desired: u64,
+    size_flags: u32,
+) -> u32 {
+    let identity = (size_flags & 0x100) != 0;
+    let n = (size_flags & 0xff) as usize;
+    let p = mem_ptr_flex(c, addr, n, true, identity);
+    if p.is_null() {
+        return 0;
+    }
+    let cpu = &mut *c;
+    let expected = cpu.r[0];
+    match n {
+        1 => {
+            let a = &*(p as *const core::sync::atomic::AtomicU8);
+            match a.compare_exchange(expected as u8, desired as u8, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => 1,
+                Err(cur) => {
+                    cpu.r[0] = (cpu.r[0] & !0xff) | (cur as u64);
+                    0
+                }
+            }
+        }
+        2 => {
+            let a = &*(p as *const core::sync::atomic::AtomicU16);
+            match a.compare_exchange(expected as u16, desired as u16, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => 1,
+                Err(cur) => {
+                    cpu.r[0] = (cpu.r[0] & !0xffff) | (cur as u64);
+                    0
+                }
+            }
+        }
+        4 => {
+            let a = &*(p as *const core::sync::atomic::AtomicU32);
+            match a.compare_exchange(expected as u32, desired as u32, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => 1,
+                Err(cur) => {
+                    cpu.r[0] = cur as u64;
+                    0
+                }
+            }
+        }
+        8 => {
+            let a = &*(p as *const core::sync::atomic::AtomicU64);
+            match a.compare_exchange(expected, desired, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => 1,
+                Err(cur) => {
+                    cpu.r[0] = cur;
+                    0
+                }
+            }
+        }
+        _ => {
+            cpu.error = SE_MEMORY;
+            0
+        }
+    }
+}
+
+/// Atomic LOCK XADD (1/2/4/8 bytes). Returns the previous memory value.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_lock_xadd(c: *mut SeCpu, addr: u64, addend: u64, size_flags: u32) -> u64 {
+    let identity = (size_flags & 0x100) != 0;
+    let n = (size_flags & 0xff) as usize;
+    let p = mem_ptr_flex(c, addr, n, true, identity);
+    if p.is_null() {
+        return 0;
+    }
+    match n {
+        1 => (*(p as *const core::sync::atomic::AtomicU8)).fetch_add(addend as u8, Ordering::SeqCst) as u64,
+        2 => (*(p as *const core::sync::atomic::AtomicU16)).fetch_add(addend as u16, Ordering::SeqCst) as u64,
+        4 => (*(p as *const core::sync::atomic::AtomicU32)).fetch_add(addend as u32, Ordering::SeqCst) as u64,
+        8 => (*(p as *const core::sync::atomic::AtomicU64)).fetch_add(addend, Ordering::SeqCst),
+        _ => {
+            (*c).error = SE_MEMORY;
+            0
+        }
+    }
+}
+
+/// Generic atomic RMW helper for `LOCK ADD/SUB/AND/OR/XOR/INC/DEC/BTS/BTR/BTC` and `XCHG mem`.
+/// `op_size`: bits 0..7 = byte size (1/2/4/8), bit 8 = identity_mem, bits 16..23 = op:
+///   0=ADD, 1=SUB, 2=AND, 3=OR, 4=XOR, 5=INC, 6=DEC, 7=XCHG, 8=BTS, 9=BTR, 10=BTC.
+/// Updates `c->flags` directly (for ops that modify flags) and returns the previous memory value.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_size: u32) -> u64 {
+    let n = (op_size & 0xff) as usize;
+    let identity = (op_size & 0x100) != 0;
+    let op = (op_size >> 16) & 0xff;
+    let p = mem_ptr_flex(c, addr, n, true, identity);
+    if p.is_null() {
+        return 0;
+    }
+    let bit_mask = match op {
+        8 | 9 | 10 => 1u64 << ((rhs as usize) & (n * 8 - 1)),
+        _ => 0,
+    };
+
+    macro_rules! do_rmw {
+        ($aty:ty, $uty:ty) => {{
+            let a = &*(p as *const $aty);
+            let old = match op {
+                0 => a.fetch_add(rhs as $uty, Ordering::SeqCst) as u64,
+                1 => a.fetch_sub(rhs as $uty, Ordering::SeqCst) as u64,
+                2 => a.fetch_and(rhs as $uty, Ordering::SeqCst) as u64,
+                3 => a.fetch_or(rhs as $uty, Ordering::SeqCst) as u64,
+                4 => a.fetch_xor(rhs as $uty, Ordering::SeqCst) as u64,
+                5 => a.fetch_add(1 as $uty, Ordering::SeqCst) as u64,
+                6 => a.fetch_sub(1 as $uty, Ordering::SeqCst) as u64,
+                7 => a.swap(rhs as $uty, Ordering::SeqCst) as u64,
+                8 => a.fetch_or(bit_mask as $uty, Ordering::SeqCst) as u64,
+                9 => a.fetch_and(!(bit_mask as $uty), Ordering::SeqCst) as u64,
+                10 => a.fetch_xor(bit_mask as $uty, Ordering::SeqCst) as u64,
+                _ => 0,
+            };
+            old
+        }};
+    }
+
+    let old = match n {
+        1 => do_rmw!(core::sync::atomic::AtomicU8, u8),
+        2 => do_rmw!(core::sync::atomic::AtomicU16, u16),
+        4 => do_rmw!(core::sync::atomic::AtomicU32, u32),
+        8 => do_rmw!(core::sync::atomic::AtomicU64, u64),
+        _ => {
+            (*c).error = SE_MEMORY;
+            return 0;
+        }
+    };
+
+    let cpu = &mut *c;
+    let keep_df = cpu.flags & FLAG_DF;
+    let old_cf = cpu.flags & FLAG_CF;
+    match op {
+        0 => cpu.flags = compute_add_flags(old, rhs, n) | keep_df,
+        1 => cpu.flags = compute_sub_flags(old, rhs, n) | keep_df,
+        2 => cpu.flags = compute_logic_flags(old & rhs, n) | keep_df,
+        3 => cpu.flags = compute_logic_flags(old | rhs, n) | keep_df,
+        4 => cpu.flags = compute_logic_flags(old ^ rhs, n) | keep_df,
+        5 => cpu.flags = (compute_add_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
+        6 => cpu.flags = (compute_sub_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
+        7 => {} // XCHG does not modify flags
+        8 | 9 | 10 => {
+            if (old & bit_mask) != 0 {
+                cpu.flags |= FLAG_CF;
+            } else {
+                cpu.flags &= !FLAG_CF;
+            }
+        }
+        _ => {}
+    }
+    old
+}
+
+static CMPXCHG16B_LOCKS: [AtomicBool; 64] = [const { AtomicBool::new(false) }; 64];
+
+/// Atomic `LOCK CMPXCHG16B [addr]`: compares RDX:RAX with [addr], swaps RCX:RBX if equal, sets ZF.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_lock_cmpxchg16b(c: *mut SeCpu, addr: u64, identity: u32) -> u32 {
+    if (addr & 15) != 0 {
+        (*c).error = SE_ALIGNMENT;
+        return 0;
+    }
+    let p = mem_ptr_flex(c, addr, 16, true, identity != 0);
+    if p.is_null() {
+        return 0;
+    }
+    let lock = &CMPXCHG16B_LOCKS[((addr >> 4) as usize) & 63];
+    while lock.compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
+        core::hint::spin_loop();
+    }
+    let lo_a = &*(p as *const core::sync::atomic::AtomicU64);
+    let hi_a = &*(p.add(8) as *const core::sync::atomic::AtomicU64);
+    let cur_lo = lo_a.load(Ordering::SeqCst);
+    let cur_hi = hi_a.load(Ordering::SeqCst);
+    let cpu = &mut *c;
+    let eq = if cur_lo == cpu.r[0] && cur_hi == cpu.r[2] {
+        lo_a.store(cpu.r[3], Ordering::SeqCst);
+        hi_a.store(cpu.r[1], Ordering::SeqCst);
+        cpu.flags |= FLAG_ZF;
+        1u32
+    } else {
+        cpu.r[0] = cur_lo;
+        cpu.r[2] = cur_hi;
+        cpu.flags &= !FLAG_ZF;
+        0u32
+    };
+    lock.store(false, Ordering::Release);
+    eq
+}
+
+/// Optional C++ EH landing-pad wrapper registered by `runtime/src/w64_jit.c`.
+pub static EH_CALL_HOOK: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
+
+#[inline(always)]
+pub unsafe fn invoke_jit(c: *mut SeCpu, target: u64, func: SeNtFn64, has_eh: bool) -> i32 {
+    if has_eh {
+        let h = EH_CALL_HOOK.load(Ordering::Acquire);
+        if !h.is_null() {
+            let eh_fn: extern "C" fn(*mut SeCpu, u64, SeNtFn64) -> i32 = core::mem::transmute(h);
+            return eh_fn(c, target, func);
+        }
+    }
+    func(c)
+}
+
+/// Dispatch one NT target directly (without touching the caller's stack frame).
+/// Guest PE code (0x140000000..0x200000000) goes straight to JIT; HLE sentinels (0xE5E30000..)
+/// and native DXVK COM vtables go through `c->dispatch(c, target)`.
+#[inline]
+unsafe fn nt_dispatch_one(c: *mut SeCpu, target: u64, _resume: u64, _rsp_after_push: u64) -> i32 {
+    if (0x14000_0000..0x20000_0000).contains(&target) {
+        if let Some((func, has_eh)) = crate::nt_fast_lookup_global(target) {
+            return invoke_jit(c, target, func, has_eh);
+        }
+    }
+    let Some(disp) = (*c).dispatch else {
+        (*c).rip = target;
+        (*c).error = SE_TARGET;
+        return SE_TARGET;
+    };
+    disp(c, target)
+}
+
+#[cold]
+#[inline(never)]
+unsafe fn nt_finish_call(c: *mut SeCpu, mut rc: i32, resume: u64) -> i32 {
+    let cpu = &mut *c;
+    while rc == SE_TAIL_PENDING && cpu.error == SE_OK {
+        let next = cpu.rip;
+        rc = nt_dispatch_one(c, next, resume, cpu.r[4]);
+    }
+    cpu.call_depth -= 1;
+    if rc != SE_OK {
+        return rc;
+    }
+    if cpu.rip != resume {
+        return SE_TAIL_PENDING;
+    }
+    SE_OK
+}
+
+/// Ultra-fast direct NT CALL helper for constant guest-code targets.
+#[no_mangle]
+pub unsafe extern "C" fn se_jit_call_nt_direct(c: *mut SeCpu, target: u64, resume: u64) -> i32 {
+    let cpu = &mut *c;
+    if cpu.error != SE_OK {
+        return cpu.error;
+    }
+    if cpu.call_depth >= cpu.call_limit {
+        cpu.error = SE_STEPS;
+        return SE_STEPS;
+    }
+    let new_rsp = cpu.r[4].wrapping_sub(8);
+    cpu.r[4] = new_rsp;
+    core::ptr::write_unaligned(new_rsp as *mut u64, resume);
+    cpu.call_depth += 1;
+    let rc = if let Some((func, has_eh)) = crate::nt_fast_lookup_global(target) {
+        invoke_jit(c, target, func, has_eh)
+    } else {
+        nt_dispatch_one(c, target, resume, new_rsp)
+    };
+    if rc == SE_OK && cpu.rip == resume {
+        cpu.call_depth -= 1;
+        return SE_OK;
+    }
+    nt_finish_call(c, rc, resume)
+}
+
+/// Android-only probe for indirect calls that resolve into writable, non-executable
+/// process memory. This catches corrupted/stale vtable entries without ever executing them.
+#[cfg(target_os = "android")]
+fn log_nonexec_indirect_target(cpu: &SeCpu, target: u64, resume: u64) {
+    // PE guest code and low HLE sentinels are handled by the normal dispatch path.
+    if target < 0x1000_0000_0000 { return; }
+    let Ok(maps) = std::fs::read_to_string("/proc/self/maps") else { return; };
+    for line in maps.lines() {
+        let mut fields = line.split_whitespace();
+        let Some(range) = fields.next() else { continue; };
+        let Some(perms) = fields.next() else { continue; };
+        let Some((lo, hi)) = range.split_once('-') else { continue; };
+        let (Ok(lo), Ok(hi)) = (u64::from_str_radix(lo, 16), u64::from_str_radix(hi, 16)) else { continue; };
+        if target >= lo && target < hi {
+            if !perms.as_bytes().get(2).is_some_and(|p| *p == b'x') {
+                eprintln!(
+                    "[jit] NONEXEC indirect target=0x{target:x} map={range} perms={perms} resume=0x{resume:x} rsp=0x{:x} rax=0x{:x} rcx=0x{:x} rdx=0x{:x} rbx=0x{:x} rbp=0x{:x} rsi=0x{:x} rdi=0x{:x} r8=0x{:x} r9=0x{:x} r10=0x{:x} r11=0x{:x}",
+                    cpu.r[4], cpu.r[0], cpu.r[1], cpu.r[2], cpu.r[3], cpu.r[5], cpu.r[6], cpu.r[7],
+                    cpu.r[8], cpu.r[9], cpu.r[10], cpu.r[11]
+                );
+            }
+            return;
+        }
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[inline(always)]
+fn log_nonexec_indirect_target(_cpu: &SeCpu, _target: u64, _resume: u64) {}
+
 /// Fast parallel NT CALL helper (`identity_mem == true`) for indirect / HLE / COM calls.
 #[no_mangle]
 pub unsafe extern "C" fn se_jit_call_nt_guest(c: *mut SeCpu, target: u64, resume: u64) -> i32 {
@@ -529,6 +1116,7 @@ pub unsafe extern "C" fn se_jit_call_nt_guest(c: *mut SeCpu, target: u64, resume
     if cpu.error != SE_OK {
         return cpu.error;
     }
+    log_nonexec_indirect_target(cpu, target, resume);
     if cpu.call_depth >= cpu.call_limit {
         cpu.error = SE_STEPS;
         return SE_STEPS;
