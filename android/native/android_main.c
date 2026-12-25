@@ -567,6 +567,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     w64_log("[diag] GPU: %s", re2GetDetectedGpu());
     w64_log("[diag] %s", re2GetVulkanDriverSummary());
     w64_log("[diag] Render: %dx%d | Preset: %s | FPS cap: %d | JIT: re2jit-v4", g_sw, g_sh, preset, fps_cap);
+    w64_log("[diag] Game storage: %s", getenv("RE2_GAME_STORAGE") ? getenv("RE2_GAME_STORAGE") : "app-storage");
     w64_log("[diag] Game: %s | User: %s | Saves: %s", w64_gamedir, w64_userdir,
             getenv("W64_SAVEDIR") ? getenv("W64_SAVEDIR") : "(default)");
     {
