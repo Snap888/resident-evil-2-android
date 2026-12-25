@@ -186,6 +186,8 @@ public class Re2Activity extends SDLActivity {
         int fpsCap = (in != null && in.hasExtra("fps_cap")) ? in.getIntExtra("fps_cap", 60) : prefs.getInt(Launcher.PREF_FPS, 60);
         nativeSetenv("W64_GFX_PRESET", preset);
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
+        /* Collect lightweight per-frame / pipeline wait telemetry for performance tuning. */
+        nativeSetenv("HP_STUTTER", "1");
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
