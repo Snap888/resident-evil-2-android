@@ -29,35 +29,50 @@ int32_t hp_dxgi_create_factory(uint32_t flags, const void *riid, void **out);
 enum { NK_UNKNOWN = 0, NK_GENERIC, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16 };
 
 /* ---- the native image: code range (call targets) and whole range (vtables) ---- */
-static uint64_t g_code_lo, g_code_hi, g_img_lo, g_img_hi;
+/* Cache executable PT_LOAD segments for every loaded ELF image. Guest PE images live
+ * in their reserved 0x14... range; callbacks handed to the game by Android/native
+ * libraries live in other .so mappings and must be dispatched with the host ABI too. */
+#define NATIVE_RANGES_MAX 512
+static struct { uint64_t lo, hi; } g_exec_ranges[NATIVE_RANGES_MAX];
+static struct { uint64_t lo, hi; } g_image_ranges[NATIVE_RANGES_MAX];
+static unsigned g_exec_count, g_image_count;
+static pthread_once_t g_range_once = PTHREAD_ONCE_INIT;
 static int phdr_cb(struct dl_phdr_info *info, size_t size, void *data)
 {
-    (void)size;
-    uint64_t me = (uint64_t)(uintptr_t)data;
-    uint64_t lo = ~0ull, hi = 0, clo = ~0ull, chi = 0;
+    (void)size; (void)data;
+    uint64_t lo = ~0ull, hi = 0;
     for (int i = 0; i < info->dlpi_phnum; i++) {
         const ElfW(Phdr) *p = &info->dlpi_phdr[i];
-        if (p->p_type != PT_LOAD) continue;
+        if (p->p_type != PT_LOAD || !p->p_memsz) continue;
         uint64_t a = info->dlpi_addr + p->p_vaddr, b = a + p->p_memsz;
         if (a < lo) lo = a;
         if (b > hi) hi = b;
-        if (p->p_flags & PF_X) { if (a < clo) clo = a; if (b > chi) chi = b; }
+        if ((p->p_flags & PF_X) && g_exec_count < NATIVE_RANGES_MAX)
+            g_exec_ranges[g_exec_count++] = (typeof(g_exec_ranges[0])){ a, b };
     }
-    if (me >= clo && me < chi) { g_img_lo = lo; g_img_hi = hi; g_code_lo = clo; g_code_hi = chi; return 1; }
+    if (lo < hi && g_image_count < NATIVE_RANGES_MAX)
+        g_image_ranges[g_image_count++] = (typeof(g_image_ranges[0])){ lo, hi };
     return 0;
 }
 static void range_init(void)
 {
-    dl_iterate_phdr(phdr_cb, (void *)(uintptr_t)&range_init);
-    if (!g_code_hi) w64_fatal(NULL, "native_call: own image not found");
+    dl_iterate_phdr(phdr_cb, NULL);
+    if (!g_exec_count) w64_fatal(NULL, "native_call: no executable ELF segments found");
 }
 int w64_native_code(uint64_t va)
 {
-    if (!g_code_hi) range_init();
-    /* lifted guest code never shares addresses with the host image */
-    return va >= g_code_lo && va < g_code_hi;
+    pthread_once(&g_range_once, range_init);
+    for (unsigned i = 0; i < g_exec_count; i++)
+        if (va >= g_exec_ranges[i].lo && va < g_exec_ranges[i].hi) return 1;
+    return 0;
 }
-int w64_native_image(uint64_t va) { if (!g_code_hi) range_init(); return va >= g_img_lo && va < g_img_hi; }
+int w64_native_image(uint64_t va)
+{
+    pthread_once(&g_range_once, range_init);
+    for (unsigned i = 0; i < g_image_count; i++)
+        if (va >= g_image_ranges[i].lo && va < g_image_ranges[i].hi) return 1;
+    return 0;
+}
 
 /* ---- method address -> kind, filled on first call ---- */
 #define KBITS 14
@@ -76,6 +91,12 @@ static int kind_of(CPU *c, uint64_t fn)
     }
     /* first call of this method: `this` is the object it is called on */
     int kind = NK_GENERIC;
+    if (w64_native_code(fn)) {
+        Dl_info di;
+        if (dladdr((void *)(uintptr_t)fn, &di) && di.dli_fname)
+            w64_log("[native] callback target=%#llx image=%s symbol=%s",
+                    (unsigned long long)fn, di.dli_fname, di.dli_sname ? di.dli_sname : "?");
+    }
     void *self = (void *)(uintptr_t)c->rcx;
     if (self && c->rcx > 0x10000 && w64_native_image(rd64(c->rcx))) kind = hp_native_classify(self, fn);
     if (kind <= 0) kind = NK_GENERIC;
