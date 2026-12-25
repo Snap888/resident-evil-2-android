@@ -27,7 +27,7 @@
     <string name="fps_60">60 FPS (Smooth)</string>
     <string name="setting_driver">Vulkan Driver: %1$s</string>
     <string name="drv_auto">Auto (Turnip on Adreno 6xx / 7xx &lt;Vk1.3)</string>
-    <string name="drv_turnip">Bundled Turnip</string>
+    <string name="drv_turnip">Turnip Gen8 V37</string>
     <string name="drv_system">System Vulkan</string>
     <string name="drv_custom">Custom: %1$s</string>
     <string name="drv_imported">Custom Vulkan driver imported: %1$s</string>
