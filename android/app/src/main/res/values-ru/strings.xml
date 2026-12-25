@@ -21,4 +21,7 @@
     <string name="ui_extra_title">Дополнительно</string>
     <string name="ui_async_loading_unavailable">Асинхронная загрузка ресурсов пока не поддерживается текущим движком.</string>
     <string name="ui_legal_footer">Требуется собственная копия Resident Evil 2 для ПК.</string>
+    <string name="btn_import_aot_cache">Добавить AOT-кеш ARM64 (.bin)</string>
+    <string name="status_aot_imported">AOT-кеш установлен: %1$s (%2$s). Перезапустите игру.</string>
+    <string name="status_aot_import_failed">Ошибка импорта AOT-кеша: %1$s</string>
 </resources>

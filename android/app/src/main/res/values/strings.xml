@@ -100,4 +100,7 @@
     <string name="ui_extra_title">Additional</string>
     <string name="ui_async_loading_unavailable">Async asset loading: not exposed by the current runtime yet.</string>
     <string name="ui_legal_footer">Requires your own PC copy of Resident Evil 2.</string>
+    <string name="btn_import_aot_cache">Import ARM64 AOT cache (.bin)</string>
+    <string name="status_aot_imported">AOT cache installed: %1$s (%2$s). Restart the game to use it.</string>
+    <string name="status_aot_import_failed">AOT cache import failed: %1$s</string>
 </resources>

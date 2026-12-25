@@ -121,6 +121,15 @@ public class Re2Activity extends SDLActivity {
                     if (f != null && f.endsWith(".bin")) return true;
                 }
             }
+            File externalFiles = ctx.getExternalFilesDir(null);
+            File importedDir = externalFiles == null ? null : new File(new File(externalFiles, "user"), "jit_cache");
+            File[] imported = importedDir == null ? null : importedDir.listFiles();
+            if (imported != null) {
+                for (File f : imported) {
+                    if (f.isFile() && f.getName().matches(
+                            "re2jit-v4-aarch64-aot-c[0-7]-t[0-3]-[0-9a-fA-F]{16}\\.bin")) return true;
+                }
+            }
         } catch (Throwable ignored) { }
         return false;
     }

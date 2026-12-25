@@ -42,7 +42,7 @@ import java.util.Locale;
  * (Auto / Bundled Turnip / System / Custom .zip/.so), saves, presets, and launches the game.
  */
 public class Launcher extends Activity {
-    private static final int PICK_FOLDER = 1, PICK_PACK = 2, PICK_DRIVER = 3, EXPORT_LOG = 4, PICK_EXTERNAL_GAME = 5;
+    private static final int PICK_FOLDER = 1, PICK_PACK = 2, PICK_DRIVER = 3, EXPORT_LOG = 4, PICK_EXTERNAL_GAME = 5, PICK_AOT_CACHE = 6;
     static final String PREFS = "re2recomp";
     static final String PREF_RES = "res_mode";     // 540 | 720 | 900 | native
     static final String PREF_PRESET = "gfx_preset"; // low | balanced | high
@@ -57,7 +57,7 @@ public class Launcher extends Activity {
     private TextView status, helpView;
     private ProgressBar bar;
     private View play;
-    private Button importBtn, packBtn, cancelBtn;
+    private Button importBtn, packBtn, cancelBtn, importAotBtn;
     private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, perfBtn, fpsHudBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
@@ -651,6 +651,16 @@ public class Launcher extends Activity {
         extLp.topMargin = dp(8);
         left.addView(externalGameBtn, extLp);
 
+        importAotBtn = new Button(this);
+        importAotBtn.setText(R.string.btn_import_aot_cache);
+        styleButton(importAotBtn, false);
+        importAotBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        importAotBtn.setOnClickListener(v -> pickAotCache());
+        LinearLayout.LayoutParams aotLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        aotLp.topMargin = dp(7);
+        left.addView(importAotBtn, aotLp);
+
         // RIGHT: compact settings cards, independently scrollable on smaller landscape screens.
         ScrollView settingsScroll = new ScrollView(this);
         settingsScroll.setFillViewport(false);
@@ -1049,6 +1059,86 @@ public class Launcher extends Activity {
 
 
 
+
+    /** Select a generated RE2 ARM64 AOT bundle from local storage, SD card, or USB OTG. */
+    private void pickAotCache() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                "application/octet-stream", "application/x-binary", "application/bin"
+        });
+        startActivityForResult(i, PICK_AOT_CACHE);
+    }
+
+    private String queryDisplayName(Uri uri) {
+        try (android.database.Cursor c = getContentResolver().query(
+                uri, new String[] { android.provider.OpenableColumns.DISPLAY_NAME },
+                null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int col = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (col >= 0) return c.getString(col);
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    /** Validate RE2JIT04/version-4 header and stream-copy the bundle without loading it into RAM. */
+    private void importAotCache(Uri uri) {
+        new Thread(() -> {
+            File tmp = null;
+            try {
+                String name = queryDisplayName(uri);
+                if (name == null || !name.matches(
+                        "re2jit-v4-aarch64-aot-c[0-7]-t[0-3]-[0-9a-fA-F]{16}\\.bin")) {
+                    throw new java.io.IOException("Unsupported AOT filename. Select re2jit-v4-aarch64-aot-...bin");
+                }
+                File dir = jitCacheDir(this);
+                if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("Cannot create JIT cache directory");
+                File dest = new File(dir, name);
+                tmp = new File(dir, name + ".importing");
+                byte[] header = new byte[24];
+                long total = 0;
+                try (java.io.InputStream raw = getContentResolver().openInputStream(uri)) {
+                    if (raw == null) throw new java.io.IOException("Cannot open selected file");
+                    java.io.BufferedInputStream in = new java.io.BufferedInputStream(raw, 256 * 1024);
+                    int off = 0;
+                    while (off < header.length) {
+                        int n = in.read(header, off, header.length - off);
+                        if (n < 0) throw new java.io.IOException("AOT file is too small");
+                        off += n;
+                    }
+                    if (header[0] != 'R' || header[1] != 'E' || header[2] != '2' || header[3] != 'J'
+                            || header[4] != 'I' || header[5] != 'T' || header[6] != '0' || header[7] != '4'
+                            || (header[8] & 0xff) != 4 || header[9] != 0 || header[10] != 0 || header[11] != 0) {
+                        throw new java.io.IOException("Invalid RE2JIT04 / version 4 AOT header");
+                    }
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                        out.write(header);
+                        total += header.length;
+                        byte[] buf = new byte[256 * 1024];
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            out.write(buf, 0, n);
+                            total += n;
+                        }
+                        out.getFD().sync();
+                    }
+                }
+                if (total < 24) throw new java.io.IOException("AOT bundle is incomplete");
+                if (dest.exists() && !dest.delete()) throw new java.io.IOException("Cannot replace existing AOT cache");
+                if (!tmp.renameTo(dest)) throw new java.io.IOException("Cannot install AOT cache");
+                final long size = total;
+                ui.post(() -> status.setText(getString(R.string.status_aot_imported,
+                        name, String.format(Locale.ROOT, "%.1f MB", size / (1024.0 * 1024.0)))));
+            } catch (Exception e) {
+                if (tmp != null) tmp.delete();
+                final String error = String.valueOf(e.getMessage());
+                ui.post(() -> status.setText(getString(R.string.status_aot_import_failed, error)));
+            }
+        }, "aot-import").start();
+    }
+
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == EXPORT_LOG && res == RESULT_OK && data != null && data.getData() != null) {
@@ -1067,6 +1157,10 @@ public class Launcher extends Activity {
                     ui.post(() -> status.setText(getString(R.string.status_log_export_failed, String.valueOf(e.getMessage()))));
                 }
             }, "log-export").start();
+            return;
+        }
+        if (req == PICK_AOT_CACHE && res == RESULT_OK && data != null && data.getData() != null) {
+            importAotCache(data.getData());
             return;
         }
         if (req == PICK_DRIVER && res == RESULT_OK && data != null && data.getData() != null) {

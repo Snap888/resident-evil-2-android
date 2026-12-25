@@ -100,4 +100,7 @@
     <string name="ui_extra_title">Zusätzlich</string>
     <string name="ui_async_loading_unavailable">Asynchrones Laden: wird von der aktuellen Laufzeit noch nicht angeboten.</string>
     <string name="ui_legal_footer">Erfordert eine eigene PC-Kopie von Resident Evil 2.</string>
+    <string name="btn_import_aot_cache">ARM64-AOT-Cache importieren (.bin)</string>
+    <string name="status_aot_imported">AOT-Cache installiert: %1$s (%2$s). Spiel neu starten.</string>
+    <string name="status_aot_import_failed">AOT-Cache-Import fehlgeschlagen: %1$s</string>
 </resources>
