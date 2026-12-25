@@ -145,10 +145,11 @@ public class Launcher extends Activity {
         if (entries == null) return;
         for (File entry : entries) {
             File dest = new File(target, entry.getName());
-            if (dest.exists()) continue; // Never overwrite a newer internal save.
             if (entry.isDirectory()) {
-                if (dest.mkdirs() || dest.isDirectory()) migrateSaveFiles(entry, dest);
-            } else if (entry.isFile()) {
+                if (dest.isDirectory() || (!dest.exists() && dest.mkdirs())) {
+                    migrateSaveFiles(entry, dest);
+                }
+            } else if (entry.isFile() && !dest.exists()) { // Never overwrite a newer internal save.
                 File parent = dest.getParentFile();
                 if (parent != null) parent.mkdirs();
                 try (FileInputStream in = new FileInputStream(entry);
