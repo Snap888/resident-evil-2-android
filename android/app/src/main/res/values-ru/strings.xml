@@ -11,4 +11,6 @@
     <string name="external_unsupported_volume">Выберите съёмную SD-карту или USB-накопитель в системном файловом диалоге Android.</string>
     <string name="external_game_not_found">Не удалось прочитать игровые файлы на накопителе. Проверьте наличие re2.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
     <string name="external_game_selected">Выбрана папка игры для прямого запуска: %1$s</string>
+    <string name="btn_performance_profile">Оптимизация производительности (720p Balanced)</string>
+    <string name="status_performance_applied">Профиль производительности применён: 720p, Balanced, 60 FPS, DXVK Async ВКЛ. Перезапустите игру для применения.</string>
 </resources>
