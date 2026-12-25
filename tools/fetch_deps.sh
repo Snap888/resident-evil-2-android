@@ -13,7 +13,11 @@ DXVK_TAG=native-1.9.2b
 
 mkdir -p "$TP/dl"
 cd "$TP"
-get() { [ -s "$2" ] || curl -fsSL -o "$2" "$1"; }
+# GitHub/raw endpoints can transiently return 5xx/429 during CI. Retry transient
+# network failures before failing the build; keep pinned sources and checks unchanged.
+get() {
+  [ -s "$2" ] || curl -fSL --retry 6 --retry-all-errors --retry-delay 2 --retry-max-time 180 -o "$2" "$1"
+}
 
 if [ ! -d dxvk-native/.git ]; then
   git clone -q --depth 1 --branch "$DXVK_TAG" "$DXVK_REPO" dxvk-native
