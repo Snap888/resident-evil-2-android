@@ -842,16 +842,8 @@ col.addView(fpsHudRow);
     }
 
     private void refresh() {
-        File target = bestImportDir(this);
-        String targetKind = getString(isSdCard(this, target) ? R.string.status_source_sdcard : R.string.status_source_internal);
         File obb = getObbDir();
-        helpView.setText(getString(R.string.help_text,
-                targetKind,
-                GameImporter.freeBytes(target) / 1e9,
-                target.getAbsolutePath(),
-                obb != null ? obb.getAbsolutePath() : "Android/obb/ch.plum.re2recomp",
-                saveDir(this).getAbsolutePath(),
-                userDir(this).getAbsolutePath()));
+        helpView.setText(R.string.ui_legal_footer);
 
         String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
         boolean externalSelected = externalPath != null;
