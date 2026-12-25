@@ -35,6 +35,9 @@
     <string name="drv_import_failed">Driver import failed: %1$s</string>
     <string name="drv_import_no_so">No .so Vulkan driver library found in this file.</string>
     <string name="setting_touch">Touch Controls: %1$s</string>
+    <string name="setting_dxvk_async">DXVK async pipelines: %1$s</string>
+    <string name="dxvk_async_on">ON (faster loading)</string>
+    <string name="dxvk_async_off">OFF (driver stability test)</string>
     <string name="touch_auto">Auto (hide with gamepad)</string>
     <string name="touch_on">Always On</string>
     <string name="touch_off">Off</string>
