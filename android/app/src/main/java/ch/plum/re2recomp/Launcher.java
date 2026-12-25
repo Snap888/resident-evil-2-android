@@ -123,20 +123,46 @@ public class Launcher extends Activity {
         return bestImportDir(a);
     }
 
-    /** Accessible save directory in Android/media/<pkg>/saves with .nomedia (falls back to userDir/steam_saves). */
-    @SuppressWarnings("deprecation")
+    /** Private internal save directory, independent of where game data is stored. */
     static File saveDir(Activity a) {
+        File target = new File(a.getFilesDir(), "saves");
+        if (!target.exists()) target.mkdirs();
+
+        // One-time-compatible migration: preserve existing saves from the old public
+        // Android/media location and the historical user/steam_saves fallback.
+        migrateSaveFiles(new File(userDir(a), "steam_saves"), target);
         File[] media = a.getExternalMediaDirs();
-        if (media != null && media.length > 0 && media[0] != null
-                && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(media[0]))) {
-            File s = new File(media[0], "saves");
-            s.mkdirs();
-            try { new File(media[0], ".nomedia").createNewFile(); } catch (Exception ignored) { }
-            return s;
+        if (media != null && media.length > 0 && media[0] != null) {
+            migrateSaveFiles(new File(media[0], "saves"), target);
         }
-        File fallback = new File(userDir(a), "steam_saves");
-        fallback.mkdirs();
-        return fallback;
+        return target;
+    }
+
+    private static void migrateSaveFiles(File source, File target) {
+        if (source == null || target == null || !source.isDirectory()
+                || source.getAbsolutePath().equals(target.getAbsolutePath())) return;
+        File[] entries = source.listFiles();
+        if (entries == null) return;
+        for (File entry : entries) {
+            File dest = new File(target, entry.getName());
+            if (dest.exists()) continue; // Never overwrite a newer internal save.
+            if (entry.isDirectory()) {
+                if (dest.mkdirs() || dest.isDirectory()) migrateSaveFiles(entry, dest);
+            } else if (entry.isFile()) {
+                File parent = dest.getParentFile();
+                if (parent != null) parent.mkdirs();
+                try (FileInputStream in = new FileInputStream(entry);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    out.getFD().sync();
+                } catch (Exception e) {
+                    // Leave the original untouched; a later launch can retry the copy.
+                    dest.delete();
+                }
+            }
+        }
     }
 
     static File userDir(Activity a) { return new File(a.getExternalFilesDir(null), "user"); }
