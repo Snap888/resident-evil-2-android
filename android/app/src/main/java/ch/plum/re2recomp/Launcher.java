@@ -482,6 +482,13 @@ public class Launcher extends Activity {
         externalGameBtn = new Button(this);
         externalGameBtn.setText(R.string.btn_run_external);
         externalGameBtn.setOnClickListener(v -> pickExternalGameFolder());
+        externalGameBtn.setOnLongClickListener(v -> {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .remove(PREF_EXTERNAL_GAME).remove(PREF_EXTERNAL_URI).remove(PREF_PENDING_EXTERNAL_URI).apply();
+            externalGameBtn.setText(R.string.btn_run_external);
+            refresh();
+            return true;
+        });
         externalRow.addView(externalGameBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(externalRow);
 
@@ -617,9 +624,10 @@ public class Launcher extends Activity {
                 userDir(this).getAbsolutePath()));
 
         String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-        boolean externalOk = externalPath != null && ExternalGameStorage.canReadGame(externalPath);
-        File found = externalOk ? new File(externalPath) : gameDir(this);
-        boolean ok = externalOk || GameImporter.installed(found);
+        boolean externalSelected = externalPath != null;
+        boolean externalOk = externalSelected && ExternalGameStorage.canReadGame(externalPath);
+        File found = externalSelected ? new File(externalPath) : gameDir(this);
+        boolean ok = externalSelected ? externalOk : GameImporter.installed(found);
         List<File> packSearch = new ArrayList<>(allObbDirs(this));
         packSearch.add(GameImporter.HUB_FALLBACK);
         File pack = ok ? null : GameImporter.findPack(packSearch);
@@ -639,7 +647,8 @@ public class Launcher extends Activity {
 
     private void setBusy(boolean busy) {
         String ext = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-        play.setEnabled(!busy && ((ext != null && ExternalGameStorage.canReadGame(ext)) || GameImporter.installed(gameDir(this))));
+        boolean ready = ext != null ? ExternalGameStorage.canReadGame(ext) : GameImporter.installed(gameDir(this));
+        play.setEnabled(!busy && ready);
         importBtn.setEnabled(!busy);
         packBtn.setEnabled(!busy);
         cancelBtn.setVisibility(busy ? View.VISIBLE : View.GONE);
