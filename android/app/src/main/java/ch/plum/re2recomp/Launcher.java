@@ -606,8 +606,13 @@ public class Launcher extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        activatePendingExternalGame();
         updateJitCacheButton();
         updateSettingButtons();
+        if (externalGameBtn != null) {
+            String path = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
+            externalGameBtn.setText(path == null ? R.string.btn_run_external : R.string.btn_change_external);
+        }
         if (play != null && importer == null) refresh();
     }
 
@@ -781,14 +786,7 @@ public class Launcher extends Activity {
         refresh();
     }
 
-    @Override protected void onResume() {
-        super.onResume();
-        activatePendingExternalGame();
-        if (externalGameBtn != null) {
-            String path = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-            externalGameBtn.setText(path == null ? R.string.btn_run_external : R.string.btn_change_external);
-        }
-    }
+
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
