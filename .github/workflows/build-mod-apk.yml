@@ -1,0 +1,68 @@
+name: Build Resident Evil 2 Android APK
+
+on:
+  push:
+    branches:
+      - mod
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: re2-android-mod-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build clean-room ARM64 Lazy JIT APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout mod branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Verify clean-room source tree
+        run: python3 tools/audit_clean_tree.py
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h
+
+      - name: Build Android toolchain image
+        run: docker build --pull -t re2recomp-build:1 -f docker/Dockerfile docker
+
+      - name: Build APK
+        env:
+          JOBS: 2
+        run: |
+          chmod +x build.sh tools/build.sh tools/build_android_so.sh tools/fetch_deps.sh
+          ./build.sh --lazy
+          test -s out/ResidentEvil2-Android-Lazy-*.apk
+          test -s out/SHA256SUMS.txt
+          ls -lh out/*.apk out/SHA256SUMS.txt
+          cat out/SHA256SUMS.txt
+
+      - name: Verify APK signature and alignment
+        run: |
+          APK="$(find out -maxdepth 1 -type f -name 'ResidentEvil2-Android-Lazy-*.apk' -print -quit)"
+          test -n "$APK"
+          /sdk/build-tools/35.0.0/zipalign -c -P 16 4 "$APK"
+          /sdk/build-tools/35.0.0/apksigner verify --verbose "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Resident-Evil-2-Android-mod-APK
+          path: |
+            out/ResidentEvil2-Android-Lazy-*.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
