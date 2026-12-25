@@ -470,6 +470,8 @@ typedef struct {
     int nkv;
     mf_attr_kv_t kv[32];
     uint8_t wfx[24]; /* WAVEFORMATEX for IMFAudioMediaType::GetAudioFormat */
+    uint32_t sr_eos_mask; /* per-stream EOS state for ANY_STREAM reads */
+    uint32_t sr_last_stream;
 } mf_obj_t;
 
 static uint64_t g_mf_vt_attr[40];
@@ -663,10 +665,33 @@ static void mf_sr_GetCurrentMediaType_(CPU *c)
 static void mf_sr_ReadSample_(CPU *c)
 {
     /* ReadSample(this, dwStreamIndex, dwControlFlags, pdwActualStreamIndex, pdwStreamFlags, pllTimestamp, ppSample) */
-    uint32_t stream = AU(1);
-    mf_trace_call(c, "IMFSourceReader::ReadSample", stream, AU(2));
+    mf_obj_t *o = (mf_obj_t *)AP(0);
+    uint32_t requested = AU(1), stream = requested;
+    mf_trace_call(c, "IMFSourceReader::ReadSample", requested, AU(2));
     uint64_t pActual = A(3), pFlags = A(4), pTs = A(5), pSample = A(6);
-    if (pActual) wr32(pActual, (stream == 1 || stream == 0xFFFFFFFDu) ? 1u : 0u);
+
+    /*
+     * RE Engine reads with MF_SOURCE_READER_ANY_STREAM (0xfffffffe).
+     * EOS is reported per stream, not as a single global event. Returning
+     * stream 0 on every call leaves stream 1 permanently active in clients
+     * that wait for both the video and audio streams to finish.
+     */
+    if (requested == 0xFFFFFFFEu) {
+        uint32_t mask = o ? __atomic_load_n(&o->sr_eos_mask, __ATOMIC_ACQUIRE) : 3u;
+        if (!(mask & 1u)) stream = 0;
+        else if (!(mask & 2u)) stream = 1;
+        else stream = o ? o->sr_last_stream : 0;
+    } else if (requested == 0xFFFFFFFCu) {
+        stream = 0; /* MF_SOURCE_READER_FIRST_VIDEO_STREAM */
+    } else if (requested == 0xFFFFFFFDu) {
+        stream = 1; /* MF_SOURCE_READER_FIRST_AUDIO_STREAM */
+    }
+
+    if (o && stream < 2) {
+        __atomic_fetch_or(&o->sr_eos_mask, 1u << stream, __ATOMIC_ACQ_REL);
+        __atomic_store_n(&o->sr_last_stream, stream, __ATOMIC_RELEASE);
+    }
+    if (pActual) wr32(pActual, stream < 2 ? stream : 0u);
     if (pFlags) wr32(pFlags, 0x00000002u); /* MF_SOURCE_READERF_ENDOFSTREAM */
     if (pTs) wr64(pTs, 0);
     if (pSample) wr64(pSample, 0);
