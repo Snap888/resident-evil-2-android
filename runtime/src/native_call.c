@@ -138,6 +138,22 @@ static int native_readable(uint64_t address, size_t bytes)
  * mapping, readable data, and an unmapped/corrupt pointer. */
 void w64_native_log_unknown(CPU *c, uint64_t target)
 {
+    /* The NT CALL helper has already pushed the guest return address at [RSP].
+     * c->rip can still contain the dispatched target here, so use the guest
+     * stack to recover the actual caller instead of labelling target as caller. */
+    if (c && native_readable(c->rsp, 8)) {
+        uint64_t ret0 = rd64(c->rsp), ret1 = 0, ret2 = 0, ret3 = 0;
+        if (native_readable(c->rsp + 8, 24)) {
+            ret1 = rd64(c->rsp + 8);
+            ret2 = rd64(c->rsp + 16);
+            ret3 = rd64(c->rsp + 24);
+        }
+        w64_log("[dispatch] context target=%#llx rip=%#llx rsp=%#llx return=%#llx stack1=%#llx stack2=%#llx stack3=%#llx",
+                (unsigned long long)target, (unsigned long long)c->rip,
+                (unsigned long long)c->rsp, (unsigned long long)ret0,
+                (unsigned long long)ret1, (unsigned long long)ret2,
+                (unsigned long long)ret3);
+    }
     Dl_info di;
     if (dladdr((void *)(uintptr_t)target, &di) && di.dli_fname)
         w64_log("[dispatch] target=%#llx dladdr=%s symbol=%s caller=%#llx rsi=%#llx rcx=%#llx rax=%#llx",
