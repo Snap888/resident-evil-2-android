@@ -671,7 +671,11 @@ static std::atomic<uint32_t> g_st_gp_n{0}, g_st_cp_n{0}, g_st_sp_n{0};
 static std::atomic<uint64_t> g_st_gp_us{0}, g_st_cp_us{0}, g_st_sp_us{0};
 static int stutter_on() {
     static int on = -1;
-    if (on < 0) on = getenv("HP_STUTTER") && atoi(getenv("HP_STUTTER")) != 0 ? 1 : 0;
+    if (on < 0) {
+        const char* profile = getenv("HP_FRAME_PROFILER");
+        const char* legacy = getenv("HP_STUTTER");
+        on = profile ? (atoi(profile) != 0) : (legacy && atoi(legacy) != 0);
+    }
     return on;
 }
 extern "C" void hp_stutter_add_pipe(int is_compute, uint64_t us) {
@@ -828,11 +832,13 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
             presents[dti] = present_ms;
             dti++;
             if (dti == 150) {
+                double frame_sum = 0.0, present_sum = 0.0;
+                for (int k = 0; k < 150; k++) { frame_sum += dts[k]; present_sum += presents[k]; }
                 std::sort(dts, dts + 150);
                 std::sort(presents, presents + 150);
-                w64_log("[stutter] 150f sync=%u frame p50=%.1f p95=%.1f p99=%.1f max=%.1fms | present p50=%.1f p95=%.1f p99=%.1f max=%.1fms | gate avg=%.2fms pace avg=%.2fms | <20:%u 20-30:%u 30-45:%u 45-80:%u 80-150:%u >150:%u | gp=%u(%.0fms) cp=%u(%.0fms) susp=%u(%.0fms)",
-                        sync, dts[75], dts[142], dts[148], dts[149],
-                        presents[75], presents[142], presents[148], presents[149],
+                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | present_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
+                        sync, frame_sum / 150.0, dts[75], dts[142], dts[148], dts[149],
+                        present_sum / 150.0, presents[75], presents[142], presents[148], presents[149],
                         w_gate_us / 150000.0, w_pace_us / 150000.0,
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                         w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
