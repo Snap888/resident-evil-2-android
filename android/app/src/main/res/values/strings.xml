@@ -116,7 +116,7 @@
     <string name="setting_gpu_profile">GPU timestamps: %1$s</string>
     <string name="gpu_profile_on">ON (diagnostic HUD)</string>
     <string name="gpu_profile_off">OFF (recommended)</string>
-    <string name="ui_gpu_profile_note">True GPU execution timestamps are not wired yet. Use WSI timing diagnostics and the frame profiler for CPU-side timing; do not treat Present duration as GPU time.</string>
+    <string name="ui_gpu_profile_note">Vulkan GPU timestamp queries are enabled with DXVK 2.6.9. They report completed GPU command-list execution time asynchronously; unsupported timestamp queues are reported in runtime.log.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
     <string name="setting_sgsr_mode">SGSR 2 mode: %1$s</string>
     <string name="sgsr_mode_off">Off</string>
