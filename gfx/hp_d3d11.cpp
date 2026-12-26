@@ -713,8 +713,24 @@ static void pace_frame_if_capped() {
         return;
     }
     if (now < next_ns) {
-        if (next_ns - now > 600000ull) {
-            uint64_t wake = next_ns - 400000ull;
+        /* Avoid burning a LITTLE/big core while waiting for the next display
+         * deadline. At <=30 FPS the absolute sleep is sufficient and removes
+         * the old 400 us/frame spin entirely. At 48/60 FPS retain a short
+         * 150 us tail to absorb Android scheduler wake-up jitter. The tail is
+         * tunable for device/driver A/B tests without changing either DXVK
+         * backend: HP_PACER_SPIN_US=0..500. */
+        static int spin_us = -1;
+        if (spin_us < 0) {
+            const char* e = getenv("HP_PACER_SPIN_US");
+            spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 150);
+            if (spin_us < 0) spin_us = 0;
+            if (spin_us > 500) spin_us = 500;
+            w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
+        }
+        uint64_t remaining = next_ns - now;
+        uint64_t tail_ns = (uint64_t)spin_us * 1000ull;
+        if (remaining > tail_ns) {
+            uint64_t wake = next_ns - tail_ns;
             struct timespec ts;
             ts.tv_sec = (time_t)(wake / 1000000000ull);
             ts.tv_nsec = (long)(wake % 1000000000ull);
