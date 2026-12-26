@@ -780,6 +780,13 @@ public class Launcher extends Activity {
         addGap(settings, 9);
         LinearLayout extra = card();
         extra.addView(sectionLabel(getString(R.string.ui_extra_title)));
+        dxvkBackendBtn = new Button(this);
+        dxvkBackendBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String current = p.getString(PREF_DXVK_BACKEND, "1.9.2");
+            p.edit().putString(PREF_DXVK_BACKEND, "2.6.9".equals(current) ? "1.9.2" : "2.6.9").apply();
+            updateSettingButtons();
+        });
         dxvkAsyncBtn = new Button(this);
         dxvkAsyncBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -792,9 +799,13 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_FPS_HUD, !p.getBoolean(PREF_FPS_HUD, false)).apply();
             updateSettingButtons();
         });
-        styleButton(dxvkAsyncBtn, false); styleButton(fpsHudBtn, false);
-        extra.addView(dxvkAsyncBtn, new LinearLayout.LayoutParams(
+        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false); styleButton(fpsHudBtn, false);
+        extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkAsyncLp.topMargin = dp(6);
+        extra.addView(dxvkAsyncBtn, dxvkAsyncLp);
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
@@ -981,6 +992,7 @@ public class Launcher extends Activity {
         i.putExtra("fps_cap", p.getInt(PREF_FPS, defaultFps()));
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
+        i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "1.9.2"));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
