@@ -8,6 +8,20 @@ if(NOT EXISTS "${DXVK_269_SOURCE}/PREPARE_269_SHA256" OR NOT EXISTS "${DXVK_269_
 endif()
 
 set(S "${DXVK_269_SOURCE}/src")
+
+# Qualcomm SGSR 2 mobile shader variants compiled by prepare_269.py.
+set(SGSR2_GEN "${DXVK_269_SOURCE}/generated/sgsr2")
+foreach(SGSR2_SHADER
+  sgsr2_vertex_fs.h
+  sgsr2_convert_fs.h
+  sgsr2_upscale_fs.h
+  sgsr2_convert_cs.h
+  sgsr2_upscale_cs.h)
+  if(NOT EXISTS "${SGSR2_GEN}/${SGSR2_SHADER}")
+    message(FATAL_ERROR "Missing compiled SGSR2 shader ${SGSR2_SHADER}; rerun gfx/dxvk/prepare_269.py")
+  endif()
+endforeach()
+
 file(GLOB UTIL
   "${S}/util/*.cpp"
   "${S}/util/com/*.cpp"
@@ -46,6 +60,7 @@ target_include_directories(hp_dxvk_269 PRIVATE
   "${DXVK_269_SOURCE}/include/native/windows"
   "${DXVK_269_SOURCE}/include/native/directx"
   "${DXVK_269_SOURCE}/generated"
+  "${SGSR2_GEN}"
   "${S}/dxvk"
   "${S}/util"
   "${CMAKE_CURRENT_LIST_DIR}/..")
