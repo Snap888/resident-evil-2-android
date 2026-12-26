@@ -1,8 +1,6 @@
-# DXVK native 1.9.2b (d3d11 + dxgi + dxbc) for this port.
-#   Android arm64: static archive linked into libtmgfx.so
-#   Linux host   : headless static archive for shader/device checks
+# DXVK native 1.9.2b (d3d11 + dxgi + dxbc) shared backend plugin: libhp_dxvk_192.so
 cmake_minimum_required(VERSION 3.18)
-project(hp_dxvk C CXX)
+project(hp_dxvk_192 C CXX)
 set(DXVK_SOURCE "" CACHE PATH "Source prepared by prepare.py + shaders.py")
 if(NOT EXISTS "${DXVK_SOURCE}/PINNED_REVISION" OR NOT EXISTS "${DXVK_SOURCE}/generated")
   message(FATAL_ERROR "Run gfx/dxvk/prepare.py and shaders.py first (DXVK_SOURCE=${DXVK_SOURCE})")
@@ -23,14 +21,15 @@ file(GLOB CORE "${S}/spirv/*.cpp" "${S}/vulkan/*.cpp" "${S}/dxvk/*.cpp" "${S}/dx
 list(FILTER CORE EXCLUDE REGEX "dxvk_open(vr|xr).cpp$")
 file(GLOB D3D11 "${S}/d3d11/*.cpp" "${S}/d3d10/*.cpp" "${S}/dxgi/*.cpp")
 list(FILTER D3D11 EXCLUDE REGEX "d3d11_gdi.cpp$|d3d10_main.cpp$|d3d10_reflection.cpp$|d3d10_state_block.cpp$")
-add_library(hp_dxvk STATIC ${UTIL} ${CORE} ${D3D11} hp_wsi.cpp)
-target_compile_features(hp_dxvk PUBLIC cxx_std_17)
-target_compile_definitions(hp_dxvk PUBLIC DXVK_NATIVE DXVK_PLATFORM_LINUX DXVK_WSI_HP NOMINMAX)
+add_library(hp_dxvk_192 SHARED ${UTIL} ${CORE} ${D3D11} hp_wsi.cpp "${CMAKE_CURRENT_SOURCE_DIR}/../hp_d3d11.cpp")
+target_compile_features(hp_dxvk_192 PRIVATE cxx_std_17)
+target_compile_definitions(hp_dxvk_192 PRIVATE DXVK_NATIVE DXVK_PLATFORM_LINUX DXVK_WSI_HP NOMINMAX HP_DXVK_PLUGIN=1 HP_DXVK_VER_192=1)
 if(ANDROID)
-  target_compile_definitions(hp_dxvk PUBLIC VK_USE_PLATFORM_ANDROID_KHR)
+  target_compile_definitions(hp_dxvk_192 PRIVATE VK_USE_PLATFORM_ANDROID_KHR)
 endif()
-target_include_directories(hp_dxvk PUBLIC "${DXVK_SOURCE}" "${DXVK_SOURCE}/include" "${S}/util"
+target_include_directories(hp_dxvk_192 PRIVATE "${DXVK_SOURCE}" "${DXVK_SOURCE}/include" "${S}/util"
   "${DXVK_SOURCE}/include/native" "${DXVK_SOURCE}/include/native/windows"
-  "${DXVK_SOURCE}/include/native/directx" "${DXVK_SOURCE}/generated")
-target_compile_options(hp_dxvk PRIVATE -O2 -w -fvisibility=hidden)
-set_property(TARGET hp_dxvk PROPERTY POSITION_INDEPENDENT_CODE ON)
+  "${DXVK_SOURCE}/include/native/directx" "${DXVK_SOURCE}/generated" "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_compile_options(hp_dxvk_192 PRIVATE -O3 -march=armv8.2-a+dotprod+fp16 -flto=thin -w -fvisibility=hidden)
+target_link_options(hp_dxvk_192 PRIVATE "-flto=thin" "-Wl,-z,max-page-size=16384")
+target_link_libraries(hp_dxvk_192 PRIVATE vulkan log android m dl)
