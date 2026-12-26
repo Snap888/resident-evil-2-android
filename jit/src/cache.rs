@@ -364,10 +364,14 @@ impl DiskCache {
         writer.records_since_flush += 1;
         /* Batch small lazy-JIT records instead of issuing a filesystem write for
          * every newly compiled function. Keep the crash-loss window bounded. */
-        if writer.records_since_flush >= 64 && writer.file.flush().is_err() {
+        let should_flush = writer.records_since_flush >= 64;
+        let flush_failed = should_flush && writer.file.flush().is_err();
+        if flush_failed {
             *guard = None;
-        } else if let Some(writer) = guard.as_mut() {
-            writer.records_since_flush = 0;
+        } else if should_flush {
+            if let Some(writer) = guard.as_mut() {
+                writer.records_since_flush = 0;
+            }
         }
     }
 
