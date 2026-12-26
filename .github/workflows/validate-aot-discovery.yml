@@ -29,4 +29,4 @@ jobs:
       - name: Check AOT compiler and library
         run: cargo check --manifest-path jit/Cargo.toml --all-targets
       - name: Run JIT unit tests
-        run: cargo test --manifest-path jit/Cargo.toml --lib
+        run: cargo test --manifest-path jit/Cargo.toml --all-targets
