@@ -16,6 +16,7 @@ use re2jit::sha256::sha256_hex_prefix;
 use std::collections::{BTreeSet, VecDeque};
 use iced_x86::{FlowControl, OpKind};
 use std::path::{Path, PathBuf};
+use std::io::{BufWriter, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
@@ -172,11 +173,42 @@ fn map_pe64(path: &Path, target_base: u64) -> Result<(Vec<u8>, String, u64), Str
     Ok((img, pe_sha16, entry_va))
 }
 
+fn parse_seed_address(line: &str) -> Option<u64> {
+    let line = line.trim();
+    if let Some(value) = line.strip_prefix("va:") {
+        u64::from_str_radix(value.trim().trim_start_matches("0x"), 16).ok()
+    } else if let Some(value) = line.strip_prefix("rva:") {
+        u64::from_str_radix(value.trim().trim_start_matches("0x"), 16)
+            .ok()
+            .and_then(|rva| RE2_BASE.checked_add(rva))
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod seed_tests {
+    use super::{parse_seed_address, RE2_BASE};
+
+    #[test]
+    fn parses_explicit_va_and_rva() {
+        assert_eq!(parse_seed_address("va:0x140c212d0"), Some(0x140c212d0));
+        assert_eq!(parse_seed_address("rva:0x00c212d0"), Some(RE2_BASE + 0x00c212d0));
+    }
+
+    #[test]
+    fn rejects_ambiguous_or_invalid_seed_values() {
+        assert_eq!(parse_seed_address("0x00c212d0"), None);
+        assert_eq!(parse_seed_address("va:not-hex"), None);
+        assert_eq!(parse_seed_address("rva:ffffffffffffffff"), None);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
         eprintln!(
-            "Usage: {} <RE2_game_dir_or_re2.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N]",
+            "Usage: {} <RE2_game_dir_or_re2.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N] [--seeds work/runtime_seeds.txt]",
             args[0]
         );
         std::process::exit(2);
@@ -190,6 +222,7 @@ fn main() {
     let mut caps: u32 = 0; // Portable baseline ARMv8-A by default (runs on 100% of ARM64 devices)
     let mut tso: u32 = 3;  // Full x86-TSO LDAR/STLR (matches Android ARM64 default SE64_JIT_TSO=3)
     let mut limit: Option<usize> = None;
+    let mut seeds_path: Option<PathBuf> = None;
 
     let mut i = 3;
     while i < args.len() {
@@ -208,6 +241,10 @@ fn main() {
             }
             "--limit" if i + 1 < args.len() => {
                 limit = args[i + 1].parse().ok();
+                i += 2;
+            }
+            "--seeds" if i + 1 < args.len() => {
+                seeds_path = Some(PathBuf::from(&args[i + 1]));
                 i += 2;
             }
             other => {
@@ -246,11 +283,41 @@ fn main() {
     if entry_va != 0 && pe.contains_code(entry_va) {
         target_set.insert(entry_va);
     }
+    let pdata_target_count = target_set.len();
+    // Optional runtime-discovered entry points. Prefixes avoid VA/RVA ambiguity:
+    //   va:0x140c212d0  -> absolute PE virtual address
+    //   rva:0x00c212d0  -> image-relative address (rebased to RE2_BASE)
+    // Bare hexadecimal values are rejected intentionally.
+    let default_seeds = PathBuf::from("work/runtime_seeds.txt");
+    let seeds_file = seeds_path.or_else(|| default_seeds.is_file().then_some(default_seeds));
+    let mut seed_count = 0usize;
+    if let Some(path) = seeds_file {
+        let content = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            eprintln!("[re2-aot] ERROR reading seeds {}: {e}", path.display());
+            std::process::exit(1);
+        });
+        for (line_no, raw) in content.lines().enumerate() {
+            let line = raw.split('#').next().unwrap_or("").trim();
+            if line.is_empty() { continue; }
+            let parsed = parse_seed_address(line);
+            let Some(va) = parsed else {
+                eprintln!("[re2-aot] ERROR {}:{}: expected va:0x... or rva:0x...", path.display(), line_no + 1);
+                std::process::exit(2);
+            };
+            if !pe.contains_code(va) {
+                eprintln!("[re2-aot] WARNING seed 0x{va:x} outside executable code range; ignored");
+                continue;
+            }
+            if target_set.insert(va) { seed_count += 1; }
+        }
+        eprintln!("[re2-aot] runtime seeds: added={} file={}", seed_count, path.display());
+    }
+
     // Discover functions omitted from `.pdata` through direct relative CALLs.
     // First inspect every unwind-described function, then recursively inspect newly
     // discovered callees until the work queue is empty. Indirect calls are deliberately
     // excluded: their destinations cannot be established safely from static bytes.
-    let pdata_target_count = target_set.len();
+    let discovery_base_count = target_set.len();
     const MAX_CALL_DISCOVERY: usize = 100_000;
     let mut discovery_queue: VecDeque<u64> = VecDeque::new();
     let mut discovered_count = 0usize;
@@ -269,7 +336,7 @@ fn main() {
             let target = ins.near_branch_target();
             if pe.contains_code(target)
                 && pe.pdata_range_for(target).is_none()
-                && target_set.len().saturating_sub(pdata_target_count) < MAX_CALL_DISCOVERY
+                && target_set.len().saturating_sub(discovery_base_count) < MAX_CALL_DISCOVERY
                 && target_set.insert(target)
             {
                 queue.push_back(target);
@@ -292,7 +359,7 @@ fn main() {
     // Cap the additional walk as a corruption/degenerate-input guard.
     // The normal RE2 image is expected to stay far below this limit.
     while let Some(va) = discovery_queue.pop_front() {
-        if target_set.len().saturating_sub(pdata_target_count) >= MAX_CALL_DISCOVERY {
+        if target_set.len().saturating_sub(discovery_base_count) >= MAX_CALL_DISCOVERY {
             break;
         }
         let Ok(decoded) = decode_function(&pe, va, 0) else {
@@ -302,7 +369,7 @@ fn main() {
         discovered_count += enqueue_direct_calls(&decoded, &mut target_set, &mut discovery_queue);
     }
 
-    let call_discovered = target_set.len().saturating_sub(pdata_target_count);
+    let call_discovered = target_set.len().saturating_sub(discovery_base_count);
     let mut targets: Vec<u64> = target_set.into_iter().collect();
     if let Some(lim) = limit {
         targets.truncate(lim);
@@ -323,8 +390,8 @@ fn main() {
         jobs
     );
     eprintln!(
-        "[re2-aot] discovery: pdata_targets={} direct_call_targets={} decode_failures={} recursive_limit={}",
-        pdata_target_count, call_discovered, discovery_decode_failures, MAX_CALL_DISCOVERY
+        "[re2-aot] discovery: pdata_targets={} runtime_seed_targets={} direct_call_targets={} decode_failures={} recursive_limit={}",
+        pdata_target_count, seed_count, call_discovered, discovery_decode_failures, MAX_CALL_DISCOVERY
     );
 
     let out_file = out_dir.join(format!(
@@ -340,6 +407,18 @@ fn main() {
     let next_idx = AtomicUsize::new(0);
     let ok_count = AtomicUsize::new(0);
     let skip_count = AtomicUsize::new(0);
+    let decode_fail_count = AtomicUsize::new(0);
+    let compile_fail_count = AtomicUsize::new(0);
+    let report_path = PathBuf::from("work/aot_failures.tsv");
+    if let Some(parent) = report_path.parent() { let _ = std::fs::create_dir_all(parent); }
+    let diagnostic_writer = Mutex::new(BufWriter::new(std::fs::File::create(&report_path).unwrap_or_else(|e| {
+        eprintln!("[re2-aot] ERROR creating {}: {e}", report_path.display());
+        std::process::exit(1);
+    })));
+    {
+        let mut report = diagnostic_writer.lock().unwrap();
+        let _ = writeln!(report, "va\tstage\treason");
+    }
 
     std::thread::scope(|s| {
         for _ in 0..jobs {
@@ -364,9 +443,16 @@ fn main() {
                     }
                     let end = (start + 128).min(total);
                     for &va in &targets[start..end] {
-                        let Ok(decoded) = decode_function(&pe, va, 0) else {
-                            skip_count.fetch_add(1, Ordering::Relaxed);
-                            continue;
+                        let decoded = match decode_function(&pe, va, 0) {
+                            Ok(decoded) => decoded,
+                            Err(err) => {
+                                skip_count.fetch_add(1, Ordering::Relaxed);
+                                decode_fail_count.fetch_add(1, Ordering::Relaxed);
+                                let reason = err.replace('\t', " ").replace('\n', " ");
+                                let mut report = diagnostic_writer.lock().unwrap();
+                                let _ = writeln!(report, "0x{va:x}\tdecode\t{reason}");
+                                continue;
+                            }
                         };
                         match compile_function_for_isa_with_tso(&decoded, 0, true, isa, tso) {
                             Ok(code) => {
@@ -381,8 +467,12 @@ fn main() {
                                     );
                                 }
                             }
-                            Err(_) => {
+                            Err(err) => {
                                 skip_count.fetch_add(1, Ordering::Relaxed);
+                                compile_fail_count.fetch_add(1, Ordering::Relaxed);
+                                let reason = err.replace('\t', " ").replace('\n', " ");
+                                let mut report = diagnostic_writer.lock().unwrap();
+                                let _ = writeln!(report, "0x{va:x}\tcompile\t{reason}");
                             }
                         }
                     }
@@ -404,12 +494,19 @@ fn main() {
             std::process::exit(1);
         });
 
+    {
+        let mut report = diagnostic_writer.into_inner().unwrap();
+        let _ = report.flush();
+    }
     eprintln!(
-        "[re2-aot] DONE: compiled={} skipped={} (Lazy-JIT fallback) size={:.2} MiB time={:.1}s -> {}",
+        "[re2-aot] DONE: compiled={} skipped={} decode_failed={} compile_failed={} size={:.2} MiB time={:.1}s -> {}",
         written_recs,
         skip_count.load(Ordering::Relaxed),
+        decode_fail_count.load(Ordering::Relaxed),
+        compile_fail_count.load(Ordering::Relaxed),
         (bytes as f64) / (1024.0 * 1024.0),
         t0.elapsed().as_secs_f64(),
         out_file.display()
     );
+    eprintln!("[re2-aot] failure report: {}", report_path.display());
 }
