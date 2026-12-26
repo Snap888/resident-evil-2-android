@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'feature/dxvk-269-gplall-backend'
+      - 'feature/re2-frame-profiler'
     tags:
       - 'v*'
   workflow_dispatch:
