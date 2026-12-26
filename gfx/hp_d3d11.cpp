@@ -783,6 +783,14 @@ static void pace_frame_if_capped() {
     static uint64_t requested_wait_ns = 0, actual_wait_ns = 0;
     static uint64_t overshoot_max_ns = 0, late_max_ns = 0;
     const uint64_t period_ns = 1000000000ull / (uint64_t)cap;
+    static int spin_us = -1;
+    if (spin_us < 0) {
+        const char* e = getenv("HP_PACER_SPIN_US");
+        spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 150);
+        if (spin_us < 0) spin_us = 0;
+        if (spin_us > 500) spin_us = 500;
+        w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
+    }
     uint64_t now = mono_ns();
     uint64_t requested_ns = 0, actual_ns = 0, overshoot_ns = 0, late_ns = 0;
     if (next_ns == 0) {
