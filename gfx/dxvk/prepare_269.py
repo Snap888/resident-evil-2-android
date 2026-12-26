@@ -334,6 +334,143 @@ replace(
     Rc<DxvkResourceAllocation> allocation = m_allocationPool.create(this, nullptr);""",
 )
 
+
+# 10b. Non-blocking GPU timestamp query ring for DXVK graphics command lists.
+replace(
+    "src/dxvk/dxvk_context.h",
+    "    Rc m_cmd;",
+    """    Rc m_cmd;
+    VkQueryPool m_hpGpuTimestampPool = VK_NULL_HANDLE;
+    uint32_t m_hpGpuTimestampCursor = 0u;
+    int32_t m_hpGpuTimestampActiveSlot = -1;
+    bool m_hpGpuTimestampPending[16] = { };
+    uint32_t m_hpGpuTimestampValidBits = 0u;""",
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    '#include "dxvk_context.h"',
+    '#include "dxvk_context.h"\n#include "../util/log/log.h"\n#include <atomic>\n#include <cstdlib>',
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    "namespace dxvk {",
+    """namespace dxvk {
+  static void hpReportGpuTimestamp(double ms) {
+    struct Stats {
+      std::atomic<uint32_t> count { 0u };
+      std::atomic<uint64_t> totalNs { 0u };
+      std::atomic<uint64_t> maxNs { 0u };
+    };
+    static Stats stats;
+    uint64_t ns = uint64_t(ms * 1000000.0);
+    stats.totalNs.fetch_add(ns, std::memory_order_relaxed);
+    uint64_t oldMax = stats.maxNs.load(std::memory_order_relaxed);
+    while (oldMax < ns && !stats.maxNs.compare_exchange_weak(oldMax, ns, std::memory_order_relaxed)) { }
+    if (stats.count.fetch_add(1u, std::memory_order_relaxed) + 1u >= 150u) {
+      uint32_t count = stats.count.exchange(0u, std::memory_order_relaxed);
+      uint64_t total = stats.totalNs.exchange(0u, std::memory_order_relaxed);
+      uint64_t maximum = stats.maxNs.exchange(0u, std::memory_order_relaxed);
+      if (count) Logger::info(str::format("[gpu-timestamp] samples=", count,
+        " execution_ms avg=", double(total) / double(count) / 1000000.0,
+        " max=", double(maximum) / 1000000.0));
+    }
+  }
+  static bool hpGpuTimestampEnabled() {
+    static const bool enabled = [] {
+      const char* value = std::getenv("HP_GPU_TIMESTAMPS");
+      return value && value[0] && value[0] != '0';
+    }();
+    return enabled;
+  }""",
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    "m_implicitResolves(device) {",
+    """m_implicitResolves(device) {
+  if (hpGpuTimestampEnabled()) {
+    m_hpGpuTimestampValidBits = m_device->adapter()->getTimestampValidBits();
+    const auto& limits = m_device->properties().core.properties.limits;
+    if (limits.timestampComputeAndGraphics && m_hpGpuTimestampValidBits) {
+      VkQueryPoolCreateInfo info = { VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO };
+      info.queryType = VK_QUERY_TYPE_TIMESTAMP;
+      info.queryCount = 32u;
+      VkResult vr = m_device->vkd()->vkCreateQueryPool(
+        m_device->vkd()->device(), &info, nullptr, &m_hpGpuTimestampPool);
+      if (vr != VK_SUCCESS) {
+        m_hpGpuTimestampPool = VK_NULL_HANDLE;
+        Logger::warn(str::format("[gpu-timestamp] query pool creation failed: ", vr));
+      } else {
+        Logger::info(str::format("[gpu-timestamp] enabled validBits=",
+          m_hpGpuTimestampValidBits, " period_ns=", limits.timestampPeriod));
+      }
+    } else {
+      Logger::info(str::format("[gpu-timestamp] unsupported timestampComputeAndGraphics=",
+        limits.timestampComputeAndGraphics, " queueTimestampValidBits=", m_hpGpuTimestampValidBits));
+    }
+  }""",
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    "DxvkContext::~DxvkContext() {\n}",
+    """DxvkContext::~DxvkContext() {
+  if (m_hpGpuTimestampPool != VK_NULL_HANDLE)
+    m_device->vkd()->vkDestroyQueryPool(m_device->vkd()->device(), m_hpGpuTimestampPool, nullptr);
+}""",
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    """void DxvkContext::beginRecording(const Rc& cmdList) {
+  m_cmd = cmdList;
+  m_cmd->init();""",
+    """void DxvkContext::beginRecording(const Rc& cmdList) {
+  m_cmd = cmdList;
+  m_cmd->init();
+  m_hpGpuTimestampActiveSlot = -1;
+  if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
+    auto vk = m_device->vkd();
+    for (uint32_t slot = 0; slot < 16u; slot++) {
+      if (!m_hpGpuTimestampPending[slot]) continue;
+      uint64_t values[4] = { 0u, 0u, 0u, 0u };
+      VkResult vr = vk->vkGetQueryPoolResults(vk->device(), m_hpGpuTimestampPool,
+        slot * 2u, 2u, sizeof(values), values, sizeof(uint64_t) * 2u,
+        VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
+      if (vr == VK_SUCCESS && values[1] && values[3]) {
+        uint64_t mask = m_hpGpuTimestampValidBits >= 64u ? ~uint64_t(0)
+          : ((uint64_t(1) << m_hpGpuTimestampValidBits) - 1u);
+        uint64_t ticks = (values[2] - values[0]) & mask;
+        hpReportGpuTimestamp(double(ticks) *
+          double(m_device->properties().core.properties.limits.timestampPeriod) / 1000000.0);
+        m_hpGpuTimestampPending[slot] = false;
+      }
+    }
+    for (uint32_t n = 0; n < 16u; n++) {
+      uint32_t slot = (m_hpGpuTimestampCursor + n) % 16u;
+      if (m_hpGpuTimestampPending[slot]) continue;
+      m_hpGpuTimestampCursor = (slot + 1u) % 16u;
+      m_hpGpuTimestampActiveSlot = int32_t(slot);
+      uint32_t query = slot * 2u;
+      m_cmd->cmdResetQueryPool(DxvkCmdBuffer::ExecBuffer, m_hpGpuTimestampPool, query, 2u);
+      m_cmd->cmdWriteTimestamp(DxvkCmdBuffer::ExecBuffer,
+        VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, m_hpGpuTimestampPool, query);
+      m_hpGpuTimestampPending[slot] = true;
+      break;
+    }
+  }""",
+)
+replace(
+    "src/dxvk/dxvk_context.cpp",
+    """  this->endCurrentCommands();
+  this->relocateQueuedResources();""",
+    """  this->endCurrentCommands();
+  if (m_hpGpuTimestampActiveSlot >= 0 && m_hpGpuTimestampPool != VK_NULL_HANDLE) {
+    uint32_t query = uint32_t(m_hpGpuTimestampActiveSlot) * 2u + 1u;
+    m_cmd->cmdWriteTimestamp(DxvkCmdBuffer::ExecBuffer,
+      VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, m_hpGpuTimestampPool, query);
+    m_hpGpuTimestampActiveSlot = -1;
+  }
+  this->relocateQueuedResources();""",
+)
+
 # 11. Single shared library: avoid duplicate Logger::s_instance between d3d11_main and dxgi_main
 replace(
     "src/dxgi/dxgi_main.cpp",
