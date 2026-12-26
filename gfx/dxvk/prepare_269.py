@@ -413,8 +413,11 @@ replace(
     "src/dxvk/dxvk_context.cpp",
     "DxvkContext::~DxvkContext() {\n}",
     """DxvkContext::~DxvkContext() {
-  if (m_hpGpuTimestampPool != VK_NULL_HANDLE)
+  if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
+    m_device->waitForIdle();
     m_device->vkd()->vkDestroyQueryPool(m_device->vkd()->device(), m_hpGpuTimestampPool, nullptr);
+    m_hpGpuTimestampPool = VK_NULL_HANDLE;
+  }
 }""",
 )
 replace(
