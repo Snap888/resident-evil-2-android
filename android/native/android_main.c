@@ -677,8 +677,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (!strcmp(sgsr_mode, "off")) {
         w64_log("[sgsr2] mode=off scale=%.2f quality=%s", sgsr_scale_value, sgsr_quality);
     } else if (sgsr_requested && sgsr_backend_ok) {
+        setenv("HP_SGSR2_TRACE", "1", 1);
         w64_log("[sgsr2] requested=%s scale=%.2f quality=%s status=blocked_missing_game_inputs",
                 sgsr_mode, sgsr_scale_value, sgsr_quality);
+        w64_log("[sgsr2] D3D11 resource discovery enabled (RTV/DSV/SRV/UAV candidates, capped at 768 records)");
         w64_log("[sgsr2] required=scene_color+depth+motion_vectors+previous_view_projection; "
                 "native_swapchain_and_HUD_path_unchanged");
     } else {
