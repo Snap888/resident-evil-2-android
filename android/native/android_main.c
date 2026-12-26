@@ -294,14 +294,16 @@ JNIEXPORT void JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeLook(JNIEnv *env
 }
 
 extern void w64_jit_stats(uint64_t *compiled_out, uint64_t *cached_out) __attribute__((weak));
-extern uint64_t hp_native_present_count(void) __attribute__((weak));
-
 JNIEXPORT jlongArray JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeBootStats(JNIEnv *env, jclass cls)
 {
     (void)cls;
     uint64_t comp = 0, cached = 0;
     if (w64_jit_stats) w64_jit_stats(&comp, &cached);
-    uint64_t presents = hp_native_present_count ? hp_native_present_count() : 0;
+    /* hp_present_count is the runtime bridge to the selected DXVK plugin.
+     * hp_native_present_count belongs to the D3D callback and is not exported
+     * by libmain; using that stale name kept both the boot overlay and FPS HUD
+     * stuck at zero even while DXGI was presenting frames. */
+    uint64_t presents = (uint64_t)hp_present_count();
     jlong vals[3] = { (jlong)comp, (jlong)cached, (jlong)presents };
     jlongArray out = (*env)->NewLongArray(env, 3);
     if (out) (*env)->SetLongArrayRegion(env, out, 0, 3, vals);
