@@ -278,7 +278,8 @@ fn main() {
     };
 
     // Seed the recursive walk from all existing .pdata functions.
-    for &va in &target_set.clone().iter().copied().collect::<Vec<_>>() {
+    let seed_targets: Vec<u64> = target_set.iter().copied().collect();
+    for va in seed_targets {
         if let Ok(decoded) = decode_function(&pe, va, 0) {
             discovered_count += enqueue_direct_calls(&decoded, &mut target_set, &mut discovery_queue);
         } else {
@@ -290,7 +291,7 @@ fn main() {
     // The normal RE2 image is expected to stay far below this limit.
     const MAX_CALL_DISCOVERY: usize = 100_000;
     while let Some(va) = discovery_queue.pop_front() {
-        if discovered_count > pdata_target_count.saturating_add(MAX_CALL_DISCOVERY) {
+        if discovered_count >= MAX_CALL_DISCOVERY {
             break;
         }
         let Ok(decoded) = decode_function(&pe, va, 0) else {
