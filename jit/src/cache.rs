@@ -221,9 +221,14 @@ fn find_compatible_aot_bundle(
     best.map(|(_, p)| p)
 }
 
+struct CacheFileWriter {
+    file: BufWriter<File>,
+    records_since_flush: usize,
+}
+
 pub struct DiskCache {
     path: PathBuf,
-    writer: Mutex<Option<File>>,
+    writer: Mutex<Option<CacheFileWriter>>,
 }
 
 impl DiskCache {
@@ -311,6 +316,11 @@ impl DiskCache {
             f
         };
 
+        let writer = writer.map(|file| CacheFileWriter {
+            file: BufWriter::with_capacity(256 * 1024, file),
+            records_since_flush: 0,
+        });
+
         eprintln!(
             "[jit] cache path={} loaded={} bytes={}",
             path.display(),
@@ -331,23 +341,50 @@ impl DiskCache {
         let Ok(mut guard) = self.writer.lock() else {
             return;
         };
-        let Some(ref mut f) = *guard else {
+        let Some(ref mut writer) = *guard else {
             return;
         };
-        let mut buf = Vec::with_capacity(24 + unpatched.relocs.len() * 8 + unpatched.bytes.len());
-        buf.extend_from_slice(&RECORD_MAGIC.to_le_bytes());
-        buf.extend_from_slice(&va.to_le_bytes());
-        buf.extend_from_slice(&flags.to_le_bytes());
-        buf.extend_from_slice(&(unpatched.bytes.len() as u32).to_le_bytes());
-        buf.extend_from_slice(&(unpatched.relocs.len() as u32).to_le_bytes());
+        let mut header = [0u8; 24];
+        header[0..4].copy_from_slice(&RECORD_MAGIC.to_le_bytes());
+        header[4..12].copy_from_slice(&va.to_le_bytes());
+        header[12..16].copy_from_slice(&flags.to_le_bytes());
+        header[16..20].copy_from_slice(&(unpatched.bytes.len() as u32).to_le_bytes());
+        header[20..24].copy_from_slice(&(unpatched.relocs.len() as u32).to_le_bytes());
+        let mut ok = writer.file.write_all(&header).is_ok();
         for &(off, id) in &unpatched.relocs {
-            buf.extend_from_slice(&off.to_le_bytes());
-            buf.extend_from_slice(&id.to_le_bytes());
-            buf.extend_from_slice(&0u16.to_le_bytes());
+            if !ok { break; }
+            let mut reloc = [0u8; 8];
+            reloc[0..4].copy_from_slice(&off.to_le_bytes());
+            reloc[4..6].copy_from_slice(&id.to_le_bytes());
+            ok = writer.file.write_all(&reloc).is_ok();
         }
-        buf.extend_from_slice(&unpatched.bytes);
-        if f.write_all(&buf).is_err() {
+        if ok {
+            ok = writer.file.write_all(&unpatched.bytes).is_ok();
+        }
+        if !ok {
             *guard = None;
+            return;
+        }
+        writer.records_since_flush += 1;
+        /* Batch small lazy-JIT records instead of issuing a filesystem write for
+         * every newly compiled function. Keep the crash-loss window bounded. */
+        if writer.records_since_flush >= 64 {
+            if writer.file.flush().is_err() {
+                *guard = None;
+            } else {
+                writer.records_since_flush = 0;
+            }
+        }
+    }
+
+    pub fn flush(&self) {
+        let Ok(mut guard) = self.writer.lock() else { return; };
+        if let Some(ref mut writer) = *guard {
+            if writer.file.flush().is_err() {
+                *guard = None;
+            } else {
+                writer.records_since_flush = 0;
+            }
         }
     }
 
