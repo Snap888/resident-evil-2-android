@@ -1054,13 +1054,28 @@ void w64_event_reset_handle(uint64_t h)
 {
     if (!h) return;
     wobj_t *o = wobj(h & ~1ull);
-    if (o && o->kind == H_EVENT) event_reset_fast(o);
+    if (o && o->kind == H_EVENT) {
+        uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
+        event_reset_fast(o);
+        if ((h & ~1ull) == 0xA4ull)
+            w64_log("[event-host] op=reset tid=%llx handle=%#llx manual=%d before=%u after=%u",
+                    (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
+                    (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire));
+    }
 }
 void w64_event_set_handle(uint64_t h)
 {
     if (!h) return;
     wobj_t *o = wobj(h & ~1ull);
-    if (o && o->kind == H_EVENT) event_set_fast(o);
+    if (o && o->kind == H_EVENT) {
+        uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
+        event_set_fast(o);
+        if ((h & ~1ull) == 0xA4ull)
+            w64_log("[event-host] op=set tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u",
+                    (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
+                    (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire),
+                    atomic_load_explicit(&o->waiters, memory_order_relaxed));
+    }
 }
 
 static unsigned g_event_trace_count;
@@ -1338,9 +1353,12 @@ static void wait_trace_one(CPU *c, const char *api, uint64_t h, uint32_t ms)
             pthread_mutex_lock(&o->mu); state = (uint32_t)o->exited; pthread_mutex_unlock(&o->mu);
         }
     }
-    w64_log("[wait-enter] seq=%u api=%s tid=%llx handle=%#llx kind=%d state=%u timeout=%u caller=%#llx",
+    w64_log("[wait-enter] seq=%u api=%s tid=%llx handle=%#llx kind=%d state=%u manual=%d waiters=%u multi=%u timeout=%u caller=%#llx",
             seq, api, (unsigned long long)w64_thread_id(), (unsigned long long)h,
-            o ? o->kind : 0, state, ms, (unsigned long long)caller);
+            o ? o->kind : 0, state, o ? o->manual : 0,
+            o ? atomic_load_explicit(&o->waiters, memory_order_relaxed) : 0,
+            o ? atomic_load_explicit(&o->multi_waiters, memory_order_relaxed) : 0,
+            ms, (unsigned long long)caller);
 }
 static void WaitForSingleObject_(CPU *c)
 {
