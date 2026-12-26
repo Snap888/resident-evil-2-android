@@ -500,8 +500,16 @@ replace(
 # Disabled by default; HP_WSI_TRACE=1 enables sampled 150-call aggregates.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    "#include <algorithm>\\n\\n#include \\"dxvk_device.h\\"",
-    "#include <algorithm>\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>\\n#include <cstring>\\n\\n#include \\"dxvk_device.h\\"",
+    """#include <algorithm>
+
+#include "dxvk_device.h""" ,
+    """#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+
+#include "dxvk_device.h""",
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
@@ -550,41 +558,41 @@ replace(
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+    """      m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
         m_swapchain, std::numeric_limits<uint64_t>::max(),
         sync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
-    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
-      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
-        m_swapchain, std::numeric_limits<uint64_t>::max(),
-        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
-    });""",
+    """      m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+        return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+          m_swapchain, std::numeric_limits<uint64_t>::max(),
+          sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+      });""",
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+    """      m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
         m_swapchain, std::numeric_limits<uint64_t>::max(),
         sync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
-    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
-      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
-        m_swapchain, std::numeric_limits<uint64_t>::max(),
-        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
-    });""",
+    """      m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+        return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+          m_swapchain, std::numeric_limits<uint64_t>::max(),
+          sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+      });""",
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
-        m_swapchain, std::numeric_limits<uint64_t>::max(),
-        nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
-    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
-      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
-        m_swapchain, std::numeric_limits<uint64_t>::max(),
-        nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);
-    });""",
+    """        m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+          m_swapchain, std::numeric_limits<uint64_t>::max(),
+          nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
+    """        m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+          return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+            m_swapchain, std::numeric_limits<uint64_t>::max(),
+            nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+        });""",
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     """    VkResult status = m_vkd->vkQueuePresentKHR(
-        m_device->queues().graphics.queueHandle, &info);""",
+      m_device->queues().graphics.queueHandle, &info);""",
     """    VkResult status = hpTraceWsiCall("present", [&] {
       return m_vkd->vkQueuePresentKHR(
         m_device->queues().graphics.queueHandle, &info);
@@ -593,7 +601,7 @@ replace(
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     """    VkResult vr = m_vkd->vkWaitForFences(m_vkd->device(),
-        1, &sync.fence, VK_TRUE, ~0ull);""",
+      1, &sync.fence, VK_TRUE, ~0ull);""",
     """    VkResult vr = hpTraceWsiCall("fence", [&] {
       return m_vkd->vkWaitForFences(m_vkd->device(),
         1, &sync.fence, VK_TRUE, ~0ull);
@@ -603,23 +611,19 @@ replace(
 # 15. Explicit MAILBOX/FIFO A/B selector. Never changes the default mode.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    """  std::array desired = { };
-    uint32_t numDesired = 0;
-    Tristate tearFree = m_device->config().tearFree;""",
-    """  const char* forcedMode = std::getenv("HP_DXVK_PRESENT_MODE");
-  if (forcedMode && forcedMode[0] == 'm') {
-    for (uint32_t i = 0; i < numSupported; i++)
-      if (pSupported[i] == VK_PRESENT_MODE_MAILBOX_KHR)
-        return VK_PRESENT_MODE_MAILBOX_KHR;
-  }
-  if (forcedMode && forcedMode[0] == 'f') {
-    for (uint32_t i = 0; i < numSupported; i++)
-      if (pSupported[i] == VK_PRESENT_MODE_FIFO_KHR)
-        return VK_PRESENT_MODE_FIFO_KHR;
-  }
+    "    Tristate tearFree = m_device->config().tearFree;",
+    """    const char* forcedMode = std::getenv("HP_DXVK_PRESENT_MODE");
+    if (forcedMode && forcedMode[0] == 'm') {
+      for (uint32_t i = 0; i < numSupported; i++)
+        if (pSupported[i] == VK_PRESENT_MODE_MAILBOX_KHR)
+          return VK_PRESENT_MODE_MAILBOX_KHR;
+    }
+    if (forcedMode && forcedMode[0] == 'f') {
+      for (uint32_t i = 0; i < numSupported; i++)
+        if (pSupported[i] == VK_PRESENT_MODE_FIFO_KHR)
+          return VK_PRESENT_MODE_FIFO_KHR;
+    }
 
-  std::array desired = { };
-    uint32_t numDesired = 0;
     Tristate tearFree = m_device->config().tearFree;""",
 )
 
