@@ -201,6 +201,7 @@ typedef struct async_read_req {
     off_t offset;
     uint64_t overlapped;
     uint64_t event;
+    int prefetch_only;
     struct async_read_req *next;
 } async_read_req_t;
 
@@ -224,6 +225,16 @@ static void *async_read_worker(void *unused)
         if (g_async_read_queued) g_async_read_queued--;
         pthread_mutex_unlock(&g_async_read_mu);
 
+        if (r->prefetch_only) {
+            /* Cache warming owns only a duplicated fd and never touches guest
+             * memory. It is safe even when the guest's OVERLAPPED/buffer lifetime
+             * is unknown (the event-less ReadFile path). */
+            if (readahead(r->fd, r->offset, r->size) != 0)
+                (void)posix_fadvise(r->fd, r->offset, (off_t)r->size, POSIX_FADV_WILLNEED);
+            close(r->fd);
+            free(r);
+            continue;
+        }
         ssize_t n;
         do { n = pread(r->fd, r->buffer, r->size, r->offset); }
         while (n < 0 && errno == EINTR);
@@ -278,6 +289,33 @@ static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
     r->overlapped = overlapped;
     r->event = event;
 
+    pthread_mutex_lock(&g_async_read_mu);
+    if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT) {
+        pthread_mutex_unlock(&g_async_read_mu);
+        close(r->fd);
+        free(r);
+        return 0;
+    }
+    if (g_async_read_tail) g_async_read_tail->next = r;
+    else g_async_read_head = r;
+    g_async_read_tail = r;
+    g_async_read_queued++;
+    pthread_cond_signal(&g_async_read_cv);
+    pthread_mutex_unlock(&g_async_read_mu);
+    return 1;
+}
+
+static int async_prefetch_submit(int fd, off_t offset, size_t size)
+{
+    if (pthread_once(&g_async_read_once, async_read_init) != 0 || !g_async_read_ready)
+        return 0;
+    async_read_req_t *r = calloc(1, sizeof *r);
+    if (!r) return 0;
+    r->fd = dup(fd);
+    if (r->fd < 0) { free(r); return 0; }
+    r->offset = offset;
+    r->size = size > UINT32_MAX ? UINT32_MAX : (uint32_t)size;
+    r->prefetch_only = 1;
     pthread_mutex_lock(&g_async_read_mu);
     if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT) {
         pthread_mutex_unlock(&g_async_read_mu);
@@ -492,12 +530,11 @@ static void ReadFile_(CPU *c)
                 off_t ahead = off + (off_t)requested;
                 size_t prefetch = requested < (1u << 20) ? (1u << 20) : requested;
                 if (prefetch > (4u << 20)) prefetch = (4u << 20);
-                /* readahead() starts kernel page-cache I/O for the next
-                 * contiguous PAK range without making this guest read wait for it.
-                 * Fall back to the portable advisory hint on filesystems/kernels
-                 * that do not implement the syscall. */
-                if (readahead(o->fd, ahead, prefetch) != 0)
-                    (void)posix_fadvise(o->fd, ahead, (off_t)prefetch, POSIX_FADV_WILLNEED);
+                /* Queue cache warming away from the game thread. This worker
+                 * uses only a duplicated fd; it never retains guest buffers or
+                 * OVERLAPPED pointers and therefore cannot recreate the crash
+                 * from event-less asynchronous ReadFile completion. */
+                (void)async_prefetch_submit(o->fd, ahead, prefetch);
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
