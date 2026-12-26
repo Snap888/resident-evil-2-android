@@ -1,3 +1,9 @@
+## Unreleased
+
+- Added an optional DXVK 2.6.9 GPLALL ARM64 backend, selectable in the launcher; DXVK Native 1.9.2 remains the default and fallback.
+- Built both DXVK versions as isolated shared plugins and separated the 2.6.9 state/pipeline cache under `user/dxvk269_cache`.
+- Added Russian, English, and German launcher labels for backend selection.
+
 # Changelog
 
 ## [Unreleased]
