@@ -168,12 +168,20 @@ pub fn decode_function(pe: &MappedPe, entry: u64, stop_pc: u64) -> Result<Decode
         return Err(format!("entry 0x{entry:x} outside code range 0x{:x}..0x{:x}", pe.code_lo, pe.code_hi));
     }
 
-    // Use `.pdata` range if available; otherwise a bounded 64 KiB leaf window.
+    // Use `.pdata` when available. For code without unwind metadata, stop at the
+    // next known runtime-function boundary instead of decoding through a neighboring
+    // function. The 64 KiB cap remains only a hard safety limit for unusually large
+    // leaf functions that have no `.pdata` entry.
     let (bound_lo, bound_hi) = if let Some((lo, hi)) = pe.pdata_range_for(entry) {
         (lo, hi.min(pe.code_hi))
     } else {
-        (entry, entry.saturating_add(65536).min(pe.code_hi))
+        let next_pdata = pe.pdata.partition_point(|&(lo, _)| lo <= entry);
+        let next_boundary = pe.pdata.get(next_pdata).map(|&(lo, _)| lo).unwrap_or(pe.code_hi);
+        (entry, entry.saturating_add(65536).min(next_boundary).min(pe.code_hi))
     };
+    if bound_hi <= bound_lo {
+        return Err(format!("empty decode range for entry 0x{entry:x}"));
+    }
 
     const MAX_INSNS: usize = 4096;
     let mut instructions: BTreeMap<u64, Instruction> = BTreeMap::new();
