@@ -338,8 +338,8 @@ replace(
 # 10b. Non-blocking GPU timestamp query ring for DXVK graphics command lists.
 replace(
     "src/dxvk/dxvk_context.h",
-    "    Rc m_cmd;",
-    """    Rc m_cmd;
+    "Rc m_cmd;",
+    """Rc m_cmd;
     VkQueryPool m_hpGpuTimestampPool = VK_NULL_HANDLE;
     uint32_t m_hpGpuTimestampCursor = 0u;
     int32_t m_hpGpuTimestampActiveSlot = -1;
