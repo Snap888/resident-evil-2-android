@@ -684,6 +684,8 @@ replace(
     return enabled;
   }
 
+  static std::atomic<uint32_t> hpWsiAcquiredPending { 0u };
+
   template<typename F>
   static VkResult hpTraceWsiCall(const char* stage, F&& call) {
     if (!hpWsiTraceEnabled())
@@ -694,6 +696,16 @@ replace(
     const uint64_t elapsed = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - start).count());
 
+    uint32_t pending = hpWsiAcquiredPending.load(std::memory_order_relaxed);
+    if (stage[0] == 'a' && (result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR))
+      pending = hpWsiAcquiredPending.fetch_add(1u, std::memory_order_relaxed) + 1u;
+    else if (stage[0] == 'p') {
+      uint32_t old = hpWsiAcquiredPending.load(std::memory_order_relaxed);
+      while (old && !hpWsiAcquiredPending.compare_exchange_weak(
+          old, old - 1u, std::memory_order_relaxed)) { }
+      pending = old ? old : 0u;
+    }
+
     struct Bucket {
       std::atomic<uint32_t> count { 0 };
       std::atomic<uint32_t> success { 0 };
@@ -701,9 +713,15 @@ replace(
       std::atomic<uint32_t> other { 0 };
       std::atomic<uint64_t> totalNs { 0 };
       std::atomic<uint64_t> maxNs { 0 };
+      std::atomic<uint64_t> pendingTotal { 0 };
+      std::atomic<uint32_t> pendingMax { 0 };
     };
     static Bucket acquire, fence, present;
     Bucket& bucket = stage[0] == 'a' ? acquire : stage[0] == 'f' ? fence : present;
+    bucket.pendingTotal.fetch_add(pending, std::memory_order_relaxed);
+    uint32_t oldPendingMax = bucket.pendingMax.load(std::memory_order_relaxed);
+    while (oldPendingMax < pending && !bucket.pendingMax.compare_exchange_weak(
+        oldPendingMax, pending, std::memory_order_relaxed)) { }
     bucket.totalNs.fetch_add(elapsed, std::memory_order_relaxed);
     if (result == VK_SUCCESS)
       bucket.success.fetch_add(1, std::memory_order_relaxed);
@@ -724,13 +742,18 @@ replace(
     if (count % 150u == 0) {
       uint64_t total = bucket.totalNs.exchange(0, std::memory_order_relaxed);
       uint64_t maximum = bucket.maxNs.exchange(0, std::memory_order_relaxed);
+      uint64_t pendingTotal = bucket.pendingTotal.exchange(0, std::memory_order_relaxed);
+      uint32_t pendingMax = bucket.pendingMax.exchange(0, std::memory_order_relaxed);
       uint32_t ok = bucket.success.exchange(0, std::memory_order_relaxed);
       uint32_t sub = bucket.suboptimal.exchange(0, std::memory_order_relaxed);
       uint32_t other = bucket.other.exchange(0, std::memory_order_relaxed);
       Logger::info(str::format("[wsi-result] stage=", stage, " calls=150 success=", ok,
         " suboptimal=", sub, " other=", other, " last=", result));
       Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
-        double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms"));
+        double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms",
+        " acquired_not_presented_avg=", double(pendingTotal) / 150.0,
+        " acquired_not_presented_max=", pendingMax,
+        " (CPU-side acquire-to-present depth; not GPU in-flight count)"));
     }
     return result;
   }""",
