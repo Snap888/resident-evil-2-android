@@ -58,7 +58,41 @@ for d in shader_dirs:
             check=True,
         )
         n_sh += 1
+
 print(f"[dxvk-269] compiled {n_sh} built-in shaders for Vulkan 1.3")
+
+# 2b. Compile Qualcomm SGSR 2 mobile shaders for both 2-pass paths.
+# These are compiled and packaged as generated headers now; runtime dispatch remains
+# gated until DXVK can supply the game's real scene color, depth, motion vectors and
+# temporal camera state. Never synthesize these inputs from the final swapchain image.
+sgsr_root = pathlib.Path(__file__).resolve().parents[2] / "third_party" / "sgsr2" / "shaders"
+sgsr_out = gen / "sgsr2"
+sgsr_out.mkdir(parents=True, exist_ok=True)
+sgsr_shaders = (
+    ("2pass_fs/sgsr2_vertex.vs", "sgsr2_vertex_fs", "vert"),
+    ("2pass_fs/sgsr2_convert.fs", "sgsr2_convert_fs", "frag"),
+    ("2pass_fs/sgsr2_upscale.fs", "sgsr2_upscale_fs", "frag"),
+    ("2pass_cs/sgsr2_convert.comp", "sgsr2_convert_cs", "comp"),
+    ("2pass_cs/sgsr2_upscale.comp", "sgsr2_upscale_cs", "comp"),
+)
+for rel, stem, stage in sgsr_shaders:
+    source = sgsr_root / rel
+    if not source.is_file():
+        sys.exit(f"prepare_269.py: missing vendored SGSR 2 shader: {source}")
+    spv = sgsr_out / (stem + ".spv")
+    hdr = sgsr_out / (stem + ".h")
+    subprocess.run(
+        ["glslangValidator", "-V", "--target-env", "vulkan1.1", "-S", stage,
+         str(source), "-o", str(spv)],
+        check=True,
+    )
+    subprocess.run(
+        ["glslangValidator", "-V", "--target-env", "vulkan1.1", "-S", stage,
+         "--vn", stem, str(source), "-o", str(hdr)],
+        check=True,
+    )
+print("[sgsr2] compiled Qualcomm 2-pass FS + CS shader variants (runtime input gate remains off)")
+
 
 # 3. Custom Vulkan driver hook (libadrenotools Turnip / custom .so) in vulkan_loader.cpp
 replace(
