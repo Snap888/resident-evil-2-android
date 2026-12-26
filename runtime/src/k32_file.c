@@ -160,7 +160,17 @@ static uint32_t errno_to_win(int e)
 }
 
 /* ------------------------------------------------------------------ file objects */
-typedef struct { int fd; int is_dir; int std; char path[1024]; DIR *dirp; } fobj_t;
+typedef struct {
+    int fd;
+    int is_dir;
+    int std;
+    char path[1024];
+    DIR *dirp;
+    /* Adaptive package-file readahead state. Atomic because a file handle may
+     * be shared by several guest threads issuing overlapped reads. */
+    off_t last_read_end;
+    uint64_t last_read_tid;
+} fobj_t;
 #define STD_IN  0x00000000F0000010ull
 #define STD_OUT 0x00000000F0000014ull
 #define STD_ERR 0x00000000F0000018ull
@@ -349,6 +359,26 @@ static void ReadFile_(CPU *c)
                 (long long)off, requested, ov != 0, (unsigned long long)event,
                 (unsigned long long)caller);
     ssize_t n;
+    if (ov && off >= 0 && requested >= (32u << 10)) {
+        size_t path_len = strlen(o->path);
+        int package_file = path_len >= 4
+            && !strcasecmp(o->path + path_len - 4, ".pak");
+        if (package_file) {
+            uint64_t tid = w64_thread_id();
+            off_t previous_end = __atomic_load_n(&o->last_read_end, __ATOMIC_RELAXED);
+            uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
+            /* Only prefetch after two consecutive ranges from the same guest
+             * thread. Random PAK seeks must not flood the removable-volume cache. */
+            if (previous_tid == tid && previous_end == off) {
+                off_t ahead = off + (off_t)requested;
+                size_t prefetch = requested < (1u << 20) ? (1u << 20) : requested;
+                if (prefetch > (4u << 20)) prefetch = (4u << 20);
+                (void)posix_fadvise(o->fd, ahead, (off_t)prefetch, POSIX_FADV_WILLNEED);
+            }
+            __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
+            __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
+        }
+    }
     if (ov) {
         /* Complete pread synchronously, but preserve Win32 OVERLAPPED
          * completion semantics for callers that wait on hEvent. */
