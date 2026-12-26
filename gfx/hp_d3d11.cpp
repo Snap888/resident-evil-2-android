@@ -778,43 +778,61 @@ static void pace_frame_if_capped() {
     }
     if (cap <= 0) return;
     static uint64_t next_ns = 0;
+    static uint32_t trace_frames = 0;
+    static uint32_t wait_frames = 0, late_frames = 0;
+    static uint64_t requested_wait_ns = 0, actual_wait_ns = 0;
+    static uint64_t overshoot_max_ns = 0, late_max_ns = 0;
     const uint64_t period_ns = 1000000000ull / (uint64_t)cap;
     uint64_t now = mono_ns();
-    if (next_ns == 0 || now > next_ns + period_ns) {
+    uint64_t requested_ns = 0, actual_ns = 0, overshoot_ns = 0, late_ns = 0;
+    if (next_ns == 0) {
         next_ns = now + period_ns;
-        return;
-    }
-    if (now < next_ns) {
-        /* Avoid burning a LITTLE/big core while waiting for the next display
-         * deadline. At <=30 FPS the absolute sleep is sufficient and removes
-         * the old 400 us/frame spin entirely. At 48/60 FPS retain a short
-         * 150 us tail to absorb Android scheduler wake-up jitter. The tail is
-         * tunable for device/driver A/B tests without changing either DXVK
-         * backend: HP_PACER_SPIN_US=0..500. */
-        static int spin_us = -1;
-        if (spin_us < 0) {
-            const char* e = getenv("HP_PACER_SPIN_US");
-            spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 150);
-            if (spin_us < 0) spin_us = 0;
-            if (spin_us > 500) spin_us = 500;
-            w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
-        }
-        uint64_t remaining = next_ns - now;
-        uint64_t tail_ns = (uint64_t)spin_us * 1000ull;
-        if (remaining > tail_ns) {
-            uint64_t wake = next_ns - tail_ns;
-            struct timespec ts;
-            ts.tv_sec = (time_t)(wake / 1000000000ull);
-            ts.tv_nsec = (long)(wake % 1000000000ull);
-            clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
-        }
-        while ((now = mono_ns()) < next_ns) {
+    } else if (now > next_ns + period_ns) {
+        late_ns = now - next_ns;
+        next_ns = now + period_ns;
+    } else {
+        if (now < next_ns) {
+            requested_ns = next_ns - now;
+            const uint64_t tail_ns = (uint64_t)spin_us * 1000ull;
+            if (requested_ns > tail_ns) {
+                uint64_t wake = next_ns - tail_ns;
+                struct timespec ts;
+                ts.tv_sec = (time_t)(wake / 1000000000ull);
+                ts.tv_nsec = (long)(wake % 1000000000ull);
+                clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+            }
+            while ((now = mono_ns()) < next_ns) {
 #if defined(__aarch64__)
-            __asm__ __volatile__("yield" ::: "memory");
+                __asm__ __volatile__("yield" ::: "memory");
 #endif
+            }
+            actual_ns = now - (next_ns - requested_ns);
+            if (now > next_ns) overshoot_ns = now - next_ns;
+        } else {
+            late_ns = now - next_ns;
         }
+        next_ns += period_ns;
     }
-    next_ns += period_ns;
+    if (requested_ns) {
+        wait_frames++;
+        requested_wait_ns += requested_ns;
+        actual_wait_ns += actual_ns;
+    }
+    if (late_ns) {
+        late_frames++;
+        if (late_ns > late_max_ns) late_max_ns = late_ns;
+    }
+    if (overshoot_ns > overshoot_max_ns) overshoot_max_ns = overshoot_ns;
+    if (++trace_frames == 150u) {
+        w64_log("[pacer-trace] cap=%d frames=150 wait_frames=%u requested_wait_avg_ms=%.3f actual_wait_avg_ms=%.3f overshoot_max_ms=%.3f late_frames=%u late_max_ms=%.3f",
+            cap, wait_frames,
+            double(requested_wait_ns) / 150000000.0,
+            double(actual_wait_ns) / 150000000.0,
+            double(overshoot_max_ns) / 1000000.0,
+            late_frames, double(late_max_ns) / 1000000.0);
+        trace_frames = wait_frames = late_frames = 0;
+        requested_wait_ns = actual_wait_ns = overshoot_max_ns = late_max_ns = 0;
+    }
 }
 extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t sync, uint32_t flags, const void* params) {
     static int sync_ovr = -2;
