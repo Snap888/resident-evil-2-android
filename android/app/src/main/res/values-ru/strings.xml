@@ -39,4 +39,14 @@
     <string name="gpu_profile_off">ВЫКЛ (рекомендуется)</string>
     <string name="ui_gpu_profile_note">Измерение реального времени выполнения GPU пока не подключено. Используйте диагностику WSI и профилировщик кадров для анализа CPU; длительность Present не является временем GPU.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f мс</string>
+    <string name="setting_sgsr_mode">Режим SGSR 2: %1$s</string>
+    <string name="sgsr_mode_off">Выкл.</string>
+    <string name="sgsr_mode_fs">2 прохода Fragment (FS)</string>
+    <string name="sgsr_mode_cs">2 прохода Compute (CS)</string>
+    <string name="setting_sgsr_scale">Масштаб рендеринга SGSR 2: %1$s</string>
+    <string name="setting_sgsr_quality">Профиль SGSR 2: %1$s</string>
+    <string name="sgsr_quality_performance">Производительность</string>
+    <string name="sgsr_quality_balanced">Баланс</string>
+    <string name="sgsr_quality_quality">Качество</string>
+    <string name="ui_sgsr2_note">Шейдеры SGSR 2 компилируются для DXVK 2.6.9. Апскейлинг останется заблокирован, пока игра не предоставит корректные буферы цвета сцены, глубины, векторов движения и историю камеры. В дальнейшем апскейлинг будет выполняться до отрисовки интерфейса, чтобы HUD сохранил исходное разрешение. GPU time измеряется Vulkan timestamp queries, а не длительностью Present.</string>
 </resources>
