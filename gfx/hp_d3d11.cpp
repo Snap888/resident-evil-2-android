@@ -68,6 +68,9 @@ void w64_sem_release(uint64_t h) {
 int w64_user32_mode(int i, int* w, int* h) {
     return g_host.user32_mode ? g_host.user32_mode(i, w, h) : 0;
 }
+void w64_user32_set_screen(int w, int h) {
+    if (g_host.user32_set_screen) g_host.user32_set_screen(w, h);
+}
 uint64_t w64_qpc(void) {
     return g_host.qpc ? g_host.qpc() : 0;
 }
