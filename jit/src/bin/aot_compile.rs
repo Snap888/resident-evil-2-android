@@ -251,6 +251,7 @@ fn main() {
     // discovered callees until the work queue is empty. Indirect calls are deliberately
     // excluded: their destinations cannot be established safely from static bytes.
     let pdata_target_count = target_set.len();
+    const MAX_CALL_DISCOVERY: usize = 100_000;
     let mut discovery_queue: VecDeque<u64> = VecDeque::new();
     let mut discovered_count = 0usize;
     let mut discovery_decode_failures = 0usize;
@@ -268,6 +269,7 @@ fn main() {
             let target = ins.near_branch_target();
             if pe.contains_code(target)
                 && pe.pdata_range_for(target).is_none()
+                && target_set.len().saturating_sub(pdata_target_count) < MAX_CALL_DISCOVERY
                 && target_set.insert(target)
             {
                 queue.push_back(target);
@@ -287,11 +289,10 @@ fn main() {
         }
     }
 
-    // Cap only the additional recursive walk as a corruption/degenerate-input guard.
+    // Cap the additional walk as a corruption/degenerate-input guard.
     // The normal RE2 image is expected to stay far below this limit.
-    const MAX_CALL_DISCOVERY: usize = 100_000;
     while let Some(va) = discovery_queue.pop_front() {
-        if discovered_count >= MAX_CALL_DISCOVERY {
+        if target_set.len().saturating_sub(pdata_target_count) >= MAX_CALL_DISCOVERY {
             break;
         }
         let Ok(decoded) = decode_function(&pe, va, 0) else {
