@@ -284,6 +284,11 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_WATCH", "10");
         nativeSetenv("W64_PROF", "1");
         nativeSetenv("W64_MF_TRACE", "1");
+        String dxvkBackend = (in != null && in.hasExtra("dxvk_backend"))
+                ? in.getStringExtra("dxvk_backend")
+                : prefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
+        nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "1.9.2");
+        Log.i("RE2Recomp", "DXVK backend requested: " + dxvkBackend);
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
