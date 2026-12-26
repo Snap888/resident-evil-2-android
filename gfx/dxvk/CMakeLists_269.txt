@@ -1,0 +1,55 @@
+# DXVK 2.6.9 GPLALL (Digger1955/dxvk-gplall) shared backend plugin: libhp_dxvk_269.so
+cmake_minimum_required(VERSION 3.18)
+project(hp_dxvk_269 C CXX)
+
+set(DXVK_269_SOURCE "" CACHE PATH "DXVK 2.6.9 source prepared by prepare_269.py")
+if(NOT EXISTS "${DXVK_269_SOURCE}/PREPARE_269_SHA256" OR NOT EXISTS "${DXVK_269_SOURCE}/generated")
+  message(FATAL_ERROR "Run gfx/dxvk/prepare_269.py first (DXVK_269_SOURCE=${DXVK_269_SOURCE})")
+endif()
+
+set(S "${DXVK_269_SOURCE}/src")
+file(GLOB UTIL
+  "${S}/util/*.cpp"
+  "${S}/util/com/*.cpp"
+  "${S}/util/config/*.cpp"
+  "${S}/util/log/*.cpp"
+  "${S}/util/sha1/*.c"
+  "${S}/util/sha1/*.cpp"
+  "${S}/util/sync/*.cpp")
+list(FILTER UTIL EXCLUDE REGEX "util_hotpatch")
+
+file(GLOB WSI "${S}/wsi/wsi_platform.cpp" "${S}/wsi/wsi_edid.cpp")
+file(GLOB CORE "${S}/spirv/*.cpp" "${S}/vulkan/*.cpp" "${S}/dxvk/*.cpp" "${S}/dxvk/framepacer/*.cpp" "${S}/dxvk/hud/*.cpp" "${S}/dxbc/*.cpp")
+list(FILTER CORE EXCLUDE REGEX "dxvk_open(vr|xr)\\.cpp$")
+
+file(GLOB D3D11 "${S}/d3d11/*.cpp" "${S}/d3d10/*.cpp" "${S}/dxgi/*.cpp")
+list(FILTER D3D11 EXCLUDE REGEX "d3d10_main\\.cpp$|d3d10_reflection\\.cpp$|d3d10_state_block\\.cpp$")
+
+add_library(hp_dxvk_269 SHARED
+  ${UTIL} ${WSI} ${CORE} ${D3D11}
+  "${CMAKE_CURRENT_LIST_DIR}/hp_wsi_269.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../hp_d3d11.cpp")
+
+target_compile_features(hp_dxvk_269 PRIVATE cxx_std_17)
+target_compile_definitions(hp_dxvk_269 PRIVATE
+  DXVK_NATIVE DXVK_PLATFORM_LINUX DXVK_WSI_HP NOMINMAX HP_DXVK_PLUGIN=1 HP_DXVK_VER_269=1)
+if(ANDROID)
+  target_compile_definitions(hp_dxvk_269 PRIVATE VK_USE_PLATFORM_ANDROID_KHR)
+endif()
+
+target_include_directories(hp_dxvk_269 PRIVATE
+  "${DXVK_269_SOURCE}"
+  "${DXVK_269_SOURCE}/include"
+  "${DXVK_269_SOURCE}/include/vulkan/include"
+  "${DXVK_269_SOURCE}/include/spirv/include"
+  "${DXVK_269_SOURCE}/include/native"
+  "${DXVK_269_SOURCE}/include/native/windows"
+  "${DXVK_269_SOURCE}/include/native/directx"
+  "${DXVK_269_SOURCE}/generated"
+  "${S}/dxvk"
+  "${S}/util"
+  "${CMAKE_CURRENT_LIST_DIR}/..")
+
+target_compile_options(hp_dxvk_269 PRIVATE -O3 -march=armv8.2-a+dotprod+fp16 -flto=thin -w -fvisibility=hidden)
+target_link_options(hp_dxvk_269 PRIVATE "-flto=thin" "-Wl,-z,max-page-size=16384")
+target_link_libraries(hp_dxvk_269 PRIVATE vulkan log android m dl)
