@@ -353,7 +353,9 @@ static void ReadFile_(CPU *c)
     clock_gettime(CLOCK_MONOTONIC, &ts0);
     /* Keep a bounded prefix by default. Full slow-read tracing is opt-in because
      * w64_log flushes synchronously and the game can issue thousands of asset reads. */
-    int trace = trace_id < 160 || (full_io_trace && requested >= (1u << 20));
+    /* Logging is synchronous and can serialize guest I/O workers. Keep it opt-in;
+     * the slow-read sampler below remains available for targeted diagnostics. */
+    int trace = full_io_trace && trace_id < 160;
     if (trace)
         w64_log("[io-read] begin id=%u tid=%llx fd=%d path=%s off=%lld size=%u overlapped=%d event=%#llx caller=%#llx",
                 trace_id, (unsigned long long)w64_thread_id(), o->fd, o->path,
@@ -412,7 +414,7 @@ static void ReadFile_(CPU *c)
     int slow_trace = 0;
     if (elapsed_us >= 100000ull) {
         unsigned slow_id = __atomic_fetch_add(&slow_io_trace_count, 1, __ATOMIC_RELAXED);
-        slow_trace = full_io_trace || slow_id < 128 || (slow_id % 256u) == 0;
+        slow_trace = full_io_trace || slow_id < 24 || (slow_id % 512u) == 0;
     }
     if (trace || slow_trace)
         w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus%s",
