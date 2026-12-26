@@ -20,7 +20,8 @@ S="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
 "$S" --strip-unneeded -o "$J/libmain.so" "$BD/libmain.so"
 for lib in libhp_dxvk_192.so libhp_dxvk_269.so; do
   SRC=$(find "$BD" -name "$lib" | head -n1)
-  [ -n "$SRC" ] && "$S" --strip-unneeded -o "$J/$lib" "$SRC"
+  [ -n "$SRC" ] || { echo "ERROR: missing backend library $lib"; exit 1; }
+  "$S" --strip-unneeded -o "$J/$lib" "$SRC"
 done
 "$S" --strip-unneeded -o "$J/libSDL3.so" "$(find "$BD" -name libSDL3.so | head -1)"
 if [ -d "$BD/adrenotools" ]; then
