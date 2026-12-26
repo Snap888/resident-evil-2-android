@@ -24,4 +24,7 @@
     <string name="btn_import_aot_cache">Добавить AOT-кеш ARM64 (.bin)</string>
     <string name="status_aot_imported">AOT-кеш установлен: %1$s (%2$s). Перезапустите игру.</string>
     <string name="status_aot_import_failed">Ошибка импорта AOT-кеша: %1$s</string>
+    <string name="setting_dxvk_backend">Графический движок DXVK: %1$s</string>
+    <string name="dxvk_backend_192">1.9.2 (Стабильный)</string>
+    <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
 </resources>
