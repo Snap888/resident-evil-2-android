@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - aot_call_discovery
+      - feature/raccoon-aot-diagnostics
     paths:
       - 'jit/**'
       - '.github/workflows/validate-aot-discovery.yml'
+  pull_request:
+    branches:
+      - aot_call_discovery
   workflow_dispatch:
 
 permissions:
