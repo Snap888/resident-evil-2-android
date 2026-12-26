@@ -34,9 +34,9 @@
     <string name="setting_wsi_trace">Диагностика WSI: %1$s</string>
     <string name="wsi_trace_on">ВКЛ (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">ВЫКЛ</string>
-    <string name="setting_gpu_profile">GPU render latency (timestamps): %1$s</string>
+    <string name="setting_gpu_profile">GPU timestamps (пока недоступны): %1$s</string>
     <string name="gpu_profile_on">ВКЛ (диагностический HUD)</string>
     <string name="gpu_profile_off">ВЫКЛ (рекомендуется)</string>
-    <string name="ui_gpu_profile_note">Показывает задержку рендеринга DXVK, измеренную GPU timestamps. Игровой ограничитель FPS может влиять на показания; после диагностики выключите.</string>
+    <string name="ui_gpu_profile_note">Измерение реального времени выполнения GPU пока не подключено. Используйте диагностику WSI и профилировщик кадров для анализа CPU; длительность Present не является временем GPU.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f мс</string>
 </resources>
