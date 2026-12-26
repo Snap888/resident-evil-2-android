@@ -420,8 +420,8 @@ replace(
 )
 replace_regex(
     "src/dxvk/dxvk_context.cpp",
-    r"(DxvkContext::~DxvkContext\\(\\)\\s*\\{)",
-    r"""\\1
+    r"(DxvkContext::~DxvkContext\(\)\s*\{)",
+    r"""\1
   if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
     m_device->waitForIdle();
     m_device->vkd()->vkDestroyQueryPool(m_device->vkd()->device(), m_hpGpuTimestampPool, nullptr);
@@ -430,8 +430,8 @@ replace_regex(
 )
 replace_regex(
     "src/dxvk/dxvk_context.cpp",
-    r"(void DxvkContext::beginRecording\\([^\\n]*\\) \\{[\\s\\S]*?m_cmd->init\\(\\);)",
-    r"""\\1
+    r"(void DxvkContext::beginRecording\([^\n]*\) \{[\s\S]*?m_cmd->init\(\);)",
+    r"""\1
   m_hpGpuTimestampActiveSlot = -1;
   if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
     auto vk = m_device->vkd();
