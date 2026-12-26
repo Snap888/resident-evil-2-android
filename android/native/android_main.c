@@ -363,10 +363,17 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     int is_low = (preset && strcmp(preset, "low") == 0);
     int is_high = (preset && strcmp(preset, "high") == 0);
     const char *il_env = getenv("HP_RE2_INTERLACED");
-    /* Use RE Engine native temporal Interlaced rendering by default on Low, and on <=8 GB / 30 FPS
-     * mobile thermal profiles at Balanced/900p+ (cuts G-buffer & deferred lighting ~42% while TAA
-     * reconstructs a crisp frame; >=12 GB flagships like Odin 3 stay full Progressive). */
-    int auto_il = is_low || (low_ram && (fps_cap == 30 || sw >= 1600));
+    const char *gpu_name = re2GetDetectedGpu();
+    int adreno7 = gpu_name && (strstr(gpu_name, "Adreno7") || strstr(gpu_name, "Adreno 7"));
+    const char *mobile_perf_env = getenv("HP_RE2_MOBILE_PERF");
+    int mobile_perf = !mobile_perf_env || atoi(mobile_perf_env) != 0;
+    /* RE Engine temporal Interlaced rendering cuts G-buffer/deferred-lighting work by ~42%.
+     * Keep the original Low/low-RAM policy, and enable it on high-resolution Adreno 7xx
+     * sessions by default: the 8 Gen 2/Adreno 740 native-1080p High profile is GPU-bound.
+     * HP_RE2_MOBILE_PERF=0 restores the full Progressive path; HP_RE2_INTERLACED remains
+     * the explicit final override for controlled A/B testing. */
+    int auto_il = is_low || (low_ram && (fps_cap == 30 || sw >= 1600))
+                  || (mobile_perf && adreno7 && sw >= 1920);
     int rmethod = (il_env && *il_env) ? (atoi(il_env) != 0 ? 1 : 0) : (auto_il ? 1 : 0);
     const char *fsr_env = getenv("HP_RE2_FSR");
     int fsr_ovr = (fsr_env && *fsr_env) ? atoi(fsr_env) : -1;
@@ -405,7 +412,7 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
         tex = low_ram ? 4 : 6; samp = 5; mesh = low_ram ? 2 : 3; aa = 3;
         shd = low_ram ? 2 : 4; ao = 2; flare = 0; vol = low_ram ? 1 : 2;
         refl = 0; ssss = 0; dof = 0; lens = 2; cshd = 0; part = 0;
-        fsr = (low_ram && sw >= 1920) ? 1 : 0;
+        fsr = (low_ram && sw >= 1920) ? 1 : ((mobile_perf && adreno7 && sw >= 1920) ? 1 : 0);
     } else if (low_ram) {
         tex = 3; samp = 4; mesh = 1; aa = 2; shd = 1; ao = 1; flare = 1;
         vol = 0; refl = 1; ssss = 1; dof = 1; lens = 0; cshd = 1; part = 1;
@@ -469,8 +476,9 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     fclose(f);
     mf = fopen(mp, "wb");
     if (mf) { fputs(want_sig, mf); fclose(mf); }
-    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, preset=%s, %d fps, rmethod=%d, fsr=%d, tex=%d, low_ram=%d)",
-            sw, sh, preset ? preset : "balanced", fps_cap, rmethod, fsr, tex, low_ram);
+    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, preset=%s, %d fps, gpu=%s, mobile_perf=%d, rmethod=%d, fsr=%d, tex=%d, low_ram=%d)",
+            sw, sh, preset ? preset : "balanced", fps_cap, gpu_name ? gpu_name : "unknown",
+            mobile_perf, rmethod, fsr, tex, low_ram);
 }
 
 __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
