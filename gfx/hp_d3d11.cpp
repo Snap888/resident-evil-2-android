@@ -106,7 +106,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80 };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -419,6 +419,29 @@ static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* rol
             hp_fsr_config_mode());
 }
 
+static void hp_sgsr2_trace_view(ID3D11View* view, const char* role, UINT slot)
+{
+    if (!view) return;
+    static std::atomic<uint32_t> logged { 0 };
+    uint32_t n = logged.fetch_add(1, std::memory_order_relaxed);
+    if (n >= 768) return;
+    ID3D11Resource* resource = nullptr;
+    view->GetResource(&resource);
+    if (!resource) return;
+    ID3D11Texture2D* texture = nullptr;
+    HRESULT hr = resource->QueryInterface(__uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&texture));
+    resource->Release();
+    if (FAILED(hr) || !texture) return;
+    D3D11_TEXTURE2D_DESC desc{};
+    texture->GetDesc(&desc);
+    if (desc.Width >= 320 && desc.Height >= 180) {
+        w64_log("[sgsr2-resource] role=%s slot=%u resource=%p texture=%p size=%ux%u fmt=%u samples=%u bind=%#x misc=%#x",
+            role, slot, resource, texture, desc.Width, desc.Height, unsigned(desc.Format),
+            desc.SampleDesc.Count, desc.BindFlags, desc.MiscFlags);
+    }
+    texture->Release();
+}
+
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     auto call = [&]() { return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); };
@@ -430,6 +453,34 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         auto** views = reinterpret_cast<ID3D11RenderTargetView**>(a[2]);
         for (UINT i = 0; views && i < count; i++) hp_trace_render_target(views[i], "color", i);
         hp_trace_render_target(reinterpret_cast<ID3D11RenderTargetView*>(a[3]), "depth", 0);
+        return result;
+    }
+    case NK_SGSR2_OMTRACE: {
+        uint64_t result = call();
+        UINT count = UINT(a[1] > 8 ? 8 : a[1]);
+        auto** views = reinterpret_cast<ID3D11RenderTargetView**>(a[2]);
+        for (UINT i = 0; views && i < count; i++) hp_sgsr2_trace_view(views[i], "OM_RTV", i);
+        hp_sgsr2_trace_view(reinterpret_cast<ID3D11DepthStencilView*>(a[3]), "OM_DSV", 0);
+        /* OMSetRenderTargetsAndUnorderedAccessViews also carries UAVs at args 5/6. */
+        if (fn == reinterpret_cast<uint64_t>(c ? (*reinterpret_cast<void***>(c))[vidx(&ID3D11DeviceContext::OMSetRenderTargetsAndUnorderedAccessViews)] : nullptr)) {
+            UINT uavCount = UINT(a[5] > 8 ? 8 : a[5]);
+            auto** uavs = reinterpret_cast<ID3D11UnorderedAccessView**>(a[6]);
+            for (UINT i = 0; uavs && i < uavCount; i++) hp_sgsr2_trace_view(uavs[i], "OM_UAV", UINT(a[4]) + i);
+        }
+        return result;
+    }
+    case NK_SGSR2_SRVTRACE: {
+        uint64_t result = call();
+        UINT count = UINT(a[2] > 32 ? 32 : a[2]);
+        auto** views = reinterpret_cast<ID3D11ShaderResourceView**>(a[3]);
+        for (UINT i = 0; views && i < count; i++) hp_sgsr2_trace_view(views[i], "SRV", UINT(a[1]) + i);
+        return result;
+    }
+    case NK_SGSR2_UAVTRACE: {
+        uint64_t result = call();
+        UINT count = UINT(a[2] > 32 ? 32 : a[2]);
+        auto** views = reinterpret_cast<ID3D11UnorderedAccessView**>(a[3]);
+        for (UINT i = 0; views && i < count; i++) hp_sgsr2_trace_view(views[i], "CS_UAV", UINT(a[1]) + i);
         return result;
     }
     case NK_TEX2D: {            // (this, desc*, initial data*, out**): HP_TEXLOG / HP_RESLOG
@@ -555,6 +606,18 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     if (getenv("HP_RE2_RT_TRACE")) {
         static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
         if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
+    }
+    if (getenv("HP_SGSR2_TRACE")) {
+        static const Slot sgsr2_trace[] = {
+            { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_SGSR2_OMTRACE },
+            { vidx(&ID3D11DeviceContext::OMSetRenderTargetsAndUnorderedAccessViews), NK_SGSR2_OMTRACE },
+            { vidx(&ID3D11DeviceContext::PSSetShaderResources), NK_SGSR2_SRVTRACE },
+            { vidx(&ID3D11DeviceContext::VSSetShaderResources), NK_SGSR2_SRVTRACE },
+            { vidx(&ID3D11DeviceContext::CSSetShaderResources), NK_SGSR2_SRVTRACE },
+            { vidx(&ID3D11DeviceContext::CSSetUnorderedAccessViews), NK_SGSR2_UAVTRACE },
+        };
+        if ((k = probe<ID3D11DeviceContext>(self, fn, sgsr2_trace,
+                (int)(sizeof sgsr2_trace / sizeof sgsr2_trace[0])))) return k;
     }
     if (getenv("HP_TEXLOG") || getenv("HP_RESLOG")) {
         static const Slot dev[] = {
