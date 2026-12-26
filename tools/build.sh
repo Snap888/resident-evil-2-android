@@ -98,7 +98,8 @@ if [ ! -f "$SRC/PREPARE_SHA256" ] || [ "$(cat "$SRC/PREPARE_SHA256")" != "$(sha2
 fi
 
 SRC269=build/dxvk-269
-if [ ! -f "$SRC269/PREPARE_269_SHA256" ]; then
+PREP269_SHA=$(sha256sum gfx/dxvk/prepare_269.py | cut -d ' ' -f1)
+if [ ! -f "$SRC269/PREPARE_269_SHA256" ] || [ "$(cat "$SRC269/PREPARE_269_SHA256")" != "$PREP269_SHA" ]; then
   python3 gfx/dxvk/prepare_269.py third_party/dxvk-gplall "$SRC269"
 fi
 
