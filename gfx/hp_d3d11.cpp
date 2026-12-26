@@ -31,6 +31,7 @@ void hp_dxvk_save_pipeline_cache(void) __attribute__((weak));
 void* hp_wsi_set_window(void* window);
 int hp_wsi_has_window(void);
 void hp_wsi_set_screen(uint32_t w, uint32_t h);
+void hp_wsi_get_screen(uint32_t* w, uint32_t* h);
 void hp_wsi_set_hz(uint32_t hz);
 void hp_wsi_pause(int paused, int wait_ms);
 void* hp_wsi_host_open(uint32_t w, uint32_t h);
@@ -105,7 +106,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -363,11 +364,52 @@ static int tex_kind(UINT usage, UINT bind, UINT misc, bool is3d) {
     return RK_TEX;
 }
 
+static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* role, unsigned index)
+{
+    if (!view) return;
+    ID3D11Resource* resource = nullptr;
+    view->GetResource(&resource);
+    if (!resource) return;
+    ID3D11Texture2D* texture = nullptr;
+    HRESULT hr = resource->QueryInterface(__uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&texture));
+    resource->Release();
+    if (FAILED(hr) || !texture) return;
+    D3D11_TEXTURE2D_DESC desc{};
+    texture->GetDesc(&desc);
+    texture->Release();
+    if (desc.Width < 640 || desc.Height < 360) return;
+    uint32_t outw = 0, outh = 0;
+    hp_wsi_get_screen(&outw, &outh);
+    uint64_t key = (uint64_t(desc.Width) << 32) | uint64_t(desc.Height);
+    key ^= (uint64_t(desc.Format) << 17) ^ (role[0] == 'd' ? 0x8000000000000000ull : 0);
+    static std::mutex seen_mu;
+    static std::vector<uint64_t> seen;
+    {
+        std::lock_guard<std::mutex> lock(seen_mu);
+        if (std::find(seen.begin(), seen.end(), key) != seen.end() || seen.size() >= 32) return;
+        seen.push_back(key);
+    }
+    double sx = outw ? double(outw) / desc.Width : 0.0;
+    double sy = outh ? double(outh) / desc.Height : 0.0;
+    double aspect = (outw && outh) ? (double(desc.Width) / desc.Height) / (double(outw) / outh) : 0.0;
+    w64_log("[render-scale] active_%s_rt[%u]=%ux%u fmt=%u samples=%u output=%ux%u scale=%.3fx%.3f aspect_ratio=%.3f",
+            role, index, desc.Width, desc.Height, unsigned(desc.Format), desc.SampleDesc.Count,
+            outw, outh, sx, sy, aspect);
+}
+
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     auto call = [&]() { return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); };
     auto* c = reinterpret_cast<ID3D11DeviceContext*>(a[0]);
     switch (kind) {
+    case NK_RTTRACE: {
+        uint64_t result = call();
+        UINT count = UINT(a[1] > 8 ? 8 : a[1]);
+        auto** views = reinterpret_cast<ID3D11RenderTargetView**>(a[2]);
+        for (UINT i = 0; views && i < count; i++) hp_trace_render_target(views[i], "color", i);
+        hp_trace_render_target(reinterpret_cast<ID3D11RenderTargetView*>(a[3]), "depth", 0);
+        return result;
+    }
     case NK_TEX2D: {            // (this, desc*, initial data*, out**): HP_TEXLOG / HP_RESLOG
         auto* d = reinterpret_cast<const D3D11_TEXTURE2D_DESC*>(a[1]);
         static unsigned long n, bytes;
@@ -488,6 +530,10 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     }
     int k;
     if ((k = probe<ID3D11DeviceContext>(self, fn, ctx, 3))) return k;
+    if (getenv("HP_RE2_RT_TRACE")) {
+        static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
+        if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
+    }
     if (getenv("HP_TEXLOG") || getenv("HP_RESLOG")) {
         static const Slot dev[] = {
             { vidx(&ID3D11Device::CreateTexture2D), NK_TEX2D }, { vidx(&ID3D11Device::CreateTexture1D), NK_TEX1D },
