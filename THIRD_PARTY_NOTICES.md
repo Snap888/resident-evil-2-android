@@ -19,6 +19,13 @@ Building the Android APK fetches and links the following open-source third-party
 - **License**: zlib/libpng License
 - **Usage**: Direct3D 11 & DXGI translation layer over Vulkan (with Android WSI in `gfx/dxvk/`).
 
+
+## DXVK-GPLALL 2.6.9 (optional Android backend)
+- **Project**: <https://github.com/Digger1955/dxvk-gplall> (Android integration adapted from <https://github.com/XHYN-PH/project-raccoon>).
+- **Version**: `GPLALL-master-2.6.9`.
+- **License**: DXVK's zlib/libpng license; retain the upstream license and notices shipped with the fetched source. The GPLALL name refers to the GPL/async pipeline compilation feature set, not a replacement for the source license.
+- **Usage**: Optional ARM64 Vulkan 1.3 D3D11/DXGI backend, built as `libhp_dxvk_269.so`; the existing DXVK Native 1.9.2 backend remains available as the stable fallback.
+
 ## SDL3 (3.2.12)
 - **Project**: <https://github.com/libsdl-org/SDL>
 - **License**: zlib License
