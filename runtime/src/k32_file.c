@@ -327,6 +327,21 @@ static void ReadFile_(CPU *c)
     fobj_t *o = fobj(A(0));
     if (!o) { w64_set_last_error(ERROR_INVALID_HANDLE); RET(0); }
     uint64_t ov = A(4), event = ov ? rd64(ov + 24) : 0;
+    off_t off = ov ? (off_t)(rd32(ov + 16) | ((uint64_t)rd32(ov + 20) << 32)) : -1;
+    uint32_t requested = AU(2);
+    static unsigned io_trace_count;
+    unsigned trace_id = __atomic_fetch_add(&io_trace_count, 1, __ATOMIC_RELAXED);
+    uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+    struct timespec ts0, ts1;
+    clock_gettime(CLOCK_MONOTONIC, &ts0);
+    /* Keep a bounded prefix of read records so a blocked removable-storage read
+     * leaves a useful BEGIN record in the diagnostic log. */
+    int trace = trace_id < 160 || requested >= (1u << 20);
+    if (trace)
+        w64_log("[io-read] begin id=%u tid=%llx fd=%d path=%s off=%lld size=%u overlapped=%d event=%#llx caller=%#llx",
+                trace_id, (unsigned long long)w64_thread_id(), o->fd, o->path,
+                (long long)off, requested, ov != 0, (unsigned long long)event,
+                (unsigned long long)caller);
     ssize_t n;
     if (ov) {
         /* Complete pread synchronously, but preserve Win32 OVERLAPPED
@@ -334,20 +349,26 @@ static void ReadFile_(CPU *c)
         if (event) w64_event_reset_handle(event);
         wr64(ov, 0x103u); /* STATUS_PENDING while the host operation runs */
         wr64(ov + 8, 0);
-        off_t off = (off_t)(rd32(ov + 16) | ((uint64_t)rd32(ov + 20) << 32));
-        n = pread(o->fd, AP(1), AU(2), off);
+        n = pread(o->fd, AP(1), requested, off);
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
         else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
     } else {
-        n = read(o->fd, AP(1), AU(2));
+        n = read(o->fd, AP(1), requested);
     }
+    clock_gettime(CLOCK_MONOTONIC, &ts1);
+    uint64_t elapsed_us = (uint64_t)(ts1.tv_sec - ts0.tv_sec) * 1000000ull +
+                          (uint64_t)(ts1.tv_nsec - ts0.tv_nsec) / 1000ull;
+    if (trace || elapsed_us >= 100000ull)
+        w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus",
+                trace_id, (unsigned long long)w64_thread_id(), (long long)n,
+                n < 0 ? errno : 0, (unsigned long long)elapsed_us);
     if (n < 0) {
         if (event) w64_event_set_handle(event);
         w64_set_last_error(errno_to_win(errno));
         if (A(3)) wr32(A(3), 0);
         RET(0);
     }
-    if (ov && n == 0 && AU(2)) {
+    if (ov && n == 0 && requested) {
         wr64(ov, 0xC0000011u); /* STATUS_END_OF_FILE */
         if (event) w64_event_set_handle(event);
         w64_set_last_error(38 /* ERROR_HANDLE_EOF */);
