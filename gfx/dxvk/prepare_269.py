@@ -500,16 +500,16 @@ replace(
 # Disabled by default; HP_WSI_TRACE=1 enables sampled 150-call aggregates.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    """#include <algorithm>
+    '''#include <algorithm>
 
-#include "dxvk_device.h""" ,
-    """#include <algorithm>
+#include "dxvk_device.h"''',
+    '''#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
 
-#include "dxvk_device.h""",
+#include "dxvk_device.h"''',
 )
 replace(
     "src/dxvk/dxvk_presenter.cpp",
