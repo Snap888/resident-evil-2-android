@@ -1258,7 +1258,7 @@ static void GetOverlappedResult_(CPU *c)
             if (w64_wait_objs(1, &event, 0, 0xFFFFFFFFu) != 0) {
                 w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0);
             }
-        } else if (AU(3)) {
+        } else {
             /* OVERLAPPED.hEvent may legally be NULL. Wait for the worker to
              * publish Internal/InternalHigh instead of reporting incomplete. */
             pthread_mutex_lock(&g_async_read_mu);
