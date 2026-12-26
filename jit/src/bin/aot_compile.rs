@@ -252,6 +252,7 @@ fn main() {
     if entry_va != 0 && pe.contains_code(entry_va) {
         target_set.insert(entry_va);
     }
+    let pdata_target_count = target_set.len();
     // Optional runtime-discovered entry points. Prefixes avoid VA/RVA ambiguity:
     //   va:0x140c212d0  -> absolute PE virtual address
     //   rva:0x00c212d0  -> image-relative address (rebased to RE2_BASE)
@@ -292,7 +293,7 @@ fn main() {
     // First inspect every unwind-described function, then recursively inspect newly
     // discovered callees until the work queue is empty. Indirect calls are deliberately
     // excluded: their destinations cannot be established safely from static bytes.
-    let pdata_target_count = target_set.len();
+    let discovery_base_count = target_set.len();
     const MAX_CALL_DISCOVERY: usize = 100_000;
     let mut discovery_queue: VecDeque<u64> = VecDeque::new();
     let mut discovered_count = 0usize;
@@ -311,7 +312,7 @@ fn main() {
             let target = ins.near_branch_target();
             if pe.contains_code(target)
                 && pe.pdata_range_for(target).is_none()
-                && target_set.len().saturating_sub(pdata_target_count) < MAX_CALL_DISCOVERY
+                && target_set.len().saturating_sub(discovery_base_count) < MAX_CALL_DISCOVERY
                 && target_set.insert(target)
             {
                 queue.push_back(target);
@@ -334,7 +335,7 @@ fn main() {
     // Cap the additional walk as a corruption/degenerate-input guard.
     // The normal RE2 image is expected to stay far below this limit.
     while let Some(va) = discovery_queue.pop_front() {
-        if target_set.len().saturating_sub(pdata_target_count) >= MAX_CALL_DISCOVERY {
+        if target_set.len().saturating_sub(discovery_base_count) >= MAX_CALL_DISCOVERY {
             break;
         }
         let Ok(decoded) = decode_function(&pe, va, 0) else {
@@ -344,7 +345,7 @@ fn main() {
         discovered_count += enqueue_direct_calls(&decoded, &mut target_set, &mut discovery_queue);
     }
 
-    let call_discovered = target_set.len().saturating_sub(pdata_target_count);
+    let call_discovered = target_set.len().saturating_sub(discovery_base_count);
     let mut targets: Vec<u64> = target_set.into_iter().collect();
     if let Some(lim) = limit {
         targets.truncate(lim);
@@ -365,8 +366,8 @@ fn main() {
         jobs
     );
     eprintln!(
-        "[re2-aot] discovery: pdata_targets={} direct_call_targets={} decode_failures={} recursive_limit={}",
-        pdata_target_count, call_discovered, discovery_decode_failures, MAX_CALL_DISCOVERY
+        "[re2-aot] discovery: pdata_targets={} runtime_seed_targets={} direct_call_targets={} decode_failures={} recursive_limit={}",
+        pdata_target_count, seed_count, call_discovered, discovery_decode_failures, MAX_CALL_DISCOVERY
     );
 
     let out_file = out_dir.join(format!(
@@ -384,7 +385,8 @@ fn main() {
     let skip_count = AtomicUsize::new(0);
     let decode_fail_count = AtomicUsize::new(0);
     let compile_fail_count = AtomicUsize::new(0);
-    let report_path = out_dir.join("aot_failures.tsv");
+    let report_path = PathBuf::from("work/aot_failures.tsv");
+    if let Some(parent) = report_path.parent() { let _ = std::fs::create_dir_all(parent); }
     let diagnostic_writer = Mutex::new(BufWriter::new(std::fs::File::create(&report_path).unwrap_or_else(|e| {
         eprintln!("[re2-aot] ERROR creating {}: {e}", report_path.display());
         std::process::exit(1);
