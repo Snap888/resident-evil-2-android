@@ -197,7 +197,9 @@ public:
     void resizeWindow(HWND window, DxvkWindowState*, uint32_t w, uint32_t h) override {
         std::lock_guard<std::mutex> l(g_mu);
 #ifdef __ANDROID__
-        if (g_window && window && ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) == 0) {
+        if (g_screen_fixed) { w = g_screen_w; h = g_screen_h; }
+        if (g_window && window && (w != g_buf_w || h != g_buf_h)
+            && ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) == 0) {
             g_buf_w = w; g_buf_h = h;
         }
 #else
