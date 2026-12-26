@@ -214,6 +214,7 @@ static pthread_cond_t g_async_read_cv = PTHREAD_COND_INITIALIZER;
 static async_read_req_t *g_async_read_head, *g_async_read_tail;
 static unsigned g_async_read_queued;
 static unsigned g_async_read_prefetch_queued;
+static unsigned g_async_prefetch_completed;
 static int g_async_read_ready;
 
 static void *async_read_worker(void *unused)
@@ -234,8 +235,13 @@ static void *async_read_worker(void *unused)
             /* Cache warming owns only a duplicated fd and never touches guest
              * memory. It is safe even when the guest's OVERLAPPED/buffer lifetime
              * is unknown (the event-less ReadFile path). */
-            if (readahead(r->fd, r->offset, r->size) != 0)
+            int rc = readahead(r->fd, r->offset, r->size);
+            if (rc != 0)
                 (void)posix_fadvise(r->fd, r->offset, (off_t)r->size, POSIX_FADV_WILLNEED);
+            unsigned completed = __atomic_add_fetch(&g_async_prefetch_completed, 1u, __ATOMIC_RELAXED);
+            if (completed == 1u || (completed % 128u) == 0u)
+                w64_log("[pak-prefetch] completed=%u offset=%lld bytes=%u readahead=%s",
+                    completed, (long long)r->offset, r->size, rc == 0 ? "ok" : "fadvise-fallback");
             close(r->fd);
             free(r);
             continue;
