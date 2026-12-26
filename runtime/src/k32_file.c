@@ -356,8 +356,14 @@ static void ReadFile_(CPU *c)
         n = read(o->fd, AP(1), requested);
     }
     clock_gettime(CLOCK_MONOTONIC, &ts1);
-    uint64_t elapsed_us = (uint64_t)(ts1.tv_sec - ts0.tv_sec) * 1000000ull +
-                          (uint64_t)(ts1.tv_nsec - ts0.tv_nsec) / 1000ull;
+    /* Normalize the nanosecond borrow before converting to unsigned. Casting a
+     * negative tv_nsec delta to uint64_t first wraps to ~2^64 and corrupts logs. */
+    int64_t elapsed_sec = (int64_t)ts1.tv_sec - (int64_t)ts0.tv_sec;
+    int64_t elapsed_nsec = (int64_t)ts1.tv_nsec - (int64_t)ts0.tv_nsec;
+    if (elapsed_nsec < 0) { elapsed_sec--; elapsed_nsec += 1000000000ll; }
+    uint64_t elapsed_us = elapsed_sec >= 0
+        ? (uint64_t)elapsed_sec * 1000000ull + (uint64_t)elapsed_nsec / 1000ull
+        : 0;
     if (trace || elapsed_us >= 100000ull)
         w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus",
                 trace_id, (unsigned long long)w64_thread_id(), (long long)n,
