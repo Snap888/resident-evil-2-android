@@ -45,6 +45,8 @@ HWND g_handle = nullptr;
 uintptr_t g_generation = 0x1000;
 #ifdef __ANDROID__
 ANativeWindow* g_window = nullptr;
+/* Published by hp_wsi_set_window before the Present gate implementation. */
+std::atomic<bool> g_target_fast{false};
 #else
 Display* g_display = nullptr;
 Window g_xwindow = 0;
@@ -170,7 +172,6 @@ bool g_paused = false;
 /* Present is normally called once per frame. Keep its hot path lock-free on
  * Android; pause/surface transitions still use the condition-variable slow path. */
 std::atomic<bool> g_paused_fast{false};
-std::atomic<bool> g_target_fast{false};
 std::atomic<uint32_t> g_presenting_count{0};
 void notify_if_idle() {
     if (g_paused_fast.load(std::memory_order_acquire)) {
