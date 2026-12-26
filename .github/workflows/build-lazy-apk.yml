@@ -20,6 +20,10 @@ on:
         required: false
         default: 'v0.1.0-lazy'
 
+concurrency:
+  group: dxvk-269-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
