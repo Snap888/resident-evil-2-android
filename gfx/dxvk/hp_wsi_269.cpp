@@ -247,11 +247,29 @@ public:
                 gipa(inst, "vkEnumeratePhysicalDevices"));
             auto getCaps = reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR>(
                 gipa(inst, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR"));
+            auto enumerateDeviceExtensions = reinterpret_cast<PFN_vkEnumerateDeviceExtensionProperties>(
+                gipa(inst, "vkEnumerateDeviceExtensionProperties"));
             uint32_t count = 0;
             if (enumerate && getCaps && enumerate(inst, &count, nullptr) == VK_SUCCESS && count) {
                 std::vector<VkPhysicalDevice> devices(count);
                 if (enumerate(inst, &count, devices.data()) == VK_SUCCESS) {
                     for (uint32_t i = 0; i < count; i++) {
+                        if (enumerateDeviceExtensions) {
+                            uint32_t extCount = 0;
+                            if (enumerateDeviceExtensions(devices[i], nullptr, &extCount, nullptr) == VK_SUCCESS) {
+                                std::vector<VkExtensionProperties> extensions(extCount);
+                                if (extCount && enumerateDeviceExtensions(devices[i], nullptr, &extCount, extensions.data()) == VK_SUCCESS) {
+                                    bool googleTiming = false, presentId = false, presentWait = false;
+                                    for (const auto& ext : extensions) {
+                                        googleTiming |= std::strcmp(ext.extensionName, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME) == 0;
+                                        presentId |= std::strcmp(ext.extensionName, VK_KHR_PRESENT_ID_EXTENSION_NAME) == 0;
+                                        presentWait |= std::strcmp(ext.extensionName, VK_KHR_PRESENT_WAIT_EXTENSION_NAME) == 0;
+                                    }
+                                    w64_log("[wsi-extensions] device=%u GOOGLE_display_timing=%d KHR_present_id=%d KHR_present_wait=%d",
+                                        i, googleTiming ? 1 : 0, presentId ? 1 : 0, presentWait ? 1 : 0);
+                                }
+                            }
+                        }
                         VkSurfaceCapabilitiesKHR caps{};
                         VkResult cr = getCaps(devices[i], *surface, &caps);
                         if (cr != VK_SUCCESS) {
