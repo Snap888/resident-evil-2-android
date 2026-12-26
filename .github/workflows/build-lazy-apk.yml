@@ -3,6 +3,8 @@ name: Build Lazy JIT APK (Clean-Room)
 
 on:
   push:
+    branches:
+      - 'feature/dxvk-269-gplall-backend'
     tags:
       - 'v*'
   workflow_dispatch:
