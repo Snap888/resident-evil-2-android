@@ -21,6 +21,8 @@ int hp_wsi_has_window(void);
 void hp_wsi_set_screen(uint32_t w, uint32_t h);
 void hp_wsi_pause(int paused, int wait_ms);
 void hp_dxvk_save_pipeline_cache(void) __attribute__((weak));
+int hp_dxvk_load_backend(const char *ver, const char *userdir, void *vk_gipa);
+const char *hp_dxvk_backend_name(void);
 void re2LoadCustomVulkanDriver(const char *tempDir);
 const char *re2GetVulkanDriverSummary(void);
 const char *re2GetDetectedGpu(void);
@@ -571,6 +573,25 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     /* Load selected Vulkan driver (Auto Adreno-6xx Turnip / System / Custom user .zip/.so) BEFORE DXVK init. */
     const char *vk_tmp = getenv("RE2_VK_TEMP_DIR");
     re2LoadCustomVulkanDriver(vk_tmp ? vk_tmp : w64_userdir);
+
+    /* Load the selected DXVK plugin; 1.9.2 remains the automatic fallback. */
+    const char *dxvk_req = getenv("RE2_DXVK_BACKEND");
+    if (hp_dxvk_load_backend(dxvk_req, w64_userdir, re2GetVulkanInstanceProcAddr()) != 0) {
+        w64_log("[android] FATAL: failed to load any DXVK backend");
+        return 1;
+    }
+    int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
+    if (is_dxvk_269) {
+        char cache269[1200];
+        snprintf(cache269, sizeof cache269, "%s/dxvk269_cache", w64_userdir);
+        mkdirs(cache269);
+        setenv("DXVK_STATE_CACHE_PATH", cache269, 1);
+        const char *async = getenv("DXVK_ASYNC");
+        int async_on = (!async || !*async || atoi(async) != 0);
+        setenv("DXVK_GPLASYNCCACHE", async_on ? "1" : "0", 1);
+    }
+    w64_log("[dxvk-loader] selected backend=%s requested=%s", hp_dxvk_backend_name(),
+            dxvk_req && *dxvk_req ? dxvk_req : "1.9.2");
 
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) { w64_log("[android] SDL_Init: %s", SDL_GetError()); return 1; }
