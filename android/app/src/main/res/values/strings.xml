@@ -118,4 +118,14 @@
     <string name="gpu_profile_off">OFF (recommended)</string>
     <string name="ui_gpu_profile_note">True GPU execution timestamps are not wired yet. Use WSI timing diagnostics and the frame profiler for CPU-side timing; do not treat Present duration as GPU time.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
+    <string name="setting_sgsr_mode">SGSR 2 mode: %1$s</string>
+    <string name="sgsr_mode_off">Off</string>
+    <string name="sgsr_mode_fs">2-pass Fragment (FS)</string>
+    <string name="sgsr_mode_cs">2-pass Compute (CS)</string>
+    <string name="setting_sgsr_scale">SGSR 2 render scale: %1$s</string>
+    <string name="setting_sgsr_quality">SGSR 2 preset: %1$s</string>
+    <string name="sgsr_quality_performance">Performance</string>
+    <string name="sgsr_quality_balanced">Balanced</string>
+    <string name="sgsr_quality_quality">Quality</string>
+    <string name="ui_sgsr2_note">SGSR 2 shaders are compiled for DXVK 2.6.9. Runtime upscaling remains gated until the game exposes valid scene color, depth, motion vectors and camera history. The future upscale pass will run before UI composition to keep HUD at native output resolution. GPU time uses Vulkan timestamp queries, not Present duration.</string>
 </resources>
