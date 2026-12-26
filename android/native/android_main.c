@@ -548,15 +548,22 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             if (requested >= 1 && requested <= 4) compiler_threads = requested;
         }
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
-        if (gpu_prof && *gpu_prof) {
-            setenv("HP_GPU_PROF", atoi(gpu_prof) != 0 ? "1" : "0", 1);
-        } else if (!getenv("HP_GPU_PROF")) {
-            /* GPU profiling deliberately stays OFF by default: its snapshot calls waitForIdle()
-             * once every 300 frames and is for diagnosis, not normal gameplay. */
-            setenv("HP_GPU_PROF", "0", 0);
+        int gpu_profile = gpu_prof && *gpu_prof && atoi(gpu_prof) != 0;
+        if (gpu_profile) {
+            /* DXVK's renderlatency HUD reports GPU completion latency using Vulkan timestamps.
+             * It is diagnostic-only and can be affected by an active application FPS limiter. */
+            const char *hud = getenv("DXVK_HUD");
+            if (!hud || !*hud) {
+                setenv("DXVK_HUD", "renderlatency", 1);
+            } else if (!strstr(hud, "renderlatency")) {
+                char hud_with_gpu[512];
+                snprintf(hud_with_gpu, sizeof(hud_with_gpu), "%s,renderlatency", hud);
+                setenv("DXVK_HUD", hud_with_gpu, 1);
+            }
         }
-        w64_log("[perf] DXVK GPU timestamp profiling %s (set RE2_GPU_PROFILE=1 to diagnose)",
-                (getenv("HP_GPU_PROF") && atoi(getenv("HP_GPU_PROF")) != 0) ? "enabled" : "disabled");
+        w64_log("[perf] DXVK GPU timestamp render-latency HUD %s%s",
+                gpu_profile ? "enabled" : "disabled",
+                gpu_profile ? " (DXVK_HUD=renderlatency; FPS limiter may affect readings)" : "");
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
