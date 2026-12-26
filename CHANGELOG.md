@@ -8,6 +8,9 @@
 
 ## [Unreleased]
 
+- Performance: reduce Android DXGI frame-pacer CPU burn for both DXVK backends. The 30 FPS path now uses an absolute monotonic sleep with no busy-spin tail; 48/60 FPS keeps a short 150 µs wake-up guard (tunable with `HP_PACER_SPIN_US=0..500`) to balance CPU residency and deadline jitter.
+
+
 - Performance: default DXVK/DXGI maximum frame latency to two queued frames on mobile, reducing render-ahead/input latency while retaining the larger internal command-buffer pool required by Adreno render-pass splitting.
 
 - Performance: enable RE Engine temporal interlaced rendering and FSR Ultra Quality by default for high-resolution Adreno 7xx sessions (including Adreno 740), reducing deferred-rendering workload; can be disabled with `HP_RE2_MOBILE_PERF=0` or overridden with `HP_RE2_INTERLACED`.
