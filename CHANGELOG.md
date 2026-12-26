@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Performance investigation
+- Add DXVK GPU timestamp profiling and a configurable frame-latency target on the experimental performance branch.
+
 # Changelog
 
 ## Unreleased — Media Foundation video prebuffer fix
