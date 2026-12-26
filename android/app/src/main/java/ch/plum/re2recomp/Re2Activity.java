@@ -174,9 +174,12 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         android.content.Intent settings = getIntent();
         nativeSetenv("RE2_GPU_PROFILE", settings != null && settings.getBooleanExtra("gpu_profile", false) ? "1" : "0");
-        nativeSetenv("RE2_SGSR2_MODE", settings != null ? settings.getStringExtra("sgsr2_mode") : "off");
-        nativeSetenv("RE2_SGSR2_SCALE", settings != null ? settings.getStringExtra("sgsr2_scale") : "0.67");
-        nativeSetenv("RE2_SGSR2_QUALITY", settings != null ? settings.getStringExtra("sgsr2_quality") : "balanced");
+        String sgsrMode = settings != null ? settings.getStringExtra("sgsr2_mode") : null;
+        String sgsrScale = settings != null ? settings.getStringExtra("sgsr2_scale") : null;
+        String sgsrQuality = settings != null ? settings.getStringExtra("sgsr2_quality") : null;
+        nativeSetenv("RE2_SGSR2_MODE", sgsrMode != null ? sgsrMode : "off");
+        nativeSetenv("RE2_SGSR2_SCALE", sgsrScale != null ? sgsrScale : "0.67");
+        nativeSetenv("RE2_SGSR2_QUALITY", sgsrQuality != null ? sgsrQuality : "balanced");
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
