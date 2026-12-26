@@ -476,6 +476,7 @@ replace(
     m_hpGpuTimestampActiveSlot = -1;
   }
   this->relocateQueuedResources();""",
+    optional=True,
 )
 
 # 11. Single shared library: avoid duplicate Logger::s_instance between d3d11_main and dxgi_main
