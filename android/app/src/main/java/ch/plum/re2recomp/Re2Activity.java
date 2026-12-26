@@ -279,7 +279,10 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
         /* Sampled CPU-side frame/Present telemetry (150-frame aggregates; no per-frame log spam). */
         nativeSetenv("HP_FRAME_PROFILER", "1");
-        nativeSetenv("HP_GPU_TIMESTAMPS", "1");
+        /* The DXVK 2.6.9 end-of-command timestamp hook is not yet
+         * attached on this upstream layout. Do not create query pools or
+         * advertise GPU timing until both timestamp points are recorded. */
+        nativeSetenv("HP_GPU_TIMESTAMPS", "0");
         nativeSetenv("HP_STUTTER", "1");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
