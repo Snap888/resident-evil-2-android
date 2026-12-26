@@ -660,6 +660,32 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     w64_log("[dxvk-loader] selected backend=%s requested=%s", hp_dxvk_backend_name(),
             dxvk_req && *dxvk_req ? dxvk_req : "1.9.2");
 
+    /* SGSR 2 configuration is deliberately opt-in and input-gated. DXVK's current
+     * public D3D11->Vulkan bridge does not expose the RE Engine scene color/depth/
+     * motion-vector set plus previous camera matrices. Never upscale the swapchain
+     * image as a fake temporal input: that would blur HUD and produce invalid history. */
+    const char *sgsr_mode = getenv("RE2_SGSR2_MODE");
+    const char *sgsr_scale = getenv("RE2_SGSR2_SCALE");
+    const char *sgsr_quality = getenv("RE2_SGSR2_QUALITY");
+    if (!sgsr_mode || !*sgsr_mode) sgsr_mode = "off";
+    if (!sgsr_scale || !*sgsr_scale) sgsr_scale = "0.67";
+    if (!sgsr_quality || !*sgsr_quality) sgsr_quality = "balanced";
+    float sgsr_scale_value = (float)atof(sgsr_scale);
+    if (sgsr_scale_value < 0.50f || sgsr_scale_value > 0.75f) sgsr_scale_value = 0.67f;
+    int sgsr_requested = !strcmp(sgsr_mode, "fs") || !strcmp(sgsr_mode, "cs");
+    int sgsr_backend_ok = is_dxvk_269;
+    if (!strcmp(sgsr_mode, "off")) {
+        w64_log("[sgsr2] mode=off scale=%.2f quality=%s", sgsr_scale_value, sgsr_quality);
+    } else if (sgsr_requested && sgsr_backend_ok) {
+        w64_log("[sgsr2] requested=%s scale=%.2f quality=%s status=blocked_missing_game_inputs",
+                sgsr_mode, sgsr_scale_value, sgsr_quality);
+        w64_log("[sgsr2] required=scene_color+depth+motion_vectors+previous_view_projection; "
+                "native_swapchain_and_HUD_path_unchanged");
+    } else {
+        w64_log("[sgsr2] requested=%s status=unsupported_backend selected=%s; fallback=native",
+                sgsr_mode, hp_dxvk_backend_name());
+    }
+
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) { w64_log("[android] SDL_Init: %s", SDL_GetError()); return 1; }
     g_win = SDL_CreateWindow("Resident Evil 2", 0, 0, SDL_WINDOW_FULLSCREEN);
