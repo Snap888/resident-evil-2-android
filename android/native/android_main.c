@@ -524,7 +524,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (!getenv("DXVK_CONFIG_FILE")) {
         const char *fe0 = getenv("W64_FPS_CAP");
         int fcap0 = (fe0 && atoi(fe0) == 30) ? 30 : 60;
-        int frame_latency = (fcap0 <= 30) ? 2 : 3;
+        /* Keep the CPU one frame closer to the GPU on 60 Hz mobile sessions.
+         * DXVK's command-buffer pool remains large enough for Adreno render-pass
+         * splits, while DXGI's frame-latency semaphore bounds queued frames. */
+        int frame_latency = 2;
         const char *fl_env = getenv("RE2_DXVK_FRAME_LATENCY");
         if (fl_env && *fl_env) {
             int requested = atoi(fl_env);
@@ -552,7 +555,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "dxgi.maxFrameLatency = %d\n",
                 (fcap0 <= 30) ? 2 : 3,
                 frame_latency);
-            w64_log("[perf] DXVK frame latency target=%d (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
+            w64_log("[perf] DXVK low-latency queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
         }
