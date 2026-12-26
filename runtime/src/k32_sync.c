@@ -1063,32 +1063,55 @@ void w64_event_set_handle(uint64_t h)
     if (o && o->kind == H_EVENT) event_set_fast(o);
 }
 
+static unsigned g_event_trace_count;
+static void event_trace(const char *op, CPU *c, uint64_t h, wobj_t *o, uint32_t before)
+{
+    unsigned seq = __atomic_fetch_add(&g_event_trace_count, 1, __ATOMIC_RELAXED);
+    if (seq < 1024 || h == 0xA4ull)
+        w64_log("[event] seq=%u op=%s tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u multi=%u caller=%#llx",
+                seq, op, (unsigned long long)w64_thread_id(), (unsigned long long)h,
+                o ? o->manual : 0, before,
+                o ? (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire) : 0,
+                o ? atomic_load_explicit(&o->waiters, memory_order_relaxed) : 0,
+                o ? atomic_load_explicit(&o->multi_waiters, memory_order_relaxed) : 0,
+                (unsigned long long)(c && c->rsp ? rd64(c->rsp) : 0));
+}
 static void CreateEventW_(CPU *c)
 {
     wobj_t *o = wobj_alloc(H_EVENT);
     o->manual = AI(1) != 0;
     atomic_store_explicit(&o->signaled, AI(2) != 0 ? 1 : 0, memory_order_relaxed);
-    RET(w64_handle_new(H_EVENT, o));
+    uint64_t h = w64_handle_new(H_EVENT, o);
+    event_trace("create", c, h, o, (uint32_t)atomic_load_explicit(&o->signaled, memory_order_relaxed));
+    RET(h);
 }
 static void CreateEventExW_(CPU *c)     /* (sa, name, flags, access): 1 = manual reset, 2 = initially set */
 {
     wobj_t *o = wobj_alloc(H_EVENT);
     o->manual = (AU(2) & 1) != 0;
     atomic_store_explicit(&o->signaled, (AU(2) & 2) != 0 ? 1 : 0, memory_order_relaxed);
-    RET(w64_handle_new(H_EVENT, o));
+    uint64_t h = w64_handle_new(H_EVENT, o);
+    event_trace("create-ex", c, h, o, (uint32_t)atomic_load_explicit(&o->signaled, memory_order_relaxed));
+    RET(h);
 }
 static void SetEvent_(CPU *c)
 {
-    wobj_t *o = wobj(A(0));
+    uint64_t h = A(0);
+    wobj_t *o = wobj(h);
     if (!o) RET(0);
+    uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
     event_set_fast(o);
+    event_trace("set", c, h, o, before);
     RET(1);
 }
 static void ResetEvent_(CPU *c)
 {
-    wobj_t *o = wobj(A(0));
+    uint64_t h = A(0);
+    wobj_t *o = wobj(h);
     if (!o) RET(0);
+    uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
     event_reset_fast(o);
+    event_trace("reset", c, h, o, before);
     RET(1);
 }
 static void WSACreateEvent_k32_(CPU *c)
@@ -1329,7 +1352,15 @@ static void WaitForSingleObject_(CPU *c)
                 (unsigned long long)w64_thread_id(), (unsigned long long)h, AU(1),
                 (unsigned long long)caller);
     }
-    RET(w64_wait_objs(1, &h, 0, AU(1)));
+    uint32_t result = w64_wait_objs(1, &h, 0, AU(1));
+    if (h == 0xA4ull) {
+        wobj_t *o = wobj(h);
+        w64_log("[wait-exit] api=WaitForSingleObject tid=%llx handle=%#llx result=%#x state=%u caller=%#llx",
+                (unsigned long long)w64_thread_id(), (unsigned long long)h, result,
+                o ? (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire) : 0,
+                (unsigned long long)(c->rsp ? rd64(c->rsp) : 0));
+    }
+    RET(result);
 }
 static void WaitForSingleObjectEx_(CPU *c)
 {
