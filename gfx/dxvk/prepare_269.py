@@ -273,8 +273,9 @@ replace(
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     "    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);",
-    "    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);\\n"
-    "    Logger::info(str::format(\\"Presenter: Surface image limits min=\\", minImageCount, \\" max=\\", maxImageCount, \\" selected=\\", swapInfo.minImageCount));",
+    """    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);
+    Logger::info(str::format("Presenter: Surface image limits min=", minImageCount,
+        " max=", maxImageCount, " selected=", swapInfo.minImageCount));""",
 )
 
 # 10. Android/ARM64: portable prefetch shim, 32 MiB chunk cap, AND thread-safety lock in import*Resource()
