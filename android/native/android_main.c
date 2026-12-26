@@ -516,6 +516,17 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (!getenv("DXVK_CONFIG_FILE")) {
         const char *fe0 = getenv("W64_FPS_CAP");
         int fcap0 = (fe0 && atoi(fe0) == 30) ? 30 : 60;
+        int frame_latency = (fcap0 <= 30) ? 2 : 3;
+        const char *fl_env = getenv("RE2_DXVK_FRAME_LATENCY");
+        if (fl_env && *fl_env) {
+            int requested = atoi(fl_env);
+            if (requested >= 1 && requested <= 4) frame_latency = requested;
+        }
+        const char *gpu_prof = getenv("RE2_GPU_PROFILE");
+        if (!gpu_prof || !*gpu_prof || atoi(gpu_prof) != 0) {
+            setenv("HP_GPU_PROF", "1", 0);
+            w64_log("[perf] DXVK GPU timestamp profiling enabled (RE2_GPU_PROFILE=0 disables)");
+        }
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
@@ -527,7 +538,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "dxvk.numCompilerThreads = %d\n"
                 "dxgi.maxFrameLatency = %d\n",
                 (fcap0 <= 30) ? 2 : 3,
-                (fcap0 <= 30) ? 2 : 3);
+                frame_latency);
+            w64_log("[perf] DXVK frame latency target=%d (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
         }
