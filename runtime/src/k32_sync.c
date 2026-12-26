@@ -1208,13 +1208,10 @@ uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
     for (int i = 0; i < n; i++) {
         o[i] = wobj(hs[i]);
         if (!o[i]) {
-            /* INVALID_HANDLE_VALUE is not waitable. Sleeping forever here
-             * converts a failed file/event operation into a permanent load hang. */
-            if (hs[i] == (uint64_t)-2 && n == 1) {
-                if (ms == INFINITE_) for (;;) sleep(1000);
-                if (ms) usleep((useconds_t)ms * 1000u);
-                return WAIT_TIMEOUT;
-            }
+            /* Win32 wait APIs fail immediately for INVALID_HANDLE_VALUE and any
+             * non-waitable handle. Never turn this into an infinite sleep: callers
+             * commonly wait after a failed file/event operation, stranding the
+             * level-loading thread forever at 100%. */
             w64_set_last_error(ERROR_INVALID_HANDLE);
             return WAIT_FAILED;
         }
@@ -1302,14 +1299,41 @@ uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
     pthread_mutex_unlock(&g_multi_mu);
     return res;
 }
-static void WaitForSingleObject_(CPU *c) { uint64_t h = A(0); RET(w64_wait_objs(1, &h, 0, AU(1))); }
-static void WaitForSingleObjectEx_(CPU *c) { uint64_t h = A(0); RET(w64_wait_objs(1, &h, 0, AU(1))); }
+static void WaitForSingleObject_(CPU *c)
+{
+    uint64_t h = A(0);
+    if (!wobj(h)) {
+        uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+        w64_log("[wait-invalid] api=WaitForSingleObject tid=%llx handle=%#llx timeout=%u caller=%#llx",
+                (unsigned long long)w64_thread_id(), (unsigned long long)h, AU(1),
+                (unsigned long long)caller);
+    }
+    RET(w64_wait_objs(1, &h, 0, AU(1)));
+}
+static void WaitForSingleObjectEx_(CPU *c)
+{
+    uint64_t h = A(0);
+    if (!wobj(h)) {
+        uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+        w64_log("[wait-invalid] api=WaitForSingleObjectEx tid=%llx handle=%#llx timeout=%u caller=%#llx",
+                (unsigned long long)w64_thread_id(), (unsigned long long)h, AU(1),
+                (unsigned long long)caller);
+    }
+    RET(w64_wait_objs(1, &h, 0, AU(1)));
+}
 static void WaitForMultipleObjects_(CPU *c)
 {
     uint32_t n = AU(0);
     uint64_t hs[64];
     if (n > 64) RET(WAIT_FAILED);
     for (uint32_t i = 0; i < n; i++) hs[i] = rd64(A(1) + 8 * i);
+    for (uint32_t i = 0; i < n; i++) if (!wobj(hs[i])) {
+        uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+        w64_log("[wait-invalid] api=WaitForMultipleObjects tid=%llx index=%u count=%u handle=%#llx timeout=%u caller=%#llx",
+                (unsigned long long)w64_thread_id(), i, n, (unsigned long long)hs[i], AU(3),
+                (unsigned long long)caller);
+        break;
+    }
     RET(w64_wait_objs((int)n, hs, AI(2) != 0, AU(3)));
 }
 static void wtimer_disarm_handle(uint64_t h);
