@@ -25,9 +25,17 @@ if [ ! -d dxvk-native/.git ]; then
 fi
 
 if [ ! -d dxvk-gplall/.git ]; then
-  git clone -q --depth 1 --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-gplall.git dxvk-gplall
+  git clone -q --depth 1 --recurse-submodules --shallow-submodules \
+    --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-gplall.git dxvk-gplall
   echo "dxvk-gplall GPLALL-master-2.6.9"
+else
+  # DXVK's DirectX/Vulkan/SPIR-V headers are git submodules, not part of the main clone.
+  git -C dxvk-gplall submodule update --init --recursive --depth 1
 fi
+[ -f dxvk-gplall/include/native/directx/d3dcommon.h ] || {
+  echo "ERROR: DXVK-GPLALL DirectX-Headers submodule is missing (d3dcommon.h)" >&2
+  exit 1
+}
 
 [ -d SDL3-3.2.12 ] || {
   get https://github.com/libsdl-org/SDL/releases/download/release-3.2.12/SDL3-3.2.12.tar.gz dl/SDL3-3.2.12.tar.gz
