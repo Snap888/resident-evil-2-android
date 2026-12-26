@@ -1304,8 +1304,9 @@ static void wait_trace_one(CPU *c, const char *api, uint64_t h, uint32_t ms)
 {
     wobj_t *o = wobj(h);
     uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+    if (ms != INFINITE_ && ms < 1000) return;
     unsigned seq = __atomic_fetch_add(&g_wait_trace_count, 1, __ATOMIC_RELAXED);
-    if (seq >= 256 || (ms != INFINITE_ && ms < 1000)) return;
+    if (seq >= 256) return;
     uint32_t state = 0;
     if (o) {
         if (o->kind == H_EVENT) state = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
@@ -1348,8 +1349,9 @@ static void WaitForMultipleObjects_(CPU *c)
     uint64_t hs[64];
     if (n > 64) RET(WAIT_FAILED);
     for (uint32_t i = 0; i < n; i++) hs[i] = rd64(A(1) + 8 * i);
-    unsigned seq = __atomic_fetch_add(&g_wait_trace_count, 1, __ATOMIC_RELAXED);
-    if (seq < 256 && (AU(3) == INFINITE_ || AU(3) >= 1000)) {
+    if (AU(3) == INFINITE_ || AU(3) >= 1000) {
+        unsigned seq = __atomic_fetch_add(&g_wait_trace_count, 1, __ATOMIC_RELAXED);
+        if (seq < 256) {
         uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
         w64_log("[wait-enter] seq=%u api=WaitForMultipleObjects tid=%llx count=%u wait_all=%u timeout=%u caller=%#llx",
                 seq, (unsigned long long)w64_thread_id(), n, AI(2) != 0, AU(3),
@@ -1358,6 +1360,7 @@ static void WaitForMultipleObjects_(CPU *c)
             wobj_t *o = wobj(hs[i]);
             w64_log("[wait-enter] seq=%u item=%u handle=%#llx kind=%d",
                     seq, i, (unsigned long long)hs[i], o ? o->kind : 0);
+        }
         }
     }
     for (uint32_t i = 0; i < n; i++) if (!wobj(hs[i])) {
