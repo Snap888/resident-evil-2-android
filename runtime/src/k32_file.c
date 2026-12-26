@@ -542,9 +542,10 @@ static void ReadFile_(CPU *c)
         slow_trace = full_io_trace || slow_id < 24 || (slow_id % 512u) == 0;
     }
     if (trace || slow_trace)
-        w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus%s",
+        w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus path=%s off=%lld size=%u overlapped=%d event=%#llx%s",
                 trace_id, (unsigned long long)w64_thread_id(), (long long)n,
-                n < 0 ? errno : 0, (unsigned long long)elapsed_us,
+                n < 0 ? errno : 0, (unsigned long long)elapsed_us, o->path,
+                (long long)off, requested, ov != 0, (unsigned long long)event,
                 slow_trace && !full_io_trace && trace_id >= 160 ? " sampled" : "");
     if (n < 0) {
         if (event) w64_event_set_handle(event);
