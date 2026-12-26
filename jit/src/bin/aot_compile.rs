@@ -13,7 +13,8 @@ use re2jit::lower::{
     aarch64_android_isa_with_caps, compile_function_for_isa_with_tso, CompiledCode,
 };
 use re2jit::sha256::sha256_hex_prefix;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
+use iced_x86::{FlowControl, OpKind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -245,6 +246,61 @@ fn main() {
     if entry_va != 0 && pe.contains_code(entry_va) {
         target_set.insert(entry_va);
     }
+    // Discover functions omitted from `.pdata` through direct relative CALLs.
+    // First inspect every unwind-described function, then recursively inspect newly
+    // discovered callees until the work queue is empty. Indirect calls are deliberately
+    // excluded: their destinations cannot be established safely from static bytes.
+    let pdata_target_count = target_set.len();
+    let mut discovery_queue: VecDeque<u64> = VecDeque::new();
+    let mut discovered_count = 0usize;
+    let mut discovery_decode_failures = 0usize;
+
+    let enqueue_direct_calls = |decoded: &re2jit::decoder::DecodedFunction,
+                                target_set: &mut BTreeSet<u64>,
+                                queue: &mut VecDeque<u64>| {
+        let mut added = 0usize;
+        for ins in decoded.instructions.values() {
+            if ins.flow_control() != FlowControl::Call
+                || !matches!(ins.op0_kind(), OpKind::NearBranch64 | OpKind::NearBranch32 | OpKind::NearBranch16)
+            {
+                continue;
+            }
+            let target = ins.near_branch_target();
+            if pe.contains_code(target)
+                && pe.pdata_range_for(target).is_none()
+                && target_set.insert(target)
+            {
+                queue.push_back(target);
+                added += 1;
+            }
+        }
+        added
+    };
+
+    // Seed the recursive walk from all existing .pdata functions.
+    for &va in &target_set.clone().iter().copied().collect::<Vec<_>>() {
+        if let Ok(decoded) = decode_function(&pe, va, 0) {
+            discovered_count += enqueue_direct_calls(&decoded, &mut target_set, &mut discovery_queue);
+        } else {
+            discovery_decode_failures += 1;
+        }
+    }
+
+    // Cap only the additional recursive walk as a corruption/degenerate-input guard.
+    // The normal RE2 image is expected to stay far below this limit.
+    const MAX_CALL_DISCOVERY: usize = 100_000;
+    while let Some(va) = discovery_queue.pop_front() {
+        if discovered_count > pdata_target_count.saturating_add(MAX_CALL_DISCOVERY) {
+            break;
+        }
+        let Ok(decoded) = decode_function(&pe, va, 0) else {
+            discovery_decode_failures += 1;
+            continue;
+        };
+        discovered_count += enqueue_direct_calls(&decoded, &mut target_set, &mut discovery_queue);
+    }
+
+    let call_discovered = target_set.len().saturating_sub(pdata_target_count);
     let mut targets: Vec<u64> = target_set.into_iter().collect();
     if let Some(lim) = limit {
         targets.truncate(lim);
@@ -263,6 +319,10 @@ fn main() {
         tso,
         total,
         jobs
+    );
+    eprintln!(
+        "[re2-aot] discovery: pdata_targets={} direct_call_targets={} decode_failures={} recursive_limit={}",
+        pdata_target_count, call_discovered, discovery_decode_failures, MAX_CALL_DISCOVERY
     );
 
     let out_file = out_dir.join(format!(
