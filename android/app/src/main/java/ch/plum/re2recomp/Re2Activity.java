@@ -279,6 +279,7 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
         /* Sampled CPU-side frame/Present telemetry (150-frame aggregates; no per-frame log spam). */
         nativeSetenv("HP_FRAME_PROFILER", "1");
+        nativeSetenv("HP_GPU_TIMESTAMPS", "1");
         nativeSetenv("HP_STUTTER", "1");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
