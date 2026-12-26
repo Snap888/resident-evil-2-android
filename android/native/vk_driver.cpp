@@ -22,7 +22,14 @@
 #include <vulkan/vulkan.h>
 #endif
 
-extern "C" void dxvkAndroidSetInstanceProcAddr(void* entry);
+static void* g_re2_vk_gipa = nullptr;
+static void* g_re2_vk_library = nullptr;
+
+extern "C" void* re2GetVulkanInstanceProcAddr(void) {
+    if (g_re2_vk_gipa) return g_re2_vk_gipa;
+    if (!g_re2_vk_library) g_re2_vk_library = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+    return g_re2_vk_library ? dlsym(g_re2_vk_library, "vkGetInstanceProcAddr") : nullptr;
+}
 
 static char g_vk_summary[256] = "Vulkan driver: System (default)";
 static char g_vk_gpu[128] = "unknown";
@@ -204,7 +211,7 @@ extern "C" void re2LoadCustomVulkanDriver(const char* tempDir) {
                     devName.empty() ? drvLib.c_str() : devName.c_str(), detectedGpu.c_str());
                 return;
             }
-            dxvkAndroidSetInstanceProcAddr(fn);
+            g_re2_vk_gipa = fn;
             if (isCustom) {
                 std::string full = drvDir + drvLib;
                 setSummary("Vulkan driver: Custom '%s' (%s, gpu='%s')",
