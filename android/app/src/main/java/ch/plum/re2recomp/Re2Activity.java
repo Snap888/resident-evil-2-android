@@ -52,7 +52,8 @@ public class Re2Activity extends SDLActivity {
                     long frames = stats[2];
                     if (fpsHudLastFrames >= 0L && now > fpsHudLastTime && frames >= fpsHudLastFrames) {
                         float fps = (frames - fpsHudLastFrames) * 1000.0f / (now - fpsHudLastTime);
-                        fpsHudView.setText(String.format(java.util.Locale.US, "FPS: %.1f", fps));
+                        float frameMs = 1000.0f / Math.max(0.1f, fps);
+                        fpsHudView.setText(getString(R.string.fps_hud_format, fps, frameMs));
                     } else {
                         fpsHudView.setText("FPS: --");
                     }
@@ -276,7 +277,8 @@ public class Re2Activity extends SDLActivity {
         int fpsCap = (in != null && in.hasExtra("fps_cap")) ? in.getIntExtra("fps_cap", 60) : prefs.getInt(Launcher.PREF_FPS, 60);
         nativeSetenv("W64_GFX_PRESET", preset);
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
-        /* Collect lightweight per-frame / pipeline wait telemetry for performance tuning. */
+        /* Sampled CPU-side frame/Present telemetry (150-frame aggregates; no per-frame log spam). */
+        nativeSetenv("HP_FRAME_PROFILER", "1");
         nativeSetenv("HP_STUTTER", "1");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
