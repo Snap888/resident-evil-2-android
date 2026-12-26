@@ -8,6 +8,8 @@
 #include <mutex>
 #include <vector>
 
+extern "C" void w64_log(const char* fmt, ...);
+
 #ifdef __ANDROID__
 #include <android/native_window.h>
 #define VK_USE_PLATFORM_ANDROID_KHR
@@ -71,7 +73,10 @@ int hp_wsi_has_window(void) { std::lock_guard<std::mutex> l(g_mu); return g_wind
 void hp_wsi_set_screen(uint32_t w, uint32_t h) {
     std::lock_guard<std::mutex> l(g_mu);
     g_screen_w = w; g_screen_h = h; g_screen_fixed = true;
-    if (g_window) ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
+    int rc = g_window ? ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) : -1;
+    w64_log("[wsi-surface] screen request=%ux%u fixed=1 rc=%d native=%dx%d buffer=%ux%u",
+        w, h, rc, g_window ? ANativeWindow_getWidth(g_window) : 0,
+        g_window ? ANativeWindow_getHeight(g_window) : 0, g_buf_w, g_buf_h);
 }
 void hp_wsi_set_hz(uint32_t hz) {
     std::lock_guard<std::mutex> l(g_mu);
@@ -92,6 +97,11 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         g_buf_w = g_buf_h = 0;
         g_surface_gen.fetch_add(1, std::memory_order_release);
         if (window && !g_handle) g_handle = reinterpret_cast<HWND>(++g_generation);
+        w64_log("[wsi-surface] attach gen=%llu native=%dx%d screen=%ux%u buffer=%ux%u",
+            (unsigned long long)g_surface_gen.load(std::memory_order_relaxed),
+            window ? ANativeWindow_getWidth(window) : 0,
+            window ? ANativeWindow_getHeight(window) : 0,
+            g_screen_w, g_screen_h, g_buf_w, g_buf_h);
     }
     if (window) notify_gate();
     return g_handle;
@@ -197,10 +207,14 @@ public:
     void resizeWindow(HWND window, DxvkWindowState*, uint32_t w, uint32_t h) override {
         std::lock_guard<std::mutex> l(g_mu);
 #ifdef __ANDROID__
+        const uint32_t requestedW = w, requestedH = h;
         if (g_screen_fixed) { w = g_screen_w; h = g_screen_h; }
-        if (g_window && window && (w != g_buf_w || h != g_buf_h)
-            && ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) == 0) {
-            g_buf_w = w; g_buf_h = h;
+        if (g_window && window && (w != g_buf_w || h != g_buf_h)) {
+            int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
+            if (rc == 0) { g_buf_w = w; g_buf_h = h; }
+            w64_log("[wsi-surface] resize requested=%ux%u applied=%ux%u fixed=%d rc=%d native=%dx%d tracked_buffer=%ux%u",
+                requestedW, requestedH, w, h, g_screen_fixed ? 1 : 0, rc,
+                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window), g_buf_w, g_buf_h);
         }
 #else
         (void)window; (void)w; (void)h;
@@ -227,7 +241,39 @@ public:
         if (!fn) return VK_ERROR_EXTENSION_NOT_PRESENT;
         VkAndroidSurfaceCreateInfoKHR info{ VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR };
         info.window = g_window;
-        return fn(inst, &info, nullptr, surface);
+        VkResult result = fn(inst, &info, nullptr, surface);
+        if (result == VK_SUCCESS && surface && *surface) {
+            auto enumerate = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(
+                gipa(inst, "vkEnumeratePhysicalDevices"));
+            auto getCaps = reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR>(
+                gipa(inst, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR"));
+            uint32_t count = 0;
+            if (enumerate && getCaps && enumerate(inst, &count, nullptr) == VK_SUCCESS && count) {
+                std::vector<VkPhysicalDevice> devices(count);
+                if (enumerate(inst, &count, devices.data()) == VK_SUCCESS) {
+                    for (uint32_t i = 0; i < count; i++) {
+                        VkSurfaceCapabilitiesKHR caps{};
+                        VkResult cr = getCaps(devices[i], *surface, &caps);
+                        if (cr != VK_SUCCESS) {
+                            w64_log("[wsi-capabilities] device=%u result=%d", i, int(cr));
+                            continue;
+                        }
+                        w64_log("[wsi-capabilities] device=%u minImages=%u maxImages=%u currentExtent=%ux%u minExtent=%ux%u maxExtent=%ux%u transform=%#x supportedTransforms=%#x compositeAlpha=%#x usage=%#x nativeWindow=%dx%d screen=%ux%u trackedBuffer=%ux%u",
+                            i, caps.minImageCount, caps.maxImageCount,
+                            caps.currentExtent.width, caps.currentExtent.height,
+                            caps.minImageExtent.width, caps.minImageExtent.height,
+                            caps.maxImageExtent.width, caps.maxImageExtent.height,
+                            caps.currentTransform, caps.supportedTransforms,
+                            caps.supportedCompositeAlpha, caps.supportedUsageFlags,
+                            ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window),
+                            g_screen_w, g_screen_h, g_buf_w, g_buf_h);
+                    }
+                }
+            } else {
+                w64_log("[wsi-capabilities] surface created but capabilities query unavailable");
+            }
+        }
+        return result;
 #else
         (void)gipa; (void)inst; (void)surface;
         return VK_ERROR_EXTENSION_NOT_PRESENT;
