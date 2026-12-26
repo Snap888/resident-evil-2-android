@@ -592,9 +592,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (chdir(w64_gamedir)) {}
 
 
-    /* Optional swapchain present-mode A/B override.
-     * "fifo" forces FIFO; "mailbox" prefers MAILBOX when supported.
-     * Default remains unchanged. HP_SYNC_INTERVAL remains the lower-level override. */
+    /* Android launcher now selects MAILBOX for the normal low-latency path.
+     * "fifo" remains available as an explicit compatibility/diagnostic choice.
+     * HP_SYNC_INTERVAL remains the lower-level override. */
     const char *present_mode = getenv("RE2_DXVK_PRESENT_MODE");
     if (present_mode && *present_mode) {
         if (!getenv("HP_DXVK_PRESENT_MODE"))
@@ -605,7 +605,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             else if (!strcmp(present_mode, "mailbox"))
                 setenv("HP_SYNC_INTERVAL", "0", 0);
         }
-        w64_log("[perf] present-mode A/B request=%s (default unchanged when unset)", present_mode);
+        w64_log("[perf] present-mode=%s (MAILBOX is the Android FPS profile default)", present_mode);
     }
     const char *wsi_trace = getenv("RE2_WSI_TRACE");
     if (wsi_trace && *wsi_trace && atoi(wsi_trace) != 0) {
