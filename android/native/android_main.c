@@ -592,6 +592,16 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         const char *async = getenv("DXVK_ASYNC");
         int async_on = (!async || !*async || atoi(async) != 0);
         setenv("DXVK_GPLASYNCCACHE", async_on ? "1" : "0", 1);
+
+        /* This port already has one monotonic Present pacer in hp_native_present().
+         * GPLALL defaults to its own low-latency pacing algorithm, which would
+         * run a second limiter on the same Present path. Use DXVK's
+         * max-frame-latency mode by default and keep our Android pacer as the
+         * single FPS clock. Respect an explicit user override for A/B testing. */
+        if (!getenv("DXVK_FRAME_PACE") || !*getenv("DXVK_FRAME_PACE"))
+            setenv("DXVK_FRAME_PACE", "max-frame-latency", 0);
+        w64_log("[perf] DXVK 2.6.9 frame pace=%s (Android Present pacer remains authoritative)",
+                getenv("DXVK_FRAME_PACE"));
     }
     w64_log("[dxvk-loader] selected backend=%s requested=%s", hp_dxvk_backend_name(),
             dxvk_req && *dxvk_req ? dxvk_req : "1.9.2");
