@@ -40,7 +40,9 @@ jobs:
 
       - name: Free runner disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          # Keep the preinstalled Android SDK/NDK: the build uses it, and
+          # deleting its large tree makes this cleanup needlessly slow.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
           df -h
 
       - name: Build clean-room Lazy JIT APK
