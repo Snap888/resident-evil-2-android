@@ -7,6 +7,7 @@ on:
     branches:
       - 'feature/dxvk-269-gplall-backend'
       - 'feature/re2-frame-profiler'
+      - 'feature/sgsr2-adreno740'
     tags:
       - 'v*'
   workflow_dispatch:
