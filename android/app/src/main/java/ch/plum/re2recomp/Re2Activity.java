@@ -172,6 +172,11 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
+        android.content.Intent settings = getIntent();
+        nativeSetenv("RE2_GPU_PROFILE", settings != null && settings.getBooleanExtra("gpu_profile", false) ? "1" : "0");
+        nativeSetenv("RE2_SGSR2_MODE", settings != null ? settings.getStringExtra("sgsr2_mode") : "off");
+        nativeSetenv("RE2_SGSR2_SCALE", settings != null ? settings.getStringExtra("sgsr2_scale") : "0.67");
+        nativeSetenv("RE2_SGSR2_QUALITY", settings != null ? settings.getStringExtra("sgsr2_quality") : "balanced");
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
