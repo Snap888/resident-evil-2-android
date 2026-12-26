@@ -418,25 +418,20 @@ replace(
     }
   }""",
 )
-replace(
+replace_regex(
     "src/dxvk/dxvk_context.cpp",
-    "DxvkContext::~DxvkContext() {\n}",
-    """DxvkContext::~DxvkContext() {
+    r"(DxvkContext::~DxvkContext\\(\\)\\s*\\{)",
+    r"""\\1
   if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
     m_device->waitForIdle();
     m_device->vkd()->vkDestroyQueryPool(m_device->vkd()->device(), m_hpGpuTimestampPool, nullptr);
     m_hpGpuTimestampPool = VK_NULL_HANDLE;
-  }
-}""",
+  }""",
 )
-replace(
+replace_regex(
     "src/dxvk/dxvk_context.cpp",
-    """void DxvkContext::beginRecording(const Rc& cmdList) {
-  m_cmd = cmdList;
-  m_cmd->init();""",
-    """void DxvkContext::beginRecording(const Rc& cmdList) {
-  m_cmd = cmdList;
-  m_cmd->init();
+    r"(void DxvkContext::beginRecording\\([^\\n]*\\) \\{[\\s\\S]*?m_cmd->init\\(\\);)",
+    r"""\\1
   m_hpGpuTimestampActiveSlot = -1;
   if (m_hpGpuTimestampPool != VK_NULL_HANDLE) {
     auto vk = m_device->vkd();
