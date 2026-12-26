@@ -103,4 +103,7 @@
     <string name="btn_import_aot_cache">Import ARM64 AOT cache (.bin)</string>
     <string name="status_aot_imported">AOT cache installed: %1$s (%2$s). Restart the game to use it.</string>
     <string name="status_aot_import_failed">AOT cache import failed: %1$s</string>
+    <string name="setting_dxvk_backend">DXVK backend: %1$s</string>
+    <string name="dxvk_backend_192">1.9.2 (Stable)</string>
+    <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
 </resources>
