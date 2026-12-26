@@ -17,8 +17,6 @@
 #include <dlfcn.h>
 #include <link.h>
 #include <pthread.h>
-#include <stdio.h>
-#include <stdlib.h>
 #ifdef __ANDROID__
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -450,17 +448,6 @@ static int kind_of(CPU *c, uint64_t fn)
     return kind;
 }
 
-static int w64_android_screen_size(uint32_t *w, uint32_t *h)
-{
-    const char *s = getenv("W64_SCREEN");
-    unsigned sw = 0, sh = 0;
-    if (!s || sscanf(s, "%ux%u", &sw, &sh) != 2 || sw < 640 || sh < 360)
-        return 0;
-    if (w) *w = sw;
-    if (h) *h = sh;
-    return 1;
-}
-
 typedef uint64_t (*ncall4_t)(uint64_t, uint64_t, uint64_t, uint64_t);
 typedef uint64_t (*ncall8_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
@@ -530,43 +517,19 @@ void w64_native_call(CPU *c, uint64_t fn)
     case NK_PRESENT1:
         c->rax = (uint64_t)(uint32_t)hp_native_present(kind, AP(0), fn, AU(1), AU(2), AP(3));
         break;
-    case NK_CREATE_SC: {       /* (this, device, DXGI_SWAP_CHAIN_DESC*, out) */
-        uint32_t sw = 0, sh = 0;
-        uint32_t rw = A(2) ? rd32(A(2)) : 0, rh = A(2) ? rd32(A(2) + 4) : 0;
-        if (A(2) && w64_android_screen_size(&sw, &sh) && (rw || rh) && (rw != sw || rh != sh)) {
-            wr32(A(2), sw); wr32(A(2) + 4, sh);
-        }
-        w64_log("[dxgi] CreateSwapChain requested=%ux%u surface=%ux%u applied=%ux%u fmt %u, %u buffers, effect %u, flags %#x, windowed %u, hwnd %#llx",
-                rw, rh, sw, sh, A(2) ? rd32(A(2)) : 0, A(2) ? rd32(A(2) + 4) : 0,
-                A(2) ? rd32(A(2) + 16) : 0, A(2) ? rd32(A(2) + 40) : 0,
-                A(2) ? rd32(A(2) + 64) : 0, A(2) ? rd32(A(2) + 68) : 0,
-                A(2) ? rd32(A(2) + 56) : 0, (unsigned long long)(A(2) ? rd64(A(2) + 48) : 0));
+    case NK_CREATE_SC:          /* (this, device, DXGI_SWAP_CHAIN_DESC*, out) */
+        w64_log("[dxgi] CreateSwapChain %ux%u fmt %u, %u buffers, effect %u, flags %#x, windowed %u, hwnd %#llx",
+                rd32(A(2)), rd32(A(2) + 4), rd32(A(2) + 16), rd32(A(2) + 40), rd32(A(2) + 64), rd32(A(2) + 68), rd32(A(2) + 56),
+                (unsigned long long)rd64(A(2) + 48));
         goto generic;
-    }
-    case NK_CREATE_SC_HWND: {  /* (this, device, hwnd, DXGI_SWAP_CHAIN_DESC1*, fullscreen desc*, output, out) */
-        uint32_t sw = 0, sh = 0;
-        uint32_t rw = A(3) ? rd32(A(3)) : 0, rh = A(3) ? rd32(A(3) + 4) : 0;
-        if (A(3) && w64_android_screen_size(&sw, &sh) && (rw || rh) && (rw != sw || rh != sh)) {
-            wr32(A(3), sw); wr32(A(3) + 4, sh);
-        }
-        w64_log("[dxgi] CreateSwapChainForHwnd %#llx requested=%ux%u surface=%ux%u applied=%ux%u fmt %u, %u buffers, scaling %u, effect %u, flags %#x, fullscreen desc %s windowed %u",
-                (unsigned long long)A(2), rw, rh, sw, sh, A(3) ? rd32(A(3)) : 0, A(3) ? rd32(A(3) + 4) : 0,
-                A(3) ? rd32(A(3) + 8) : 0, A(3) ? rd32(A(3) + 24) : 0, A(3) ? rd32(A(3) + 28) : 0,
-                A(3) ? rd32(A(3) + 32) : 0, A(3) ? rd32(A(3) + 40) : 0,
-                A(4) ? "yes" : "no", A(4) ? rd32(A(4) + 16) : 1);
+    case NK_CREATE_SC_HWND:     /* (this, device, hwnd, DXGI_SWAP_CHAIN_DESC1*, fullscreen desc*, output, out) */
+        w64_log("[dxgi] CreateSwapChainForHwnd %#llx: %ux%u fmt %u, %u buffers, scaling %u, effect %u, flags %#x, fullscreen desc %s windowed %u",
+                (unsigned long long)A(2), rd32(A(3)), rd32(A(3) + 4), rd32(A(3) + 8), rd32(A(3) + 24), rd32(A(3) + 28),
+                rd32(A(3) + 32), rd32(A(3) + 40), A(4) ? "yes" : "no", A(4) ? rd32(A(4) + 16) : 1);
         goto generic;
-    }
-    case NK_RESIZE_BUFFERS: {  /* (this, count, w, h, fmt, flags) */
-        uint32_t sw = 0, sh = 0, rw = AU(2), rh = AU(3), w = rw, h = rh;
-        if (w64_android_screen_size(&sw, &sh) && (rw == 0 || rh == 0 || rw != sw || rh != sh)) {
-            w = sw; h = sh;
-        }
-        w64_log("[dxgi] ResizeBuffers(%u, requested=%ux%u surface=%ux%u applied=%ux%u, fmt %u, flags %#x)",
-                AU(1), rw, rh, sw, sh, w, h, AU(4), AU(5));
-        c->rax = (uint64_t)(uint32_t)((uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t))(uintptr_t)fn)
-            (A(0), A(1), w, h, A(4), A(5));
-        break;
-    }
+    case NK_RESIZE_BUFFERS:     /* (this, count, w, h, fmt, flags) */
+        w64_log("[dxgi] ResizeBuffers(%u, %ux%u, fmt %u, flags %#x)", AU(1), AU(2), AU(3), AU(4), AU(5));
+        goto generic;
     generic:
     default:
         if (kind >= 40) {
