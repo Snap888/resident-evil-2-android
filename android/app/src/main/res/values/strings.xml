@@ -117,4 +117,5 @@
     <string name="gpu_profile_on">ON (diagnostic HUD)</string>
     <string name="gpu_profile_off">OFF (recommended)</string>
     <string name="ui_gpu_profile_note">Shows DXVK render latency measured with GPU timestamps. The in-game FPS limiter may affect these readings; disable after the diagnostic run.</string>
+    <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
 </resources>
