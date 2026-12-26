@@ -106,7 +106,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87 };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87, NK_SGSR2_CSSHADER = 88, NK_SGSR2_PSSHADER = 89, NK_SGSR2_DISPATCH = 90, NK_SGSR2_DRAW = 91, NK_SGSR2_CREATE_CS = 92, NK_SGSR2_CREATE_PS = 93 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -123,6 +123,24 @@ template <class T, class M> int vidx(M T::*pm) {
 }
 
 struct Slot { int idx, kind; };
+
+static thread_local uintptr_t hp_sgsr2_current_cs = 0;
+static thread_local uintptr_t hp_sgsr2_current_ps = 0;
+static std::atomic<uint32_t> hp_sgsr2_pass_log_count { 0 };
+
+static uint32_t hp_sgsr2_bytecode_hash(const void* data, size_t size) {
+    const uint8_t* p = static_cast<const uint8_t*>(data);
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; p && i < size; i++) {
+        h ^= p[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static bool hp_sgsr2_log_pass() {
+    return hp_sgsr2_pass_log_count.fetch_add(1, std::memory_order_relaxed) < 384u;
+}
 
 // Is `self` (exactly) an object of interface T, and fn its method at one of the slots?
 template <class T> int probe(void* self, uint64_t fn, const Slot* slots, int n) {
@@ -487,6 +505,46 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         for (UINT i = 0; views && i < count; i++) hp_sgsr2_trace_view(views[i], stage, UINT(a[1]) + i);
         return result;
     }
+    case NK_SGSR2_CSSHADER:
+    case NK_SGSR2_PSSHADER: {
+        uint64_t result = call();
+        uintptr_t shader = uintptr_t(a[1]);
+        if (kind == NK_SGSR2_CSSHADER) hp_sgsr2_current_cs = shader;
+        else hp_sgsr2_current_ps = shader;
+        if (hp_sgsr2_log_pass())
+            w64_log("[sgsr2-pass] stage=%s shader=%p",
+                kind == NK_SGSR2_CSSHADER ? "CS" : "PS", reinterpret_cast<void*>(shader));
+        return result;
+    }
+    case NK_SGSR2_DISPATCH: {
+        uint64_t result = call();
+        if (hp_sgsr2_log_pass())
+            w64_log("[sgsr2-pass] Dispatch cs=%p groups=%ux%ux%u",
+                reinterpret_cast<void*>(hp_sgsr2_current_cs),
+                unsigned(a[1]), unsigned(a[2]), unsigned(a[3]));
+        return result;
+    }
+    case NK_SGSR2_DRAW: {
+        uint64_t result = call();
+        if (hp_sgsr2_log_pass())
+            w64_log("[sgsr2-pass] Draw ps=%p indexed=%u count=%u",
+                reinterpret_cast<void*>(hp_sgsr2_current_ps),
+                unsigned(a[4]), unsigned(a[1]));
+        return result;
+    }
+    case NK_SGSR2_CREATE_CS:
+    case NK_SGSR2_CREATE_PS: {
+        uint64_t result = call();
+        const void* bytecode = reinterpret_cast<const void*>(a[1]);
+        size_t bytecodeSize = size_t(a[2]);
+        void* shader = nullptr;
+        if (a[4]) shader = *reinterpret_cast<void**>(a[4]);
+        if (hp_sgsr2_log_pass())
+            w64_log("[sgsr2-shader] stage=%s shader=%p bytecode=%zu fnv1a=%08x",
+                kind == NK_SGSR2_CREATE_CS ? "CS" : "PS", shader,
+                bytecodeSize, hp_sgsr2_bytecode_hash(bytecode, bytecodeSize));
+        return result;
+    }
     case NK_SGSR2_UAVTRACE: {
         uint64_t result = call();
         UINT count = UINT(a[2] > 32 ? 32 : a[2]);
@@ -622,9 +680,19 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
             { vidx(&ID3D11DeviceContext::VSSetShaderResources), NK_SGSR2_VSSRVTRACE },
             { vidx(&ID3D11DeviceContext::CSSetShaderResources), NK_SGSR2_CSSRVTRACE },
             { vidx(&ID3D11DeviceContext::CSSetUnorderedAccessViews), NK_SGSR2_UAVTRACE },
+            { vidx(&ID3D11DeviceContext::CSSetShader), NK_SGSR2_CSSHADER },
+            { vidx(&ID3D11DeviceContext::PSSetShader), NK_SGSR2_PSSHADER },
+            { vidx(&ID3D11DeviceContext::Dispatch), NK_SGSR2_DISPATCH },
+            { vidx(&ID3D11DeviceContext::Draw), NK_SGSR2_DRAW },
+            { vidx(&ID3D11DeviceContext::DrawIndexed), NK_SGSR2_DRAW },
         };
         if ((k = probe<ID3D11DeviceContext>(self, fn, sgsr2_trace,
                 (int)(sizeof sgsr2_trace / sizeof sgsr2_trace[0])))) return k;
+        static const Slot sgsr2_shader_create[] = {
+            { vidx(&ID3D11Device::CreateComputeShader), NK_SGSR2_CREATE_CS },
+            { vidx(&ID3D11Device::CreatePixelShader), NK_SGSR2_CREATE_PS },
+        };
+        if ((k = probe<ID3D11Device>(self, fn, sgsr2_shader_create, 2))) return k;
     }
     if (getenv("HP_RE2_RT_TRACE")) {
         static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
