@@ -24,6 +24,11 @@ if [ ! -d dxvk-native/.git ]; then
   echo "dxvk-native $DXVK_TAG"
 fi
 
+if [ ! -d dxvk-gplall/.git ]; then
+  git clone -q --depth 1 --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-gplall.git dxvk-gplall
+  echo "dxvk-gplall GPLALL-master-2.6.9"
+fi
+
 [ -d SDL3-3.2.12 ] || {
   get https://github.com/libsdl-org/SDL/releases/download/release-3.2.12/SDL3-3.2.12.tar.gz dl/SDL3-3.2.12.tar.gz
   tar xzf dl/SDL3-3.2.12.tar.gz
