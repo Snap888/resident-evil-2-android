@@ -192,6 +192,7 @@ static fobj_t *fobj(uint64_t h)
  * caller until its completion event is signaled, as required by Win32. */
 #define W64_ASYNC_READ_WORKERS 2
 #define W64_ASYNC_READ_QUEUE_LIMIT 64
+#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 4
 #define ERROR_IO_PENDING 997
 
 typedef struct async_read_req {
@@ -202,6 +203,8 @@ typedef struct async_read_req {
     uint64_t overlapped;
     uint64_t event;
     int prefetch_only;
+    dev_t prefetch_dev;
+    ino_t prefetch_ino;
     struct async_read_req *next;
 } async_read_req_t;
 
@@ -210,6 +213,7 @@ static pthread_mutex_t g_async_read_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_async_read_cv = PTHREAD_COND_INITIALIZER;
 static async_read_req_t *g_async_read_head, *g_async_read_tail;
 static unsigned g_async_read_queued;
+static unsigned g_async_read_prefetch_queued;
 static int g_async_read_ready;
 
 static void *async_read_worker(void *unused)
@@ -223,6 +227,7 @@ static void *async_read_worker(void *unused)
         g_async_read_head = r->next;
         if (!g_async_read_head) g_async_read_tail = NULL;
         if (g_async_read_queued) g_async_read_queued--;
+        if (r->prefetch_only && g_async_read_prefetch_queued) g_async_read_prefetch_queued--;
         pthread_mutex_unlock(&g_async_read_mu);
 
         if (r->prefetch_only) {
@@ -296,9 +301,14 @@ static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
         free(r);
         return 0;
     }
-    if (g_async_read_tail) g_async_read_tail->next = r;
-    else g_async_read_head = r;
-    g_async_read_tail = r;
+    /* Demand reads stay ahead of speculative cache warming. Preserve FIFO
+     * order among demand reads and insert before the first queued prefetch. */
+    async_read_req_t *prev = NULL, *cur = g_async_read_head;
+    while (cur && !cur->prefetch_only) { prev = cur; cur = cur->next; }
+    r->next = cur;
+    if (prev) prev->next = r; else g_async_read_head = r;
+    if (!cur) g_async_read_tail = r;
+    if (!g_async_read_tail) g_async_read_tail = r;
     g_async_read_queued++;
     pthread_cond_signal(&g_async_read_cv);
     pthread_mutex_unlock(&g_async_read_mu);
@@ -313,11 +323,31 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     if (!r) return 0;
     r->fd = dup(fd);
     if (r->fd < 0) { free(r); return 0; }
+    struct stat st;
+    if (offset < 0 || fstat(fd, &st) != 0 || offset >= st.st_size) { close(r->fd); free(r); return 0; }
+    size_t available = (size_t)((uint64_t)st.st_size - (uint64_t)offset);
+    if (size > (1u << 20)) size = (1u << 20);
+    if (size > available) size = available;
+    if (!size) { close(r->fd); free(r); return 0; }
     r->offset = offset;
-    r->size = size > UINT32_MAX ? UINT32_MAX : (uint32_t)size;
+    r->size = (uint32_t)size;
     r->prefetch_only = 1;
+    r->prefetch_dev = st.st_dev;
+    r->prefetch_ino = st.st_ino;
     pthread_mutex_lock(&g_async_read_mu);
-    if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT) {
+    /* Do not enqueue duplicate or overlapping cache-warm requests for this PAK. */
+    off_t end = offset + (off_t)size;
+    for (async_read_req_t *q = g_async_read_head; q; q = q->next) {
+        if (q->prefetch_only && q->prefetch_dev == st.st_dev && q->prefetch_ino == st.st_ino) {
+            off_t qend = q->offset + (off_t)q->size;
+            if (offset < qend && q->offset < end) {
+                pthread_mutex_unlock(&g_async_read_mu);
+                close(r->fd); free(r); return 0;
+            }
+        }
+    }
+    if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT
+        || g_async_read_prefetch_queued >= W64_ASYNC_PREFETCH_QUEUE_LIMIT) {
         pthread_mutex_unlock(&g_async_read_mu);
         close(r->fd);
         free(r);
@@ -327,6 +357,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     else g_async_read_head = r;
     g_async_read_tail = r;
     g_async_read_queued++;
+    g_async_read_prefetch_queued++;
     pthread_cond_signal(&g_async_read_cv);
     pthread_mutex_unlock(&g_async_read_mu);
     return 1;
@@ -528,8 +559,8 @@ static void ReadFile_(CPU *c)
                                                 __ATOMIC_RELAXED, __ATOMIC_RELAXED))
                     (void)posix_fadvise(o->fd, 0, 0, POSIX_FADV_SEQUENTIAL);
                 off_t ahead = off + (off_t)requested;
-                size_t prefetch = requested < (1u << 20) ? (1u << 20) : requested;
-                if (prefetch > (4u << 20)) prefetch = (4u << 20);
+                size_t prefetch = requested < (256u << 10) ? (256u << 10) : requested;
+                if (prefetch > (1u << 20)) prefetch = (1u << 20);
                 /* Queue cache warming away from the game thread. This worker
                  * uses only a duplicated fd; it never retains guest buffers or
                  * OVERLAPPED pointers and therefore cannot recreate the crash
