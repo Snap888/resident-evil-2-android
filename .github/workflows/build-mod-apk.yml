@@ -5,6 +5,7 @@ on:
     branches:
       - mod
       - mod_sd
+      - fix/level-loading-hang-diagnostics
     paths-ignore:
       - '**.md'
       - 'docs/**'
