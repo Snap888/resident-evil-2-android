@@ -1081,15 +1081,26 @@ void w64_event_set_handle(uint64_t h)
 static unsigned g_event_trace_count;
 static void event_trace(const char *op, CPU *c, uint64_t h, wobj_t *o, uint32_t before)
 {
+    /* Event tracing used to log every SetEvent for handle 0xA4. RE Engine
+     * signals this hot event continuously (100k+ calls per session), and
+     * w64_log flushes the log file on every line. That turns diagnostics into
+     * synchronous storage I/O on worker threads and can amplify frame spikes.
+     * Keep the detailed trace strictly opt-in and bounded. */
+    static int trace_enabled = -1;
+    if (trace_enabled < 0) {
+        const char *e = getenv("W64_EVENT_TRACE");
+        trace_enabled = e && *e && atoi(e) != 0;
+    }
+    if (!trace_enabled) return;
     unsigned seq = __atomic_fetch_add(&g_event_trace_count, 1, __ATOMIC_RELAXED);
-    if (seq < 1024 || h == 0xA4ull)
-        w64_log("[event] seq=%u op=%s tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u multi=%u caller=%#llx",
-                seq, op, (unsigned long long)w64_thread_id(), (unsigned long long)h,
-                o ? o->manual : 0, before,
-                o ? (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire) : 0,
-                o ? atomic_load_explicit(&o->waiters, memory_order_relaxed) : 0,
-                o ? atomic_load_explicit(&o->multi_waiters, memory_order_relaxed) : 0,
-                (unsigned long long)(c && c->rsp ? rd64(c->rsp) : 0));
+    if (seq >= 1024) return;
+    w64_log("[event] seq=%u op=%s tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u multi=%u caller=%#llx",
+            seq, op, (unsigned long long)w64_thread_id(), (unsigned long long)h,
+            o ? o->manual : 0, before,
+            o ? (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire) : 0,
+            o ? atomic_load_explicit(&o->waiters, memory_order_relaxed) : 0,
+            o ? atomic_load_explicit(&o->multi_waiters, memory_order_relaxed) : 0,
+            (unsigned long long)(c && c->rsp ? rd64(c->rsp) : 0));
 }
 static void CreateEventW_(CPU *c)
 {
