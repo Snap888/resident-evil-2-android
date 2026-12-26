@@ -9,6 +9,11 @@
 #include "w64.h"
 #include <ctype.h>
 #include <math.h>
+#ifdef __ANDROID__
+#include <media/NdkMediaCodec.h>
+#include <media/NdkMediaExtractor.h>
+#include <media/NdkMediaFormat.h>
+#endif
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -464,21 +469,371 @@ typedef struct {
 } mf_attr_kv_t;
 
 typedef struct {
+    int32_t refs;
+    uint32_t len;
+    uint8_t data[];
+} mf_frame_buf_t;
+
+typedef struct {
+#ifdef __ANDROID__
+    int fd;
+    AMediaExtractor *ex;
+    AMediaCodec *codec;
+    int32_t stride;
+    int32_t slice_h;
+    int32_t color_fmt;
+    int32_t crop_l, crop_t, crop_r, crop_b;
+    int input_eos;
+    int output_eos;
+#endif
+    uint32_t w, h;
+    uint32_t fps_num, fps_den;
+    uint64_t duration_100ns;
+    uint32_t frames_decoded;
+    pthread_mutex_t mu;
+} mf_vid_t;
+
+typedef struct {
     uint64_t vtbl;
     int32_t refs;
-    int kind; /* 0=attr/mediatype, 1=bytestream, 2=sourcereader, 3=dxgimgr */
+    int kind; /* 0=attr/mediatype, 1=bytestream, 2=sourcereader, 3=dxgimgr, 4=sample, 5=mediabuffer */
     int nkv;
     mf_attr_kv_t kv[32];
     uint8_t wfx[24]; /* WAVEFORMATEX for IMFAudioMediaType::GetAudioFormat */
-    uint32_t sr_eos_mask; /* per-stream EOS state for ANY_STREAM reads */
-    uint32_t sr_last_stream;
+    uint32_t frame_idx;
+    uint32_t total_delivered;
+    int is_audio;
+    int audio_disabled;
+    int first_logged;
+    int eos_logged;
+    uint64_t guest_istream;
+    mf_vid_t *vid;
+    mf_frame_buf_t *fbuf;
+    uint64_t sample_time_100ns;
+    uint64_t sample_dur_100ns;
 } mf_obj_t;
+
+static const mf_guid_t IID_IMF2DBuffer_   = { 0x7dc9d5f9, 0x9ed9, 0x44ec, { 0x9b,0xbf,0x06,0x00,0xbb,0x58,0x9f,0xbb } };
+static const mf_guid_t IID_IMFDXGIBuffer_ = { 0xe7174cfa, 0x1c9e, 0x48b1, { 0x88,0x66,0x62,0x62,0x26,0xbf,0xc2,0x58 } };
+
+static void mf_fbuf_release(mf_frame_buf_t *fb)
+{
+    if (fb && __atomic_sub_fetch(&fb->refs, 1, __ATOMIC_ACQ_REL) <= 0)
+        free(fb);
+}
+
+static void mf_vid_destroy(mf_vid_t *v)
+{
+    if (!v) return;
+#ifdef __ANDROID__
+    if (v->codec) {
+        AMediaCodec_stop(v->codec);
+        AMediaCodec_delete(v->codec);
+        v->codec = NULL;
+    }
+    if (v->ex) {
+        AMediaExtractor_delete(v->ex);
+        v->ex = NULL;
+    }
+    if (v->fd >= 0) {
+        close(v->fd);
+        v->fd = -1;
+    }
+#endif
+    pthread_mutex_destroy(&v->mu);
+    free(v);
+}
+
+#ifdef __ANDROID__
+static void mf_vid_update_format(mf_vid_t *v, AMediaFormat *ofmt)
+{
+    if (!v || !ofmt) return;
+    int32_t ow = (int32_t)v->w, oh = (int32_t)v->h;
+    AMediaFormat_getInt32(ofmt, AMEDIAFORMAT_KEY_WIDTH, &ow);
+    AMediaFormat_getInt32(ofmt, AMEDIAFORMAT_KEY_HEIGHT, &oh);
+    if (!AMediaFormat_getInt32(ofmt, AMEDIAFORMAT_KEY_STRIDE, &v->stride) || v->stride <= 0)
+        v->stride = ow;
+    if (!AMediaFormat_getInt32(ofmt, AMEDIAFORMAT_KEY_SLICE_HEIGHT, &v->slice_h) || v->slice_h <= 0)
+        v->slice_h = oh;
+    AMediaFormat_getInt32(ofmt, AMEDIAFORMAT_KEY_COLOR_FORMAT, &v->color_fmt);
+    int32_t cl = 0, ct = 0, cr = ow - 1, cb = oh - 1;
+    if (!AMediaFormat_getRect(ofmt, "crop", &cl, &ct, &cr, &cb)) {
+        AMediaFormat_getInt32(ofmt, "crop-left", &cl);
+        AMediaFormat_getInt32(ofmt, "crop-top", &ct);
+        AMediaFormat_getInt32(ofmt, "crop-right", &cr);
+        AMediaFormat_getInt32(ofmt, "crop-bottom", &cb);
+    }
+    if (cl < 0) cl = 0;
+    if (ct < 0) ct = 0;
+    if (cr < cl || cr >= v->stride) cr = ow - 1;
+    if (cb < ct || cb >= v->slice_h) cb = oh - 1;
+    v->crop_l = cl; v->crop_t = ct; v->crop_r = cr; v->crop_b = cb;
+    w64_log("[mf-codec] output format: %dx%d stride=%d slice=%d color=%#x crop=(%d,%d,%d,%d)",
+            ow, oh, v->stride, v->slice_h, v->color_fmt, cl, ct, cr, cb);
+}
+
+static mf_vid_t *mf_vid_open_fd(int fd, uint64_t total_bytes, void *reader_ptr)
+{
+    AMediaExtractor *ex = AMediaExtractor_new();
+    if (!ex) return NULL;
+    media_status_t st = AMediaExtractor_setDataSourceFd(ex, fd, 0, (off64_t)total_bytes);
+    if (st != AMEDIA_OK) {
+        w64_log("[mf-codec] reader %p setDataSourceFd failed (%d, %llu bytes)",
+                reader_ptr, (int)st, (unsigned long long)total_bytes);
+        AMediaExtractor_delete(ex);
+        return NULL;
+    }
+    size_t ntracks = AMediaExtractor_getTrackCount(ex);
+    int vtrack = -1;
+    AMediaFormat *vfmt = NULL;
+    const char *vmime = NULL;
+    for (size_t i = 0; i < ntracks; i++) {
+        AMediaFormat *fmt = AMediaExtractor_getTrackFormat(ex, i);
+        if (!fmt) continue;
+        const char *mime = NULL;
+        if (AMediaFormat_getString(fmt, AMEDIAFORMAT_KEY_MIME, &mime) && mime && strncmp(mime, "video/", 6) == 0) {
+            vtrack = (int)i;
+            vfmt = fmt;
+            vmime = mime;
+            break;
+        }
+        AMediaFormat_delete(fmt);
+    }
+    if (vtrack < 0 || !vfmt) {
+        w64_log("[mf-codec] reader %p no video track found (%zu tracks)", reader_ptr, ntracks);
+        AMediaExtractor_delete(ex);
+        return NULL;
+    }
+    int32_t w = 0, h = 0;
+    AMediaFormat_getInt32(vfmt, AMEDIAFORMAT_KEY_WIDTH, &w);
+    AMediaFormat_getInt32(vfmt, AMEDIAFORMAT_KEY_HEIGHT, &h);
+    if (w <= 0 || h <= 0 || w > 4096 || h > 4096) {
+        w64_log("[mf-codec] reader %p invalid dimensions %dx%d", reader_ptr, w, h);
+        AMediaFormat_delete(vfmt);
+        AMediaExtractor_delete(ex);
+        return NULL;
+    }
+    int64_t dur_us = 0;
+    AMediaFormat_getInt64(vfmt, AMEDIAFORMAT_KEY_DURATION, &dur_us);
+    uint32_t fps_num = 30000u, fps_den = 1001u;
+    int32_t fps_i = 0;
+    float fps_f = 0.0f;
+    if (AMediaFormat_getInt32(vfmt, AMEDIAFORMAT_KEY_FRAME_RATE, &fps_i) && fps_i > 0 && fps_i <= 240) {
+        fps_num = (uint32_t)fps_i; fps_den = 1u;
+    } else if (AMediaFormat_getFloat(vfmt, AMEDIAFORMAT_KEY_FRAME_RATE, &fps_f) && fps_f >= 1.0f && fps_f <= 240.0f) {
+        fps_num = (uint32_t)(fps_f * 1000.0f + 0.5f); fps_den = 1000u;
+    }
+
+    AMediaExtractor_selectTrack(ex, (size_t)vtrack);
+
+    /* Prefer hardware decoder configured for NV12 (COLOR_FormatYUV420SemiPlanar = 21);
+     * fall back to default output format or Google C2 software AVC decoder if needed. */
+    AMediaCodec *codec = AMediaCodec_createDecoderByType(vmime);
+    if (codec) {
+        AMediaFormat_setInt32(vfmt, AMEDIAFORMAT_KEY_COLOR_FORMAT, 21);
+        if (AMediaCodec_configure(codec, vfmt, NULL, NULL, 0) != AMEDIA_OK) {
+            AMediaCodec_delete(codec);
+            codec = AMediaCodec_createDecoderByType(vmime);
+            AMediaFormat *vfmt2 = AMediaExtractor_getTrackFormat(ex, (size_t)vtrack);
+            if (codec && (!vfmt2 || AMediaCodec_configure(codec, vfmt2, NULL, NULL, 0) != AMEDIA_OK)) {
+                AMediaCodec_delete(codec);
+                codec = NULL;
+            }
+            if (vfmt2) AMediaFormat_delete(vfmt2);
+        }
+    }
+    if (!codec && strcmp(vmime, "video/avc") == 0) {
+        codec = AMediaCodec_createCodecByName("c2.android.avc.decoder");
+        AMediaFormat *vfmt2 = AMediaExtractor_getTrackFormat(ex, (size_t)vtrack);
+        if (codec && (!vfmt2 || AMediaCodec_configure(codec, vfmt2, NULL, NULL, 0) != AMEDIA_OK)) {
+            AMediaCodec_delete(codec);
+            codec = NULL;
+        }
+        if (vfmt2) AMediaFormat_delete(vfmt2);
+    }
+    if (!codec || AMediaCodec_start(codec) != AMEDIA_OK) {
+        w64_log("[mf-codec] reader %p failed to start decoder for %s %dx%d", reader_ptr, vmime, w, h);
+        if (codec) AMediaCodec_delete(codec);
+        AMediaFormat_delete(vfmt);
+        AMediaExtractor_delete(ex);
+        return NULL;
+    }
+
+    mf_vid_t *v = (mf_vid_t *)calloc(1, sizeof(*v));
+    v->fd = fd;
+    v->ex = ex;
+    v->codec = codec;
+    v->w = (uint32_t)w;
+    v->h = (uint32_t)h;
+    v->stride = w;
+    v->slice_h = h;
+    v->color_fmt = 21;
+    v->crop_r = w - 1;
+    v->crop_b = h - 1;
+    v->fps_num = fps_num;
+    v->fps_den = fps_den;
+    v->duration_100ns = dur_us > 0 ? (uint64_t)dur_us * 10ull : 0ull;
+    pthread_mutex_init(&v->mu, NULL);
+    AMediaFormat *ofmt = AMediaCodec_getOutputFormat(codec);
+    if (ofmt) { mf_vid_update_format(v, ofmt); AMediaFormat_delete(ofmt); }
+    w64_log("[mf-codec] reader %p opened %s %ux%u @ %u/%u fps dur=%.2fs (%.2f MiB)",
+            reader_ptr, vmime, v->w, v->h, v->fps_num, v->fps_den,
+            (double)dur_us / 1e6, (double)total_bytes / (1024.0 * 1024.0));
+    AMediaFormat_delete(vfmt);
+    return v;
+}
+
+static mf_frame_buf_t *mf_vid_repack_nv12(const mf_vid_t *v, const uint8_t *src, size_t src_len)
+{
+    uint32_t w = v->w, h = v->h;
+    uint32_t nv12_len = w * h * 3u / 2u;
+    mf_frame_buf_t *fb = (mf_frame_buf_t *)malloc(sizeof(*fb) + nv12_len);
+    if (!fb) return NULL;
+    fb->refs = 1;
+    fb->len = nv12_len;
+    uint8_t *dst_y = fb->data;
+    uint8_t *dst_uv = fb->data + (size_t)w * h;
+
+    int32_t stride = v->stride > 0 ? v->stride : (int32_t)w;
+    int32_t slice_h = v->slice_h > 0 ? v->slice_h : (int32_t)h;
+    int32_t cl = v->crop_l & ~1;
+    int32_t ct = v->crop_t & ~1;
+    uint32_t cw = (uint32_t)(v->crop_r - cl + 1);
+    uint32_t ch = (uint32_t)(v->crop_b - ct + 1);
+    if (cw == 0 || cw > w) cw = w;
+    if (ch == 0 || ch > h) ch = h;
+
+    /* Initialize to black in case cropped region < target */
+    if (cw < w || ch < h) {
+        memset(dst_y, 0x10, (size_t)w * h);
+        memset(dst_uv, 0x80, (size_t)w * h / 2u);
+    }
+
+    /* Copy Y plane */
+    for (uint32_t y = 0; y < ch; y++) {
+        size_t soff = (size_t)(ct + (int32_t)y) * (size_t)stride + (size_t)cl;
+        if (soff + cw <= src_len)
+            memcpy(dst_y + (size_t)y * w, src + soff, cw);
+    }
+
+    /* Copy/convert UV plane */
+    uint32_t uv_h = ch / 2u;
+    if (v->color_fmt == 19 /* COLOR_FormatYUV420Planar: I420 Y, U, V */) {
+        size_t u_stride = (size_t)stride / 2u;
+        size_t u_base = (size_t)slice_h * (size_t)stride;
+        size_t v_base = u_base + ((size_t)slice_h / 2u) * u_stride;
+        uint32_t uv_w = cw / 2u;
+        for (uint32_t y = 0; y < uv_h; y++) {
+            size_t uoff = u_base + (size_t)(ct / 2 + (int32_t)y) * u_stride + (size_t)(cl / 2);
+            size_t voff = v_base + (size_t)(ct / 2 + (int32_t)y) * u_stride + (size_t)(cl / 2);
+            uint8_t *d = dst_uv + (size_t)y * w;
+            if (uoff + uv_w <= src_len && voff + uv_w <= src_len) {
+                const uint8_t *su = src + uoff;
+                const uint8_t *sv = src + voff;
+                for (uint32_t x = 0; x < uv_w; x++) {
+                    d[x * 2u] = su[x];
+                    d[x * 2u + 1u] = sv[x];
+                }
+            }
+        }
+    } else {
+        /* Semi-planar NV12 (21 / 39 / QOMX 0x7FA30C04 / 0x7F420888) */
+        size_t uv_base = (size_t)slice_h * (size_t)stride;
+        for (uint32_t y = 0; y < uv_h; y++) {
+            size_t soff = uv_base + (size_t)(ct / 2 + (int32_t)y) * (size_t)stride + (size_t)cl;
+            if (soff + cw <= src_len)
+                memcpy(dst_uv + (size_t)y * w, src + soff, cw);
+        }
+    }
+    return fb;
+}
+
+/* Returns: 1 = decoded frame, 0 = EOS, -1 = error */
+static int mf_vid_decode_next(mf_vid_t *v, mf_frame_buf_t **out_fb, uint64_t *out_ts_100ns)
+{
+    if (!v || !v->codec || !v->ex) return -1;
+    pthread_mutex_lock(&v->mu);
+    if (v->output_eos) { pthread_mutex_unlock(&v->mu); return 0; }
+
+    for (int iter = 0; iter < 400; iter++) {
+        if (!v->input_eos) {
+            ssize_t in_idx = AMediaCodec_dequeueInputBuffer(v->codec, 2000);
+            if (in_idx >= 0) {
+                size_t in_cap = 0;
+                uint8_t *in_buf = AMediaCodec_getInputBuffer(v->codec, (size_t)in_idx, &in_cap);
+                if (in_buf && in_cap > 0) {
+                    ssize_t n = AMediaExtractor_readSampleData(v->ex, in_buf, in_cap);
+                    if (n < 0) {
+                        AMediaCodec_queueInputBuffer(v->codec, (size_t)in_idx, 0, 0, 0,
+                                                     AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM);
+                        v->input_eos = 1;
+                    } else {
+                        int64_t pts = AMediaExtractor_getSampleTime(v->ex);
+                        uint32_t flags = AMediaExtractor_getSampleFlags(v->ex);
+                        AMediaCodec_queueInputBuffer(v->codec, (size_t)in_idx, 0, (size_t)n,
+                                                     pts > 0 ? (uint64_t)pts : 0ull, flags);
+                        AMediaExtractor_advance(v->ex);
+                    }
+                }
+            }
+        }
+
+        AMediaCodecBufferInfo info;
+        memset(&info, 0, sizeof info);
+        ssize_t out_idx = AMediaCodec_dequeueOutputBuffer(v->codec, &info, v->input_eos ? 10000 : 2000);
+        if (out_idx == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED) {
+            AMediaFormat *ofmt = AMediaCodec_getOutputFormat(v->codec);
+            if (ofmt) { mf_vid_update_format(v, ofmt); AMediaFormat_delete(ofmt); }
+            continue;
+        }
+        if (out_idx == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED || out_idx == AMEDIACODEC_INFO_TRY_AGAIN_LATER)
+            continue;
+        if (out_idx < 0) {
+            pthread_mutex_unlock(&v->mu);
+            return -1;
+        }
+
+        size_t out_cap = 0;
+        uint8_t *out_buf = AMediaCodec_getOutputBuffer(v->codec, (size_t)out_idx, &out_cap);
+        int is_eos = (info.flags & AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM) != 0;
+        if (info.size > 0 && out_buf && (size_t)info.offset < out_cap) {
+            size_t avail = out_cap - (size_t)info.offset;
+            size_t copy_len = (size_t)info.size < avail ? (size_t)info.size : avail;
+            mf_frame_buf_t *fb = mf_vid_repack_nv12(v, out_buf + info.offset, copy_len);
+            AMediaCodec_releaseOutputBuffer(v->codec, (size_t)out_idx, false);
+            if (is_eos) v->output_eos = 1;
+            v->frames_decoded++;
+            if (out_fb) *out_fb = fb;
+            if (out_ts_100ns) *out_ts_100ns = info.presentationTimeUs > 0 ? (uint64_t)info.presentationTimeUs * 10ull : 0ull;
+            pthread_mutex_unlock(&v->mu);
+            return fb ? 1 : -1;
+        }
+        AMediaCodec_releaseOutputBuffer(v->codec, (size_t)out_idx, false);
+        if (is_eos) {
+            v->output_eos = 1;
+            pthread_mutex_unlock(&v->mu);
+            return 0;
+        }
+    }
+    pthread_mutex_unlock(&v->mu);
+    return 0;
+}
+#endif
 
 static uint64_t g_mf_vt_attr[40];
 static uint64_t g_mf_vt_bs[20];
 static uint64_t g_mf_vt_sr[16];
 static uint64_t g_mf_vt_dxgi[12];
+static uint64_t g_mf_vt_sample[48];
+static uint64_t g_mf_vt_buf[12];
 static pthread_once_t g_mf_once = PTHREAD_ONCE_INIT;
+/* Shared 640x360 black NV12 video frame (Y=0x10, UV=0x80) and 1/30s 48kHz stereo PCM silence */
+#define MF_NV12_W 640u
+#define MF_NV12_H 360u
+#define MF_NV12_BYTES (MF_NV12_W * MF_NV12_H * 3u / 2u)
+#define MF_PCM_BYTES (1600u * 4u)
+static uint8_t *g_mf_nv12_frame;
+static uint8_t g_mf_pcm_silence[MF_PCM_BYTES];
 
 static mf_attr_kv_t *mf_find_kv(mf_obj_t *o, const mf_guid_t *k, int create)
 {
@@ -524,15 +879,19 @@ static mf_obj_t *mf_new_obj(int kind, uint64_t *vt)
     return o;
 }
 
-static mf_obj_t *mf_new_video_type(void)
+static mf_obj_t *mf_new_video_type_for(const mf_vid_t *v)
 {
+    uint32_t w = (v && v->w) ? v->w : MF_NV12_W;
+    uint32_t h = (v && v->h) ? v->h : MF_NV12_H;
+    uint32_t fn = (v && v->fps_num) ? v->fps_num : 30u;
+    uint32_t fd = (v && v->fps_den) ? v->fps_den : 1u;
     mf_obj_t *o = mf_new_obj(0, g_mf_vt_attr);
     mf_set_guid_raw(o, &MF_MT_MAJOR_TYPE_, &MFMediaType_Video_);
     mf_set_guid_raw(o, &MF_MT_SUBTYPE_, &MFVideoFormat_NV12_);
-    mf_set_u64_raw(o, &MF_MT_FRAME_SIZE_, (640ull << 32) | 360ull);
-    mf_set_u64_raw(o, &MF_MT_FRAME_RATE_, (30ull << 32) | 1ull);
+    mf_set_u64_raw(o, &MF_MT_FRAME_SIZE_, ((uint64_t)w << 32) | (uint64_t)h);
+    mf_set_u64_raw(o, &MF_MT_FRAME_RATE_, ((uint64_t)fn << 32) | (uint64_t)fd);
     mf_set_u64_raw(o, &MF_MT_PIXEL_ASPECT_RATIO_, (1ull << 32) | 1ull);
-    mf_set_u32_raw(o, &MF_MT_DEFAULT_STRIDE_, 640u);
+    mf_set_u32_raw(o, &MF_MT_DEFAULT_STRIDE_, w);
     return o;
 }
 
@@ -550,7 +909,14 @@ static mf_obj_t *mf_new_audio_type(void)
 static void mf_QI_(CPU *c)
 {
     mf_obj_t *o = (mf_obj_t *)AP(0);
+    const mf_guid_t *iid = (const mf_guid_t *)AP(1);
     if (!o || !A(2)) RET(0x80004003u);
+    /* Reject IMF2DBuffer / IMFDXGIBuffer on media buffers so RE Engine uses 1D IMFMediaBuffer::Lock cleanly */
+    if (o->kind == 5 && iid &&
+        (memcmp(iid, &IID_IMF2DBuffer_, 16) == 0 || memcmp(iid, &IID_IMFDXGIBuffer_, 16) == 0)) {
+        wr64(A(2), 0);
+        RET(0x80004002u); /* E_NOINTERFACE */
+    }
     __atomic_add_fetch(&o->refs, 1, __ATOMIC_RELAXED);
     wr64(A(2), (uint64_t)(uintptr_t)o);
     RET(0);
@@ -565,7 +931,25 @@ static void mf_Release_(CPU *c)
     mf_obj_t *o = (mf_obj_t *)AP(0);
     if (!o) RET(0);
     int32_t r = __atomic_sub_fetch(&o->refs, 1, __ATOMIC_ACQ_REL);
-    if (r <= 0) { free(o); RET(0); }
+    if (r <= 0) {
+        if (o->kind == 2) {
+            w64_log("[mf] IMFSourceReader::Release %p destroyed (delivered %u samples, decoded=%u)",
+                    (void *)o, o->total_delivered, o->vid ? o->vid->frames_decoded : 0u);
+            mf_vid_destroy(o->vid);
+            o->vid = NULL;
+        }
+        if (o->kind == 1 && o->guest_istream) {
+            uint64_t vt = rd64(o->guest_istream);
+            if (vt) w64_call(c, rd64(vt + 16), 1, o->guest_istream); /* IUnknown::Release */
+            o->guest_istream = 0;
+        }
+        if (o->fbuf) {
+            mf_fbuf_release(o->fbuf);
+            o->fbuf = NULL;
+        }
+        free(o);
+        RET(0);
+    }
     RET((uint32_t)r);
 }
 static void mf_ok_(CPU *c) { RET(0); }
@@ -628,19 +1012,23 @@ static void mf_mt_GetAudioFormat_(CPU *c)
     mf_obj_t *o = (mf_obj_t *)AP(0);
     RET(o ? (uint64_t)(uintptr_t)o->wfx : 0);
 }
-/* Media Foundation trace helper is defined below the SourceReader stubs. */
-static void mf_trace_call(CPU *c, const char *name, uint64_t a, uint64_t b);
-
 static void mf_sr_GetStreamSelection_(CPU *c) { if (A(2)) wr32(A(2), 1); RET(0); }
-static void mf_sr_SetStreamSelection_(CPU *c) { RET(0); }
+static void mf_sr_SetStreamSelection_(CPU *c)
+{
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
+    uint32_t stream = AU(1);
+    if (sr && (stream == 1u || stream == 0xFFFFFFFDu))
+        sr->audio_disabled = (AI(2) == 0);
+    RET(0);
+}
 static void mf_sr_GetNativeMediaType_(CPU *c)
 {
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
     uint32_t stream = AU(1), idx = AU(2);
-    mf_trace_call(c, "IMFSourceReader::GetNativeMediaType", stream, idx);
     if (!A(3)) RET(0x80004003u);
     if (idx > 0) { wr64(A(3), 0); RET(0xC00D36B9u); /* MF_E_NO_MORE_TYPES */ }
     if (stream == 0 || stream == 0xFFFFFFFCu) {
-        wr64(A(3), (uint64_t)(uintptr_t)mf_new_video_type());
+        wr64(A(3), (uint64_t)(uintptr_t)mf_new_video_type_for(sr ? sr->vid : NULL));
         RET(0);
     }
     if (stream == 1 || stream == 0xFFFFFFFDu) {
@@ -652,60 +1040,238 @@ static void mf_sr_GetNativeMediaType_(CPU *c)
 }
 static void mf_sr_GetCurrentMediaType_(CPU *c)
 {
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
     uint32_t stream = AU(1);
-    mf_trace_call(c, "IMFSourceReader::GetCurrentMediaType", stream, 0);
     if (!A(2)) RET(0x80004003u);
     if (stream == 1 || stream == 0xFFFFFFFDu) {
         wr64(A(2), (uint64_t)(uintptr_t)mf_new_audio_type());
         RET(0);
     }
-    wr64(A(2), (uint64_t)(uintptr_t)mf_new_video_type());
+    wr64(A(2), (uint64_t)(uintptr_t)mf_new_video_type_for(sr ? sr->vid : NULL));
+    RET(0);
+}
+static void mf_buf_Lock_(CPU *c)
+{
+    /* Lock(this, BYTE **ppbBuffer, DWORD *pcbMaxLength, DWORD *pcbCurrentLength) */
+    mf_obj_t *o = (mf_obj_t *)AP(0);
+    uint8_t *ptr;
+    uint32_t len;
+    if (o && o->fbuf) {
+        ptr = o->fbuf->data;
+        len = o->fbuf->len;
+    } else {
+        int is_aud = o && o->is_audio;
+        ptr = is_aud ? g_mf_pcm_silence : g_mf_nv12_frame;
+        len = is_aud ? MF_PCM_BYTES : MF_NV12_BYTES;
+    }
+    if (A(1)) wr64(A(1), (uint64_t)(uintptr_t)ptr);
+    if (A(2)) wr32(A(2), len);
+    if (A(3)) wr32(A(3), len);
+    RET(0);
+}
+static void mf_buf_GetLen_(CPU *c)
+{
+    mf_obj_t *o = (mf_obj_t *)AP(0);
+    uint32_t len = (o && o->fbuf) ? o->fbuf->len : ((o && o->is_audio) ? MF_PCM_BYTES : MF_NV12_BYTES);
+    if (A(1)) wr32(A(1), len);
+    RET(0);
+}
+static void mf_sample_GetTime_(CPU *c)
+{
+    mf_obj_t *s = (mf_obj_t *)AP(0);
+    if (A(1)) wr64(A(1), s ? s->sample_time_100ns : 0ull);
+    RET(0);
+}
+static void mf_sample_GetDur_(CPU *c)
+{
+    mf_obj_t *s = (mf_obj_t *)AP(0);
+    if (A(1)) wr64(A(1), (s && s->sample_dur_100ns) ? s->sample_dur_100ns : 333333ull);
+    RET(0);
+}
+static void mf_sample_ConvertToContiguousBuffer_(CPU *c)
+{
+    mf_obj_t *s = (mf_obj_t *)AP(0);
+    if (!A(1)) RET(0x80004003u);
+    mf_obj_t *b = mf_new_obj(5, g_mf_vt_buf);
+    b->is_audio = s ? s->is_audio : 0;
+    if (s && s->fbuf) {
+        __atomic_add_fetch(&s->fbuf->refs, 1, __ATOMIC_RELAXED);
+        b->fbuf = s->fbuf;
+    }
+    wr64(A(1), (uint64_t)(uintptr_t)b);
+    RET(0);
+}
+static void mf_sample_GetBufferByIndex_(CPU *c)
+{
+    mf_obj_t *s = (mf_obj_t *)AP(0);
+    if (!A(2)) RET(0x80004003u);
+    mf_obj_t *b = mf_new_obj(5, g_mf_vt_buf);
+    b->is_audio = s ? s->is_audio : 0;
+    if (s && s->fbuf) {
+        __atomic_add_fetch(&s->fbuf->refs, 1, __ATOMIC_RELAXED);
+        b->fbuf = s->fbuf;
+    }
+    wr64(A(2), (uint64_t)(uintptr_t)b);
+    RET(0);
+}
+static void mf_sample_GetBufferCount_(CPU *c) { if (A(1)) wr32(A(1), 1); RET(0); }
+static void mf_sample_GetTotalLength_(CPU *c)
+{
+    mf_obj_t *s = (mf_obj_t *)AP(0);
+    uint32_t len = (s && s->fbuf) ? s->fbuf->len : ((s && s->is_audio) ? MF_PCM_BYTES : MF_NV12_BYTES);
+    if (A(1)) wr32(A(1), len);
+    RET(0);
+}
+static void mf_sr_SetCurrentPosition_(CPU *c)
+{
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
+    if (sr) {
+        sr->frame_idx = 0;
+#ifdef __ANDROID__
+        if (sr->vid && sr->vid->ex && sr->vid->codec) {
+            int64_t pos_us = 0;
+            uint64_t pv = A(2);
+            if (pv) {
+                uint16_t vt = rd16(pv);
+                if (vt == 20 || vt == 21) pos_us = (int64_t)(rd64(pv + 8) / 10ull);
+            }
+            pthread_mutex_lock(&sr->vid->mu);
+            AMediaExtractor_seekTo(sr->vid->ex, pos_us, AMEDIAEXTRACTOR_SEEK_PREVIOUS_SYNC);
+            AMediaCodec_flush(sr->vid->codec);
+            sr->vid->input_eos = 0;
+            sr->vid->output_eos = 0;
+            sr->eos_logged = 0;
+            pthread_mutex_unlock(&sr->vid->mu);
+        }
+#endif
+    }
+    RET(0);
+}
+static void mf_sr_Flush_(CPU *c)
+{
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
+#ifdef __ANDROID__
+    if (sr && sr->vid && sr->vid->codec) {
+        pthread_mutex_lock(&sr->vid->mu);
+        AMediaCodec_flush(sr->vid->codec);
+        pthread_mutex_unlock(&sr->vid->mu);
+    }
+#endif
     RET(0);
 }
 static void mf_sr_ReadSample_(CPU *c)
 {
     /* ReadSample(this, dwStreamIndex, dwControlFlags, pdwActualStreamIndex, pdwStreamFlags, pllTimestamp, ppSample) */
-    mf_obj_t *o = (mf_obj_t *)AP(0);
-    uint32_t requested = AU(1), stream = requested;
-    mf_trace_call(c, "IMFSourceReader::ReadSample", requested, AU(2));
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
+    uint32_t stream = AU(1);
     uint64_t pActual = A(3), pFlags = A(4), pTs = A(5), pSample = A(6);
+    uint32_t idx = sr ? sr->frame_idx : 99u;
+    int req_audio = (stream == 1u || stream == 0xFFFFFFFDu);
+    int req_any = (stream == 0xFFFFFFFEu);
 
-    /*
-     * RE Engine reads with MF_SOURCE_READER_ANY_STREAM (0xfffffffe).
-     * EOS is reported per stream, not as a single global event. Returning
-     * stream 0 on every call leaves stream 1 permanently active in clients
-     * that wait for both the video and audio streams to finish.
-     */
-    if (requested == 0xFFFFFFFEu) {
-        uint32_t mask = o ? __atomic_load_n(&o->sr_eos_mask, __ATOMIC_ACQUIRE) : 3u;
-        if (!(mask & 1u)) stream = 0;
-        else if (!(mask & 2u)) stream = 1;
-        else stream = o ? o->sr_last_stream : 0;
-    } else if (requested == 0xFFFFFFFCu) {
-        stream = 0; /* MF_SOURCE_READER_FIRST_VIDEO_STREAM */
-    } else if (requested == 0xFFFFFFFDu) {
-        stream = 1; /* MF_SOURCE_READER_FIRST_AUDIO_STREAM */
+#ifdef __ANDROID__
+    if (sr && sr->vid && !req_audio) {
+        mf_frame_buf_t *fb = NULL;
+        uint64_t ts_100ns = 0;
+        int dr = mf_vid_decode_next(sr->vid, &fb, &ts_100ns);
+        if (dr == 1 && fb) {
+            if (!sr->first_logged) {
+                sr->first_logged = 1;
+                w64_log("[mf-codec] reader %p delivering first real video frame (%ux%u NV12, stream=%#x, ts=%.3fs)",
+                        (void *)sr, sr->vid->w, sr->vid->h, stream, (double)ts_100ns / 1e7);
+            }
+            sr->frame_idx++;
+            sr->total_delivered++;
+            mf_obj_t *samp = mf_new_obj(4, g_mf_vt_sample);
+            samp->is_audio = 0;
+            samp->fbuf = fb;
+            samp->sample_time_100ns = ts_100ns;
+            samp->sample_dur_100ns = (sr->vid->fps_num > 0)
+                ? (10000000ull * sr->vid->fps_den / sr->vid->fps_num) : 333333ull;
+            if (pActual) wr32(pActual, 0u);
+            if (pFlags) wr32(pFlags, 0u);
+            if (pTs) wr64(pTs, ts_100ns);
+            if (pSample) wr64(pSample, (uint64_t)(uintptr_t)samp);
+            RET(0);
+        }
+        if (!sr->eos_logged) {
+            sr->eos_logged = 1;
+            w64_log("[mf-codec] reader %p reached EOS after %u decoded frames (rc=%d)",
+                    (void *)sr, sr->vid->frames_decoded, dr);
+        }
+        if (pActual) wr32(pActual, 0u);
+        if (pFlags) wr32(pFlags, 0x00000002u); /* MF_SOURCE_READERF_ENDOFSTREAM */
+        if (pTs) wr64(pTs, (uint64_t)idx * 333333ull);
+        if (pSample) wr64(pSample, 0);
+        RET(0);
     }
+#endif
 
-    if (o && stream < 2) {
-        __atomic_fetch_or(&o->sr_eos_mask, 1u << stream, __ATOMIC_ACQ_REL);
-        __atomic_store_n(&o->sr_last_stream, stream, __ATOMIC_RELEASE);
+    if (req_audio && idx < 4u) {
+        if (sr && !sr->first_logged) {
+            sr->first_logged = 1;
+            w64_log("[mf] shim reader %p delivering first sample (audio, stream=%#x)", (void *)sr, stream);
+        }
+        if (sr) { sr->frame_idx++; sr->total_delivered++; }
+        mf_obj_t *samp = mf_new_obj(4, g_mf_vt_sample);
+        samp->is_audio = 1;
+        if (pActual) wr32(pActual, 1u);
+        if (pFlags) wr32(pFlags, 0u);
+        if (pTs) wr64(pTs, (uint64_t)idx * 333333ull);
+        if (pSample) wr64(pSample, (uint64_t)(uintptr_t)samp);
+        RET(0);
     }
-    if (pActual) wr32(pActual, stream < 2 ? stream : 0u);
+    if (!req_audio && idx == 0u && req_any && (!sr || !sr->audio_disabled)) {
+        /* Prime audio stream timestamp ([rbx+0x4538] = 0) on the first ANY_STREAM read. */
+        if (sr && !sr->first_logged) {
+            sr->first_logged = 1;
+            w64_log("[mf] shim reader %p delivering first sample (audio prime, stream=%#x)", (void *)sr, stream);
+        }
+        if (sr) { sr->frame_idx++; sr->total_delivered++; }
+        mf_obj_t *samp = mf_new_obj(4, g_mf_vt_sample);
+        samp->is_audio = 1;
+        if (pActual) wr32(pActual, 1u);
+        if (pFlags) wr32(pFlags, 0u);
+        if (pTs) wr64(pTs, 0ull);
+        if (pSample) wr64(pSample, (uint64_t)(uintptr_t)samp);
+        RET(0);
+    }
+    if (!req_audio && idx <= 16u) {
+        /* Deliver 16 valid black NV12 video frames (satisfies [rdi+0x68] >= 15 prebuffer gate). */
+        if (sr && !sr->first_logged) {
+            sr->first_logged = 1;
+            w64_log("[mf] shim reader %p delivering first sample (video, stream=%#x)", (void *)sr, stream);
+        }
+        uint32_t vframe = (req_any && idx > 0u) ? (idx - 1u) : idx;
+        if (sr) { sr->frame_idx++; sr->total_delivered++; }
+        mf_obj_t *samp = mf_new_obj(4, g_mf_vt_sample);
+        samp->is_audio = 0;
+        if (pActual) wr32(pActual, 0u);
+        if (pFlags) wr32(pFlags, 0u);
+        if (pTs) wr64(pTs, (uint64_t)vframe * 333333ull);
+        if (pSample) wr64(pSample, (uint64_t)(uintptr_t)samp);
+        RET(0);
+    }
+    if (sr && !sr->eos_logged) {
+        sr->eos_logged = 1;
+        w64_log("[mf] shim reader %p reached EOS after %u samples", (void *)sr, idx);
+    }
+    if (pActual) wr32(pActual, req_audio ? 1u : 0u);
     if (pFlags) wr32(pFlags, 0x00000002u); /* MF_SOURCE_READERF_ENDOFSTREAM */
-    if (pTs) wr64(pTs, 0);
+    if (pTs) wr64(pTs, (uint64_t)idx * 333333ull);
     if (pSample) wr64(pSample, 0);
     RET(0);
 }
 static void mf_sr_GetPresAttr_(CPU *c)
 {
     /* GetPresentationAttribute(this, dwStreamIndex, guidAttribute, pvarAttribute) */
-    mf_trace_call(c, "IMFSourceReader::GetPresentationAttribute", AU(1), A(2));
+    mf_obj_t *sr = (mf_obj_t *)AP(0);
     uint64_t pv = A(3);
     if (pv) {
         memset(AP(3), 0, 24);
         wr16(pv, 21 /* VT_UI8 */);
-        wr64(pv + 8, 1000000ull); /* 0.1 s duration */
+        uint64_t dur = (sr && sr->vid && sr->vid->duration_100ns > 0) ? sr->vid->duration_100ns : 500000ull;
+        wr64(pv + 8, dur);
     }
     RET(0);
 }
@@ -713,6 +1279,13 @@ static void mf_dxgi_OpenHandle_(CPU *c) { if (A(1)) wr64(A(1), 1); RET(0); }
 
 static void mf_init_vtables(void)
 {
+    if (!g_mf_nv12_frame) {
+        g_mf_nv12_frame = (uint8_t *)malloc(MF_NV12_BYTES);
+        if (g_mf_nv12_frame) {
+            memset(g_mf_nv12_frame, 0x10, MF_NV12_W * MF_NV12_H); /* NV12 Y plane: black */
+            memset(g_mf_nv12_frame + MF_NV12_W * MF_NV12_H, 0x80, MF_NV12_W * MF_NV12_H / 2u); /* NV12 UV plane: neutral */
+        }
+    }
     for (int i = 0; i < 40; i++) g_mf_vt_attr[i] = w64_hostfn("IMFAttributes::stub", mf_ok_);
     g_mf_vt_attr[0] = w64_hostfn("IMFAttributes::QueryInterface", mf_QI_);
     g_mf_vt_attr[1] = w64_hostfn("IMFAttributes::AddRef", mf_AddRef_);
@@ -742,11 +1315,28 @@ static void mf_init_vtables(void)
     g_mf_vt_sr[5] = w64_hostfn("IMFSourceReader::GetNativeMediaType", mf_sr_GetNativeMediaType_);
     g_mf_vt_sr[6] = w64_hostfn("IMFSourceReader::GetCurrentMediaType", mf_sr_GetCurrentMediaType_);
     g_mf_vt_sr[7] = w64_hostfn("IMFSourceReader::SetCurrentMediaType", mf_ok_);
-    g_mf_vt_sr[8] = w64_hostfn("IMFSourceReader::SetCurrentPosition", mf_ok_);
+    g_mf_vt_sr[8] = w64_hostfn("IMFSourceReader::SetCurrentPosition", mf_sr_SetCurrentPosition_);
     g_mf_vt_sr[9] = w64_hostfn("IMFSourceReader::ReadSample", mf_sr_ReadSample_);
-    g_mf_vt_sr[10] = w64_hostfn("IMFSourceReader::Flush", mf_ok_);
+    g_mf_vt_sr[10] = w64_hostfn("IMFSourceReader::Flush", mf_sr_Flush_);
     g_mf_vt_sr[11] = w64_hostfn("IMFSourceReader::GetServiceForStream", ret_enotimpl_);
     g_mf_vt_sr[12] = w64_hostfn("IMFSourceReader::GetPresentationAttribute", mf_sr_GetPresAttr_);
+
+    for (int i = 0; i < 48; i++) g_mf_vt_sample[i] = (i < 33) ? g_mf_vt_attr[i] : w64_hostfn("IMFSample::stub", mf_ok_);
+    g_mf_vt_sample[35] = w64_hostfn("IMFSample::GetSampleTime", mf_sample_GetTime_);
+    g_mf_vt_sample[37] = w64_hostfn("IMFSample::GetSampleDuration", mf_sample_GetDur_);
+    g_mf_vt_sample[38] = w64_hostfn("IMFSample::GetBufferCount", mf_sample_GetBufferCount_);
+    g_mf_vt_sample[39] = w64_hostfn("IMFSample::GetBufferByIndex", mf_sample_GetBufferByIndex_);
+    g_mf_vt_sample[41] = w64_hostfn("IMFSample::ConvertToContiguousBuffer", mf_sample_ConvertToContiguousBuffer_);
+    g_mf_vt_sample[46] = w64_hostfn("IMFSample::GetTotalLength", mf_sample_GetTotalLength_);
+
+    for (int i = 0; i < 12; i++) g_mf_vt_buf[i] = w64_hostfn("IMFMediaBuffer::stub", mf_ok_);
+    g_mf_vt_buf[0] = w64_hostfn("IMFMediaBuffer::QueryInterface", mf_QI_);
+    g_mf_vt_buf[1] = w64_hostfn("IMFMediaBuffer::AddRef", mf_AddRef_);
+    g_mf_vt_buf[2] = w64_hostfn("IMFMediaBuffer::Release", mf_Release_);
+    g_mf_vt_buf[3] = w64_hostfn("IMFMediaBuffer::Lock", mf_buf_Lock_);
+    g_mf_vt_buf[4] = w64_hostfn("IMFMediaBuffer::Unlock", mf_ok_);
+    g_mf_vt_buf[5] = w64_hostfn("IMFMediaBuffer::GetCurrentLength", mf_buf_GetLen_);
+    g_mf_vt_buf[7] = w64_hostfn("IMFMediaBuffer::GetMaxLength", mf_buf_GetLen_);
 
     for (int i = 0; i < 12; i++) g_mf_vt_dxgi[i] = w64_hostfn("IMFDXGIDeviceManager::stub", mf_ok_);
     g_mf_vt_dxgi[0] = w64_hostfn("IMFDXGIDeviceManager::QueryInterface", mf_QI_);
@@ -772,43 +1362,111 @@ static void mf_CreateMediaType_(CPU *c)
     wr64(A(0), (uint64_t)(uintptr_t)mf_new_obj(0, g_mf_vt_attr));
     RET(0);
 }
-static int mf_trace_enabled(void)
-{
-    static int enabled = -1;
-    if (enabled < 0) enabled = getenv("W64_MF_TRACE") != NULL;
-    return enabled;
-}
-static volatile int g_mf_trace_count;
-static void mf_trace_call(CPU *c, const char *name, uint64_t a, uint64_t b)
-{
-    if (!mf_trace_enabled()) return;
-    int n = __sync_fetch_and_add(&g_mf_trace_count, 1);
-    if (n >= 256) return;
-    w64_log("[mf-trace] tid=%#llx %s caller=%#llx rsp=%#llx a=%#llx b=%#llx",
-            (unsigned long long)w64_thread_id(), name,
-            (unsigned long long)(c->rsp ? rd64(c->rsp) : 0),
-            (unsigned long long)c->rsp,
-            (unsigned long long)a, (unsigned long long)b);
-}
-
 static void mf_CreateByteStream_(CPU *c)
 {
     pthread_once(&g_mf_once, mf_init_vtables);
-    mf_trace_call(c, "MFCreateMFByteStreamOnStream", A(0), A(1));
-    if (!A(1)) RET(0x80004003u);
-    uint64_t obj = (uint64_t)(uintptr_t)mf_new_obj(1, g_mf_vt_bs);
-    wr64(A(1), obj);
+    uint64_t istream = A(0);
+    uint64_t out_pp = A(1);
+    if (!out_pp) RET(0x80004003u);
+    mf_obj_t *bs = mf_new_obj(1, g_mf_vt_bs);
+    bs->guest_istream = istream;
+    if (istream) {
+        uint64_t vt = rd64(istream);
+        if (vt) w64_call(c, rd64(vt + 8), 1, istream); /* IUnknown::AddRef */
+    }
+    wr64(out_pp, (uint64_t)(uintptr_t)bs);
     RET(0);
 }
 static void mf_CreateSourceReader_(CPU *c)
 {
     pthread_once(&g_mf_once, mf_init_vtables);
-    mf_trace_call(c, "MFCreateSourceReaderFromByteStream", A(0), A(1));
-    if (!A(2)) RET(0x80004003u);
-    uint64_t obj = (uint64_t)(uintptr_t)mf_new_obj(2, g_mf_vt_sr);
-    wr64(A(2), obj);
-    if (mf_trace_enabled()) w64_log("[mf-trace] source-reader=%#llx", (unsigned long long)obj);
-    w64_log("[mf] MFCreateSourceReaderFromByteStream -> shim reader (EOS)");
+    uint64_t bs_arg = A(0);
+    uint64_t out_pp = A(2);
+    if (!out_pp) RET(0x80004003u);
+    mf_obj_t *sr = mf_new_obj(2, g_mf_vt_sr);
+
+#ifdef __ANDROID__
+    if (bs_arg) {
+        uint64_t vt = rd64(bs_arg);
+        uint64_t guest_obj = 0;
+        int is_istream = 0;
+        if (vt == (uint64_t)(uintptr_t)g_mf_vt_bs) {
+            mf_obj_t *bs = (mf_obj_t *)(uintptr_t)bs_arg;
+            if (bs->guest_istream) {
+                guest_obj = bs->guest_istream;
+                is_istream = 1;
+            }
+        } else if (vt != 0) {
+            /* Direct guest-implemented IMFByteStream */
+            guest_obj = bs_arg;
+            is_istream = 0;
+        }
+        if (guest_obj) {
+            uint64_t gvt = rd64(guest_obj);
+            char tmpp[1400];
+            snprintf(tmpp, sizeof tmpp, "%s/.mf_vid_XXXXXX", w64_userdir[0] ? w64_userdir : "/data/local/tmp");
+            int fd = mkstemp(tmpp);
+            if (fd >= 0) {
+                unlink(tmpp); /* auto-freed when fd closes */
+                uint8_t *chunk = (uint8_t *)malloc(262144);
+                uint64_t *pos_out = (uint64_t *)calloc(2, sizeof(uint64_t));
+                uint32_t *got_out = (uint32_t *)calloc(2, sizeof(uint32_t));
+                uint64_t total = 0;
+                uint8_t hdr[16] = { 0 };
+                if (chunk && pos_out && got_out && gvt) {
+                    if (is_istream) {
+                        /* IStream::Seek(this, 0, STREAM_SEEK_SET=0, &pos) -> slot 5 */
+                        uint64_t seek_fn = rd64(gvt + 5 * 8);
+                        if (seek_fn) w64_call(c, seek_fn, 4, guest_obj, 0ull, 0ull, (uint64_t)(uintptr_t)pos_out);
+                    } else {
+                        /* IMFByteStream::SetCurrentPosition(this, 0) -> slot 10 */
+                        uint64_t seek_fn = rd64(gvt + 10 * 8);
+                        if (seek_fn) w64_call(c, seek_fn, 2, guest_obj, 0ull);
+                    }
+                    uint64_t read_fn = rd64(gvt + (is_istream ? 3 * 8 : 5 * 8));
+                    while (read_fn && total < (512ull << 20)) {
+                        *got_out = 0;
+                        int32_t hr = (int32_t)w64_call(c, read_fn, 4, guest_obj,
+                                                       (uint64_t)(uintptr_t)chunk, 262144ull,
+                                                       (uint64_t)(uintptr_t)got_out);
+                        uint32_t got = *got_out;
+                        if (got == 0 || hr < 0) break;
+                        if (total == 0) memcpy(hdr, chunk, got < 16 ? got : 16);
+                        uint32_t off = 0;
+                        while (off < got) {
+                            ssize_t wr = write(fd, chunk + off, got - off);
+                            if (wr <= 0) { total = 0; break; }
+                            off += (uint32_t)wr;
+                        }
+                        if (off < got) break;
+                        total += got;
+                        if (hr == 1 /* S_FALSE */) break;
+                    }
+                }
+                free(chunk); free(pos_out); free(got_out);
+                if (total > 64) {
+                    lseek(fd, 0, SEEK_SET);
+                    w64_log("[mf-codec] reader %p: buffered %.2f MiB from %s (hdr=%02x%02x%02x%02x '%c%c%c%c')",
+                            (void *)sr, (double)total / (1024.0 * 1024.0),
+                            is_istream ? "IStream" : "IMFByteStream",
+                            hdr[0], hdr[1], hdr[2], hdr[3],
+                            isprint(hdr[4]) ? hdr[4] : '.', isprint(hdr[5]) ? hdr[5] : '.',
+                            isprint(hdr[6]) ? hdr[6] : '.', isprint(hdr[7]) ? hdr[7] : '.');
+                    sr->vid = mf_vid_open_fd(fd, total, sr);
+                    if (!sr->vid) close(fd);
+                } else {
+                    w64_log("[mf-codec] reader %p: stream empty/short (%llu bytes), using shim fallback",
+                            (void *)sr, (unsigned long long)total);
+                    close(fd);
+                }
+            }
+        }
+    }
+#endif
+
+    wr64(out_pp, (uint64_t)(uintptr_t)sr);
+    if (!sr->vid)
+        w64_log("[mf] MFCreateSourceReaderFromByteStream -> shim reader %p (16 NV12 frames + EOS)", (void *)sr);
     RET(0);
 }
 static void mf_CreateDXGIDeviceManager_(CPU *c)
