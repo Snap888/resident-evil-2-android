@@ -523,10 +523,15 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             if (requested >= 1 && requested <= 4) frame_latency = requested;
         }
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
-        if (!gpu_prof || !*gpu_prof || atoi(gpu_prof) != 0) {
-            setenv("HP_GPU_PROF", "1", 0);
-            w64_log("[perf] DXVK GPU timestamp profiling enabled (RE2_GPU_PROFILE=0 disables)");
+        if (gpu_prof && *gpu_prof) {
+            setenv("HP_GPU_PROF", atoi(gpu_prof) != 0 ? "1" : "0", 1);
+        } else if (!getenv("HP_GPU_PROF")) {
+            /* GPU profiling deliberately stays OFF by default: its snapshot calls waitForIdle()
+             * once every 300 frames and is for diagnosis, not normal gameplay. */
+            setenv("HP_GPU_PROF", "0", 0);
         }
+        w64_log("[perf] DXVK GPU timestamp profiling %s (set RE2_GPU_PROFILE=1 to diagnose)",
+                (getenv("HP_GPU_PROF") && atoi(getenv("HP_GPU_PROF")) != 0) ? "enabled" : "disabled");
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
