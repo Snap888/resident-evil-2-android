@@ -1205,7 +1205,16 @@ void w64_sem_release(uint64_t h)
     wobj_t *o = wobj(h);
     if (!o) return;
     if (o->kind == H_SEM) { sem_post_fast(o, 1); return; }
-    if (o->kind == H_EVENT) { event_set_fast(o); return; }
+    if (o->kind == H_EVENT) {
+        uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
+        event_set_fast(o);
+        if ((h & ~1ull) == 0xA4ull)
+            w64_log("[event-host] op=sem-release-set tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u",
+                    (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
+                    (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire),
+                    atomic_load_explicit(&o->waiters, memory_order_relaxed));
+        return;
+    }
     pthread_mutex_lock(&o->mu);
     wobj_wake_unlock(o, 1, 0);
 }
