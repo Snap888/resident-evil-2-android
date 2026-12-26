@@ -249,6 +249,10 @@ static void *async_read_worker(void *unused)
         ssize_t n;
         do { n = pread(r->fd, r->buffer, r->size, r->offset); }
         while (n < 0 && errno == EINTR);
+        /* Publish OVERLAPPED completion under the same mutex used by the
+         * event-less GetOverlappedResult predicate; this avoids a data race
+         * and prevents a lost condition-variable wakeup. */
+        pthread_mutex_lock(&g_async_read_mu);
         if (n < 0) {
             wr64(r->overlapped, 0xC0000001u); /* STATUS_UNSUCCESSFUL */
             wr64(r->overlapped + 8, 0);
@@ -259,13 +263,9 @@ static void *async_read_worker(void *unused)
             wr64(r->overlapped, 0);
             wr64(r->overlapped + 8, (uint64_t)n);
         }
-        if (r->event) w64_event_set_handle(r->event);
-        /* Also wake GetOverlappedResult callers when the guest supplied no
-         * hEvent. Win32 permits hEvent == NULL; completion is observed through
-         * OVERLAPPED.Internal / GetOverlappedResult in that case. */
-        pthread_mutex_lock(&g_async_read_mu);
         pthread_cond_broadcast(&g_async_read_cv);
         pthread_mutex_unlock(&g_async_read_mu);
+        if (r->event) w64_event_set_handle(r->event);
         close(r->fd);
         free(r);
     }
