@@ -2028,6 +2028,7 @@ static void *tp_main(void *arg)
 static void CreateThreadpoolWork_(CPU *c)
 {
     tpw_t *w = calloc(1, sizeof *w);
+    if (!w) { w64_set_last_error(ERROR_NOT_ENOUGH_MEMORY); RET(0); }
     w->cb = A(0); w->ctx = A(1);
     pthread_mutex_init(&w->m, NULL); pthread_cond_init(&w->cv, NULL);
     RET((uintptr_t)w);
@@ -2035,18 +2036,45 @@ static void CreateThreadpoolWork_(CPU *c)
 static void SubmitThreadpoolWork_(CPU *c)
 {
     tpw_t *w = AP(0);
-    pthread_mutex_lock(&w->m); w->pending++; pthread_mutex_unlock(&w->m);
-    pthread_t th; pthread_attr_t at;
-    pthread_attr_init(&at);
-    pthread_attr_setstacksize(&at, 64u << 20);
-    pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
-    pthread_create(&th, &at, tp_main, w);
+    if (!w) { w64_set_last_error(ERROR_INVALID_HANDLE); RETV(); }
+    pthread_mutex_lock(&w->m);
+    w->pending++;
+    pthread_mutex_unlock(&w->m);
+
+    pthread_t th;
+    pthread_attr_t at;
+    int perr = pthread_attr_init(&at);
+    if (!perr) {
+#ifdef W64_LAZY_JIT
+        int stack_err = pthread_attr_setstacksize(&at, 8u << 20);
+#else
+        int stack_err = pthread_attr_setstacksize(&at, 64u << 20);
+#endif
+        if (stack_err)
+            w64_log("[threadpool] stack-size setup failed: err=%d", stack_err);
+        int detach_err = pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+        if (detach_err)
+            w64_log("[threadpool] detach setup failed: err=%d", detach_err);
+        perr = pthread_create(&th, &at, tp_main, w);
+        pthread_attr_destroy(&at);
+    }
+    if (perr) {
+        pthread_mutex_lock(&w->m);
+        if (w->pending > 0) w->pending--;
+        pthread_cond_broadcast(&w->cv);
+        pthread_mutex_unlock(&w->m);
+        w64_log("[threadpool] SubmitThreadpoolWork failed: err=%d (%s); pending rolled back",
+                perr, strerror(perr));
+    }
     RETV();
 }
 static void WaitForThreadpoolWorkCallbacks_(CPU *c)
 {
     tpw_t *w = AP(0);
-    pthread_mutex_lock(&w->m); while (w->pending) pthread_cond_wait(&w->cv, &w->m); pthread_mutex_unlock(&w->m);
+    if (!w) { w64_set_last_error(ERROR_INVALID_HANDLE); RETV(); }
+    pthread_mutex_lock(&w->m);
+    while (w->pending) pthread_cond_wait(&w->cv, &w->m);
+    pthread_mutex_unlock(&w->m);
     RETV();
 }
 static void CloseThreadpoolWork_(CPU *c) { RETV(); }
