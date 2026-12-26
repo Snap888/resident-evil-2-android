@@ -286,10 +286,10 @@ replace(
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     "  void Presenter::updateSwapChain() {",
-    "  void Presenter::updateSwapChain() {\\n"
-    "    if ((m_dirtySurface || m_dirtySwapchain) && hpWsiTraceEnabled())\\n"
-    "      Logger::info(str::format(\\"[wsi-swapchain] recreate begin dirtySurface=\\", m_dirtySurface, "
-    "\\" dirtySwapchain=\\", m_dirtySwapchain, \\" surfaceGen=\\", hp_wsi_surface_gen()));",
+    "  void Presenter::updateSwapChain() {\n"
+    "    if ((m_dirtySurface || m_dirtySwapchain) && hpWsiTraceEnabled())\n"
+    "      Logger::info(str::format(\"[wsi-swapchain] recreate begin dirtySurface=\", m_dirtySurface, "
+    "\" dirtySwapchain=\", m_dirtySwapchain, \" surfaceGen=\", hp_wsi_surface_gen()));",
     optional=True,
 )
 
