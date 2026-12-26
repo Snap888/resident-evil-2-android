@@ -65,7 +65,7 @@ print(f"[dxvk-269] compiled {n_sh} built-in shaders for Vulkan 1.3")
 # These are compiled and packaged as generated headers now; runtime dispatch remains
 # gated until DXVK can supply the game's real scene color, depth, motion vectors and
 # temporal camera state. Never synthesize these inputs from the final swapchain image.
-sgsr_root = pathlib.Path(__file__).resolve().parents[2] / "third_party" / "sgsr2" / "shaders"
+sgsr_root = pathlib.Path(__file__).resolve().parents[2] / "gfx" / "sgsr2" / "shaders"
 sgsr_out = gen / "sgsr2"
 sgsr_out.mkdir(parents=True, exist_ok=True)
 sgsr_shaders = (
