@@ -10,6 +10,11 @@ A clean-room x86-64 → ARM64 recompilation runtime for **Resident Evil 2 / Bioh
 
 > **Legal Notice:** You must own a legal PC copy of *Resident Evil 2 / Biohazard RE:2* (Steam DX11 non-RT beta branch: `dx11_non-rt`). The APK contains only open-source engine/runtime code and compiles functions on-device from your own `re2.exe` into a persistent local cache.
 
+
+## Graphics backend selection
+
+The launcher lets you switch between **DXVK Native 1.9.2 (Stable)**, selected by default, and **DXVK 2.6.9 GPLALL** as an optional backend. The 2.6.9 build requires a Vulkan 1.3-capable driver; its pipeline/state cache is isolated in `user/dxvk269_cache`. If the 2.6.9 plugin cannot be loaded, the runtime falls back to 1.9.2. Compare both backends on the same scene and driver before choosing a default for your device.
+
 ## Android ARM64 Hardware Screenshots (AYN Odin3 · Adreno 830 & Galaxy Tab S8 Ultra · Adreno 730)
 
 | Playable 3D Gas Station (`59.8 fps` · Odin3 720p Balanced) | MIZOIL Interior & Flashlight (`59.8 fps` · Odin3 720p Balanced) |
