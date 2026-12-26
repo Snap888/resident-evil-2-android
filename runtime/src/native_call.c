@@ -29,6 +29,7 @@ static void *g_dxvk_dl = NULL;
 static uint64_t g_dxvk_code_lo, g_dxvk_code_hi, g_dxvk_img_lo, g_dxvk_img_hi;
 
 int w64_user32_mode(int i, int *w, int *h);
+void w64_user32_set_screen(int w, int h);
 uint64_t w64_qpc(void);
 void *hp_dxvk_sem_create(uint32_t initial, uint32_t max);
 void hp_dxvk_sem_release(void *h);
@@ -38,6 +39,11 @@ void hp_dxvk_log(int level, const char *line);
 static void host_log_line(const char *line)
 {
     if (line) w64_log("%s", line);
+}
+
+static void host_user32_set_screen(int w, int h)
+{
+    w64_user32_set_screen(w, h);
 }
 
 /* ---- Android ADPF (APerformanceHintManager, API 31+) via libandroid.so ---- */
@@ -157,6 +163,7 @@ int hp_dxvk_load_backend(const char *ver, const char *userdir, void *vk_gipa)
     host.sem_release = hp_dxvk_sem_release;
     host.handle_close = hp_dxvk_handle_close;
     host.user32_mode = w64_user32_mode;
+    host.user32_set_screen = host_user32_set_screen;
     host.qpc = w64_qpc;
     host.adpf_report_frame = host_adpf_report_frame;
     host.vk_gipa = vk_gipa;
