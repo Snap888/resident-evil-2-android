@@ -13,6 +13,7 @@ typedef struct hp_host_api {
     void (*sem_release)(void *h);
     void (*handle_close)(void *h);
     int (*user32_mode)(int i, int *w, int *h);
+    void (*user32_set_screen)(int w, int h);
     uint64_t (*qpc)(void);
     void (*adpf_report_frame)(int64_t actual_ns, int64_t target_ns);
     void *vk_gipa;
