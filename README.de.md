@@ -1,3 +1,9 @@
+# Hinweis zum DXVK-Backend
+
+## Auswahl des Grafik-Backends
+
+Im Launcher kann zwischen **DXVK Native 1.9.2 (Stabil)** als Standard und dem optionalen **DXVK 2.6.9 GPLALL** gewechselt werden. Version 2.6.9 benötigt einen Vulkan-1.3-fähigen Treiber; ihr Pipeline-/State-Cache liegt getrennt unter `user/dxvk269_cache`. Kann das 2.6.9-Plugin nicht geladen werden, verwendet die Laufzeit automatisch 1.9.2. Beide Backends sollten mit demselben Treiber und derselben Szene verglichen werden.
+
 <p align="center">
   <img src="docs/icon_512.png" width="128" alt="Resident Evil 2 Android Icon" />
 </p>
