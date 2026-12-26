@@ -500,10 +500,13 @@ replace_regex(
 )
 replace(
     "src/dxvk/dxvk_context.cpp",
+    """  this->endCurrentCommands();
+  this->relocateQueuedResources();""",
     """  if (m_hpGpuTimestampActiveSlot >= 0 && m_hpGpuTimestampPool != VK_NULL_HANDLE) {
     uint32_t query = uint32_t(m_hpGpuTimestampActiveSlot) * 2u + 1u;
     m_cmd->cmdWriteTimestamp(DxvkCmdBuffer::ExecBuffer,
-      VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, m_hpGpuTimestampPool, query);
+      VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, m_hpGpuTimestampPool,
+      uint32_t(m_hpGpuTimestampActiveSlot) * 2u + 1u);
     m_hpGpuTimestampActiveSlot = -1;
   }
   this->endCurrentCommands();
