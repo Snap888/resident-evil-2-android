@@ -102,6 +102,7 @@ static void CreateWindowExW_(CPU *c)
     uint32_t exs = AU(0), style = AU(3);
     wclass_t *cls = class_find(A(1), 1);
     int x = AI(4), y = AI(5), w = AI(6), h = AI(7);
+    int requested_w = w, requested_h = h;
     uint64_t parent = w64_arg(c, 8), menu = w64_arg(c, 9), param = w64_arg(c, 11);
     pthread_mutex_lock(&g_wmu2);
     int i = 0; while (i < 64 && g_wnd[i].used) i++;
@@ -117,11 +118,15 @@ static void CreateWindowExW_(CPU *c)
     if (y == (int)0x80000000) y = 0;
     if (w == (int)0x80000000 || w <= 0) w = g_sw;
     if (h == (int)0x80000000 || h <= 0) h = g_sh;
-    if (!parent && (w > g_sw || h > g_sh)) { w = g_sw; h = g_sh; }
+    /* The Android game surface is the authoritative borderless output size.
+     * RE Engine may still request its desktop default (1920x1080) even after
+     * EnumDisplaySettings returned the phone's actual 2448x1080 mode. Keep the
+     * top-level game window and the DXGI client area in the same coordinate space. */
+    if (!parent && w >= 1280 && h >= 720 && g_sw > 0 && g_sh > 0) { w = g_sw; h = g_sh; }
     wn->x = x; wn->y = y; wn->w = w; wn->h = h;
     pthread_mutex_unlock(&g_wmu2);
     char *cn = A(1) >= 0x10000 ? w16_to_utf8(AW(1), -1) : strdup("#atom");
-    w64_log("[user32] CreateWindowExW %s %dx%d style %#x -> %#llx", cn, w, h, style, (unsigned long long)wn->hwnd);
+    w64_log("[user32] CreateWindowExW %s requested=%dx%d client=%dx%d style %#x -> %#llx", cn, requested_w, requested_h, w, h, style, (unsigned long long)wn->hwnd);
     free(cn);
     /* CREATESTRUCTW: lpCreateParams 0, hInstance 8, hMenu 16, hwndParent 24, cy 32, cx 36, y 40, x 44,
      * style 48, lpszName 56, lpszClass 64, dwExStyle 72 */
