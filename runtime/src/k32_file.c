@@ -330,13 +330,19 @@ static void ReadFile_(CPU *c)
     off_t off = ov ? (off_t)(rd32(ov + 16) | ((uint64_t)rd32(ov + 20) << 32)) : -1;
     uint32_t requested = AU(2);
     static unsigned io_trace_count;
+    static unsigned slow_io_trace_count;
+    static int full_io_trace = -1;
+    if (full_io_trace < 0) {
+        const char *e = getenv("W64_IO_TRACE");
+        full_io_trace = e && *e && atoi(e) != 0;
+    }
     unsigned trace_id = __atomic_fetch_add(&io_trace_count, 1, __ATOMIC_RELAXED);
     uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
     struct timespec ts0, ts1;
     clock_gettime(CLOCK_MONOTONIC, &ts0);
-    /* Keep a bounded prefix of read records so a blocked removable-storage read
-     * leaves a useful BEGIN record in the diagnostic log. */
-    int trace = trace_id < 160 || requested >= (1u << 20);
+    /* Keep a bounded prefix by default. Full slow-read tracing is opt-in because
+     * w64_log flushes synchronously and the game can issue thousands of asset reads. */
+    int trace = trace_id < 160 || (full_io_trace && requested >= (1u << 20));
     if (trace)
         w64_log("[io-read] begin id=%u tid=%llx fd=%d path=%s off=%lld size=%u overlapped=%d event=%#llx caller=%#llx",
                 trace_id, (unsigned long long)w64_thread_id(), o->fd, o->path,
@@ -364,10 +370,16 @@ static void ReadFile_(CPU *c)
     uint64_t elapsed_us = elapsed_sec >= 0
         ? (uint64_t)elapsed_sec * 1000000ull + (uint64_t)elapsed_nsec / 1000ull
         : 0;
-    if (trace || elapsed_us >= 100000ull)
-        w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus",
+    int slow_trace = 0;
+    if (elapsed_us >= 100000ull) {
+        unsigned slow_id = __atomic_fetch_add(&slow_io_trace_count, 1, __ATOMIC_RELAXED);
+        slow_trace = full_io_trace || slow_id < 128 || (slow_id % 256u) == 0;
+    }
+    if (trace || slow_trace)
+        w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus%s",
                 trace_id, (unsigned long long)w64_thread_id(), (long long)n,
-                n < 0 ? errno : 0, (unsigned long long)elapsed_us);
+                n < 0 ? errno : 0, (unsigned long long)elapsed_us,
+                slow_trace && !full_io_trace && trace_id >= 160 ? " sampled" : "");
     if (n < 0) {
         if (event) w64_event_set_handle(event);
         w64_set_last_error(errno_to_win(errno));
