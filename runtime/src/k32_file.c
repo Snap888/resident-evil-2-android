@@ -170,6 +170,7 @@ typedef struct {
      * be shared by several guest threads issuing overlapped reads. */
     off_t last_read_end;
     uint64_t last_read_tid;
+    int sequential_hint;
 } fobj_t;
 #define STD_IN  0x00000000F0000010ull
 #define STD_OUT 0x00000000F0000014ull
@@ -370,6 +371,14 @@ static void ReadFile_(CPU *c)
             /* Only prefetch after two consecutive ranges from the same guest
              * thread. Random PAK seeks must not flood the removable-volume cache. */
             if (previous_tid == tid && previous_end == off) {
+                /* Once the same guest worker demonstrates contiguous package
+                 * access, let the kernel widen its readahead window as well as
+                 * explicitly warming the next range. This is only a hint:
+                 * random-access PAK workloads keep the default policy. */
+                int expected = 0;
+                if (__atomic_compare_exchange_n(&o->sequential_hint, &expected, 1, 0,
+                                                __ATOMIC_RELAXED, __ATOMIC_RELAXED))
+                    (void)posix_fadvise(o->fd, 0, 0, POSIX_FADV_SEQUENTIAL);
                 off_t ahead = off + (off_t)requested;
                 size_t prefetch = requested < (1u << 20) ? (1u << 20) : requested;
                 if (prefetch > (4u << 20)) prefetch = (4u << 20);
