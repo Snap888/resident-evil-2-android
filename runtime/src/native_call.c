@@ -190,80 +190,228 @@ int32_t hp_dxgi_create_factory(uint32_t flags, const void *riid, void **out);
 
 enum { NK_UNKNOWN = 0, NK_GENERIC, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16 };
 
-/* ---- the native image: code range (call targets) and whole range (vtables) ---- */
-static uint64_t g_code_lo, g_code_hi, g_img_lo, g_img_hi;
+/* ---- native ELF image ranges ----
+ *
+ * dlopen()/android_dlopen_ext() may add ELF images after the first game call.
+ * Keep an append-only snapshot: the hot lookup is lock-free, and only a miss
+ * takes the refresh mutex and asks the dynamic loader for its current images.
+ * Never classify anonymous executable mappings as callbacks here; those need
+ * an explicit ABI/registration path, not merely PROT_EXEC.
+ */
+#define NATIVE_RANGES_MAX 1024
+typedef struct { uint64_t lo, hi; } native_range_t;
+static native_range_t g_exec_ranges[NATIVE_RANGES_MAX];
+static native_range_t g_image_ranges[NATIVE_RANGES_MAX];
+static unsigned g_exec_count, g_image_count;
+static pthread_mutex_t g_range_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static int range_seen(const native_range_t *ranges, unsigned count,
+                      uint64_t lo, uint64_t hi)
+{
+    for (unsigned i = 0; i < count; i++)
+        if (ranges[i].lo == lo && ranges[i].hi == hi) return 1;
+    return 0;
+}
+
 static int phdr_cb(struct dl_phdr_info *info, size_t size, void *data)
 {
-    (void)size;
-    uint64_t me = (uint64_t)(uintptr_t)data;
-    uint64_t lo = ~0ull, hi = 0, clo = ~0ull, chi = 0;
+    (void)size; (void)data;
+    uint64_t lo = ~0ull, hi = 0;
     for (int i = 0; i < info->dlpi_phnum; i++) {
         const ElfW(Phdr) *p = &info->dlpi_phdr[i];
-        if (p->p_type != PT_LOAD) continue;
-        uint64_t a = info->dlpi_addr + p->p_vaddr, b = a + p->p_memsz;
+        if (p->p_type != PT_LOAD || !p->p_memsz) continue;
+        uint64_t a = (uint64_t)info->dlpi_addr + p->p_vaddr;
+        uint64_t b = a + p->p_memsz;
         if (a < lo) lo = a;
         if (b > hi) hi = b;
-        if (p->p_flags & PF_X) { if (a < clo) clo = a; if (b > chi) chi = b; }
+        if (p->p_flags & PF_X) {
+            unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_RELAXED);
+            if (n < NATIVE_RANGES_MAX && !range_seen(g_exec_ranges, n, a, b)) {
+                g_exec_ranges[n] = (typeof(g_exec_ranges[0])){ a, b };
+                __atomic_store_n(&g_exec_count, n + 1, __ATOMIC_RELEASE);
+            }
+        }
     }
-    if (me >= clo && me < chi) { g_img_lo = lo; g_img_hi = hi; g_code_lo = clo; g_code_hi = chi; return 1; }
+    if (lo < hi) {
+        unsigned n = __atomic_load_n(&g_image_count, __ATOMIC_RELAXED);
+        if (n < NATIVE_RANGES_MAX && !range_seen(g_image_ranges, n, lo, hi)) {
+            g_image_ranges[n] = (typeof(g_image_ranges[0])){ lo, hi };
+            __atomic_store_n(&g_image_count, n + 1, __ATOMIC_RELEASE);
+        }
+    }
     return 0;
 }
-static void range_init(void)
+
+static void range_refresh(void)
 {
-    dl_iterate_phdr(phdr_cb, (void *)(uintptr_t)&range_init);
-    if (!g_code_hi) w64_fatal(NULL, "native_call: own image not found");
+    pthread_mutex_lock(&g_range_mu);
+    dl_iterate_phdr(phdr_cb, NULL);
+    pthread_mutex_unlock(&g_range_mu);
 }
+
+static int range_contains(const native_range_t *ranges,
+                          unsigned count, uint64_t va)
+{
+    for (unsigned i = 0; i < count; i++)
+        if (va >= ranges[i].lo && va < ranges[i].hi) return 1;
+    return 0;
+}
+
 int w64_native_code(uint64_t va)
 {
-    if (!g_code_hi) range_init();
-    /* lifted guest code never shares addresses with the host image or loaded DXVK plugin */
-    if (va >= g_code_lo && va < g_code_hi) return 1;
-#ifdef __ANDROID__
-    if (g_dxvk_code_hi && va >= g_dxvk_code_lo && va < g_dxvk_code_hi) return 1;
-#endif
-    return 0;
+    /* Guest PE dispatch is the hot path; never rescan the dynamic loader for it. */
+    if (w64_module_by_va(va) || W64_IS_SENTINEL(va)) return 0;
+    unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
+    if (range_contains(g_exec_ranges, n, va)) return 1;
+    range_refresh(); /* a library may have been loaded since the previous lookup */
+    n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
+    return range_contains(g_exec_ranges, n, va);
 }
+
 int w64_native_image(uint64_t va)
 {
-    if (!g_code_hi) range_init();
-    if (va >= g_img_lo && va < g_img_hi) return 1;
-#ifdef __ANDROID__
-    if (g_dxvk_img_hi && va >= g_dxvk_img_lo && va < g_dxvk_img_hi) return 1;
-#endif
-    return 0;
+    unsigned n = __atomic_load_n(&g_image_count, __ATOMIC_ACQUIRE);
+    if (range_contains(g_image_ranges, n, va)) return 1;
+    range_refresh();
+    n = __atomic_load_n(&g_image_count, __ATOMIC_ACQUIRE);
+    return range_contains(g_image_ranges, n, va);
+}
+
+/* Fatal-path-only memory probe. Never dereference the guest object/vtable
+ * until /proc/self/maps confirms the complete word is readable. */
+static int native_readable(uint64_t address, size_t bytes)
+{
+    FILE *maps = fopen("/proc/self/maps", "r");
+    if (!maps) return 0;
+    char line[1024], perms[8];
+    unsigned long long lo, hi;
+    int ok = 0;
+    while (fgets(line, sizeof line, maps)) {
+        if (sscanf(line, "%llx-%llx %7s", &lo, &hi, perms) == 3 &&
+            perms[0] == 'r' && address >= lo && address <= hi &&
+            bytes <= hi - address) { ok = 1; break; }
+    }
+    fclose(maps);
+    return ok;
+}
+
+/* Called only on a fatal dispatch miss. Include the caller and the mapping
+ * containing the target so logs distinguish an ELF callback, anonymous JIT
+ * mapping, readable data, and an unmapped/corrupt pointer. */
+void w64_native_log_unknown(CPU *c, uint64_t target)
+{
+    /* The NT CALL helper has already pushed the guest return address at [RSP].
+     * c->rip can still contain the dispatched target here, so use the guest
+     * stack to recover the actual caller instead of labelling target as caller. */
+    uint64_t caller = 0, caller_off = 0;
+    if (c) {
+        /* The JIT bridge can enter dispatch with Win64 shadow-space still visible.
+         * Do not assume [RSP] is the return address: locate the nearest PE return
+         * address in the first 0x400 bytes of the guest stack. */
+        for (uint64_t off = 0; off <= 0x400; off += 8) {
+            if (!native_readable(c->rsp + off, 8)) break;
+            uint64_t v = rd64(c->rsp + off);
+            if (w64_module_by_va(v)) { caller = v; caller_off = off; break; }
+        }
+        uint64_t s0 = native_readable(c->rsp, 8) ? rd64(c->rsp) : 0;
+        uint64_t s1 = native_readable(c->rsp + 8, 8) ? rd64(c->rsp + 8) : 0;
+        uint64_t s2 = native_readable(c->rsp + 16, 8) ? rd64(c->rsp + 16) : 0;
+        uint64_t s3 = native_readable(c->rsp + 24, 8) ? rd64(c->rsp + 24) : 0;
+        w64_log("[dispatch] context target=%#llx rip=%#llx rsp=%#llx stack0=%#llx stack1=%#llx stack2=%#llx stack3=%#llx caller_guess=%#llx caller_stack_off=%#llx rdi=%#llx rsi=%#llx r8=%#llx r9=%#llx",
+                (unsigned long long)target, (unsigned long long)c->rip,
+                (unsigned long long)c->rsp, (unsigned long long)s0,
+                (unsigned long long)s1, (unsigned long long)s2,
+                (unsigned long long)s3, (unsigned long long)caller,
+                (unsigned long long)caller_off, (unsigned long long)c->rdi,
+                (unsigned long long)c->rsi, (unsigned long long)c->r8,
+                (unsigned long long)c->r9);
+        if (caller && caller >= 16 && native_readable(caller - 16, 32)) {
+            char bytes[128]; size_t n = 0;
+            const uint8_t *p = (const uint8_t *)(uintptr_t)(caller - 16);
+            for (int i = 0; i < 32; i++)
+                n += (size_t)snprintf(bytes + n, sizeof bytes - n, "%02x", p[i]);
+            w64_module_t *m = w64_module_by_va(caller);
+            w64_log("[dispatch] caller_code module_base=%#llx rva=%#llx bytes[-16..+15]=%s",
+                    (unsigned long long)(m ? m->base : 0),
+                    (unsigned long long)(m ? caller - m->base : 0), bytes);
+        }
+    }
+    if (native_readable(target, 32)) {
+        w64_log("[dispatch] target_data qwords=%#llx,%#llx,%#llx,%#llx",
+                (unsigned long long)rd64(target), (unsigned long long)rd64(target + 8),
+                (unsigned long long)rd64(target + 16), (unsigned long long)rd64(target + 24));
+    }
+    if (c && c->rax <= UINT64_MAX - 0x28 &&
+        native_readable(c->rax + 0x28, 8)) {
+        w64_log("[dispatch] rax_slot28 address=%#llx value=%#llx",
+                (unsigned long long)(c->rax + 0x28),
+                (unsigned long long)rd64(c->rax + 0x28));
+    }
+    Dl_info di;
+    if (dladdr((void *)(uintptr_t)target, &di) && di.dli_fname)
+        w64_log("[dispatch] target=%#llx dladdr=%s symbol=%s caller=%#llx rsi=%#llx rcx=%#llx rax=%#llx",
+                (unsigned long long)target, di.dli_fname, di.dli_sname ? di.dli_sname : "?",
+                (unsigned long long)(c ? c->rip : 0), (unsigned long long)(c ? c->rsi : 0),
+                (unsigned long long)(c ? c->rcx : 0), (unsigned long long)(c ? c->rax : 0));
+    else
+        w64_log("[dispatch] target=%#llx dladdr=<none> caller=%#llx rsi=%#llx rcx=%#llx rax=%#llx",
+                (unsigned long long)target, (unsigned long long)(c ? c->rip : 0),
+                (unsigned long long)(c ? c->rsi : 0), (unsigned long long)(c ? c->rcx : 0),
+                (unsigned long long)(c ? c->rax : 0));
+
+    if (c && native_readable(c->rsi, sizeof(uint64_t))) {
+        uint64_t vt = rd64(c->rsi), slot = 0;
+        int have_slot = vt <= UINT64_MAX - 0x30 &&
+                        native_readable(vt + 0x28, sizeof(uint64_t));
+        if (have_slot) slot = rd64(vt + 0x28);
+        w64_log("[dispatch] vcall object=%#llx vtable=%#llx slot28=%s%#llx",
+                (unsigned long long)c->rsi, (unsigned long long)vt,
+                have_slot ? "" : "<unreadable> ",
+                (unsigned long long)slot);
+    } else if (c) {
+        w64_log("[dispatch] vcall object=%#llx unreadable",
+                (unsigned long long)c->rsi);
+    }
+
+    FILE *maps = fopen("/proc/self/maps", "r");
+    if (!maps) return;
+    char line[1024];
+    while (fgets(line, sizeof line, maps)) {
+        unsigned long long lo = 0, hi = 0;
+        char perms[8] = {0};
+        if (sscanf(line, "%llx-%llx %7s", &lo, &hi, perms) == 3 &&
+            target >= lo && target < hi) {
+            line[strcspn(line, "\n")] = 0;
+            w64_log("[dispatch] target_mapping=%s", line);
+            break;
+        }
+    }
+    fclose(maps);
 }
 
 /* ---- method address -> kind, filled on first call ---- */
 #define KBITS 14
 static struct { uint64_t key; int kind; } g_kinds[1 << KBITS];
 static pthread_mutex_t g_kmu = PTHREAD_MUTEX_INITIALIZER;
-/* Non-TLS tear-free 512-entry L1 direct-mapped cache: packs 48-bit code VA + 16-bit kind into
- * a single atomic uint64_t (zero TLSDESC overhead, zero lock, zero torn reads across threads). */
-#define KFAST_N 512
-#define KFAST_VA_MASK 0x0000FFFFFFFFFFFFull
-static uint64_t g_kfast[KFAST_N];
-extern volatile int g_w64_prof_enabled;
-extern uint64_t g_w64_com_calls;
-
-static inline int kind_of(CPU *c, uint64_t fn)
+static __thread struct { uint64_t fn; int kind; } t_kcache[64];
+static int kind_of(CPU *c, uint64_t fn)
 {
-    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 11)) & (KFAST_N - 1);
-    uint64_t ent = __atomic_load_n(&g_kfast[ci], __ATOMIC_RELAXED);
-    if (__builtin_expect((ent & KFAST_VA_MASK) == fn && ent != 0, 1))
-        return (int)(ent >> 48);
+    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 10)) & 63u;
+    if (__builtin_expect(t_kcache[ci].fn == fn, 1)) return t_kcache[ci].kind;
     uint32_t h = (uint32_t)((fn * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
     for (uint32_t k = 0; k < (1u << KBITS); k++, h = (h + 1) & ((1u << KBITS) - 1)) {
         uint64_t key = __atomic_load_n(&g_kinds[h].key, __ATOMIC_ACQUIRE);
-        if (key == fn) {
-            int kd = g_kinds[h].kind;
-            if ((fn >> 48) == 0)
-                __atomic_store_n(&g_kfast[ci], fn | ((uint64_t)(uint32_t)kd << 48), __ATOMIC_RELAXED);
-            return kd;
-        }
+        if (key == fn) { int kd = g_kinds[h].kind; t_kcache[ci].fn = fn; t_kcache[ci].kind = kd; return kd; }
         if (!key) break;
     }
     /* first call of this method: `this` is the object it is called on */
     int kind = NK_GENERIC;
+    if (w64_native_code(fn)) {
+        Dl_info di;
+        if (dladdr((void *)(uintptr_t)fn, &di) && di.dli_fname)
+            w64_log("[native] callback target=%#llx image=%s symbol=%s",
+                    (unsigned long long)fn, di.dli_fname, di.dli_sname ? di.dli_sname : "?");
+    }
     void *self = (void *)(uintptr_t)c->rcx;
     if (self && c->rcx > 0x10000 && w64_native_image(rd64(c->rcx))) kind = hp_native_classify(self, fn);
     if (kind <= 0) kind = NK_GENERIC;
@@ -278,8 +426,7 @@ static inline int kind_of(CPU *c, uint64_t fn)
         }
     }
     pthread_mutex_unlock(&g_kmu);
-    if ((fn >> 48) == 0)
-        __atomic_store_n(&g_kfast[ci], fn | ((uint64_t)(uint32_t)kind << 48), __ATOMIC_RELAXED);
+    t_kcache[ci].fn = fn; t_kcache[ci].kind = kind;
     if (kind != NK_GENERIC && w64_trace) w64_log("[native] %#llx kind %d", (unsigned long long)fn, kind);
     return kind;
 }
@@ -289,80 +436,33 @@ typedef uint64_t (*ncall8_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, u
 typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                             uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
-/* Zero-copy fast path for hot DXVK COM calls directly on SeCpu.r[16]/xmm[16]
- * (NK_REG4, NK_REG8, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD),
+/* Zero-copy fast path for hot DXVK COM calls directly on SeCpu.r[16] (NK_REG4 / NK_REG8),
  * avoiding 768-byte SeCpu<->CPU + XMM copy on thousands of per-frame D3D11 calls. */
-int w64_native_call_fast_r(uint64_t *r, uint8_t (*xmm)[16], uint64_t fn)
+int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
 {
-    int in_host = (g_code_hi && fn >= g_code_lo && fn < g_code_hi);
-#ifdef __ANDROID__
-    if (!in_host && g_dxvk_code_hi && fn >= g_dxvk_code_lo && fn < g_dxvk_code_hi)
-        in_host = 1;
-#endif
-    if (__builtin_expect(!in_host, 0))
+    if (__builtin_expect(!w64_native_code(fn), 0))
         return 0;
-    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 11)) & (KFAST_N - 1);
-    uint64_t ent = __atomic_load_n(&g_kfast[ci], __ATOMIC_RELAXED);
+    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 10)) & 63u;
     int kind = 0;
-    if (__builtin_expect((ent & KFAST_VA_MASK) == fn && ent != 0, 1)) {
-        kind = (int)(ent >> 48);
+    if (__builtin_expect(t_kcache[ci].fn == fn, 1)) {
+        kind = t_kcache[ci].kind;
     } else {
         uint32_t h = (uint32_t)((fn * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
         for (uint32_t k = 0; k < (1u << KBITS); k++, h = (h + 1) & ((1u << KBITS) - 1)) {
             uint64_t key = __atomic_load_n(&g_kinds[h].key, __ATOMIC_ACQUIRE);
-            if (key == fn) {
-                kind = g_kinds[h].kind;
-                if ((fn >> 48) == 0)
-                    __atomic_store_n(&g_kfast[ci], fn | ((uint64_t)(uint32_t)kind << 48), __ATOMIC_RELAXED);
-                break;
-            }
+            if (key == fn) { kind = g_kinds[h].kind; t_kcache[ci].fn = fn; t_kcache[ci].kind = kind; break; }
             if (!key) return 0; /* first call of this method: classify on full path */
         }
     }
     if (__builtin_expect(kind == NK_REG4, 1)) {
-        if (__builtin_expect(g_w64_prof_enabled, 0))
-            __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
         r[0] = ((ncall4_t)(uintptr_t)fn)(r[1], r[2], r[8], r[9]);
         r[4] += 8;
         return 1;
     }
     if (__builtin_expect(kind == NK_REG8, 0)) {
-        if (__builtin_expect(g_w64_prof_enabled, 0))
-            __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
         uint64_t sp = r[4];
         r[0] = ((ncall8_t)(uintptr_t)fn)(r[1], r[2], r[8], r[9],
                                          rd64(sp + 0x28), rd64(sp + 0x30), rd64(sp + 0x38), rd64(sp + 0x40));
-        r[4] += 8;
-        return 1;
-    }
-    if (__builtin_expect(kind == NK_CLEAR_DSV, 0)) {
-        if (__builtin_expect(g_w64_prof_enabled, 0))
-            __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
-        float depth;
-        memcpy(&depth, xmm[3], 4);
-        ((void (*)(void *, void *, uint32_t, float, uint8_t))(uintptr_t)fn)(
-            (void *)(uintptr_t)r[1], (void *)(uintptr_t)r[2], (uint32_t)r[8],
-            depth, (uint8_t)rd64(r[4] + 0x28));
-        r[4] += 8;
-        return 1;
-    }
-    if (__builtin_expect(kind == NK_SET_MINLOD, 0)) {
-        if (__builtin_expect(g_w64_prof_enabled, 0))
-            __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
-        float lod;
-        memcpy(&lod, xmm[2], 4);
-        ((void (*)(void *, void *, float))(uintptr_t)fn)(
-            (void *)(uintptr_t)r[1], (void *)(uintptr_t)r[2], lod);
-        r[4] += 8;
-        return 1;
-    }
-    if (__builtin_expect(kind == NK_GET_MINLOD, 0)) {
-        if (__builtin_expect(g_w64_prof_enabled, 0))
-            __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
-        float res = ((float (*)(void *, void *))(uintptr_t)fn)(
-            (void *)(uintptr_t)r[1], (void *)(uintptr_t)r[2]);
-        memset(xmm[0], 0, 16);
-        memcpy(xmm[0], &res, 4);
         r[4] += 8;
         return 1;
     }
@@ -371,8 +471,6 @@ int w64_native_call_fast_r(uint64_t *r, uint8_t (*xmm)[16], uint64_t fn)
 
 void w64_native_call(CPU *c, uint64_t fn)
 {
-    if (__builtin_expect(g_w64_prof_enabled, 0))
-        __atomic_fetch_add(&g_w64_com_calls, 1, __ATOMIC_RELAXED);
     int kind = kind_of(c, fn);
     if (__builtin_expect(kind == NK_REG4, 1)) {
         c->rax = ((ncall4_t)(uintptr_t)fn)(c->rcx, c->rdx, c->r8, c->r9);
@@ -482,12 +580,7 @@ void hp_dxvk_log(int level, const char *line)
 #ifdef __ANDROID__
     static int min = -1;
     if (min < 0) { const char *e = getenv("HP_DXVK_LOG"); min = e && *e ? atoi(e) : 3; }   /* 2 = info */
-    if (level < min) return;
-    if (line && strstr(line, "CopyImage: Incompatible texel size")) {
-        static uint32_t s_copy_img_cnt = 0;
-        if (__atomic_add_fetch(&s_copy_img_cnt, 1, __ATOMIC_RELAXED) > 5) return;
-    }
-    w64_log("[dxvk] %s", line);
+    if (level >= min) w64_log("[dxvk] %s", line);
 #else
     (void)level; (void)line;
 #endif
