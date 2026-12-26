@@ -783,7 +783,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         static float dts[150], presents[150];
         static int dti = 0;
         static uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
-        static uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_present_us, w_pace_us;
+        static uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_pace_us;
         uint32_t gp_n = g_st_gp_n.exchange(0, std::memory_order_relaxed);
         uint64_t gp_us = g_st_gp_us.exchange(0, std::memory_order_relaxed);
         uint32_t cp_n = g_st_cp_n.exchange(0, std::memory_order_relaxed);
@@ -794,7 +794,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         uint64_t present_us = present1 >= gate1 ? present1 - gate1 : 0;
         uint64_t pace_us = pt1 >= present1 ? pt1 - present1 : 0;
         w_gp_n += gp_n; w_gp_us += gp_us; w_cp_n += cp_n; w_cp_us += cp_us; w_sp_n += sp_n; w_sp_us += sp_us;
-        w_gate_us += gate_us; w_present_us += present_us; w_pace_us += pace_us;
+        w_gate_us += gate_us; w_pace_us += pace_us;
         if (prev_t) {
             float dt = (float)(pt1 - prev_t) / 1000.0f;
             float gate_ms = (float)gate_us / 1000.0f;
@@ -823,7 +823,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
                 w_gp_us = w_cp_us = w_sp_us = 0;
-                w_gate_us = w_present_us = w_pace_us = 0;
+                w_gate_us = w_pace_us = 0;
             }
         }
         prev_t = pt1;
