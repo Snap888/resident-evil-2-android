@@ -538,6 +538,15 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             int requested = atoi(fl_env);
             if (requested >= 1 && requested <= 4) frame_latency = requested;
         }
+        /* Two DXVK compiler workers leave more CPU time for RE Engine and
+         * Android audio/driver threads on Snapdragon big.LITTLE devices.
+         * Allow 1..4 workers for controlled A/B tests. */
+        int compiler_threads = 2;
+        const char *ct_env = getenv("RE2_DXVK_COMPILER_THREADS");
+        if (ct_env && *ct_env) {
+            int requested = atoi(ct_env);
+            if (requested >= 1 && requested <= 4) compiler_threads = requested;
+        }
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
         if (gpu_prof && *gpu_prof) {
             setenv("HP_GPU_PROF", atoi(gpu_prof) != 0 ? "1" : "0", 1);
@@ -557,10 +566,12 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "d3d11.relaxedBarriers = True\n"
                 "d3d11.floatControls = False\n"
                 "dxvk.numCompilerThreads = %d\n"
+                "dxvk.minSwapchainLatency = True\n"
                 "dxgi.maxFrameLatency = %d\n",
-                (fcap0 <= 30) ? 2 : 3,
+                compiler_threads,
                 frame_latency);
-            w64_log("[perf] DXVK low-latency queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
+            w64_log("[perf] DXVK compiler threads=%d (override RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
+            w64_log("[perf] DXVK minSwapchainLatency=True; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
         }
