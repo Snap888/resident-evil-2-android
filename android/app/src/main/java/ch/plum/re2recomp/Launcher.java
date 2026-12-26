@@ -53,6 +53,7 @@ public class Launcher extends Activity {
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
+    static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
     private static final String PREF_EXTERNAL_URI = "external_game_uri";
     private static final String PREF_PENDING_EXTERNAL_URI = "pending_external_game_uri";
@@ -61,7 +62,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -319,6 +320,8 @@ public class Launcher extends Activity {
         presentModeBtn.setText(getString(R.string.setting_present_mode, getString(presentModeLabel)));
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
                 getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
+        gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
+                getString(p.getBoolean(PREF_GPU_PROFILE, false) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
@@ -399,7 +402,8 @@ public class Launcher extends Activity {
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
-          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false)).append('\n');
+          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
+          .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             sb.append("Custom Vulkan Driver: ").append(cd.name).append(" (").append(cd.dirPath).append('/').append(cd.libName).append(")\n");
@@ -825,8 +829,14 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_WSI_TRACE, !p.getBoolean(PREF_WSI_TRACE, false)).apply();
             updateSettingButtons();
         });
+        gpuProfileBtn = new Button(this);
+        gpuProfileBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_GPU_PROFILE, !p.getBoolean(PREF_GPU_PROFILE, false)).apply();
+            updateSettingButtons();
+        });
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -845,8 +855,12 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         wsiTraceLp.topMargin = dp(6);
         extra.addView(wsiTraceBtn, wsiTraceLp);
+        LinearLayout.LayoutParams gpuProfileLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        gpuProfileLp.topMargin = dp(6);
+        extra.addView(gpuProfileBtn, gpuProfileLp);
         TextView asyncNote = new TextView(this);
-        asyncNote.setText(R.string.ui_async_loading_unavailable);
+        asyncNote.setText(R.string.ui_gpu_profile_note);
         asyncNote.setTextColor(Color.rgb(145,145,152));
         asyncNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         asyncNote.setPadding(dp(3), dp(7), dp(3), 0);
