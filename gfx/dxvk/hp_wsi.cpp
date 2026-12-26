@@ -120,6 +120,7 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         }
         if (g_window) ANativeWindow_release(g_window);
         g_window = window;
+        g_target_fast.store(window != nullptr, std::memory_order_release);
         g_buf_w = g_buf_h = 0;
         g_surface_gen.fetch_add(1, std::memory_order_release);
         // The HWND token stays the same for the life of the process: the swap chain keeps
@@ -165,25 +166,44 @@ void hp_wsi_host_display(void** dpy, unsigned long* win) {
 namespace {
 std::mutex g_gate_mu;
 std::condition_variable g_gate_cv;
-bool g_paused = false, g_presenting = false;
+bool g_paused = false;
+/* Present is normally called once per frame. Keep its hot path lock-free on
+ * Android; pause/surface transitions still use the condition-variable slow path. */
+std::atomic<bool> g_paused_fast{false};
+std::atomic<bool> g_target_fast{false};
+std::atomic<uint32_t> g_presenting_count{0};
 bool target_now() { std::lock_guard<std::mutex> l(g_mu); return have_target(); }
 }
 extern "C" {
 void hp_wsi_present_begin(void) {
+#ifdef __ANDROID__
+    if (!g_paused_fast.load(std::memory_order_acquire)
+        && g_target_fast.load(std::memory_order_acquire)) {
+        g_presenting_count.fetch_add(1, std::memory_order_acq_rel);
+        if (!g_paused_fast.load(std::memory_order_acquire)
+            && g_target_fast.load(std::memory_order_acquire))
+            return;
+        if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
+            g_gate_cv.notify_all();
+    }
+#endif
     std::unique_lock<std::mutex> l(g_gate_mu);
     while (g_paused || !target_now()) g_gate_cv.wait_for(l, std::chrono::milliseconds(100));
-    g_presenting = true;
+    g_presenting_count.fetch_add(1, std::memory_order_acq_rel);
 }
 void hp_wsi_present_end(void) {
-    std::lock_guard<std::mutex> l(g_gate_mu);
-    g_presenting = false;
-    g_gate_cv.notify_all();
+    if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
+        g_gate_cv.notify_all();
 }
 void hp_wsi_pause(int paused, int wait_ms) {
     std::unique_lock<std::mutex> l(g_gate_mu);
     g_paused = paused != 0;
+    g_paused_fast.store(g_paused, std::memory_order_release);
     g_gate_cv.notify_all();
-    if (paused && wait_ms > 0) g_gate_cv.wait_for(l, std::chrono::milliseconds(wait_ms), [] { return !g_presenting; });
+    if (paused && wait_ms > 0)
+        g_gate_cv.wait_for(l, std::chrono::milliseconds(wait_ms), [] {
+            return g_presenting_count.load(std::memory_order_acquire) == 0;
+        });
 }
 }
 #ifdef __ANDROID__
