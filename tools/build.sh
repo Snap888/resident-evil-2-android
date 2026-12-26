@@ -97,6 +97,11 @@ if [ ! -f "$SRC/PREPARE_SHA256" ] || [ "$(cat "$SRC/PREPARE_SHA256")" != "$(sha2
   python3 gfx/dxvk/shaders.py "$SRC"
 fi
 
+SRC269=build/dxvk-269
+if [ ! -f "$SRC269/PREPARE_269_SHA256" ]; then
+  python3 gfx/dxvk/prepare_269.py third_party/dxvk-gplall "$SRC269"
+fi
+
 echo "== 4/7 compile native Android libraries (arm64-v8a, 16-KiB aligned)"
 W64_LAZY_JIT=1 sh tools/build_android_so.sh
 
