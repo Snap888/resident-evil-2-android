@@ -308,3 +308,14 @@ pub extern "C" fn w64_jit_stats(compiled_out: *mut u64, cached_out: *mut u64) {
         unsafe { *cached_out = eng.cache_loaded_count.load(Ordering::Relaxed); }
     }
 }
+
+/// Flush buffered lazy-JIT cache records at lifecycle boundaries.
+#[no_mangle]
+pub extern "C" fn w64_jit_flush_cache() {
+    let eng = engine();
+    if let Ok(cache) = eng.cache.read() {
+        if let Some(ref disk_cache) = *cache {
+            disk_cache.flush();
+        }
+    }
+}
