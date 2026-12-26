@@ -4,7 +4,7 @@ for Android arm64 DXVK-Native shared library build (libhp_dxvk_269.so).
 
 Usage: prepare_269.py <src third_party/dxvk-gplall> <dst build/dxvk-269>
 """
-import hashlib, pathlib, shutil, subprocess, sys
+import hashlib, pathlib, re, shutil, subprocess, sys
 
 src = pathlib.Path(sys.argv[1]).resolve()
 dst = pathlib.Path(sys.argv[2]).resolve()
@@ -336,15 +336,24 @@ replace(
 
 
 # 10b. Non-blocking GPU timestamp query ring for DXVK graphics command lists.
-replace(
+# The upstream GPLALL header uses a templated Rc declaration (for example
+# Rc<DxvkCommandList> m_cmd;), so match the member name rather than its type.
+def replace_regex(rel, pattern, replacement, flags=0):
+    p = dst / rel
+    t = p.read_text()
+    updated, count = re.subn(pattern, replacement, t, count=1, flags=flags)
+    if count != 1:
+        sys.exit(f"prepare_269.py: regex did not match exactly once in {rel}: {pattern}")
+    p.write_text(updated)
+
+replace_regex(
     "src/dxvk/dxvk_context.h",
-    "Rc m_cmd;",
-    """Rc m_cmd;
-    VkQueryPool m_hpGpuTimestampPool = VK_NULL_HANDLE;
-    uint32_t m_hpGpuTimestampCursor = 0u;
-    int32_t m_hpGpuTimestampActiveSlot = -1;
-    bool m_hpGpuTimestampPending[16] = { };
-    uint32_t m_hpGpuTimestampValidBits = 0u;""",
+    r"(?m)^([ \t]*)([^\n;]*\bm_cmd\s*;)[ \t]*$",
+    r"\1\2\n\1VkQueryPool m_hpGpuTimestampPool = VK_NULL_HANDLE;\n"
+    r"\1uint32_t m_hpGpuTimestampCursor = 0u;\n"
+    r"\1int32_t m_hpGpuTimestampActiveSlot = -1;\n"
+    r"\1bool m_hpGpuTimestampPending[16] = { };\n"
+    r"\1uint32_t m_hpGpuTimestampValidBits = 0u;",
 )
 replace(
     "src/dxvk/dxvk_context.cpp",
