@@ -186,6 +186,108 @@ static fobj_t *fobj(uint64_t h)
     return w64_handle_get(h, H_FILE);
 }
 
+/* Bounded host workers for large Win32 OVERLAPPED PAK reads. The file
+ * descriptor is duplicated per request so CloseHandle cannot invalidate an
+ * in-flight read. Guest buffers and OVERLAPPED blocks remain owned by the
+ * caller until its completion event is signaled, as required by Win32. */
+#define W64_ASYNC_READ_WORKERS 2
+#define W64_ASYNC_READ_QUEUE_LIMIT 64
+#define ERROR_IO_PENDING 997
+
+typedef struct async_read_req {
+    int fd;
+    void *buffer;
+    uint32_t size;
+    off_t offset;
+    uint64_t overlapped;
+    uint64_t event;
+    struct async_read_req *next;
+} async_read_req_t;
+
+static pthread_once_t g_async_read_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t g_async_read_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_async_read_cv = PTHREAD_COND_INITIALIZER;
+static async_read_req_t *g_async_read_head, *g_async_read_tail;
+static unsigned g_async_read_queued;
+static int g_async_read_ready;
+
+static void *async_read_worker(void *unused)
+{
+    (void)unused;
+    for (;;) {
+        pthread_mutex_lock(&g_async_read_mu);
+        while (!g_async_read_head)
+            pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
+        async_read_req_t *r = g_async_read_head;
+        g_async_read_head = r->next;
+        if (!g_async_read_head) g_async_read_tail = NULL;
+        if (g_async_read_queued) g_async_read_queued--;
+        pthread_mutex_unlock(&g_async_read_mu);
+
+        ssize_t n;
+        do { n = pread(r->fd, r->buffer, r->size, r->offset); }
+        while (n < 0 && errno == EINTR);
+        if (n < 0) {
+            wr64(r->overlapped, 0xC0000001u); /* STATUS_UNSUCCESSFUL */
+            wr64(r->overlapped + 8, 0);
+        } else if (n == 0 && r->size) {
+            wr64(r->overlapped, 0xC0000011u); /* STATUS_END_OF_FILE */
+            wr64(r->overlapped + 8, 0);
+        } else {
+            wr64(r->overlapped, 0);
+            wr64(r->overlapped + 8, (uint64_t)n);
+        }
+        if (r->event) w64_event_set_handle(r->event);
+        close(r->fd);
+        free(r);
+    }
+    return NULL;
+}
+
+static void async_read_init(void)
+{
+    unsigned started = 0;
+    for (unsigned i = 0; i < W64_ASYNC_READ_WORKERS; i++) {
+        pthread_t thread;
+        if (pthread_create(&thread, NULL, async_read_worker, NULL) != 0)
+            break;
+        pthread_detach(thread);
+        started++;
+    }
+    g_async_read_ready = started != 0;
+}
+
+static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
+                             uint64_t overlapped, uint64_t event)
+{
+    if (pthread_once(&g_async_read_once, async_read_init) != 0 || !g_async_read_ready)
+        return 0;
+    async_read_req_t *r = calloc(1, sizeof *r);
+    if (!r) return 0;
+    r->fd = dup(fd);
+    if (r->fd < 0) { free(r); return 0; }
+    r->buffer = buffer;
+    r->size = size;
+    r->offset = offset;
+    r->overlapped = overlapped;
+    r->event = event;
+
+    pthread_mutex_lock(&g_async_read_mu);
+    if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT) {
+        pthread_mutex_unlock(&g_async_read_mu);
+        close(r->fd);
+        free(r);
+        return 0;
+    }
+    if (g_async_read_tail) g_async_read_tail->next = r;
+    else g_async_read_head = r;
+    g_async_read_tail = r;
+    g_async_read_queued++;
+    pthread_cond_signal(&g_async_read_cv);
+    pthread_mutex_unlock(&g_async_read_mu);
+    return 1;
+}
+
 static uint64_t ft_from_ts(struct timespec ts) { return 116444736000000000ull + (uint64_t)ts.tv_sec * 10000000ull + (uint64_t)ts.tv_nsec / 100; }
 
 static uint32_t attrs_of(const struct stat *st, const char *name)
@@ -393,6 +495,24 @@ static void ReadFile_(CPU *c)
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
+        }
+    }
+    if (ov && event && off >= 0 && requested >= (64u << 10)) {
+        size_t path_len = strlen(o->path);
+        int package_file = path_len >= 4
+            && !strcasecmp(o->path + path_len - 4, ".pak");
+        if (package_file) {
+            /* Return ERROR_IO_PENDING and let a small host pool service large
+             * package reads while the game continues CPU-side work. If the
+             * bounded queue is full, retain the synchronous compatibility path. */
+            w64_event_reset_handle(event);
+            wr64(ov, 0x103u);
+            wr64(ov + 8, 0);
+            if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
+                if (A(3)) wr32(A(3), 0);
+                w64_set_last_error(ERROR_IO_PENDING);
+                RET(0);
+            }
         }
     }
     if (ov) {
