@@ -135,8 +135,18 @@ int hp_dxvk_load_backend(const char *ver, const char *userdir, void *vk_gipa)
     }
     hp_dxvk_get_backend_fn get_fn = (hp_dxvk_get_backend_fn)dlsym(g_dxvk_dl, "hp_dxvk_get_backend");
     if (!get_fn || !(g_dxvk = get_fn())) {
-        w64_log("[dxvk-loader] FATAL: hp_dxvk_get_backend missing");
-        return -1;
+        w64_log("[dxvk-loader] invalid backend plugin %s: hp_dxvk_get_backend missing", first);
+        if (fallback) {
+            dlclose(g_dxvk_dl);
+            g_dxvk_dl = dlopen(fallback, RTLD_NOW | RTLD_LOCAL);
+            get_fn = g_dxvk_dl ? (hp_dxvk_get_backend_fn)dlsym(g_dxvk_dl, "hp_dxvk_get_backend") : NULL;
+            g_dxvk = (get_fn) ? get_fn() : NULL;
+            if (g_dxvk) w64_log("[dxvk-loader] recovered by loading fallback %s", fallback);
+        }
+        if (!g_dxvk) {
+            w64_log("[dxvk-loader] FATAL: no usable DXVK backend");
+            return -1;
+        }
     }
     hp_host_api_t host;
     memset(&host, 0, sizeof host);
