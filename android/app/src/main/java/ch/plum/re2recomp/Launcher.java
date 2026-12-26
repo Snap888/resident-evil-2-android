@@ -51,6 +51,8 @@ public class Launcher extends Activity {
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
+    static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
+    static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
     private static final String PREF_EXTERNAL_URI = "external_game_uri";
     private static final String PREF_PENDING_EXTERNAL_URI = "pending_external_game_uri";
@@ -59,7 +61,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -311,6 +313,12 @@ public class Launcher extends Activity {
         String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "1.9.2");
         dxvkBackendBtn.setText(getString(R.string.setting_dxvk_backend,
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
+        String presentMode = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
+        int presentModeLabel = "fifo".equals(presentMode) ? R.string.present_mode_fifo
+                : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
+        presentModeBtn.setText(getString(R.string.setting_present_mode, getString(presentModeLabel)));
+        wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
+                getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
@@ -389,7 +397,9 @@ public class Launcher extends Activity {
           .append(" fps=").append(p.getInt(PREF_FPS, defaultFps()))
           .append(" driver=").append(p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto"))
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
-          .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2")).append('\n');
+          .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
+          .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
+          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             sb.append("Custom Vulkan Driver: ").append(cd.name).append(" (").append(cd.dirPath).append('/').append(cd.libName).append(")\n");
@@ -801,7 +811,22 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_FPS_HUD, !p.getBoolean(PREF_FPS_HUD, false)).apply();
             updateSettingButtons();
         });
-        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false); styleButton(fpsHudBtn, false);
+        presentModeBtn = new Button(this);
+        presentModeBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String cur = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
+            String next = "auto".equals(cur) ? "mailbox" : "mailbox".equals(cur) ? "fifo" : "auto";
+            p.edit().putString(PREF_DXVK_PRESENT_MODE, next).apply();
+            updateSettingButtons();
+        });
+        wsiTraceBtn = new Button(this);
+        wsiTraceBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_WSI_TRACE, !p.getBoolean(PREF_WSI_TRACE, false)).apply();
+            updateSettingButtons();
+        });
+        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -812,6 +837,14 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
         extra.addView(fpsHudBtn, extraGap);
+        LinearLayout.LayoutParams presentModeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        presentModeLp.topMargin = dp(6);
+        extra.addView(presentModeBtn, presentModeLp);
+        LinearLayout.LayoutParams wsiTraceLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        wsiTraceLp.topMargin = dp(6);
+        extra.addView(wsiTraceBtn, wsiTraceLp);
         TextView asyncNote = new TextView(this);
         asyncNote.setText(R.string.ui_async_loading_unavailable);
         asyncNote.setTextColor(Color.rgb(145,145,152));

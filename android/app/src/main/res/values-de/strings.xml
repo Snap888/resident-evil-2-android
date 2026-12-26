@@ -106,4 +106,11 @@
     <string name="setting_dxvk_backend">DXVK-Backend: %1$s</string>
     <string name="dxvk_backend_192">1.9.2 (Stabil)</string>
     <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
+    <string name="setting_present_mode">Präsentationsmodus: %1$s</string>
+    <string name="present_mode_auto">Auto (Standard)</string>
+    <string name="present_mode_mailbox">MAILBOX (geringe Latenz)</string>
+    <string name="present_mode_fifo">FIFO (stabile Warteschlange)</string>
+    <string name="setting_wsi_trace">WSI-Zeitdiagnose: %1$s</string>
+    <string name="wsi_trace_on">EIN (Acquire / Fence / Present)</string>
+    <string name="wsi_trace_off">AUS</string>
 </resources>
