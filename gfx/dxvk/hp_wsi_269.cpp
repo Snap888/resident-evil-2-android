@@ -39,6 +39,12 @@ bool g_paused = false;
 std::atomic<bool> g_paused_fast{false};
 std::atomic<bool> g_target_fast{false};
 std::atomic<uint32_t> g_presenting_count{0};
+void notify_if_idle() {
+    if (g_paused_fast.load(std::memory_order_acquire)) {
+        std::lock_guard<std::mutex> l(g_gate_mu);
+        g_gate_cv.notify_all();
+    }
+}
 
 HMONITOR monitor() { return reinterpret_cast<HMONITOR>(uintptr_t{0x10001}); }
 bool have_target() {
@@ -107,7 +113,7 @@ void hp_wsi_present_begin(void) {
             && g_target_fast.load(std::memory_order_acquire))
             return;
         if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
-            g_gate_cv.notify_all();
+            notify_if_idle();
     }
 #endif
     std::unique_lock<std::mutex> l(g_gate_mu);
@@ -116,7 +122,7 @@ void hp_wsi_present_begin(void) {
 }
 void hp_wsi_present_end(void) {
     if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
-        g_gate_cv.notify_all();
+        notify_if_idle();
 }
 void hp_wsi_pause(int paused, int wait_ms) {
     std::unique_lock<std::mutex> l(g_gate_mu);
