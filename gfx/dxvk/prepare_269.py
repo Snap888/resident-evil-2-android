@@ -238,8 +238,11 @@ replace(
     // is possible that we do not get a new swap chain here, e.g.
     // because the window is minimized.
     if (m_acquireStatus != VK_SUCCESS || !m_swapchain) {""",
-    """    if (m_acquireStatus != VK_SUCCESS && m_acquireStatus != VK_SUBOPTIMAL_KHR && m_swapchain)
+    """    if (m_acquireStatus != VK_SUCCESS && m_acquireStatus != VK_SUBOPTIMAL_KHR && m_swapchain) {
+      Logger::info(str::format("[wsi-swapchain] acquire requested recreation result=", m_acquireStatus,
+        " dirtySurface=", m_dirtySurface, " dirtySwapchain=", m_dirtySwapchain));
       Logger::info(str::format("Presenter: Got ", m_acquireStatus, ", recreating swapchain"));
+    }
 
     // On Android landscape surfaces, VK_SUBOPTIMAL_KHR is returned every frame due to
     // IDENTITY preTransform vs compositor rotation. Only recreate on actual errors.
@@ -260,8 +263,9 @@ replace(
       m_dirtySwapchain = true;
     }""",
     """    if (status != VK_SUCCESS && status != VK_SUBOPTIMAL_KHR) {
+      Logger::info(str::format("[wsi-swapchain] QueuePresent requests recreation result=", status,
+        " dirtySurface=", m_dirtySurface, " dirtySwapchain(before)=", m_dirtySwapchain));
       Logger::info(str::format("Presenter: Got ", status, ", recreating swapchain"));
-
       m_dirtySwapchain = true;
     }""",
 )
@@ -276,6 +280,18 @@ replace(
     """    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);
     Logger::info(str::format("Presenter: Surface image limits min=", minImageCount,
         " max=", maxImageCount, " selected=", swapInfo.minImageCount));""",
+)
+
+# 9b. Explicit swapchain recreation diagnostics, gated by HP_WSI_TRACE.
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "  void Presenter::updateSwapChain() {\\n    if (m_dirtySurface || m_dirtySwapchain) {",
+    "  void Presenter::updateSwapChain() {\\n"
+    "    if (m_dirtySurface || m_dirtySwapchain) {\\n"
+    "      if (hpWsiTraceEnabled())\\n"
+    "        Logger::info(str::format(\\"[wsi-swapchain] recreate begin dirtySurface=\\", m_dirtySurface,\\n"
+    "          \\" dirtySwapchain=\\", m_dirtySwapchain, \\" surfaceGen=\\", hp_wsi_surface_gen()));",
+    optional=True,
 )
 
 # 10. Android/ARM64: portable prefetch shim, 32 MiB chunk cap, AND thread-safety lock in import*Resource()
@@ -536,22 +552,41 @@ replace(
 
     struct Bucket {
       std::atomic<uint32_t> count { 0 };
+      std::atomic<uint32_t> success { 0 };
+      std::atomic<uint32_t> suboptimal { 0 };
+      std::atomic<uint32_t> other { 0 };
       std::atomic<uint64_t> totalNs { 0 };
       std::atomic<uint64_t> maxNs { 0 };
     };
     static Bucket acquire, fence, present;
     Bucket& bucket = stage[0] == 'a' ? acquire : stage[0] == 'f' ? fence : present;
     bucket.totalNs.fetch_add(elapsed, std::memory_order_relaxed);
+    if (result == VK_SUCCESS)
+      bucket.success.fetch_add(1, std::memory_order_relaxed);
+    else if (result == VK_SUBOPTIMAL_KHR)
+      bucket.suboptimal.fetch_add(1, std::memory_order_relaxed);
+    else
+      bucket.other.fetch_add(1, std::memory_order_relaxed);
     uint64_t oldMax = bucket.maxNs.load(std::memory_order_relaxed);
     while (oldMax < elapsed && !bucket.maxNs.compare_exchange_weak(
         oldMax, elapsed, std::memory_order_relaxed)) { }
     uint32_t count = bucket.count.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+      static std::atomic<uint32_t> unexpected { 0 };
+      uint32_t n = unexpected.fetch_add(1, std::memory_order_relaxed);
+      if (n < 24)
+        Logger::warn(str::format("[wsi-result] stage=", stage, " unexpected VkResult=", result));
+    }
     if (count % 150u == 0) {
       uint64_t total = bucket.totalNs.exchange(0, std::memory_order_relaxed);
       uint64_t maximum = bucket.maxNs.exchange(0, std::memory_order_relaxed);
+      uint32_t ok = bucket.success.exchange(0, std::memory_order_relaxed);
+      uint32_t sub = bucket.suboptimal.exchange(0, std::memory_order_relaxed);
+      uint32_t other = bucket.other.exchange(0, std::memory_order_relaxed);
+      Logger::info(str::format("[wsi-result] stage=", stage, " calls=150 success=", ok,
+        " suboptimal=", sub, " other=", other, " last=", result));
       Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
-        double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0,
-        "ms last-result=", result));
+        double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms"));
     }
     return result;
   }""",
