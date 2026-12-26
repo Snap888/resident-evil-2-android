@@ -15,7 +15,7 @@ while [ $# -gt 0 ]; do
       MODE="lazy"; shift ;;
     --aot)
       MODE="aot"; GAME=${2:?--aot requires a path to your RE2 folder, ZIP, or re2.exe}; shift 2 ;;
-    --caps|--tso|--limit|--jobs)
+    --caps|--tso|--limit|--jobs|--seeds)
       EXTRA_AOT_ARGS="$EXTRA_AOT_ARGS $1 ${2:?$1 requires a value}"; shift 2 ;;
     *)
       if [ -z "$GAME" ]; then
