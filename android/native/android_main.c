@@ -43,6 +43,7 @@ extern __thread uint8_t *w64_teb;
 CPU *w64_cpu(void);
 const char *w64_current_hostfn(void);
 int w64_user32_mode(int i, int *w, int *h);
+void w64_jit_flush_cache(void) __attribute__((weak));
 
 static void on_fault(int sig, siginfo_t *si, void *uc)
 {
@@ -81,6 +82,8 @@ static void on_fault(int sig, siginfo_t *si, void *uc)
 
 void w64_shutdown(int code)
 {
+    if (w64_jit_flush_cache) w64_jit_flush_cache();
+    if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
     w64_log("[android] exit %d", code);
     _exit(code);
 }
@@ -136,6 +139,7 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
         w64_user32_post_input(WM_ACTIVATEAPP, 0, 0);
         hp_wsi_pause(1, 2000);
         hp_wsi_set_window(NULL);
+        if (w64_jit_flush_cache) w64_jit_flush_cache();
         if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
         w64_log("[android] paused (surface detached)");
     } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
