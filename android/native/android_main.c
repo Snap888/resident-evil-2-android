@@ -365,7 +365,7 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     snprintf(dir, sizeof dir, "%s/game_overlay", userdir);
     mkdirs(dir);
     snprintf(p, sizeof p, "%s/re2_config.ini", dir);
-    snprintf(mp, sizeof mp, "%s/.cfg_re2_v7", userdir);
+    snprintf(mp, sizeof mp, "%s/.cfg_re2_v8", userdir);
     long pages = sysconf(_SC_PHYS_PAGES), ps = sysconf(_SC_PAGESIZE);
     uint64_t ram = (pages > 0 && ps > 0) ? (uint64_t)pages * (uint64_t)ps : (8ull << 30);
     int low_ram = (ram <= (9ull << 30));
@@ -381,8 +381,9 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
      * sessions by default: the 8 Gen 2/Adreno 740 native-1080p High profile is GPU-bound.
      * HP_RE2_MOBILE_PERF=0 restores the full Progressive path; HP_RE2_INTERLACED remains
      * the explicit final override for controlled A/B testing. */
+    const int adreno7_mobile_high = mobile_perf && adreno7 && sw >= 1920;
     int auto_il = is_low || (low_ram && (fps_cap == 30 || sw >= 1600))
-                  || (mobile_perf && adreno7 && sw >= 1920);
+                  || adreno7_mobile_high;
     int rmethod = (il_env && *il_env) ? (atoi(il_env) != 0 ? 1 : 0) : (auto_il ? 1 : 0);
     const char *fsr_env = getenv("HP_RE2_FSR");
     int fsr_ovr = (fsr_env && *fsr_env) ? atoi(fsr_env) : -1;
@@ -417,11 +418,18 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
         vol = 0; refl = 1; ssss = 1; dof = 1; lens = 0; cshd = 1; part = 1;
         fsr = (low_ram && sw >= 1920) ? 3 : 2;
     } else if (is_high) {
-        /* High PC fidelity: 4 GB textures (2 GB on <=8 GB RAM), 16x AF, HBAO+, SSR, Volumetrics. */
-        tex = low_ram ? 4 : 6; samp = 5; mesh = low_ram ? 2 : 3; aa = 3;
-        shd = low_ram ? 2 : 4; ao = 2; flare = 0; vol = low_ram ? 1 : 2;
+        /* Keep the High look on Adreno 7xx, but avoid the PC-sized 4 GB texture
+         * pool and expensive shadow/AO/volumetric settings. On Adreno 740 the
+         * DXVK budget is about 5.5 GiB; a smaller texture pool leaves headroom
+         * for the 1080p G-buffer, swapchain and streaming cache. */
+        tex = (low_ram || adreno7_mobile_high) ? 4 : 6;
+        samp = adreno7_mobile_high ? 4 : 5;
+        mesh = (low_ram || adreno7_mobile_high) ? 2 : 3; aa = 3;
+        shd = (low_ram || adreno7_mobile_high) ? 2 : 4;
+        ao = adreno7_mobile_high ? 1 : 2; flare = 0;
+        vol = (low_ram || adreno7_mobile_high) ? 1 : 2;
         refl = 0; ssss = 0; dof = 0; lens = 2; cshd = 0; part = 0;
-        fsr = (low_ram && sw >= 1920) ? 1 : ((mobile_perf && adreno7 && sw >= 1920) ? 1 : 0);
+        fsr = (low_ram && sw >= 1920) ? 1 : (adreno7_mobile_high ? 1 : 0);
     } else if (low_ram) {
         tex = 3; samp = 4; mesh = 1; aa = 2; shd = 1; ao = 1; flare = 1;
         vol = 0; refl = 1; ssss = 1; dof = 1; lens = 0; cshd = 1; part = 1;
@@ -485,9 +493,9 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     fclose(f);
     mf = fopen(mp, "wb");
     if (mf) { fputs(want_sig, mf); fclose(mf); }
-    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, preset=%s, %d fps, gpu=%s, mobile_perf=%d, rmethod=%d, fsr=%d, tex=%d, low_ram=%d)",
+    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, preset=%s, %d fps, gpu=%s, mobile_perf=%d, adreno7_mobile_high=%d, rmethod=%d, fsr=%d, tex=%d, mesh=%d, shadow=%d, ao=%d, volume=%d, low_ram=%d)",
             sw, sh, preset ? preset : "balanced", fps_cap, gpu_name ? gpu_name : "unknown",
-            mobile_perf, rmethod, fsr, tex, low_ram);
+            mobile_perf, adreno7_mobile_high, rmethod, fsr, tex, mesh, shd, ao, vol, low_ram);
 }
 
 __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
