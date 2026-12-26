@@ -459,8 +459,13 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         uint64_t result = call();
         UINT count = UINT(a[1] > 8 ? 8 : a[1]);
         auto** views = reinterpret_cast<ID3D11RenderTargetView**>(a[2]);
-        for (UINT i = 0; views && i < count; i++) hp_sgsr2_trace_view(views[i], "OM_RTV", i);
-        hp_sgsr2_trace_view(reinterpret_cast<ID3D11DepthStencilView*>(a[3]), "OM_DSV", 0);
+        for (UINT i = 0; views && i < count; i++) {
+            hp_trace_render_target(views[i], "color", i);
+            hp_sgsr2_trace_view(views[i], "OM_RTV", i);
+        }
+        auto* depthView = reinterpret_cast<ID3D11DepthStencilView*>(a[3]);
+        hp_trace_render_target(reinterpret_cast<ID3D11RenderTargetView*>(depthView), "depth", 0);
+        hp_sgsr2_trace_view(depthView, "OM_DSV", 0);
         /* OMSetRenderTargetsAndUnorderedAccessViews also carries UAVs at args 5/6. */
         if (kind == NK_SGSR2_OMUAVTRACE) {
             UINT uavCount = UINT(a[5] > 8 ? 8 : a[5]);
@@ -603,10 +608,6 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     }
     int k;
     if ((k = probe<ID3D11DeviceContext>(self, fn, ctx, 3))) return k;
-    if (getenv("HP_RE2_RT_TRACE")) {
-        static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
-        if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
-    }
     if (getenv("HP_SGSR2_TRACE")) {
         static const Slot sgsr2_trace[] = {
             { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_SGSR2_OMTRACE },
@@ -618,6 +619,10 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
         };
         if ((k = probe<ID3D11DeviceContext>(self, fn, sgsr2_trace,
                 (int)(sizeof sgsr2_trace / sizeof sgsr2_trace[0])))) return k;
+    }
+    if (getenv("HP_RE2_RT_TRACE")) {
+        static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
+        if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
     }
     if (getenv("HP_TEXLOG") || getenv("HP_RESLOG")) {
         static const Slot dev[] = {
