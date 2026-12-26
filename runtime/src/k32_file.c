@@ -238,6 +238,12 @@ static void *async_read_worker(void *unused)
             wr64(r->overlapped + 8, (uint64_t)n);
         }
         if (r->event) w64_event_set_handle(r->event);
+        /* Also wake GetOverlappedResult callers when the guest supplied no
+         * hEvent. Win32 permits hEvent == NULL; completion is observed through
+         * OVERLAPPED.Internal / GetOverlappedResult in that case. */
+        pthread_mutex_lock(&g_async_read_mu);
+        pthread_cond_broadcast(&g_async_read_cv);
+        pthread_mutex_unlock(&g_async_read_mu);
         close(r->fd);
         free(r);
     }
@@ -497,18 +503,23 @@ static void ReadFile_(CPU *c)
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
         }
     }
-    if (ov && event && off >= 0 && requested >= (64u << 10)) {
+    if (ov && off >= 0 && requested >= (64u << 10)) {
         size_t path_len = strlen(o->path);
         int package_file = path_len >= 4
             && !strcasecmp(o->path + path_len - 4, ".pak");
         if (package_file) {
-            /* Return ERROR_IO_PENDING and let a small host pool service large
-             * package reads while the game continues CPU-side work. If the
-             * bounded queue is full, retain the synchronous compatibility path. */
-            w64_event_reset_handle(event);
+            /* hEvent is optional in Win32 OVERLAPPED I/O. Queue large PAK
+             * reads even when it is NULL; completion then updates Internal and
+             * wakes GetOverlappedResult's host condition-variable wait. */
+            if (event) w64_event_reset_handle(event);
             wr64(ov, 0x103u);
             wr64(ov + 8, 0);
             if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
+                static unsigned async_submit_trace;
+                unsigned sid = __atomic_fetch_add(&async_submit_trace, 1, __ATOMIC_RELAXED);
+                if (sid < 12 || (sid % 1024u) == 0)
+                    w64_log("[io-read] async-submit sample=%u size=%u off=%lld event=%#llx",
+                            sid, requested, (long long)off, (unsigned long long)event);
                 if (A(3)) wr32(A(3), 0);
                 w64_set_last_error(ERROR_IO_PENDING);
                 RET(0);
@@ -1243,8 +1254,17 @@ static void GetOverlappedResult_(CPU *c)
     if (status == 0x103u) {
         if (!AU(3)) { w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0); }
         uint64_t event = rd64(ov + 24) & ~1ull;
-        if (!event || w64_wait_objs(1, &event, 0, 0xFFFFFFFFu) != 0) {
-            w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0);
+        if (event) {
+            if (w64_wait_objs(1, &event, 0, 0xFFFFFFFFu) != 0) {
+                w64_set_last_error(996 /* ERROR_IO_INCOMPLETE */); RET(0);
+            }
+        } else if (AU(3)) {
+            /* OVERLAPPED.hEvent may legally be NULL. Wait for the worker to
+             * publish Internal/InternalHigh instead of reporting incomplete. */
+            pthread_mutex_lock(&g_async_read_mu);
+            while ((status = rd64(ov)) == 0x103u)
+                pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
+            pthread_mutex_unlock(&g_async_read_mu);
         }
         status = rd64(ov);
     }
