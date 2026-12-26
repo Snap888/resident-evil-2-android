@@ -6,6 +6,7 @@ on:
       - mod
       - mod_sd
       - fix/level-loading-hang-diagnostics
+      - fix/media-foundation-frame-prebuffer
     paths-ignore:
       - '**.md'
       - 'docs/**'

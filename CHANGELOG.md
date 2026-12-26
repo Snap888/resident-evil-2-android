@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Media Foundation video prebuffer fix
+
+- Replaced the immediate-EOS `IMFSourceReader` stub with a functional clean-room reader that returns 16 valid black NV12 prebuffer frames and timestamped silent PCM samples before EOS, satisfying RE Engine's cutscene initialization gate.
+- Added Android Media NDK extraction/decoding when the supplied byte stream contains a supported video, with safe NV12 repacking, stream timestamps, seeking/flush handling, and fallback to synthetic frames if decoding is unavailable.
+- Linked Android `mediandk` and added diagnostics for source buffering, decoder initialization, first delivered frame, and EOS.
+
 ## 0.3.5 (Thermal & Power Efficiency Update · 4-Core 30 FPS Cap · Adaptive Yield Backoff · Zero-Spin 30 FPS Pacer)
 - **Mobile Thermal CPU Cap for All-Big Oryon & Flagship SoCs (`runtime/src/k32_misc.c`):**
   - On all-big 8-core SoCs where every core exceeds 50% capacity (e.g. **Snapdragon 8 Elite / 8 Elite Gen 5** Oryon) and on big.LITTLE SoCs with `> 4` perf cores (SD 8 Gen 2/3), `w64_reported_cpus()` now caps reported CPUs to **`4` at 30 FPS** (and **`6` at 60 FPS**), preventing RE Engine from spawning 8 full-clock job workers and driving sustained all-core thermal boost. (`W64_MAX_CPUS` still overrides manually.)
