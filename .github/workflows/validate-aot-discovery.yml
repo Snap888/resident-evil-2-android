@@ -1,0 +1,28 @@
+name: Validate RE2 AOT discovery
+
+on:
+  push:
+    branches:
+      - aot_call_discovery
+    paths:
+      - 'jit/**'
+      - '.github/workflows/validate-aot-discovery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: jit
+      - name: Check AOT compiler and library
+        run: cargo check --manifest-path jit/Cargo.toml --all-targets
+      - name: Run JIT unit tests
+        run: cargo test --manifest-path jit/Cargo.toml --lib
