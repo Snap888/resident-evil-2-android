@@ -173,6 +173,37 @@ fn map_pe64(path: &Path, target_base: u64) -> Result<(Vec<u8>, String, u64), Str
     Ok((img, pe_sha16, entry_va))
 }
 
+fn parse_seed_address(line: &str) -> Option<u64> {
+    let line = line.trim();
+    if let Some(value) = line.strip_prefix("va:") {
+        u64::from_str_radix(value.trim().trim_start_matches("0x"), 16).ok()
+    } else if let Some(value) = line.strip_prefix("rva:") {
+        u64::from_str_radix(value.trim().trim_start_matches("0x"), 16)
+            .ok()
+            .and_then(|rva| RE2_BASE.checked_add(rva))
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod seed_tests {
+    use super::{parse_seed_address, RE2_BASE};
+
+    #[test]
+    fn parses_explicit_va_and_rva() {
+        assert_eq!(parse_seed_address("va:0x140c212d0"), Some(0x140c212d0));
+        assert_eq!(parse_seed_address("rva:0x00c212d0"), Some(RE2_BASE + 0x00c212d0));
+    }
+
+    #[test]
+    fn rejects_ambiguous_or_invalid_seed_values() {
+        assert_eq!(parse_seed_address("0x00c212d0"), None);
+        assert_eq!(parse_seed_address("va:not-hex"), None);
+        assert_eq!(parse_seed_address("rva:ffffffffffffffff"), None);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
@@ -268,14 +299,7 @@ fn main() {
         for (line_no, raw) in content.lines().enumerate() {
             let line = raw.split('#').next().unwrap_or("").trim();
             if line.is_empty() { continue; }
-            let parsed = if let Some(v) = line.strip_prefix("va:") {
-                u64::from_str_radix(v.trim().trim_start_matches("0x"), 16).ok()
-            } else if let Some(v) = line.strip_prefix("rva:") {
-                u64::from_str_radix(v.trim().trim_start_matches("0x"), 16).ok()
-                    .map(|rva| RE2_BASE.saturating_add(rva))
-            } else {
-                None
-            };
+            let parsed = parse_seed_address(line);
             let Some(va) = parsed else {
                 eprintln!("[re2-aot] ERROR {}:{}: expected va:0x... or rva:0x...", path.display(), line_no + 1);
                 std::process::exit(2);
