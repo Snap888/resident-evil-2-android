@@ -113,4 +113,8 @@
     <string name="setting_wsi_trace">WSI timing diagnostics: %1$s</string>
     <string name="wsi_trace_on">ON (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">OFF</string>
+    <string name="setting_gpu_profile">GPU timestamp profiling: %1$s</string>
+    <string name="gpu_profile_on">ON (diagnostic; may cause periodic pauses)</string>
+    <string name="gpu_profile_off">OFF (recommended)</string>
+    <string name="ui_gpu_profile_note">GPU timestamp diagnostics can stall the GPU while collecting samples. Enable only for a short diagnostic run; turn off for normal play.</string>
 </resources>
