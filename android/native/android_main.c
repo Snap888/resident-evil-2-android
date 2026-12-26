@@ -561,6 +561,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
         int gpu_profile = gpu_prof && *gpu_prof && atoi(gpu_prof) != 0;
         if (gpu_profile) {
+            /* Enable DXVK's timestamp-query ring as well as the HUD.
+             * The HUD alone does not enable HP_GPU_TIMESTAMPS in the 2.6.9 backend. */
+            setenv("HP_GPU_TIMESTAMPS", "1", 1);
             /* DXVK's renderlatency HUD reports GPU completion latency using Vulkan timestamps.
              * It is diagnostic-only and can be affected by an active application FPS limiter. */
             const char *hud = getenv("DXVK_HUD");
@@ -572,9 +575,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 setenv("DXVK_HUD", hud_with_gpu, 1);
             }
         }
-        w64_log("[perf] DXVK GPU timestamp render-latency HUD %s%s",
-                gpu_profile ? "enabled" : "disabled",
-                gpu_profile ? " (DXVK_HUD=renderlatency; FPS limiter may affect readings)" : "");
+        w64_log("[perf] DXVK GPU timestamp query ring %s; render-latency HUD %s%s",
+                gpu_profile ? "enabled" : "disabled", gpu_profile ? "enabled" : "disabled",
+                gpu_profile ? " (HP_GPU_TIMESTAMPS=1; DXVK_HUD=renderlatency)" : "");
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
