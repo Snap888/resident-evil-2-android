@@ -38,4 +38,5 @@
     <string name="gpu_profile_on">ВКЛ (диагностический HUD)</string>
     <string name="gpu_profile_off">ВЫКЛ (рекомендуется)</string>
     <string name="ui_gpu_profile_note">Показывает задержку рендеринга DXVK, измеренную GPU timestamps. Игровой ограничитель FPS может влиять на показания; после диагностики выключите.</string>
+    <string name="fps_hud_format">FPS: %1$.1f | %2$.1f мс</string>
 </resources>
