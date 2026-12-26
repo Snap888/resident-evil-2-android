@@ -338,12 +338,8 @@ impl DiskCache {
     }
 
     pub fn append(&self, va: u64, flags: u32, unpatched: &CompiledCode) {
-        let Ok(mut guard) = self.writer.lock() else {
-            return;
-        };
-        let Some(ref mut writer) = *guard else {
-            return;
-        };
+        let Ok(mut guard) = self.writer.lock() else { return; };
+        let Some(writer) = guard.as_mut() else { return; };
         let mut header = [0u8; 24];
         header[0..4].copy_from_slice(&RECORD_MAGIC.to_le_bytes());
         header[4..12].copy_from_slice(&va.to_le_bytes());
@@ -368,23 +364,20 @@ impl DiskCache {
         writer.records_since_flush += 1;
         /* Batch small lazy-JIT records instead of issuing a filesystem write for
          * every newly compiled function. Keep the crash-loss window bounded. */
-        if writer.records_since_flush >= 64 {
-            if writer.file.flush().is_err() {
-                *guard = None;
-            } else {
-                writer.records_since_flush = 0;
-            }
+        if writer.records_since_flush >= 64 && writer.file.flush().is_err() {
+            *guard = None;
+        } else if let Some(writer) = guard.as_mut() {
+            writer.records_since_flush = 0;
         }
     }
 
     pub fn flush(&self) {
         let Ok(mut guard) = self.writer.lock() else { return; };
-        if let Some(ref mut writer) = *guard {
-            if writer.file.flush().is_err() {
-                *guard = None;
-            } else {
-                writer.records_since_flush = 0;
-            }
+        let failed = guard.as_mut().map(|writer| writer.file.flush().is_err()).unwrap_or(false);
+        if failed {
+            *guard = None;
+        } else if let Some(writer) = guard.as_mut() {
+            writer.records_since_flush = 0;
         }
     }
 
