@@ -384,7 +384,12 @@ static void ReadFile_(CPU *c)
                 off_t ahead = off + (off_t)requested;
                 size_t prefetch = requested < (1u << 20) ? (1u << 20) : requested;
                 if (prefetch > (4u << 20)) prefetch = (4u << 20);
-                (void)posix_fadvise(o->fd, ahead, (off_t)prefetch, POSIX_FADV_WILLNEED);
+                /* readahead() starts kernel page-cache I/O for the next
+                 * contiguous PAK range without making this guest read wait for it.
+                 * Fall back to the portable advisory hint on filesystems/kernels
+                 * that do not implement the syscall. */
+                if (readahead(o->fd, ahead, prefetch) != 0)
+                    (void)posix_fadvise(o->fd, ahead, (off_t)prefetch, POSIX_FADV_WILLNEED);
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
