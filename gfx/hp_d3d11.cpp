@@ -823,8 +823,13 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
             int bi = dt < 20 ? 0 : dt < 30 ? 1 : dt < 45 ? 2 : dt < 80 ? 3 : dt < 150 ? 4 : 5;
             bkt[bi]++;
             if (dt >= 55.0f) {
-                static int spk = 0;
-                if (spk++ < 200)
+                /* w64_log flushes synchronously. A burst of hundreds of per-frame
+                 * spike lines can itself stall the render/worker threads on Android
+                 * storage, so retain a bounded sample and rely on the 150-frame
+                 * percentile aggregates for the full distribution. */
+                static uint32_t spike_seq = 0;
+                uint32_t sample = spike_seq++;
+                if (sample < 64u && (sample & 3u) == 0u)
                     w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
                             n, dt, gate_ms, present_ms, pace_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
