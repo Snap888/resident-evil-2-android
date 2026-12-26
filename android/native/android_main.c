@@ -584,6 +584,28 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     { extern int g_eh_trace; if (getenv("W64_EH_TRACE")) g_eh_trace = 1; }
     if (chdir(w64_gamedir)) {}
 
+
+    /* Optional swapchain present-mode A/B override.
+     * "fifo" forces FIFO; "mailbox" prefers MAILBOX when supported.
+     * Default remains unchanged. HP_SYNC_INTERVAL remains the lower-level override. */
+    const char *present_mode = getenv("RE2_DXVK_PRESENT_MODE");
+    if (present_mode && *present_mode) {
+        if (!getenv("HP_DXVK_PRESENT_MODE"))
+            setenv("HP_DXVK_PRESENT_MODE", present_mode, 0);
+        if (!getenv("HP_SYNC_INTERVAL")) {
+            if (!strcmp(present_mode, "fifo"))
+                setenv("HP_SYNC_INTERVAL", "1", 0);
+            else if (!strcmp(present_mode, "mailbox"))
+                setenv("HP_SYNC_INTERVAL", "0", 0);
+        }
+        w64_log("[perf] present-mode A/B request=%s (default unchanged when unset)", present_mode);
+    }
+    const char *wsi_trace = getenv("RE2_WSI_TRACE");
+    if (wsi_trace && *wsi_trace && atoi(wsi_trace) != 0) {
+        setenv("HP_WSI_TRACE", "1", 0);
+        w64_log("[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)");
+    }
+
     /* Load selected Vulkan driver (Auto Adreno-6xx Turnip / System / Custom user .zip/.so) BEFORE DXVK init. */
     const char *vk_tmp = getenv("RE2_VK_TEMP_DIR");
     re2LoadCustomVulkanDriver(vk_tmp ? vk_tmp : w64_userdir);

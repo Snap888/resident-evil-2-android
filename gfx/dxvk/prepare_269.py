@@ -495,6 +495,134 @@ replace(
           m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
 )
 
+
+# 14. Optional WSI blocking diagnostics (Acquire / fence reuse / QueuePresent).
+# Disabled by default; HP_WSI_TRACE=1 enables sampled 150-call aggregates.
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "#include <algorithm>\\n\\n#include \\"dxvk_device.h\\"",
+    "#include <algorithm>\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>\\n#include <cstring>\\n\\n#include \\"dxvk_device.h\\"",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "namespace dxvk {",
+    """namespace dxvk {
+
+  static bool hpWsiTraceEnabled() {
+    static const bool enabled = [] {
+      const char* e = std::getenv("HP_WSI_TRACE");
+      return e && *e && e[0] != '0';
+    }();
+    return enabled;
+  }
+
+  template<typename F>
+  static VkResult hpTraceWsiCall(const char* stage, F&& call) {
+    if (!hpWsiTraceEnabled())
+      return call();
+
+    const auto start = std::chrono::steady_clock::now();
+    VkResult result = call();
+    const uint64_t elapsed = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now() - start).count());
+
+    struct Bucket {
+      std::atomic<uint32_t> count { 0 };
+      std::atomic<uint64_t> totalNs { 0 };
+      std::atomic<uint64_t> maxNs { 0 };
+    };
+    static Bucket acquire, fence, present;
+    Bucket& bucket = stage[0] == 'a' ? acquire : stage[0] == 'f' ? fence : present;
+    bucket.totalNs.fetch_add(elapsed, std::memory_order_relaxed);
+    uint64_t oldMax = bucket.maxNs.load(std::memory_order_relaxed);
+    while (oldMax < elapsed && !bucket.maxNs.compare_exchange_weak(
+        oldMax, elapsed, std::memory_order_relaxed)) { }
+    uint32_t count = bucket.count.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (count % 150u == 0) {
+      uint64_t total = bucket.totalNs.exchange(0, std::memory_order_relaxed);
+      uint64_t maximum = bucket.maxNs.exchange(0, std::memory_order_relaxed);
+      Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
+        double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0,
+        "ms last-result=", result));
+    }
+    return result;
+  }""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
+    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+    });""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
+    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+    });""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """    m_acquireStatus = m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);""",
+    """    m_acquireStatus = hpTraceWsiCall("acquire", [&] {
+      return m_vkd->vkAcquireNextImageKHR(m_vkd->device(),
+        m_swapchain, std::numeric_limits<uint64_t>::max(),
+        nextSync.acquire, VK_NULL_HANDLE, &m_imageIndex);
+    });""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """    VkResult status = m_vkd->vkQueuePresentKHR(
+        m_device->queues().graphics.queueHandle, &info);""",
+    """    VkResult status = hpTraceWsiCall("present", [&] {
+      return m_vkd->vkQueuePresentKHR(
+        m_device->queues().graphics.queueHandle, &info);
+    });""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """    VkResult vr = m_vkd->vkWaitForFences(m_vkd->device(),
+        1, &sync.fence, VK_TRUE, ~0ull);""",
+    """    VkResult vr = hpTraceWsiCall("fence", [&] {
+      return m_vkd->vkWaitForFences(m_vkd->device(),
+        1, &sync.fence, VK_TRUE, ~0ull);
+    });""",
+)
+
+# 15. Explicit MAILBOX/FIFO A/B selector. Never changes the default mode.
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    """  std::array desired = { };
+    uint32_t numDesired = 0;
+    Tristate tearFree = m_device->config().tearFree;""",
+    """  const char* forcedMode = std::getenv("HP_DXVK_PRESENT_MODE");
+  if (forcedMode && forcedMode[0] == 'm') {
+    for (uint32_t i = 0; i < numSupported; i++)
+      if (pSupported[i] == VK_PRESENT_MODE_MAILBOX_KHR)
+        return VK_PRESENT_MODE_MAILBOX_KHR;
+  }
+  if (forcedMode && forcedMode[0] == 'f') {
+    for (uint32_t i = 0; i < numSupported; i++)
+      if (pSupported[i] == VK_PRESENT_MODE_FIFO_KHR)
+        return VK_PRESENT_MODE_FIFO_KHR;
+  }
+
+  std::array desired = { };
+    uint32_t numDesired = 0;
+    Tristate tearFree = m_device->config().tearFree;""",
+)
+
 # Record SHA256 of prepare_269.py for incremental builds
 sha = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 (dst / "PREPARE_269_SHA256").write_text(sha + "\n")
