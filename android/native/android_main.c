@@ -24,6 +24,7 @@ void hp_dxvk_save_pipeline_cache(void) __attribute__((weak));
 int hp_dxvk_load_backend(const char *ver, const char *userdir, void *vk_gipa);
 const char *hp_dxvk_backend_name(void);
 void re2LoadCustomVulkanDriver(const char *tempDir);
+void *re2GetVulkanInstanceProcAddr(void);
 const char *re2GetVulkanDriverSummary(void);
 const char *re2GetDetectedGpu(void);
 void w64_user32_set_screen(int w, int h);
