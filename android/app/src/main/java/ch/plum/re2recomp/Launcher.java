@@ -54,6 +54,7 @@ public class Launcher extends Activity {
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
+    private static final String PREF_FPS_OPTIMIZATION_MIGRATION = "fps_optimization_migration";
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
     private static final String PREF_EXTERNAL_URI = "external_game_uri";
     private static final String PREF_PENDING_EXTERNAL_URI = "pending_external_game_uri";
@@ -334,6 +335,9 @@ public class Launcher extends Activity {
                 .putString(PREF_PRESET, "balanced")
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
+                .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                .putBoolean(PREF_WSI_TRACE, false)
+                .putBoolean(PREF_GPU_PROFILE, false)
                 .apply();
         updateSettingButtons();
         status.setText(R.string.status_performance_applied);
@@ -543,6 +547,22 @@ public class Launcher extends Activity {
                 && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
             finish();
             return;
+        }
+        SharedPreferences startupPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (startupPrefs.getInt(PREF_FPS_OPTIMIZATION_MIGRATION, 0) < 1) {
+            SharedPreferences.Editor optimize = startupPrefs.edit()
+                    .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                    .putBoolean(PREF_WSI_TRACE, false)
+                    .putBoolean(PREF_GPU_PROFILE, false)
+                    .putBoolean(PREF_DXVK_ASYNC, true);
+            /* This device was running native/high at 10-20 FPS. Move that exact
+             * configuration to the existing 720p/Balanced mobile performance profile once.
+             * The user remains free to raise quality again from the launcher. */
+            if ("native".equals(startupPrefs.getString(PREF_RES, "native"))
+                    && "high".equals(startupPrefs.getString(PREF_PRESET, "high"))) {
+                optimize.putString(PREF_RES, "720").putString(PREF_PRESET, "balanced");
+            }
+            optimize.putInt(PREF_FPS_OPTIMIZATION_MIGRATION, 1).apply();
         }
         for (File d : allImportDirs(this)) d.mkdirs();
         userDir(this).mkdirs();
