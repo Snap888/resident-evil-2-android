@@ -365,7 +365,7 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     snprintf(dir, sizeof dir, "%s/game_overlay", userdir);
     mkdirs(dir);
     snprintf(p, sizeof p, "%s/re2_config.ini", dir);
-    snprintf(mp, sizeof mp, "%s/.cfg_re2_v8", userdir);
+    snprintf(mp, sizeof mp, "%s/.cfg_re2_v9", userdir);
     long pages = sysconf(_SC_PHYS_PAGES), ps = sysconf(_SC_PAGESIZE);
     uint64_t ram = (pages > 0 && ps > 0) ? (uint64_t)pages * (uint64_t)ps : (8ull << 30);
     int low_ram = (ram <= (9ull << 30));
@@ -418,18 +418,14 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
         vol = 0; refl = 1; ssss = 1; dof = 1; lens = 0; cshd = 1; part = 1;
         fsr = (low_ram && sw >= 1920) ? 3 : 2;
     } else if (is_high) {
-        /* Keep the High look on Adreno 7xx, but avoid the PC-sized 4 GB texture
-         * pool and expensive shadow/AO/volumetric settings. On Adreno 740 the
-         * DXVK budget is about 5.5 GiB; a smaller texture pool leaves headroom
-         * for the 1080p G-buffer, swapchain and streaming cache. */
-        tex = (low_ram || adreno7_mobile_high) ? 4 : 6;
-        samp = adreno7_mobile_high ? 4 : 5;
-        mesh = (low_ram || adreno7_mobile_high) ? 2 : 3; aa = 3;
-        shd = (low_ram || adreno7_mobile_high) ? 2 : 4;
-        ao = adreno7_mobile_high ? 1 : 2; flare = 0;
-        vol = (low_ram || adreno7_mobile_high) ? 1 : 2;
+        /* Preserve the full High preset. Use the game's native FSR 1 Quality
+         * mode to reduce the internal pixel workload while keeping the output
+         * at the display resolution. HP_RE2_FSR=0 disables it; values 1..4
+         * select the engine's FSR quality levels. */
+        tex = 6; samp = 5; mesh = 3; aa = 3;
+        shd = 4; ao = 2; flare = 0; vol = 2;
         refl = 0; ssss = 0; dof = 0; lens = 2; cshd = 0; part = 0;
-        fsr = (low_ram && sw >= 1920) ? 1 : (adreno7_mobile_high ? 1 : 0);
+        fsr = 2;
     } else if (low_ram) {
         tex = 3; samp = 4; mesh = 1; aa = 2; shd = 1; ao = 1; flare = 1;
         vol = 0; refl = 1; ssss = 1; dof = 1; lens = 0; cshd = 1; part = 1;
