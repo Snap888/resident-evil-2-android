@@ -690,6 +690,8 @@ replace(
     if (!hpWsiTraceEnabled())
       return call();
 
+    const uint32_t pendingAtCall = stage[0] == 'p'
+      ? hpWsiAcquiredPending.load(std::memory_order_relaxed) : 0u;
     const auto start = std::chrono::steady_clock::now();
     VkResult result = call();
     const uint64_t elapsed = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -714,9 +716,35 @@ replace(
       std::atomic<uint64_t> maxNs { 0 };
       std::atomic<uint64_t> pendingTotal { 0 };
       std::atomic<uint32_t> pendingMax { 0 };
+      std::atomic<uint32_t> lt1ms { 0 };
+      std::atomic<uint32_t> ms1to4 { 0 };
+      std::atomic<uint32_t> ms4to8 { 0 };
+      std::atomic<uint32_t> ms8to16 { 0 };
+      std::atomic<uint32_t> ms16to33 { 0 };
+      std::atomic<uint32_t> ge33ms { 0 };
     };
     static Bucket acquire, fence, present;
+    static std::atomic<uint64_t> presentSequence { 0 };
+    static std::atomic<uint32_t> slowLogCount { 0 };
     Bucket& bucket = stage[0] == 'a' ? acquire : stage[0] == 'f' ? fence : present;
+    const uint32_t pendingBefore = stage[0] == 'p' ? pendingAtCall : pending;
+    if (elapsed < 1000000ull) bucket.lt1ms.fetch_add(1, std::memory_order_relaxed);
+    else if (elapsed < 4000000ull) bucket.ms1to4.fetch_add(1, std::memory_order_relaxed);
+    else if (elapsed < 8000000ull) bucket.ms4to8.fetch_add(1, std::memory_order_relaxed);
+    else if (elapsed < 16000000ull) bucket.ms8to16.fetch_add(1, std::memory_order_relaxed);
+    else if (elapsed < 33000000ull) bucket.ms16to33.fetch_add(1, std::memory_order_relaxed);
+    else bucket.ge33ms.fetch_add(1, std::memory_order_relaxed);
+    const uint64_t sequence = stage[0] == 'p'
+      ? presentSequence.fetch_add(1, std::memory_order_relaxed) + 1u : 0u;
+    if ((stage[0] == 'p' && elapsed >= 4000000ull) ||
+        (stage[0] != 'p' && elapsed >= 2000000ull)) {
+      uint32_t logged = slowLogCount.fetch_add(1, std::memory_order_relaxed);
+      if (logged < 96u)
+        Logger::info(str::format("[wsi-slow] stage=", stage, " seq=", sequence,
+          " elapsed_ms=", double(elapsed) / 1000000.0,
+          " pending_before=", pendingBefore, " pending_after=", pending,
+          " result=", result));
+    }
     bucket.pendingTotal.fetch_add(pending, std::memory_order_relaxed);
     uint32_t oldPendingMax = bucket.pendingMax.load(std::memory_order_relaxed);
     while (oldPendingMax < pending && !bucket.pendingMax.compare_exchange_weak(
@@ -748,8 +776,16 @@ replace(
       uint32_t other = bucket.other.exchange(0, std::memory_order_relaxed);
       Logger::info(str::format("[wsi-result] stage=", stage, " calls=150 success=", ok,
         " suboptimal=", sub, " other=", other, " last=", result));
+      const uint32_t b0 = bucket.lt1ms.exchange(0, std::memory_order_relaxed);
+      const uint32_t b1 = bucket.ms1to4.exchange(0, std::memory_order_relaxed);
+      const uint32_t b2 = bucket.ms4to8.exchange(0, std::memory_order_relaxed);
+      const uint32_t b3 = bucket.ms8to16.exchange(0, std::memory_order_relaxed);
+      const uint32_t b4 = bucket.ms16to33.exchange(0, std::memory_order_relaxed);
+      const uint32_t b5 = bucket.ge33ms.exchange(0, std::memory_order_relaxed);
       Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
         double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms",
+        " buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=",
+        b0, ",", b1, ",", b2, ",", b3, ",", b4, ",", b5,
         " acquired_not_presented_avg=", double(pendingTotal) / 150.0,
         " acquired_not_presented_max=", pendingMax,
         " (CPU-side acquire-to-present depth; not GPU in-flight count)"));
