@@ -113,9 +113,9 @@
     <string name="setting_wsi_trace">WSI-Zeitdiagnose: %1$s</string>
     <string name="wsi_trace_on">EIN (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">AUS</string>
-    <string name="setting_gpu_profile">GPU-Renderlatenz (Zeitstempel): %1$s</string>
+    <string name="setting_gpu_profile">GPU-Zeitstempel (noch nicht verfügbar): %1$s</string>
     <string name="gpu_profile_on">EIN (Diagnose-HUD)</string>
     <string name="gpu_profile_off">AUS (empfohlen)</string>
-    <string name="ui_gpu_profile_note">Zeigt die mit GPU-Zeitstempeln gemessene DXVK-Renderlatenz. Der FPS-Limiter des Spiels kann die Messwerte beeinflussen; nach der Diagnose deaktivieren.</string>
+    <string name="ui_gpu_profile_note">Echte GPU-Ausführungszeitstempel sind noch nicht integriert. Verwende WSI-Zeitdiagnose und Frame-Profiler für CPU-Messwerte; Present-Dauer ist keine GPU-Zeit.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
 </resources>
