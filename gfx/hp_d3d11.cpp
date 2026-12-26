@@ -364,6 +364,27 @@ static int tex_kind(UINT usage, UINT bind, UINT misc, bool is3d) {
     return RK_TEX;
 }
 
+static int hp_fsr_config_mode()
+{
+    static int mode = -2;
+    if (mode != -2) return mode;
+    mode = -1;
+    char path[1200];
+    std::snprintf(path, sizeof path, "%s/game_overlay/re2_config.ini", hp_userdir());
+    if (FILE* f = std::fopen(path, "rb")) {
+        char line[256];
+        while (std::fgets(line, sizeof line, f)) {
+            int value = -1;
+            if (std::sscanf(line, "PCFidelityFXResolution=%d", &value) == 1) {
+                mode = value;
+                break;
+            }
+        }
+        std::fclose(f);
+    }
+    return mode;
+}
+
 static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* role, unsigned index)
 {
     if (!view) return;
@@ -392,9 +413,10 @@ static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* rol
     double sx = outw ? double(outw) / desc.Width : 0.0;
     double sy = outh ? double(outh) / desc.Height : 0.0;
     double aspect = (outw && outh) ? (double(desc.Width) / desc.Height) / (double(outw) / outh) : 0.0;
-    w64_log("[render-scale] active_%s_rt[%u]=%ux%u fmt=%u samples=%u output=%ux%u scale=%.3fx%.3f aspect_ratio=%.3f",
-            role, index, desc.Width, desc.Height, unsigned(desc.Format), desc.SampleDesc.Count,
-            outw, outh, sx, sy, aspect);
+    w64_log("[fsr-telemetry] target_bind frame=%lu draw=%u role=%s index=%u resource=%p size=%ux%u fmt=%u samples=%u display=%ux%u scale_to_display=%.3fx%.3f aspect_ratio=%.3f config_mode=%d pass_invocation=unverified",
+            g_frame, g_draw_no, role, index, texture, desc.Width, desc.Height,
+            unsigned(desc.Format), desc.SampleDesc.Count, outw, outh, sx, sy, aspect,
+            hp_fsr_config_mode());
 }
 
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
