@@ -113,4 +113,8 @@
     <string name="setting_wsi_trace">WSI-Zeitdiagnose: %1$s</string>
     <string name="wsi_trace_on">EIN (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">AUS</string>
+    <string name="setting_gpu_profile">GPU-Zeitstempelprofil: %1$s</string>
+    <string name="gpu_profile_on">EIN (Diagnose; kurze Pausen möglich)</string>
+    <string name="gpu_profile_off">AUS (empfohlen)</string>
+    <string name="ui_gpu_profile_note">GPU-Zeitstempelmessungen können die GPU während der Erfassung anhalten. Nur kurz zur Diagnose aktivieren; beim normalen Spielen deaktivieren.</string>
 </resources>
