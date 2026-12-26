@@ -1,11 +1,6 @@
-## [Unreleased]
-
-### Performance investigation
-- Add DXVK GPU timestamp profiling and a configurable frame-latency target on the experimental performance branch.
-
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
 - Performance: enable RE Engine temporal interlaced rendering and FSR Ultra Quality by default for high-resolution Adreno 7xx sessions (including Adreno 740), reducing deferred-rendering workload; can be disabled with `HP_RE2_MOBILE_PERF=0` or overridden with `HP_RE2_INTERLACED`.
 - Media Foundation video prebuffer fix: replaced the immediate-EOS `IMFSourceReader` stub with a functional clean-room reader that returns 16 valid black NV12 prebuffer frames and timestamped silent PCM samples before EOS, satisfying RE Engine's cutscene initialization gate.
