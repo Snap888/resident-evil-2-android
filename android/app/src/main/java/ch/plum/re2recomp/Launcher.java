@@ -387,7 +387,8 @@ public class Launcher extends Activity {
           .append(" preset=").append(p.getString(PREF_PRESET, defaultPreset()))
           .append(" fps=").append(p.getInt(PREF_FPS, defaultFps()))
           .append(" driver=").append(p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto"))
-          .append(" touch=").append(p.getString(PREF_TOUCH, "auto")).append('\n');
+          .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
+          .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2")).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             sb.append("Custom Vulkan Driver: ").append(cd.name).append(" (").append(cd.dirPath).append('/').append(cd.libName).append(")\n");
