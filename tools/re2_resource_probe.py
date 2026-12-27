@@ -84,6 +84,8 @@ class PEImage:
         wanted = {target: [] for target in target_vas}
         for pos in range(0, len(blob) - 3, 4):
             displacement = struct.unpack_from("<i", blob, pos)[0]
+            if displacement == 0:
+                continue
             field_va = self.image_base + data.virtual_address + pos
             refs = wanted.get(field_va + 4 + displacement)
             if refs is not None:
@@ -163,6 +165,13 @@ def main() -> None:
             if data_section.virtual_address <= target_rva < data_section.virtual_address + data_section.virtual_size:
                 data_targets.add(target)
     data_ref_index = pe.data_rel32_xrefs(data_targets)
+    # A second pass resolves metadata records that point to the name-reference
+    # fields themselves (parent/container records). Ignore zero displacements:
+    # field+4 is not a meaningful self/next-field reference.
+    data_reference_fields = {
+        field for fields in data_ref_index.values() for field in fields
+    }
+    data_parent_index = pe.data_rel32_xrefs(data_reference_fields)
 
     for key in KEYS:
         matches = [(offset, target) for found_key, offset, target in occurrences if found_key == key]
@@ -185,6 +194,13 @@ def main() -> None:
                 words = pe.data_words(ref)
                 suffix = " ".join(f"{word:08x}" for word in words)
                 print(f"  data_rel32=0x{ref:x} (field+4-relative) record_words=[{suffix}]")
+                parents = data_parent_index.get(ref, [])
+                if not parents:
+                    print("    data_parent_xrefs=none")
+                for parent in parents:
+                    parent_words = pe.data_words(parent)
+                    parent_suffix = " ".join(f"{word:08x}" for word in parent_words)
+                    print(f"    data_parent=0x{parent:x} record_words=[{parent_suffix}]")
 
 
 
