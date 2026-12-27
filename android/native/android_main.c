@@ -607,21 +607,25 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (chdir(w64_gamedir)) {}
 
 
-    /* Android launcher now selects MAILBOX for the normal low-latency path.
-     * "fifo" remains available as an explicit compatibility/diagnostic choice.
-     * HP_SYNC_INTERVAL remains the lower-level override. */
-    const char *present_mode = getenv("RE2_DXVK_PRESENT_MODE");
-    if (present_mode && *present_mode) {
-        if (!getenv("HP_DXVK_PRESENT_MODE"))
-            setenv("HP_DXVK_PRESENT_MODE", present_mode, 0);
-        if (!getenv("HP_SYNC_INTERVAL")) {
-            if (!strcmp(present_mode, "fifo"))
-                setenv("HP_SYNC_INTERVAL", "1", 0);
-            else if (!strcmp(present_mode, "mailbox"))
-                setenv("HP_SYNC_INTERVAL", "0", 0);
-        }
-        w64_log("[perf] present-mode=%s (MAILBOX is the Android FPS profile default)", present_mode);
+    /* MAILBOX is the Android default for low queueing latency and best
+     * throughput when the GPU misses refresh deadlines. FIFO remains an
+     * explicit compatibility option. "auto" resolves to MAILBOX on Android. */
+    const char *requested_present_mode = getenv("RE2_DXVK_PRESENT_MODE");
+    const char *present_mode = requested_present_mode && *requested_present_mode
+        ? requested_present_mode : "auto";
+    if (!strcmp(present_mode, "auto"))
+        present_mode = "mailbox";
+    if (!getenv("HP_DXVK_PRESENT_MODE"))
+        setenv("HP_DXVK_PRESENT_MODE", present_mode, 0);
+    if (!getenv("HP_SYNC_INTERVAL")) {
+        if (!strcmp(present_mode, "fifo"))
+            setenv("HP_SYNC_INTERVAL", "1", 0);
+        else if (!strcmp(present_mode, "mailbox"))
+            setenv("HP_SYNC_INTERVAL", "0", 0);
     }
+    w64_log("[perf] present-mode=%s requested=%s (Android low-latency profile)",
+        getenv("HP_DXVK_PRESENT_MODE"), requested_present_mode && *requested_present_mode
+            ? requested_present_mode : "auto");
     const char *wsi_trace = getenv("RE2_WSI_TRACE");
     if (wsi_trace && *wsi_trace && atoi(wsi_trace) != 0) {
         setenv("HP_WSI_TRACE", "1", 0);
