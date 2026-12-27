@@ -8,6 +8,7 @@ on:
       - 'feature/dxvk-269-gplall-backend'
       - 'feature/re2-frame-profiler'
       - 'feature/sgsr2-adreno740'
+      - 'feature/sgsr2-input-capture'
     tags:
       - 'v*'
   workflow_dispatch:
