@@ -991,7 +991,11 @@ static inline int event_try_take(wobj_t *o)
 }
 static inline void event_set_fast(wobj_t *o)
 {
-    atomic_store_explicit(&o->signaled, 1, memory_order_release);
+    /* SetEvent is idempotent while signaled. Avoid repeated futex wakes and
+     * multi-wait broadcasts for the same pending signal; the 0->1 transition
+     * is the only one that can make a previously blocked waiter runnable. */
+    if (atomic_exchange_explicit(&o->signaled, 1, memory_order_release) != 0)
+        return;
     atomic_thread_fence(memory_order_seq_cst);
     if (__builtin_expect(atomic_load_explicit(&o->waiters, memory_order_relaxed) != 0, 0))
         syscall(SYS_futex, (int32_t *)&o->signaled, FUTEX_WAKE_PRIVATE, o->manual ? INT32_MAX : 1, NULL, NULL, 0);
