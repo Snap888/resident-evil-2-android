@@ -176,11 +176,21 @@ public class Re2Activity extends SDLActivity {
         // Create it before the native device is initialized; otherwise the first cache
         // write silently fails because the app-private directory does not exist.
         File dxvkStateCache = new File(userPath, "dxvk_cache");
-        if (!dxvkStateCache.isDirectory() && !dxvkStateCache.mkdirs() && !dxvkStateCache.isDirectory()) {
-            Log.w("RE2Recomp", "Unable to create DXVK state cache directory: " + dxvkStateCache);
-        } else {
+        File dxvk269Cache = new File(userPath, "dxvk269_cache");
+        boolean stateCacheReady = dxvkStateCache.isDirectory()
+                || (dxvkStateCache.mkdirs() && dxvkStateCache.isDirectory());
+        boolean dxvk269CacheReady = dxvk269Cache.isDirectory()
+                || (dxvk269Cache.mkdirs() && dxvk269Cache.isDirectory());
+        if (stateCacheReady) {
             nativeSetenv("DXVK_STATE_CACHE_PATH", dxvkStateCache.getAbsolutePath());
-            Log.i("RE2Recomp", "DXVK persistent pipeline cache path: " + dxvkStateCache.getAbsolutePath());
+            Log.i("RE2Recomp", "DXVK 1.9.2 pipeline cache path: " + dxvkStateCache.getAbsolutePath());
+        } else {
+            Log.w("RE2Recomp", "Unable to create DXVK 1.9.2 cache directory: " + dxvkStateCache);
+        }
+        if (!dxvk269CacheReady) {
+            Log.w("RE2Recomp", "Unable to create DXVK 2.6.9 cache directory: " + dxvk269Cache);
+        } else {
+            Log.i("RE2Recomp", "DXVK 2.6.9 pipeline cache path: " + dxvk269Cache.getAbsolutePath());
         }
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
