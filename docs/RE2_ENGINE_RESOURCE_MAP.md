@@ -86,3 +86,19 @@ The reflection metadata strings at 0x143fb21b0/0x143fb2390/0x143fb27f8 remain co
 - 0x1401d1840 range: [0x1401d1840, 0x1401d18d7); calls 0x1402dd5d0.
 - 0x141ddccb0 range: [0x141ddccb0, 0x141ddcd21); broad cross-reference set includes AK memory-pool setup callers.
 - The safe implementation decision remains unchanged: do not add a decoded-texture cache or binary hook until the true native registration target, ABI, asynchronous completion semantics, and resource identity are proven.
+## Secondary reflected-name table in writable data
+
+A scan of the `.data` section found a second, separate reflected-name table for the storage service:
+
+- `via.storage.CompressionService`: 0x1461959ab (RVA 0x61959ab).
+- `beginCompress`: 0x1461e2a0c (RVA 0x61e2a0c).
+- `beginDecompress`: 0x1461e2a2c (RVA 0x61e2a2c).
+- `endCompress`: 0x1461e2a4c (RVA 0x61e2a4c).
+- `endDecompress`: 0x1461e2a56 (RVA 0x61e2a56).
+- `isValidTicket`: 0x1461e2a60 (RVA 0x61e2a60).
+
+The adjacent names `rawTbl`, `algorithm`, `compressedTbl`, and the ticket methods support the interpretation that this is a reflected storage/compression API descriptor. The strings themselves do not contain native code pointers, and a raw scan found no absolute-VA or simple-RVA pointer to these string starts. Therefore this is a better metadata anchor for locating the descriptor structure, but it still does not identify the concrete implementation or justify a hook.
+
+### Next descriptor-recovery step
+
+Recover the metadata structure that references this `.data` name table: identify nearby aligned pointer/relative-offset fields, find code that consumes the descriptor, and trace the registration call that binds each method name to its native entry point. Do not infer method pointer order from the string order alone; generated metadata may store overload arrays and callable thunks separately.
