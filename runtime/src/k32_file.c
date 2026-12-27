@@ -577,25 +577,20 @@ static void ReadFile_(CPU *c)
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
         }
     }
-    if (ov && off >= 0 && requested >= (64u << 10)) {
+    if (ov && event && off >= 0 && requested >= (64u << 10)) {
         size_t path_len = strlen(o->path);
         int package_file = path_len >= 4
             && !strcasecmp(o->path + path_len - 4, ".pak");
         if (package_file) {
-            /* OVERLAPPED owns the guest buffer until completion, even when
-             * hEvent is NULL. Queue the large PAK read and report IO_PENDING;
-             * GetOverlappedResult below can wait on the worker condition. */
-            if (event) w64_event_reset_handle(event);
+            /* Only event-backed OVERLAPPED requests are safe to detach from
+             * the guest thread in this compatibility layer. Some RE Engine
+             * callers omit hEvent and rely on file-handle completion state;
+             * returning IO_PENDING without emulating that state can let the
+             * guest reuse its OVERLAPPED/buffer before the worker finishes. */
+            w64_event_reset_handle(event);
             wr64(ov, 0x103u);
             wr64(ov + 8, 0);
             if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
-                static unsigned async_noevent_count;
-                if (!event) {
-                    unsigned seq = __atomic_fetch_add(&async_noevent_count, 1u, __ATOMIC_RELAXED);
-                    if (seq < 8u || (seq % 256u) == 0u)
-                        w64_log("[io-async] PAK no-event request=%u bytes=%u offset=%lld",
-                            seq, requested, (long long)off);
-                }
                 if (A(3)) wr32(A(3), 0);
                 w64_set_last_error(ERROR_IO_PENDING);
                 RET(0);
