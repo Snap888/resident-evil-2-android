@@ -55,6 +55,7 @@ public class Launcher extends Activity {
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     private static final String PREF_FPS_OPTIMIZATION_MIGRATION = "fps_optimization_migration";
+    private static final String PREF_DIAGNOSTIC_MIGRATION = "perf_diagnostic_migration";
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
     private static final String PREF_EXTERNAL_URI = "external_game_uri";
     private static final String PREF_PENDING_EXTERNAL_URI = "pending_external_game_uri";
@@ -563,6 +564,15 @@ public class Launcher extends Activity {
                 optimize.putString(PREF_RES, "720").putString(PREF_PRESET, "balanced");
             }
             optimize.putInt(PREF_FPS_OPTIMIZATION_MIGRATION, 1).apply();
+        }
+        /* Clear old diagnostic toggles once. They add CPU/driver work and are
+         * no longer enabled for everyday gameplay; users can still opt in. */
+        if (startupPrefs.getInt(PREF_DIAGNOSTIC_MIGRATION, 0) < 1) {
+            startupPrefs.edit()
+                    .putBoolean(PREF_WSI_TRACE, false)
+                    .putBoolean(PREF_GPU_PROFILE, false)
+                    .putInt(PREF_DIAGNOSTIC_MIGRATION, 1)
+                    .apply();
         }
         for (File d : allImportDirs(this)) d.mkdirs();
         userDir(this).mkdirs();
