@@ -453,8 +453,8 @@ static void hp_sgsr2_trace_view(ID3D11View* view, const char* role, UINT slot)
     D3D11_TEXTURE2D_DESC desc{};
     texture->GetDesc(&desc);
     if (desc.Width >= 320 && desc.Height >= 180) {
-        w64_log("[sgsr2-resource] role=%s slot=%u resource=%p texture=%p size=%ux%u fmt=%u samples=%u bind=%#x misc=%#x",
-            role, slot, resource, texture, desc.Width, desc.Height, unsigned(desc.Format),
+        w64_log("[sgsr2-resource] frame=%lu draw=%u role=%s slot=%u resource=%p texture=%p size=%ux%u fmt=%u samples=%u bind=%#x misc=%#x",
+            g_frame, g_draw_no, role, slot, resource, texture, desc.Width, desc.Height, unsigned(desc.Format),
             desc.SampleDesc.Count, desc.BindFlags, desc.MiscFlags);
     }
     texture->Release();
@@ -467,8 +467,8 @@ static void hp_sgsr2_trace_constant_buffer(ID3D11Buffer* buffer, const char* sta
     if (logged.fetch_add(1, std::memory_order_relaxed) >= 768) return;
     D3D11_BUFFER_DESC desc{};
     buffer->GetDesc(&desc);
-    w64_log("[sgsr2-cbuffer] stage=%s slot=%u buffer=%p bytes=%u usage=%u bind=%#x cpu=%#x misc=%#x",
-        stage, slot, buffer, desc.ByteWidth, unsigned(desc.Usage),
+    w64_log("[sgsr2-cbuffer] frame=%lu draw=%u stage=%s slot=%u buffer=%p bytes=%u usage=%u bind=%#x cpu=%#x misc=%#x",
+        g_frame, g_draw_no, stage, slot, buffer, desc.ByteWidth, unsigned(desc.Usage),
         desc.BindFlags, desc.CPUAccessFlags, desc.MiscFlags);
 }
 
