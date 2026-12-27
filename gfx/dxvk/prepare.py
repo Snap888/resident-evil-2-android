@@ -66,6 +66,19 @@ replace("src/d3d11/d3d11_swapchain.cpp",
 # ---- d3d11 and dxgi live in one library here: one logger instance ---------
 replace("src/dxgi/dxgi_main.cpp", '  Logger Logger::s_instance("dxgi.log");\n', '  // logger instance: see d3d11_main.cpp (single library)\n')
 
+# ---- Android Qualcomm: drain GPU before replacing the D3D11 back buffer -----------------------
+# DXGI ResizeBuffers reaches ChangeProperties(), which replaces the old back buffer immediately.
+# On Adreno the old image may still be referenced by queued work at this point; waiting only later
+# in RecreateSwapChain() is too late because CreateBackBuffer() has already released/replaced it.
+# Drain the device before the back-buffer object is replaced. This path is resize-only and does
+# not affect the normal per-frame render/present path or image quality.
+replace("src/d3d11/d3d11_swapchain.cpp",
+        "    m_desc = *pDesc;\n    CreateBackBuffer();",
+        "    if (m_dirty) m_device->waitForIdle();\n"
+        "    m_desc = *pDesc;\n"
+        "    CreateBackBuffer();")
+
+
 # DXVK caps allocations at 80% of the reported heap on unified-memory devices.
 # That presumes a real heap size; lavapipe (host tests) reports a fixed 2 GB,
 # less than the game uses for one track. HP_DXVK_NO_HEAP_BUDGET=1 lifts the cap.
