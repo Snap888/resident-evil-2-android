@@ -1384,7 +1384,7 @@ static void NtCreateFile_(CPU *c)
         uint32_t e = w64_get_last_error();
         st = e == 2 ? 0xC0000034u : e == 3 ? 0xC000003Au : e == 5 ? 0xC0000022u : e == 80 ? 0xC0000035u : 0xC0000001u;
     } else if ((opts & 0x1) && !fobj(h)->is_dir) {                /* wanted a directory */
-        fobj_t *o = fobj(h); close(o->fd); free(o); w64_handle_close(h); h = 0; st = 0xC0000103u;  /* NOT_A_DIRECTORY */
+        fobj_t *o = fobj(h); close(o->fd); pthread_mutex_destroy(&o->read_mu); free(o); w64_handle_close(h); h = 0; st = 0xC0000103u;  /* NOT_A_DIRECTORY */
     }
     if (st == 0) wr64(A(0), h);
     if (iosb) { wr64(iosb, st); wr64(iosb + 8, st ? 0 : 1 /* FILE_OPENED */); }
