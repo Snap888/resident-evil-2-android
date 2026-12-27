@@ -35,6 +35,8 @@ Useful code locations identified from RIP-relative references and .pdata:
 - endDecompress reflection wrapper begins at 0x1401d1840. These wrappers dispatch through an object/vtable; they are not proven decompression implementations and must not be patched as if they were.
 - A function containing references to the RangeDecompression marker is [0x1424b26fb, 0x1424b3377). The references are used to build/hash the marker. This is a profiling/metadata clue, not proof that the function performs the decompression itself.
 
+The CompressionService metadata contains multiple reflected overloads. The second beginDecompress occurrence is adjacent to the parameter labels compressedPtr, sizeCompressed, initDataPtr, and flag; the service also exposes CompressionServiceTicket and CompressionServiceTicketStatus metadata, plus beginCompress/endCompress. This strongly indicates an asynchronous ticket-based compression/decompression API. These are parameter-name clues only; exact C++ argument layout and ownership rules still require tracing the concrete implementation.
+
 ## Implementation implications
 
 1. The supplied executable confirms that RE Engine has a TextureResource streaming abstraction and a CompressionService with begin/end decompression entry points.
