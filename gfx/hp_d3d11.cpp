@@ -152,11 +152,6 @@ static bool hp_sgsr2_log_shader() {
     return hp_sgsr2_shader_log_count.fetch_add(1, std::memory_order_relaxed) < 768u;
 }
 
-static void hp_sgsr2_advance_draw() {
-    static unsigned long last_frame = ~0ul;
-    if (g_frame != last_frame) { last_frame = g_frame; g_draw_no = 0; }
-    ++g_draw_no;
-}
 
 // Is `self` (exactly) an object of interface T, and fn its method at one of the slots?
 template <class T> int probe(void* self, uint64_t fn, const Slot* slots, int n) {
@@ -184,6 +179,11 @@ bool g_logged_slots = false;
 // GPU reads, to compare the host (x86-64, lavapipe) with a device draw by draw.
 static unsigned long g_frame;
 static unsigned g_draw_no;
+static void hp_sgsr2_advance_draw() {
+    static unsigned long last_frame = ~0ul;
+    if (g_frame != last_frame) { last_frame = g_frame; g_draw_no = 0; }
+    ++g_draw_no;
+}
 static int g_tr_first = -1, g_tr_last = -1;
 static bool trace_on() {
     static int on = -1;
