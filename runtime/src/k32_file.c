@@ -221,6 +221,128 @@ static unsigned g_async_prefetch_completed;
 static int g_async_read_ready;
 static int g_async_prefetch_ready;
 
+/* Bounded in-process cache for immutable PAK read blocks. This caches the
+ * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
+ * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
+ * does not pretend to bypass the game's decompressor. */
+#define W64_PAK_CACHE_LIMIT (32u << 20)
+#define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
+#define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
+
+typedef struct pak_cache_entry {
+    dev_t dev;
+    ino_t ino;
+    off_t file_size;
+    time_t mtime_sec;
+    long mtime_nsec;
+    off_t offset;
+    uint32_t size;
+    uint8_t *data;
+    struct pak_cache_entry *prev, *next;
+} pak_cache_entry_t;
+
+static pthread_mutex_t g_pak_cache_mu = PTHREAD_MUTEX_INITIALIZER;
+static pak_cache_entry_t *g_pak_cache_head, *g_pak_cache_tail;
+static size_t g_pak_cache_bytes;
+static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_evictions;
+
+static void pak_cache_unlink(pak_cache_entry_t *e)
+{
+    if (e->prev) e->prev->next = e->next; else g_pak_cache_head = e->next;
+    if (e->next) e->next->prev = e->prev; else g_pak_cache_tail = e->prev;
+    e->prev = e->next = NULL;
+}
+
+static void pak_cache_front(pak_cache_entry_t *e)
+{
+    e->prev = NULL;
+    e->next = g_pak_cache_head;
+    if (g_pak_cache_head) g_pak_cache_head->prev = e;
+    else g_pak_cache_tail = e;
+    g_pak_cache_head = e;
+}
+
+static int pak_cache_identity(int fd, struct stat *st)
+{
+    return fstat(fd, st) == 0 && S_ISREG(st->st_mode);
+}
+
+static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
+{
+    if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK)
+        return 0;
+    struct stat st;
+    if (!pak_cache_identity(fd, &st)) return 0;
+    int hit = 0;
+    pthread_mutex_lock(&g_pak_cache_mu);
+    for (pak_cache_entry_t *e = g_pak_cache_head; e; e = e->next) {
+        if (e->dev == st.st_dev && e->ino == st.st_ino
+            && e->file_size == st.st_size
+            && e->mtime_sec == st.st_mtim.tv_sec
+            && e->mtime_nsec == st.st_mtim.tv_nsec
+            && e->offset == offset && e->size == size) {
+            memcpy(dst, e->data, size);
+            pak_cache_unlink(e);
+            pak_cache_front(e);
+            g_pak_cache_hits++;
+            hit = 1;
+            break;
+        }
+    }
+    if (!hit) g_pak_cache_misses++;
+    uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
+    if ((ops & 1023u) == 0u)
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu evictions=%llu resident=%zu KiB",
+            (unsigned long long)ops, (unsigned long long)g_pak_cache_hits,
+            (unsigned long long)g_pak_cache_misses, (unsigned long long)g_pak_cache_evictions,
+            g_pak_cache_bytes >> 10);
+    pthread_mutex_unlock(&g_pak_cache_mu);
+    return hit;
+}
+
+static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size)
+{
+    if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK
+        || size > W64_PAK_CACHE_LIMIT)
+        return;
+    struct stat st;
+    if (!pak_cache_identity(fd, &st)) return;
+    pak_cache_entry_t *e = calloc(1, sizeof *e);
+    if (!e) return;
+    e->data = malloc(size);
+    if (!e->data) { free(e); return; }
+    memcpy(e->data, src, size);
+    e->dev = st.st_dev;
+    e->ino = st.st_ino;
+    e->file_size = st.st_size;
+    e->mtime_sec = st.st_mtim.tv_sec;
+    e->mtime_nsec = st.st_mtim.tv_nsec;
+    e->offset = offset;
+    e->size = size;
+
+    pthread_mutex_lock(&g_pak_cache_mu);
+    for (pak_cache_entry_t *q = g_pak_cache_head; q; q = q->next) {
+        if (q->dev == e->dev && q->ino == e->ino && q->file_size == e->file_size
+            && q->mtime_sec == e->mtime_sec && q->mtime_nsec == e->mtime_nsec
+            && q->offset == e->offset && q->size == e->size) {
+            pthread_mutex_unlock(&g_pak_cache_mu);
+            free(e->data); free(e);
+            return;
+        }
+    }
+    while (g_pak_cache_tail && g_pak_cache_bytes + size > W64_PAK_CACHE_LIMIT) {
+        pak_cache_entry_t *old = g_pak_cache_tail;
+        pak_cache_unlink(old);
+        g_pak_cache_bytes -= old->size;
+        g_pak_cache_evictions++;
+        free(old->data);
+        free(old);
+    }
+    pak_cache_front(e);
+    g_pak_cache_bytes += size;
+    pthread_mutex_unlock(&g_pak_cache_mu);
+}
+
 static void *async_read_worker(void *unused)
 {
     (void)unused;
@@ -238,8 +360,14 @@ static void *async_read_worker(void *unused)
         pthread_mutex_unlock(&g_async_read_mu);
 
         ssize_t n;
-        do { n = pread(r->fd, r->buffer, r->size, r->offset); }
-        while (n < 0 && errno == EINTR);
+        if (pak_cache_read(r->fd, r->offset, r->buffer, r->size)) {
+            n = r->size;
+        } else {
+            do { n = pread(r->fd, r->buffer, r->size, r->offset); }
+            while (n < 0 && errno == EINTR);
+            if (n == (ssize_t)r->size)
+                pak_cache_store(r->fd, r->offset, r->buffer, r->size);
+        }
         /* Publish OVERLAPPED completion under the same mutex used by the
          * event-less GetOverlappedResult predicate; this avoids a data race
          * and prevents a lost condition-variable wakeup. */
@@ -655,7 +783,13 @@ static void ReadFile_(CPU *c)
             pthread_cond_broadcast(&g_async_read_cv);
             pthread_mutex_unlock(&g_async_read_mu);
         }
-        n = pread(o->fd, AP(1), requested, off);
+        if (sync_pak_demand && pak_cache_read(o->fd, off, AP(1), requested)) {
+            n = requested;
+        } else {
+            n = pread(o->fd, AP(1), requested, off);
+            if (sync_pak_demand && n == (ssize_t)requested)
+                pak_cache_store(o->fd, off, AP(1), requested);
+        }
         if (sync_pak_demand) {
             pthread_mutex_lock(&g_async_read_mu);
             if (g_async_read_active) g_async_read_active--;
