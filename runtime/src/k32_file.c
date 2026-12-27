@@ -563,7 +563,14 @@ static void ReadFile_(CPU *c)
     unsigned trace_id = __atomic_fetch_add(&io_trace_count, 1, __ATOMIC_RELAXED);
     uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
     struct timespec ts0, ts1;
-    clock_gettime(CLOCK_MONOTONIC, &ts0);
+    /* Slow-read sampling only needs millisecond precision. Use the kernel's
+     * coarse monotonic clock on the hot path; retain precise timing for an
+     * explicitly requested full I/O trace. */
+    clockid_t io_clock = CLOCK_MONOTONIC;
+#ifdef CLOCK_MONOTONIC_COARSE
+    if (!full_io_trace) io_clock = CLOCK_MONOTONIC_COARSE;
+#endif
+    clock_gettime(io_clock, &ts0);
     /* Keep a bounded prefix by default. Full slow-read tracing is opt-in because
      * w64_log flushes synchronously and the game can issue thousands of asset reads. */
     /* Logging is synchronous and can serialize guest I/O workers. Keep it opt-in;
@@ -674,7 +681,7 @@ static void ReadFile_(CPU *c)
     }
     if (n >= 0 && prefetch_pending)
         (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
-    clock_gettime(CLOCK_MONOTONIC, &ts1);
+    clock_gettime(io_clock, &ts1);
     /* Normalize the nanosecond borrow before converting to unsigned. Casting a
      * negative tv_nsec delta to uint64_t first wraps to ~2^64 and corrupts logs. */
     int64_t elapsed_sec = (int64_t)ts1.tv_sec - (int64_t)ts0.tv_sec;
