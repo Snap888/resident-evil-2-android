@@ -540,10 +540,11 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (!getenv("DXVK_CONFIG_FILE")) {
         const char *fe0 = getenv("W64_FPS_CAP");
         int fcap0 = (fe0 && atoi(fe0) == 30) ? 30 : 60;
-        /* Keep the CPU one frame closer to the GPU on 60 Hz mobile sessions.
-         * DXVK's command-buffer pool remains large enough for Adreno render-pass
-         * splits, while DXGI's frame-latency semaphore bounds queued frames. */
-        int frame_latency = 2;
+        /* Keep only one DXGI frame outstanding on Android. The device reports
+         * a five-image minimum swapchain, but the DXGI latency semaphore is
+         * independent of that WSI minimum: a queue target of one reduces
+         * input-to-display backlog without changing swapchain image count. */
+        int frame_latency = 1;
         const char *fl_env = getenv("RE2_DXVK_FRAME_LATENCY");
         if (fl_env && *fl_env) {
             int requested = atoi(fl_env);
