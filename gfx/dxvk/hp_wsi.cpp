@@ -89,12 +89,14 @@ void hp_wsi_set_screen(uint32_t w, uint32_t h) {
     // Otherwise user32 can report 2448x1080 while DXVK is fixed at 1920x1080,
     // causing repeated WM_SIZE / ResizeBuffers oscillation.
     w64_user32_set_screen((int)w, (int)h);
+    /* The SurfaceView owns BufferQueue geometry for Vulkan. Mutating it from
+     * WSI while a swapchain is active races vkQueuePresentKHR and can trigger
+     * repeated OUT_OF_DATE / swapchain rebuild cycles. */
+    g_buf_w = g_buf_h = 0;
     if (g_window) {
-        int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
-        g_buf_w = w; g_buf_h = h;
         __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-            "[wsi] set_screen %ux%u -> %ux%u rc=%d actual=%dx%d",
-            oldW, oldH, w, h, rc, ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+            "[wsi] set_screen %ux%u -> %ux%u native=%dx%d (SurfaceView owns geometry)",
+            oldW, oldH, w, h, ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
     }
 }
 void* hp_wsi_set_window(ANativeWindow* window) {
@@ -103,22 +105,17 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         if (window == g_window) return g_handle;
         if (window) {
             ANativeWindow_acquire(window);
-            if (g_screen_fixed) {
-                int rc = ANativeWindow_setBuffersGeometry(window, (int32_t)g_screen_w, (int32_t)g_screen_h, 0);
-                g_buf_w = g_screen_w; g_buf_h = g_screen_h;
-                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-                    "[wsi] attach surface gen=%llu target=%ux%u rc=%d actual=%dx%d",
-                    (unsigned long long)(g_surface_gen.load() + 1), g_screen_w, g_screen_h,
-                    rc, ANativeWindow_getWidth(window), ANativeWindow_getHeight(window));
-            } else {
+            if (!g_screen_fixed) {
                 g_screen_w = (uint32_t)ANativeWindow_getWidth(window);
                 g_screen_h = (uint32_t)ANativeWindow_getHeight(window);
-                g_buf_w = g_screen_w; g_buf_h = g_screen_h;
                 w64_user32_set_screen((int)g_screen_w, (int)g_screen_h);
-                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-                    "[wsi] attach surface gen=%llu native=%ux%u",
-                    (unsigned long long)(g_surface_gen.load() + 1), g_screen_w, g_screen_h);
             }
+            g_buf_w = g_buf_h = 0;
+            __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                "[wsi] attach surface gen=%llu native=%dx%d logical=%ux%u",
+                (unsigned long long)(g_surface_gen.load() + 1),
+                ANativeWindow_getWidth(window), ANativeWindow_getHeight(window),
+                g_screen_w, g_screen_h);
         }
         if (g_window) ANativeWindow_release(g_window);
         g_window = window;
@@ -295,21 +292,15 @@ void resizeWindow(HWND window, DxvkWindowState*, uint32_t w, uint32_t h) {
 #ifdef __ANDROID__
     if (g_window && window) {
         const uint32_t requestedW = w, requestedH = h;
-        if (g_screen_fixed) { w = g_screen_w; h = g_screen_h; }
-        if (w == g_buf_w && h == g_buf_h) {
-            if (requestedW != w || requestedH != h)
-                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-                    "[wsi] resize ignored requested=%ux%u fixed=%ux%u (already active)",
-                    requestedW, requestedH, w, h);
-            return;
-        }
-        int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
-        if (rc == 0) { g_buf_w = w; g_buf_h = h; }
-        __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-            "[wsi] resize requested=%ux%u applied=%ux%u fixed=%d rc=%d actual=%dx%d",
-            requestedW, requestedH, w, h, g_screen_fixed ? 1 : 0, rc,
-            ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+        if (requestedW != g_screen_w || requestedH != g_screen_h)
+            __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                "[wsi] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
+                requestedW, requestedH, g_screen_w, g_screen_h,
+                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+        /* Android VkSurfaceKHR currentExtent is the source of truth. Never
+         * reconfigure the SurfaceView BufferQueue from DXGI ResizeBuffers. */
     }
+    (void)w; (void)h;
 #else
     (void)window; (void)w; (void)h;
 #endif
