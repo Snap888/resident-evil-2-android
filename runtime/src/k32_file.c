@@ -233,6 +233,7 @@ static int g_async_prefetch_ready;
 #define W64_PAK_CACHE_LIMIT (32u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
+#define W64_PAK_CACHE_BUCKETS 1024u
 
 typedef struct pak_cache_entry {
     dev_t dev;
@@ -245,13 +246,27 @@ typedef struct pak_cache_entry {
     off_t offset;
     uint32_t size;
     uint8_t *data;
-    struct pak_cache_entry *prev, *next;
+    struct pak_cache_entry *prev, *next, *hash_next;
 } pak_cache_entry_t;
 
 static pthread_mutex_t g_pak_cache_mu = PTHREAD_MUTEX_INITIALIZER;
 static pak_cache_entry_t *g_pak_cache_head, *g_pak_cache_tail;
+static pak_cache_entry_t *g_pak_cache_buckets[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_evictions, g_pak_cache_invalidations;
+
+/* The LRU list remains responsible for eviction order. A fixed hash index
+ * makes the render/resource read hot path independent of the number of
+ * resident blocks (up to 1024 entries at the minimum block size). */
+static unsigned pak_cache_bucket(dev_t dev, ino_t ino, off_t offset, uint32_t size)
+{
+    uint64_t h = (uint64_t)dev * 0x9e3779b185ebca87ull;
+    h ^= (uint64_t)ino + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2);
+    h ^= (uint64_t)offset + 0x517cc1b727220a95ull + (h << 6) + (h >> 2);
+    h ^= (uint64_t)size * 0x94d049bb133111ebull;
+    h ^= h >> 33;
+    return (unsigned)(h & (W64_PAK_CACHE_BUCKETS - 1u));
+}
 
 static void pak_cache_unlink(pak_cache_entry_t *e)
 {
@@ -269,6 +284,28 @@ static void pak_cache_front(pak_cache_entry_t *e)
     g_pak_cache_head = e;
 }
 
+static void pak_cache_hash_insert(pak_cache_entry_t *e)
+{
+    unsigned b = pak_cache_bucket(e->dev, e->ino, e->offset, e->size);
+    e->hash_next = g_pak_cache_buckets[b];
+    g_pak_cache_buckets[b] = e;
+}
+
+static void pak_cache_hash_unlink(pak_cache_entry_t *e)
+{
+    unsigned b = pak_cache_bucket(e->dev, e->ino, e->offset, e->size);
+    pak_cache_entry_t **p = &g_pak_cache_buckets[b];
+    while (*p && *p != e) p = &(*p)->hash_next;
+    if (*p) *p = e->hash_next;
+    e->hash_next = NULL;
+}
+
+static void pak_cache_remove(pak_cache_entry_t *e)
+{
+    pak_cache_unlink(e);
+    pak_cache_hash_unlink(e);
+}
+
 static int pak_cache_identity(int fd, struct stat *st)
 {
     return fstat(fd, st) == 0 && S_ISREG(st->st_mode);
@@ -282,7 +319,8 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     if (!pak_cache_identity(fd, &st)) return 0;
     int hit = 0;
     pthread_mutex_lock(&g_pak_cache_mu);
-    for (pak_cache_entry_t *e = g_pak_cache_head; e; e = e->next) {
+    unsigned bucket = pak_cache_bucket(st.st_dev, st.st_ino, offset, size);
+    for (pak_cache_entry_t *e = g_pak_cache_buckets[bucket]; e; e = e->hash_next) {
         if (e->dev == st.st_dev && e->ino == st.st_ino
             && e->file_size == st.st_size
             && e->mtime_sec == st.st_mtim.tv_sec
@@ -343,14 +381,15 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
             && (q->file_size != e->file_size || q->mtime_sec != e->mtime_sec
                 || q->mtime_nsec != e->mtime_nsec || q->ctime_sec != e->ctime_sec
                 || q->ctime_nsec != e->ctime_nsec)) {
-            pak_cache_unlink(q);
+            pak_cache_remove(q);
             g_pak_cache_bytes -= q->size;
             g_pak_cache_invalidations++;
             free(q->data);
             free(q);
         }
     }
-    for (pak_cache_entry_t *q = g_pak_cache_head; q; q = q->next) {
+    unsigned bucket = pak_cache_bucket(e->dev, e->ino, e->offset, e->size);
+    for (pak_cache_entry_t *q = g_pak_cache_buckets[bucket]; q; q = q->hash_next) {
         if (q->dev == e->dev && q->ino == e->ino && q->file_size == e->file_size
             && q->mtime_sec == e->mtime_sec && q->mtime_nsec == e->mtime_nsec
             && q->ctime_sec == e->ctime_sec && q->ctime_nsec == e->ctime_nsec
@@ -362,13 +401,14 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     }
     while (g_pak_cache_tail && g_pak_cache_bytes + size > W64_PAK_CACHE_LIMIT) {
         pak_cache_entry_t *old = g_pak_cache_tail;
-        pak_cache_unlink(old);
+        pak_cache_remove(old);
         g_pak_cache_bytes -= old->size;
         g_pak_cache_evictions++;
         free(old->data);
         free(old);
     }
     pak_cache_front(e);
+    pak_cache_hash_insert(e);
     g_pak_cache_bytes += size;
     pthread_mutex_unlock(&g_pak_cache_mu);
 }
