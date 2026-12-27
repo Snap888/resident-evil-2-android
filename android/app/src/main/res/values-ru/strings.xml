@@ -3,10 +3,10 @@
     <string name="setting_dxvk_async">Асинхронная компиляция DXVK: %1$s</string>
     <string name="dxvk_async_on">ВКЛ (быстрее загрузка)</string>
     <string name="dxvk_async_off">ВЫКЛ (проверка стабильности)</string>
-    <string name="btn_run_external">Импорт с SD / USB</string>
+    <string name="btn_run_external">Запуск с SD / USB</string>
     <string name="btn_change_external">Выбрать другую папку SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Внешний накопитель SD / USB</string>
-    <string name="external_permission_required">Выбранная папка игры будет скопирована в приватное хранилище приложения для ускорения загрузки ресурсов.</string>
+    <string name="external_permission_required">Выбранная папка будет запущена напрямую с SD/USB. Для Android 11+ требуется разрешение на доступ ко всем файлам.</string>
     <string name="external_permission_failed">Не удалось открыть настройки доступа к накопителю: %1$s</string>
     <string name="external_unsupported_volume">Выберите съёмную SD-карту или USB-накопитель в системном файловом диалоге Android.</string>
     <string name="external_game_not_found">Не удалось прочитать игровые файлы на накопителе. Проверьте наличие re2.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
