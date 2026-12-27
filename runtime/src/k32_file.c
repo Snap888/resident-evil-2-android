@@ -192,7 +192,9 @@ static fobj_t *fobj(uint64_t h)
  * caller until its completion event is signaled, as required by Win32. */
 #define W64_ASYNC_READ_WORKERS 2
 #define W64_ASYNC_READ_QUEUE_LIMIT 64
-#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 8
+/* Speculative cache warming is deliberately shallow: it must never occupy
+ * demand-read workers or build a backlog on removable game storage. */
+#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 2
 #define ERROR_IO_PENDING 997
 
 typedef struct async_read_req {
@@ -222,30 +224,16 @@ static void *async_read_worker(void *unused)
     (void)unused;
     for (;;) {
         pthread_mutex_lock(&g_async_read_mu);
-        while (!g_async_read_head)
+        /* Demand workers never dequeue speculative cache-warm requests. */
+        while (!g_async_read_head || g_async_read_head->prefetch_only)
             pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
         async_read_req_t *r = g_async_read_head;
         g_async_read_head = r->next;
         if (!g_async_read_head) g_async_read_tail = NULL;
         if (g_async_read_queued) g_async_read_queued--;
-        if (r->prefetch_only && g_async_read_prefetch_queued) g_async_read_prefetch_queued--;
+        pthread_cond_broadcast(&g_async_read_cv);
         pthread_mutex_unlock(&g_async_read_mu);
 
-        if (r->prefetch_only) {
-            /* Cache warming owns only a duplicated fd and never touches guest
-             * memory. It is safe even when the guest's OVERLAPPED/buffer lifetime
-             * is unknown (the event-less ReadFile path). */
-            int rc = readahead(r->fd, r->offset, r->size);
-            if (rc != 0)
-                (void)posix_fadvise(r->fd, r->offset, (off_t)r->size, POSIX_FADV_WILLNEED);
-            unsigned completed = __atomic_add_fetch(&g_async_prefetch_completed, 1u, __ATOMIC_RELAXED);
-            if (completed == 1u || (completed % 128u) == 0u)
-                w64_log("[pak-prefetch] completed=%u offset=%lld bytes=%u readahead=%s",
-                    completed, (long long)r->offset, r->size, rc == 0 ? "ok" : "fadvise-fallback");
-            close(r->fd);
-            free(r);
-            continue;
-        }
         ssize_t n;
         do { n = pread(r->fd, r->buffer, r->size, r->offset); }
         while (n < 0 && errno == EINTR);
@@ -272,6 +260,37 @@ static void *async_read_worker(void *unused)
     return NULL;
 }
 
+/* One isolated low-priority worker handles cache hints. Since demand requests
+ * are inserted before prefetch requests, it only warms cache while the demand
+ * queue is empty. It can never consume a demand worker or delay its dequeue. */
+static void *async_prefetch_worker(void *unused)
+{
+    (void)unused;
+    for (;;) {
+        pthread_mutex_lock(&g_async_read_mu);
+        while (!g_async_read_head || !g_async_read_head->prefetch_only)
+            pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
+        async_read_req_t *r = g_async_read_head;
+        g_async_read_head = r->next;
+        if (!g_async_read_head) g_async_read_tail = NULL;
+        if (g_async_read_queued) g_async_read_queued--;
+        if (g_async_read_prefetch_queued) g_async_read_prefetch_queued--;
+        pthread_cond_broadcast(&g_async_read_cv);
+        pthread_mutex_unlock(&g_async_read_mu);
+
+        int rc = readahead(r->fd, r->offset, r->size);
+        if (rc != 0)
+            (void)posix_fadvise(r->fd, r->offset, (off_t)r->size, POSIX_FADV_WILLNEED);
+        unsigned completed = __atomic_add_fetch(&g_async_prefetch_completed, 1u, __ATOMIC_RELAXED);
+        if (completed == 1u || (completed % 512u) == 0u)
+            w64_log("[pak-prefetch] completed=%u offset=%lld bytes=%u readahead=%s",
+                completed, (long long)r->offset, r->size, rc == 0 ? "ok" : "fadvise-fallback");
+        close(r->fd);
+        free(r);
+    }
+    return NULL;
+}
+
 static void async_read_init(void)
 {
     unsigned started = 0;
@@ -283,6 +302,11 @@ static void async_read_init(void)
         started++;
     }
     g_async_read_ready = started != 0;
+    if (g_async_read_ready) {
+        pthread_t prefetch_thread;
+        if (pthread_create(&prefetch_thread, NULL, async_prefetch_worker, NULL) == 0)
+            pthread_detach(prefetch_thread);
+    }
 }
 
 static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
@@ -332,7 +356,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     struct stat st;
     if (offset < 0 || fstat(fd, &st) != 0 || offset >= st.st_size) { close(r->fd); free(r); return 0; }
     size_t available = (size_t)((uint64_t)st.st_size - (uint64_t)offset);
-    if (size > (2u << 20)) size = (2u << 20);
+    if (size > (512u << 10)) size = (512u << 10);
     if (size > available) size = available;
     if (!size) { close(r->fd); free(r); return 0; }
     r->offset = offset;
@@ -364,7 +388,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     g_async_read_tail = r;
     g_async_read_queued++;
     g_async_read_prefetch_queued++;
-    pthread_cond_signal(&g_async_read_cv);
+    pthread_cond_broadcast(&g_async_read_cv);
     pthread_mutex_unlock(&g_async_read_mu);
     return 1;
 }
@@ -560,16 +584,13 @@ static void ReadFile_(CPU *c)
                  * access, let the kernel widen its readahead window as well as
                  * explicitly warming the next range. This is only a hint:
                  * random-access PAK workloads keep the default policy. */
-                int expected = 0;
-                if (__atomic_compare_exchange_n(&o->sequential_hint, &expected, 1, 0,
-                                                __ATOMIC_RELAXED, __ATOMIC_RELAXED))
-                    (void)posix_fadvise(o->fd, 0, 0, POSIX_FADV_SEQUENTIAL);
+                /* Do not switch the whole PAK to POSIX_FADV_SEQUENTIAL:
+                 * RE Engine mixes streaming and random seeks in the same file.
+                 * Warm only the immediately following requested range, capped
+                 * at 512 KiB, and let the kernel retain its normal read policy. */
                 off_t ahead = off + (off_t)requested;
-                /* Removable game volumes have high random-read latency. Once a guest worker
-                 * proves sequential access, warm up to 2 MiB ahead; the bounded
-                 * low-priority queue keeps speculative I/O behind demand reads. */
-                size_t prefetch = requested < (512u << 10) ? (512u << 10) : requested;
-                if (prefetch > (2u << 20)) prefetch = (2u << 20);
+                size_t prefetch = requested;
+                if (prefetch > (512u << 10)) prefetch = (512u << 10);
                 /* Queue cache warming away from the game thread. This worker
                  * uses only a duplicated fd; it never retains guest buffers or
                  * OVERLAPPED pointers and therefore cannot recreate the crash
