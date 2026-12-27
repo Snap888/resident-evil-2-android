@@ -166,6 +166,7 @@ typedef struct {
     int std;
     char path[1024];
     DIR *dirp;
+    pthread_mutex_t read_mu;
     /* Adaptive package-file readahead state. Atomic because a file handle may
      * be shared by several guest threads issuing overlapped reads. */
     off_t last_read_end;
@@ -176,7 +177,11 @@ typedef struct {
 #define STD_OUT 0x00000000F0000014ull
 #define STD_ERR 0x00000000F0000018ull
 
-static fobj_t g_std[3] = { { 0, 0, 1, "stdin", NULL }, { 1, 0, 1, "stdout", NULL }, { 2, 0, 1, "stderr", NULL } };
+static fobj_t g_std[3] = {
+    { .fd = 0, .std = 1, .path = "stdin", .read_mu = PTHREAD_MUTEX_INITIALIZER },
+    { .fd = 1, .std = 1, .path = "stdout", .read_mu = PTHREAD_MUTEX_INITIALIZER },
+    { .fd = 2, .std = 1, .path = "stderr", .read_mu = PTHREAD_MUTEX_INITIALIZER }
+};
 
 static fobj_t *fobj(uint64_t h)
 {
@@ -601,6 +606,7 @@ static uint64_t open_file(const char *path, uint32_t access, uint32_t disp, uint
     if (!strcasecmp(path + (strlen(path) > 4 ? strlen(path) - 4 : 0), "/nul") ) {
         int fd = open("/dev/null", O_RDWR);
         fobj_t *o = calloc(1, sizeof *o); o->fd = fd;
+        pthread_mutex_init(&o->read_mu, NULL);
         return w64_handle_new(H_FILE, o);
     }
     struct stat st;
@@ -610,6 +616,7 @@ static uint64_t open_file(const char *path, uint32_t access, uint32_t disp, uint
         int fd = open(path, O_RDONLY | O_DIRECTORY);
         if (fd < 0) { w64_set_last_error(errno_to_win(errno)); return INVALID_HANDLE; }
         fobj_t *o = calloc(1, sizeof *o); o->fd = fd; o->is_dir = 1; snprintf(o->path, sizeof o->path, "%s", path);
+        pthread_mutex_init(&o->read_mu, NULL);
         return w64_handle_new(H_FILE, o);
     }
     int wr = (access & 0x40000000) || (access & 0x10000000) || (access & 0x2) || (access & 0x4);
@@ -649,6 +656,7 @@ static uint64_t open_file(const char *path, uint32_t access, uint32_t disp, uint
     if (fd < 0 && (of & O_ACCMODE) == O_RDWR && errno == EACCES) fd = open(path, (of & ~O_ACCMODE) | O_RDONLY | O_CLOEXEC, 0666);
     if (fd < 0) { w64_set_last_error(errno_to_win(errno)); return INVALID_HANDLE; }
     fobj_t *o = calloc(1, sizeof *o); o->fd = fd; snprintf(o->path, sizeof o->path, "%s", path);
+    pthread_mutex_init(&o->read_mu, NULL);
     w64_set_last_error(exists && (disp == 2 || disp == 4) ? ERROR_ALREADY_EXISTS : 0);
     if (w64_trace) w64_log("[file] open %s -> fd %d", path, fd);
     return w64_handle_new(H_FILE, o);
@@ -799,20 +807,29 @@ static void ReadFile_(CPU *c)
         }
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
         else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
+    } else if (pak_file && requested >= W64_PAK_CACHE_MIN_BLOCK
+               && requested <= W64_PAK_CACHE_MAX_BLOCK) {
+        /* Keep Win32's shared file pointer semantics while allowing sync reads
+         * to reuse the same immutable PAK blocks as OVERLAPPED requests. */
+        pthread_mutex_lock(&o->read_mu);
+        off_t sync_off = lseek(o->fd, 0, SEEK_CUR);
+        if (sync_off >= 0) {
+            if (pak_cache_read(o->fd, sync_off, AP(1), requested)) {
+                n = requested;
+            } else {
+                do { n = pread(o->fd, AP(1), requested, sync_off); }
+                while (n < 0 && errno == EINTR);
+                if (n == (ssize_t)requested)
+                    pak_cache_store(o->fd, sync_off, AP(1), requested);
+            }
+            if (n > 0) (void)lseek(o->fd, sync_off + n, SEEK_SET);
+        } else {
+            do { n = read(o->fd, AP(1), requested); }
+            while (n < 0 && errno == EINTR);
+        }
+        pthread_mutex_unlock(&o->read_mu);
     } else {
-        if (sync_pak_demand) {
-            pthread_mutex_lock(&g_async_read_mu);
-            g_async_read_active++;
-            pthread_cond_broadcast(&g_async_read_cv);
-            pthread_mutex_unlock(&g_async_read_mu);
-        }
         n = read(o->fd, AP(1), requested);
-        if (sync_pak_demand) {
-            pthread_mutex_lock(&g_async_read_mu);
-            if (g_async_read_active) g_async_read_active--;
-            pthread_cond_broadcast(&g_async_read_cv);
-            pthread_mutex_unlock(&g_async_read_mu);
-        }
     }
     if (n >= 0 && prefetch_pending)
         (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
@@ -1343,7 +1360,7 @@ static void NtClose_(CPU *c)
 {
     uint64_t h = A(0);
     fobj_t *o = w64_handle_get(h, H_FILE);
-    if (o) { if (o->dirp) closedir(o->dirp); close(o->fd); free(o); w64_handle_close(h); RET(0); }
+    if (o) { if (o->dirp) closedir(o->dirp); close(o->fd); pthread_mutex_destroy(&o->read_mu); free(o); w64_handle_close(h); RET(0); }
     if (w64_handle_type(h) != H_FREE) w64_handle_close(h);
     RET(0);
 }
@@ -1368,7 +1385,7 @@ static void CloseHandle_(CPU *c)
 {
     uint64_t h = A(0);
     fobj_t *o = w64_handle_get(h, H_FILE);
-    if (o) { if (o->dirp) closedir(o->dirp); close(o->fd); free(o); w64_handle_close(h); RET(1); }
+    if (o) { if (o->dirp) closedir(o->dirp); close(o->fd); pthread_mutex_destroy(&o->read_mu); free(o); w64_handle_close(h); RET(1); }
     mapobj_t *m = w64_handle_get(h, H_MAPPING);
     if (m) { free(m); w64_handle_close(h); RET(1); }
     if (w64_close_waitable(h)) RET(1);
