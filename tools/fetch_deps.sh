@@ -24,14 +24,18 @@ if [ ! -d dxvk-native/.git ]; then
   echo "dxvk-native $DXVK_TAG"
 fi
 
+DXVK_GPLALL_REPO=https://github.com/Digger1955/dxvk-all.git
+DXVK_GPLALL_COMMIT=e9a8af02fa6412a4cd30d7abb7cc8c99c3c228b4
 if [ ! -d dxvk-gplall/.git ]; then
-  git clone -q --depth 1 --recurse-submodules --shallow-submodules \
-    --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-all.git dxvk-gplall
-  echo "dxvk-all GPLALL-master-2.6.9 (local directory: dxvk-gplall)"
-else
-  # DXVK's DirectX/Vulkan/SPIR-V headers are git submodules, not part of the main clone.
-  git -C dxvk-gplall submodule update --init --recursive --depth 1
+  git clone -q --no-checkout "$DXVK_GPLALL_REPO" dxvk-gplall
 fi
+# Always normalize existing Termux/CI checkouts to the exact same source revision.
+git -C dxvk-gplall remote set-url origin "$DXVK_GPLALL_REPO"
+git -C dxvk-gplall fetch -q --depth 1 origin "$DXVK_GPLALL_COMMIT"
+git -C dxvk-gplall checkout -q --detach "$DXVK_GPLALL_COMMIT"
+# DXVK's DirectX/Vulkan/SPIR-V headers are git submodules, not part of the main clone.
+git -C dxvk-gplall submodule update --init --recursive --depth 1
+echo "dxvk-all GPLALL-master-2.6.9 @ $DXVK_GPLALL_COMMIT"
 [ -f dxvk-gplall/include/native/directx/d3dcommon.h ] || {
   echo "ERROR: DXVK-GPLALL DirectX-Headers submodule is missing (d3dcommon.h)" >&2
   exit 1
