@@ -1054,6 +1054,16 @@ static wobj_t *wobj(uint64_t h)
     if (t == H_EVENT || t == H_MUTEX || t == H_SEM || t == H_THREAD) return w64_handle_get(h, t);
     return NULL;
 }
+
+static int w64_event_trace_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char *e = getenv("W64_EVENT_TRACE");
+        enabled = e && *e && atoi(e) != 0;
+    }
+    return enabled;
+}
 void w64_event_reset_handle(uint64_t h)
 {
     if (!h) return;
@@ -1061,7 +1071,7 @@ void w64_event_reset_handle(uint64_t h)
     if (o && o->kind == H_EVENT) {
         uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
         event_reset_fast(o);
-        if ((h & ~1ull) == 0xA4ull)
+        if ((h & ~1ull) == 0xA4ull && w64_event_trace_enabled())
             w64_log("[event-host] op=reset tid=%llx handle=%#llx manual=%d before=%u after=%u",
                     (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
                     (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire));
@@ -1090,12 +1100,7 @@ static void event_trace(const char *op, CPU *c, uint64_t h, wobj_t *o, uint32_t 
      * w64_log flushes the log file on every line. That turns diagnostics into
      * synchronous storage I/O on worker threads and can amplify frame spikes.
      * Keep the detailed trace strictly opt-in and bounded. */
-    static int trace_enabled = -1;
-    if (trace_enabled < 0) {
-        const char *e = getenv("W64_EVENT_TRACE");
-        trace_enabled = e && *e && atoi(e) != 0;
-    }
-    if (!trace_enabled) return;
+    if (!w64_event_trace_enabled()) return;
     unsigned seq = __atomic_fetch_add(&g_event_trace_count, 1, __ATOMIC_RELAXED);
     if (seq >= 1024) return;
     w64_log("[event] seq=%u op=%s tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u multi=%u caller=%#llx",
@@ -1405,7 +1410,7 @@ static void WaitForSingleObject_(CPU *c)
                 (unsigned long long)caller);
     }
     uint32_t result = w64_wait_objs(1, &h, 0, AU(1));
-    if (h == 0xA4ull) {
+    if (h == 0xA4ull && w64_event_trace_enabled()) {
         wobj_t *o = wobj(h);
         w64_log("[wait-exit] api=WaitForSingleObject tid=%llx handle=%#llx result=%#x state=%u caller=%#llx",
                 (unsigned long long)w64_thread_id(), (unsigned long long)h, result,
