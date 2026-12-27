@@ -216,8 +216,10 @@ static pthread_cond_t g_async_read_cv = PTHREAD_COND_INITIALIZER;
 static async_read_req_t *g_async_read_head, *g_async_read_tail;
 static unsigned g_async_read_queued;
 static unsigned g_async_read_prefetch_queued;
+static unsigned g_async_read_active;
 static unsigned g_async_prefetch_completed;
 static int g_async_read_ready;
+static int g_async_prefetch_ready;
 
 static void *async_read_worker(void *unused)
 {
@@ -231,6 +233,7 @@ static void *async_read_worker(void *unused)
         g_async_read_head = r->next;
         if (!g_async_read_head) g_async_read_tail = NULL;
         if (g_async_read_queued) g_async_read_queued--;
+        g_async_read_active++;
         pthread_cond_broadcast(&g_async_read_cv);
         pthread_mutex_unlock(&g_async_read_mu);
 
@@ -241,6 +244,7 @@ static void *async_read_worker(void *unused)
          * event-less GetOverlappedResult predicate; this avoids a data race
          * and prevents a lost condition-variable wakeup. */
         pthread_mutex_lock(&g_async_read_mu);
+        if (g_async_read_active) g_async_read_active--;
         if (n < 0) {
             wr64(r->overlapped, 0xC0000001u); /* STATUS_UNSUCCESSFUL */
             wr64(r->overlapped + 8, 0);
@@ -268,7 +272,7 @@ static void *async_prefetch_worker(void *unused)
     (void)unused;
     for (;;) {
         pthread_mutex_lock(&g_async_read_mu);
-        while (!g_async_read_head || !g_async_read_head->prefetch_only)
+        while (g_async_read_active || !g_async_read_head || !g_async_read_head->prefetch_only)
             pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
         async_read_req_t *r = g_async_read_head;
         g_async_read_head = r->next;
@@ -304,8 +308,10 @@ static void async_read_init(void)
     g_async_read_ready = started != 0;
     if (g_async_read_ready) {
         pthread_t prefetch_thread;
-        if (pthread_create(&prefetch_thread, NULL, async_prefetch_worker, NULL) == 0)
+        if (pthread_create(&prefetch_thread, NULL, async_prefetch_worker, NULL) == 0) {
             pthread_detach(prefetch_thread);
+            g_async_prefetch_ready = 1;
+        }
     }
 }
 
@@ -340,14 +346,14 @@ static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
     if (!cur) g_async_read_tail = r;
     if (!g_async_read_tail) g_async_read_tail = r;
     g_async_read_queued++;
-    pthread_cond_signal(&g_async_read_cv);
+    pthread_cond_broadcast(&g_async_read_cv);
     pthread_mutex_unlock(&g_async_read_mu);
     return 1;
 }
 
 static int async_prefetch_submit(int fd, off_t offset, size_t size)
 {
-    if (pthread_once(&g_async_read_once, async_read_init) != 0 || !g_async_read_ready)
+    if (pthread_once(&g_async_read_once, async_read_init) != 0 || !g_async_read_ready || !g_async_prefetch_ready)
         return 0;
     async_read_req_t *r = calloc(1, sizeof *r);
     if (!r) return 0;
