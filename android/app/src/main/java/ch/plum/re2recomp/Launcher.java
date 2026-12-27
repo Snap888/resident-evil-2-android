@@ -1139,12 +1139,9 @@ public class Launcher extends Activity {
         activatePendingExternalGame();
     }
 
-    /*
-     * Do not run RE Engine directly from /storage/<UUID>/Download. Random PAK reads
-     * through shared removable storage are slow on Android's FUSE path. Import once
-     * through the granted SAF tree into getExternalFilesDirs()/game; Android bypasses
-     * FUSE for app-private external files, including app-private directories on SD.
-     */
+    /* Direct removable-volume launch is retained for USB OTG and SD-card users.
+     * For best performance, the regular Import Folder flow still copies data into
+     * app-private storage and avoids shared-storage FUSE overhead. */
     private void importExternalGameTree(Uri tree, String sourcePath) {
         setBusy(true);
         File dest = bestImportDir(this);
@@ -1170,6 +1167,7 @@ public class Launcher extends Activity {
     private void activatePendingExternalGame() {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         String uriText = p.getString(PREF_PENDING_EXTERNAL_URI, null);
+        if (uriText == null) uriText = p.getString(PREF_EXTERNAL_URI, null);
         if (uriText == null) return;
         Uri tree = Uri.parse(uriText);
         String path = ExternalGameStorage.resolveTreePath(tree);
