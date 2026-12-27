@@ -809,17 +809,32 @@ static void pace_frame_if_capped() {
         if (now < next_ns) {
             requested_ns = next_ns - now;
             const uint64_t tail_ns = (uint64_t)spin_us * 1000ull;
-            if (requested_ns > tail_ns) {
-                uint64_t wake = next_ns - tail_ns;
-                struct timespec ts;
-                ts.tv_sec = (time_t)(wake / 1000000000ull);
-                ts.tv_nsec = (long)(wake % 1000000000ull);
-                clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
-            }
-            while ((now = mono_ns()) < next_ns) {
+            if (spin_us == 0) {
+                /* At 30 FPS the sleep itself is the frame deadline. Retry an
+                 * interrupted absolute sleep instead of burning CPU in the
+                 * old post-sleep yield loop. TIMER_ABSTIME keeps the deadline
+                 * stable across EINTR and avoids accumulating frame drift. */
+                struct timespec deadline;
+                deadline.tv_sec = (time_t)(next_ns / 1000000000ull);
+                deadline.tv_nsec = (long)(next_ns % 1000000000ull);
+                int sleep_rc;
+                do {
+                    sleep_rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline, nullptr);
+                } while (sleep_rc == EINTR);
+                now = mono_ns();
+            } else {
+                if (requested_ns > tail_ns) {
+                    uint64_t wake = next_ns - tail_ns;
+                    struct timespec ts;
+                    ts.tv_sec = (time_t)(wake / 1000000000ull);
+                    ts.tv_nsec = (long)(wake % 1000000000ull);
+                    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+                }
+                while ((now = mono_ns()) < next_ns) {
 #if defined(__aarch64__)
-                __asm__ __volatile__("yield" ::: "memory");
+                    __asm__ __volatile__("yield" ::: "memory");
 #endif
+                }
             }
             actual_ns = now - (next_ns - requested_ns);
             if (now > next_ns) overshoot_ns = now - next_ns;
