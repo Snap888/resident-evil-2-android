@@ -73,6 +73,23 @@ class PEImage:
                 return self.image_base + begin, self.image_base + end
         return None
 
+    def data_rel32_xrefs(self, target_va: int) -> list[int]:
+        """Find 4-byte-aligned signed relative references in the writable .data section.
+
+        This is a metadata-discovery aid, not proof that a referenced record is a
+        callable method pointer. The displacement is relative to the end of its
+        own 32-bit field.
+        """
+        data = self.section(".data")
+        blob = self.data[data.raw_offset:data.raw_offset + data.raw_size]
+        refs = []
+        for pos in range(0, len(blob) - 3, 4):
+            displacement = struct.unpack_from("<i", blob, pos)[0]
+            field_va = self.image_base + data.virtual_address + pos
+            if field_va + 4 + displacement == target_va:
+                refs.append(field_va)
+        return refs
+
     def lea_xrefs(self, target_va: int) -> list[int]:
         text = self.section(".text")
         code = self.data[text.raw_offset:text.raw_offset + text.raw_size]
@@ -139,6 +156,11 @@ def main() -> None:
                 bounds = pe.pdata_function(ref)
                 suffix = f" function=[0x{bounds[0]:x},0x{bounds[1]:x})" if bounds else ""
                 print(f"  lea=0x{ref:x}{suffix}")
+            data_refs = pe.data_rel32_xrefs(target)
+            if not data_refs:
+                print("  data_rel32_xrefs=none")
+            for ref in data_refs:
+                print(f"  data_rel32=0x{ref:x} (field+4-relative)")
 
 
 if __name__ == "__main__":
