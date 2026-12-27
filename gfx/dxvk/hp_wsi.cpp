@@ -183,20 +183,20 @@ void hp_wsi_present_begin(void) {
 #ifdef __ANDROID__
     if (!g_paused_fast.load(std::memory_order_acquire)
         && g_target_fast.load(std::memory_order_acquire)) {
-        g_presenting_count.fetch_add(1, std::memory_order_acq_rel);
+        g_presenting_count.fetch_add(1, std::memory_order_relaxed);
         if (!g_paused_fast.load(std::memory_order_acquire)
             && g_target_fast.load(std::memory_order_acquire))
             return;
-        if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
+        if (g_presenting_count.fetch_sub(1, std::memory_order_release) == 1)
             notify_if_idle();
     }
 #endif
     std::unique_lock<std::mutex> l(g_gate_mu);
     while (g_paused || !target_now()) g_gate_cv.wait_for(l, std::chrono::milliseconds(100));
-    g_presenting_count.fetch_add(1, std::memory_order_acq_rel);
+    g_presenting_count.fetch_add(1, std::memory_order_relaxed);
 }
 void hp_wsi_present_end(void) {
-    if (g_presenting_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
+    if (g_presenting_count.fetch_sub(1, std::memory_order_release) == 1)
         notify_if_idle();
 }
 void hp_wsi_pause(int paused, int wait_ms) {
