@@ -627,8 +627,12 @@ static void ReadFile_(CPU *c)
             }
         }
     }
+    /* Shared Android storage has no speculative PAK prefetch worker activity:
+     * the /storage/ path guard above disables it. Avoid taking/broadcasting the
+     * global async-I/O mutex around every synchronous demand read on that path. */
     int sync_pak_demand = 0;
-    if (off >= 0 && requested >= (32u << 10)) {
+    if (off >= 0 && requested >= (32u << 10)
+        && strncmp(o->path, "/storage/", 9) != 0) {
         size_t path_len = strlen(o->path);
         sync_pak_demand = path_len >= 4 && !strcasecmp(o->path + path_len - 4, ".pak");
     }
