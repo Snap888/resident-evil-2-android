@@ -540,11 +540,11 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (!getenv("DXVK_CONFIG_FILE")) {
         const char *fe0 = getenv("W64_FPS_CAP");
         int fcap0 = (fe0 && atoi(fe0) == 30) ? 30 : 60;
-        /* Keep only one DXGI frame outstanding on Android. The device reports
-         * a five-image minimum swapchain, but the DXGI latency semaphore is
-         * independent of that WSI minimum: a queue target of one reduces
-         * input-to-display backlog without changing swapchain image count. */
-        int frame_latency = 1;
+        /* Keep a small amount of CPU/GPU overlap on Android. A one-frame
+         * DXGI latency semaphore can starve GPU-bound menus/scenes when the
+         * Android surface is FIFO and the device enforces >=4 swapchain images.
+         * Two frames retain bounded latency while allowing the GPU to stay fed. */
+        int frame_latency = 2;
         const char *fl_env = getenv("RE2_DXVK_FRAME_LATENCY");
         if (fl_env && *fl_env) {
             int requested = atoi(fl_env);
@@ -588,12 +588,14 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "d3d11.relaxedBarriers = True\n"
                 "d3d11.floatControls = False\n"
                 "dxvk.numCompilerThreads = %d\n"
-                "dxvk.minSwapchainLatency = True\n"
+                /* GPLALL documents unstable frame pacing with minimum
+                 * swapchain latency under VSync/FIFO on GPU-bound workloads. */
+                "dxvk.minSwapchainLatency = False\n"
                 "dxgi.maxFrameLatency = %d\n",
                 compiler_threads,
                 frame_latency);
             w64_log("[perf] DXVK compiler threads=%d (override RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
-            w64_log("[perf] DXVK minSwapchainLatency=True; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
+            w64_log("[perf] DXVK minSwapchainLatency=False; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
         }
