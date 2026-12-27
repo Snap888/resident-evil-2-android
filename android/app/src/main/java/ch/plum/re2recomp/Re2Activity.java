@@ -277,13 +277,11 @@ public class Re2Activity extends SDLActivity {
         int fpsCap = (in != null && in.hasExtra("fps_cap")) ? in.getIntExtra("fps_cap", 60) : prefs.getInt(Launcher.PREF_FPS, 60);
         nativeSetenv("W64_GFX_PRESET", preset);
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
-        /* Sampled CPU-side frame/Present telemetry (150-frame aggregates; no per-frame log spam). */
-        nativeSetenv("HP_FRAME_PROFILER", "1");
-        /* The DXVK 2.6.9 end-of-command timestamp hook is not yet
-         * attached on this upstream layout. Do not create query pools or
-         * advertise GPU timing until both timestamp points are recorded. */
+        /* Keep diagnostic instrumentation out of the normal gameplay hot path.
+         * WSI/GPU profiling remains explicitly opt-in from the launcher. */
+        nativeSetenv("HP_FRAME_PROFILER", "0");
         nativeSetenv("HP_GPU_TIMESTAMPS", "0");
-        nativeSetenv("HP_STUTTER", "1");
+        nativeSetenv("HP_STUTTER", "0");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
          * continuously during normal gameplay or inflate the log/CPU overhead. */
