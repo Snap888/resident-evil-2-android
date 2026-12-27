@@ -88,16 +88,22 @@ The reflection metadata strings at 0x143fb21b0/0x143fb2390/0x143fb27f8 remain co
 - The safe implementation decision remains unchanged: do not add a decoded-texture cache or binary hook until the true native registration target, ABI, asynchronous completion semantics, and resource identity are proven.
 ## Secondary reflected-name table in writable data
 
-A scan of the `.data` section found a second, separate reflected-name table for the storage service:
+A scan of the writable `.data` section found a string pool for the storage service. The namespace and type name are separate NUL-terminated entries, not one contiguous `via.storage.CompressionService` string:
 
-- `via.storage.CompressionService`: 0x1461959ab (RVA 0x61959ab).
-- `beginCompress`: 0x1461e2a0c (RVA 0x61e2a0c).
-- `beginDecompress`: 0x1461e2a2c (RVA 0x61e2a2c).
-- `endCompress`: 0x1461e2a4c (RVA 0x61e2a4c).
-- `endDecompress`: 0x1461e2a56 (RVA 0x61e2a56).
-- `isValidTicket`: 0x1461e2a60 (RVA 0x61e2a60).
+- `via.storage`: VA `0x146195973` (RVA `0x6195973`).
+- `CompressionService`: VA `0x1461959ab` (RVA `0x61959ab`).
+- `beginCompress`: VA `0x1461e2a0d` (RVA `0x61e2a0d`).
+- `rawTbl`: VA `0x1461e2a1b` (RVA `0x61e2a1b`).
+- `algorithm`: VA `0x1461e2a22` (RVA `0x61e2a22`).
+- `beginDecompress`: VA `0x1461e2a2c` (RVA `0x61e2a2c`).
+- `compressedTbl`: VA `0x1461e2a3c` (RVA `0x61e2a3c`).
+- `endCompress`: VA `0x1461e2a4a` (RVA `0x61e2a4a`).
+- `endDecompress`: VA `0x1461e2a56` (RVA `0x61e2a56`).
+- `isValidTicket`: VA `0x1461e2a64` (RVA `0x61e2a64`).
 
-The adjacent names `rawTbl`, `algorithm`, `compressedTbl`, and the ticket methods support the interpretation that this is a reflected storage/compression API descriptor. The strings themselves do not contain native code pointers, and a raw scan found no absolute-VA or simple-RVA pointer to these string starts. Therefore this is a better metadata anchor for locating the descriptor structure, but it still does not identify the concrete implementation or justify a hook.
+**Address correction:** earlier notes placed `beginCompress`, `endCompress`, and `isValidTicket` a few bytes before their actual string starts. The addresses above were recalculated from exact byte matches in the supplied PE image. They are string addresses only, never callable code addresses.
+
+The adjacent parameter labels and ticket-method names support the interpretation that this is a reflected storage/compression API string pool. A scan for direct absolute-VA and simple-RVA pointers to the exact string starts found none. This does not prove that the strings are directly referenced by runtime registration code; descriptors may use hashes, indices, packed offsets, or another metadata layer. The table remains a search anchor, not a recovered descriptor or safe hook point.
 
 ### Next descriptor-recovery step
 
