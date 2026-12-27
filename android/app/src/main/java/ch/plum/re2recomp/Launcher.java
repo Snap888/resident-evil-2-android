@@ -983,8 +983,8 @@ public class Launcher extends Activity {
         updateJitCacheButton();
         updateSettingButtons();
         if (externalGameBtn != null) {
-            String path = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-            externalGameBtn.setText(path == null ? R.string.btn_run_external : R.string.btn_change_external);
+            String uri = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_URI, null);
+            externalGameBtn.setText(uri == null ? R.string.btn_run_external : R.string.btn_change_external);
         }
         if (play != null && importer == null) refresh();
     }
@@ -993,11 +993,8 @@ public class Launcher extends Activity {
         File obb = getObbDir();
         helpView.setText(R.string.ui_legal_footer);
 
-        String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-        boolean externalSelected = externalPath != null;
-        boolean externalOk = externalSelected && ExternalGameStorage.canReadGame(externalPath);
-        File found = externalSelected ? new File(externalPath) : gameDir(this);
-        boolean ok = externalSelected ? externalOk : GameImporter.installed(found);
+        File found = gameDir(this);
+        boolean ok = GameImporter.installed(found);
         List<File> packSearch = new ArrayList<>(allObbDirs(this));
         packSearch.add(GameImporter.HUB_FALLBACK);
         File pack = ok ? null : GameImporter.findPack(packSearch);
@@ -1005,19 +1002,17 @@ public class Launcher extends Activity {
         play.setEnabled(ok);
         if (ok) {
             String src;
-            if (externalOk) src = getString(R.string.status_source_external);
-            else if (isSdCard(this, found)) src = getString(R.string.status_source_sdcard);
+            if (isSdCard(this, found)) src = getString(R.string.status_source_sdcard);
             else if (obb != null && found.getAbsolutePath().startsWith(obb.getAbsolutePath())) src = getString(R.string.status_source_hub);
             else src = getString(R.string.status_source_internal);
             status.setText(getString(R.string.status_data_found, src, found.getAbsolutePath()));
         } else {
-            status.setText(externalSelected ? R.string.external_game_not_found : R.string.status_no_data);
+            status.setText(R.string.status_no_data);
         }
     }
 
     private void setBusy(boolean busy) {
-        String ext = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
-        boolean ready = ext != null ? ExternalGameStorage.canReadGame(ext) : GameImporter.installed(gameDir(this));
+        boolean ready = GameImporter.installed(gameDir(this));
         play.setEnabled(!busy && ready);
         importBtn.setEnabled(!busy);
         packBtn.setEnabled(!busy);
@@ -1062,10 +1057,9 @@ public class Launcher extends Activity {
     private void startGame() {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         Intent i = new Intent(this, Re2Activity.class);
-        String externalPath = p.getString(PREF_EXTERNAL_GAME, null);
-        File selectedGame = externalPath != null && ExternalGameStorage.canReadGame(externalPath) ? new File(externalPath) : gameDir(this);
+        File selectedGame = gameDir(this);
         i.putExtra("game_dir", selectedGame.getAbsolutePath());
-        i.putExtra("game_storage", externalPath != null && selectedGame.getAbsolutePath().equals(externalPath) ? "removable-direct" : "app-storage");
+        i.putExtra("game_storage", "app-storage");
         i.putExtra("user_dir", userDir(this).getAbsolutePath());
         i.putExtra("save_dir", saveDir(this).getAbsolutePath());
         i.putExtra("res_mode", p.getString(PREF_RES, defaultRes()));
@@ -1129,12 +1123,35 @@ public class Launcher extends Activity {
         String path = ExternalGameStorage.resolveTreePath(tree);
         if (path == null) { status.setText(R.string.external_unsupported_volume); return; }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(PREF_PENDING_EXTERNAL_URI, tree.toString()).apply();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            status.setText(R.string.external_permission_required);
-            requestAllFilesAccess();
-            return;
-        }
         activatePendingExternalGame();
+    }
+
+    /*
+     * Do not run RE Engine directly from /storage/<UUID>/Download. Random PAK reads
+     * through shared removable storage are slow on Android's FUSE path. Import once
+     * through the granted SAF tree into getExternalFilesDirs()/game; Android bypasses
+     * FUSE for app-private external files, including app-private directories on SD.
+     */
+    private void importExternalGameTree(Uri tree, String sourcePath) {
+        setBusy(true);
+        File dest = bestImportDir(this);
+        importer = new GameImporter(this, dest, (file, done, total, bps) -> ui.post(() -> {
+            bar.setProgress(total > 0 ? (int) (done * 1000 / total) : 0);
+            String rate = bps > 0 ? String.format(Locale.ROOT, " (%.0f MB/s)", bps / 1e6) : "";
+            status.setText(getString(R.string.progress_copying, file, done / 1e9, total / 1e9, rate));
+        }));
+        final GameImporter imp = importer;
+        new Thread(() -> {
+            GameImporter.Result result = imp.importTree(tree);
+            ui.post(() -> {
+                if (importer == imp) importer = null;
+                setBusy(false);
+                refresh();
+                if (!result.ok || !GameImporter.installed(gameDir(this))) status.setText(result.message);
+                else status.setText(getString(R.string.status_ready_to_play,
+                        getString(R.string.external_import_complete, sourcePath)));
+            });
+        }, "external-game-import").start();
     }
 
     private void activatePendingExternalGame() {
@@ -1143,15 +1160,13 @@ public class Launcher extends Activity {
         if (uriText == null) return;
         Uri tree = Uri.parse(uriText);
         String path = ExternalGameStorage.resolveTreePath(tree);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return;
-        if (path == null || !ExternalGameStorage.canReadGame(path)) {
-            status.setText(R.string.external_game_not_found);
+        if (path == null) {
+            status.setText(R.string.external_unsupported_volume);
             return;
         }
-        p.edit().putString(PREF_EXTERNAL_GAME, path).putString(PREF_EXTERNAL_URI, uriText)
+        p.edit().putString(PREF_EXTERNAL_URI, uriText).remove(PREF_EXTERNAL_GAME)
                 .remove(PREF_PENDING_EXTERNAL_URI).apply();
-        status.setText(getString(R.string.external_game_selected, path));
-        refresh();
+        importExternalGameTree(tree, path);
     }
 
 
