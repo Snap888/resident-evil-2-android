@@ -556,7 +556,7 @@ replace(
   }
 
   static std::string hpPipeCachePath() {
-    const char* dir = std::getenv("DXVK_STATE_CACHE_PATH");
+    const char* dir = std::getenv("DXVK_STATE_CACHE_PATH_269");
     if (dir && *dir) return std::string(dir) + "/vk_pipeline.cache";
     const char* u = hp_userdir();
     if (u && *u) return std::string(u) + "/dxvk269_cache/vk_pipeline.cache";
