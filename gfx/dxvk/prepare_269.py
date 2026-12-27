@@ -588,6 +588,17 @@ replace(
       Logger::info(str::format("DXVK-269: VkPipelineCache loaded (", blob.size() / 1024, " KiB)"));
       return cache;
     }
+    // A driver update or a truncated cache can invalidate the serialized data.
+    // Retry with an empty cache instead of disabling pipeline caching for this run.
+    if (!blob.empty()) {
+      Logger::warn("DXVK-269: stored VkPipelineCache is incompatible or corrupted; rebuilding empty cache");
+      blob.clear();
+      ci.initialDataSize = 0;
+      ci.pInitialData = nullptr;
+      if (vkd->vkCreatePipelineCache(vkd->device(), &ci, nullptr, &cache) == VK_SUCCESS)
+        return cache;
+    }
+    Logger::warn("DXVK-269: unable to create VkPipelineCache; continuing without persistent pipeline cache");
     return VK_NULL_HANDLE;
   }
 
