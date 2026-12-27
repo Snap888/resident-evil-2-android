@@ -172,6 +172,16 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
+        // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
+        // Create it before the native device is initialized; otherwise the first cache
+        // write silently fails because the app-private directory does not exist.
+        File dxvkStateCache = new File(userPath, "dxvk_cache");
+        if (!dxvkStateCache.isDirectory() && !dxvkStateCache.mkdirs() && !dxvkStateCache.isDirectory()) {
+            Log.w("RE2Recomp", "Unable to create DXVK state cache directory: " + dxvkStateCache);
+        } else {
+            nativeSetenv("DXVK_STATE_CACHE_PATH", dxvkStateCache.getAbsolutePath());
+            Log.i("RE2Recomp", "DXVK persistent pipeline cache path: " + dxvkStateCache.getAbsolutePath());
+        }
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
