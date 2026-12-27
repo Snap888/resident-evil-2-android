@@ -520,6 +520,7 @@ replace(
     """#include "framepacer/dxvk_framepacer.h"
 #include <cstdio>
 #include <cstdlib>
+#include <unistd.h>
 #include <vector>
 
 extern "C" const char* hp_userdir(void);
@@ -615,10 +616,12 @@ replace(
     std::string tmp = p + ".tmp";
     FILE* f = std::fopen(tmp.c_str(), "wb");
     if (!f) return;
-    bool ok = (std::fwrite(blob.data(), 1, sz, f) == sz);
-    std::fclose(f);
-    if (ok) std::rename(tmp.c_str(), p.c_str());
-    else std::remove(tmp.c_str());
+    bool ok = (std::fwrite(blob.data(), 1, sz, f) == sz)
+           && (std::fflush(f) == 0) && (::fsync(::fileno(f)) == 0);
+    if (std::fclose(f) != 0) ok = false;
+    if (ok) {
+      if (std::rename(tmp.c_str(), p.c_str()) != 0) std::remove(tmp.c_str());
+    } else std::remove(tmp.c_str());
   }""",
 )
 replace(
