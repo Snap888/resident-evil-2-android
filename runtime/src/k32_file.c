@@ -192,7 +192,7 @@ static fobj_t *fobj(uint64_t h)
  * caller until its completion event is signaled, as required by Win32. */
 #define W64_ASYNC_READ_WORKERS 2
 #define W64_ASYNC_READ_QUEUE_LIMIT 64
-#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 4
+#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 8
 #define ERROR_IO_PENDING 997
 
 typedef struct async_read_req {
@@ -332,7 +332,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     struct stat st;
     if (offset < 0 || fstat(fd, &st) != 0 || offset >= st.st_size) { close(r->fd); free(r); return 0; }
     size_t available = (size_t)((uint64_t)st.st_size - (uint64_t)offset);
-    if (size > (1u << 20)) size = (1u << 20);
+    if (size > (2u << 20)) size = (2u << 20);
     if (size > available) size = available;
     if (!size) { close(r->fd); free(r); return 0; }
     r->offset = offset;
@@ -565,8 +565,11 @@ static void ReadFile_(CPU *c)
                                                 __ATOMIC_RELAXED, __ATOMIC_RELAXED))
                     (void)posix_fadvise(o->fd, 0, 0, POSIX_FADV_SEQUENTIAL);
                 off_t ahead = off + (off_t)requested;
-                size_t prefetch = requested < (256u << 10) ? (256u << 10) : requested;
-                if (prefetch > (1u << 20)) prefetch = (1u << 20);
+                /* Removable game volumes have high random-read latency. Once a guest worker
+                 * proves sequential access, warm up to 2 MiB ahead; the bounded
+                 * low-priority queue keeps speculative I/O behind demand reads. */
+                size_t prefetch = requested < (512u << 10) ? (512u << 10) : requested;
+                if (prefetch > (2u << 20)) prefetch = (2u << 20);
                 /* Queue cache warming away from the game thread. This worker
                  * uses only a duplicated fd; it never retains guest buffers or
                  * OVERLAPPED pointers and therefore cannot recreate the crash
