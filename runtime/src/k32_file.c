@@ -683,6 +683,8 @@ static void ReadFile_(CPU *c)
     uint64_t ov = A(4), event = ov ? rd64(ov + 24) : 0;
     off_t off = ov ? (off_t)(rd32(ov + 16) | ((uint64_t)rd32(ov + 20) << 32)) : -1;
     uint32_t requested = AU(2);
+    size_t read_path_len = strlen(o->path);
+    int pak_file = read_path_len >= 4 && !strcasecmp(o->path + read_path_len - 4, ".pak");
     static unsigned io_trace_count;
     static unsigned slow_io_trace_count;
     static int full_io_trace = -1;
@@ -716,9 +718,7 @@ static void ReadFile_(CPU *c)
     off_t prefetch_offset = 0;
     size_t prefetch_size = 0;
     if (ov && off >= 0 && requested >= (32u << 10)) {
-        size_t path_len = strlen(o->path);
-        int package_file = path_len >= 4
-            && !strcasecmp(o->path + path_len - 4, ".pak");
+        int package_file = pak_file;
         /* Android shared/removable storage is commonly FUSE-backed. Repeated
          * readahead() hints there caused thousands of speculative 256 KiB
          * cache-warm operations during gameplay, competing with real PAK
@@ -767,12 +767,11 @@ static void ReadFile_(CPU *c)
     /* Shared Android storage has no speculative PAK prefetch worker activity:
      * the /storage/ path guard above disables it. Avoid taking/broadcasting the
      * global async-I/O mutex around every synchronous demand read on that path. */
-    int sync_pak_demand = 0;
-    if (off >= 0 && requested >= (32u << 10)
-        && strncmp(o->path, "/storage/", 9) != 0) {
-        size_t path_len = strlen(o->path);
-        sync_pak_demand = path_len >= 4 && !strcasecmp(o->path + path_len - 4, ".pak");
-    }
+    int pak_cacheable = pak_file && off >= 0
+        && requested >= W64_PAK_CACHE_MIN_BLOCK
+        && requested <= W64_PAK_CACHE_MAX_BLOCK;
+    int sync_pak_demand = pak_cacheable
+        && strncmp(o->path, "/storage/", 9) != 0;
     if (ov) {
         /* Complete pread synchronously, but preserve Win32 OVERLAPPED
          * completion semantics for callers that wait on hEvent. */
@@ -785,11 +784,11 @@ static void ReadFile_(CPU *c)
             pthread_cond_broadcast(&g_async_read_cv);
             pthread_mutex_unlock(&g_async_read_mu);
         }
-        if (sync_pak_demand && pak_cache_read(o->fd, off, AP(1), requested)) {
+        if (pak_cacheable && pak_cache_read(o->fd, off, AP(1), requested)) {
             n = requested;
         } else {
             n = pread(o->fd, AP(1), requested, off);
-            if (sync_pak_demand && n == (ssize_t)requested)
+            if (pak_cacheable && n == (ssize_t)requested)
                 pak_cache_store(o->fd, off, AP(1), requested);
         }
         if (sync_pak_demand) {
