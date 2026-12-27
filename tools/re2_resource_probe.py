@@ -118,19 +118,20 @@ def main() -> None:
             f"virtual=0x{section.virtual_size:x} raw=0x{section.raw_offset:x}+0x{section.raw_size:x}"
         )
     for key in KEYS:
-        offset = data.find(key)
-        if offset < 0:
+        offsets = [match.start() for match in re.finditer(re.escape(key), data)]
+        if not offsets:
             print(f"\n{key.decode()}: not found")
             continue
-        target = pe.file_offset_to_va(offset)
-        print(f"\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
-        refs = pe.lea_xrefs(target)
-        if not refs:
-            print("  lea_xrefs=none")
-        for ref in refs:
-            bounds = pe.pdata_function(ref)
-            suffix = f" function=[0x{bounds[0]:x},0x{bounds[1]:x})" if bounds else ""
-            print(f"  lea=0x{ref:x}{suffix}")
+        for offset in offsets:
+            target = pe.file_offset_to_va(offset)
+            print(f"\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
+            refs = pe.lea_xrefs(target)
+            if not refs:
+                print("  lea_xrefs=none")
+            for ref in refs:
+                bounds = pe.pdata_function(ref)
+                suffix = f" function=[0x{bounds[0]:x},0x{bounds[1]:x})" if bounds else ""
+                print(f"  lea=0x{ref:x}{suffix}")
 
 
 if __name__ == "__main__":
