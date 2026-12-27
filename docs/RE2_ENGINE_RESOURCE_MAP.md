@@ -129,6 +129,11 @@ The probe now prints the four 32-bit words following each discovered relative re
 
 The name-pool strings are therefore no longer merely isolated labels: at least the type name and `rawTbl` parameter name are referenced by relative-offset fields. However, these are metadata references, not native function pointers. The table remains an incomplete descriptor lead, not a recovered method table or safe hook point.
 
+### Cross-section xref audit correction (2026-12-28)
+
+An expanded scan across all PE sections found two instruction-aligned RIP-relative LEA references to the `.rdata` occurrence of the `beginCompress` string at `0x143FB1AE0`, both inside the same native function range `[0x1428BEC60, 0x1428C04C2)`. Disassembly shows the LEA at `0x1428BEDB9` passes the string address as an argument to a helper at `0x1425DBC40`; the surrounding function is identified by the available COFF symbol data as an AK `WriteBytesMem` routine and constructs several unrelated named serialization fields. This is not evidence of `via.storage.CompressionService` method registration. A second apparent xref at `0x141FB1DD0` was a byte-pattern false positive inside another instruction and is discarded. No instruction-aligned code references to the `.data` method-name entries (`beginCompress`, `beginDecompress`, `endCompress`, `endDecompress`, `isValidTicket`) were confirmed by this pass. The `endDecompress` address in `.rdata` also has no confirmed code xref. Therefore the cross-section scan has not recovered a CompressionService native method pointer or registration call.
+
+
 ### Next descriptor-recovery step
 
 Recover the metadata structure that references this `.data` name table: identify nearby aligned pointer/relative-offset fields, find code that consumes the descriptor, and trace the registration call that binds each method name to its native entry point. Do not infer method pointer order from the string order alone; generated metadata may store overload arrays and callable thunks separately.
