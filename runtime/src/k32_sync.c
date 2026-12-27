@@ -1084,7 +1084,7 @@ void w64_event_set_handle(uint64_t h)
     if (o && o->kind == H_EVENT) {
         uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
         event_set_fast(o);
-        if ((h & ~1ull) == 0xA4ull)
+        if ((h & ~1ull) == 0xA4ull && w64_event_trace_enabled())
             w64_log("[event-host] op=set tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u",
                     (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
                     (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire),
@@ -1228,7 +1228,7 @@ void w64_sem_release(uint64_t h)
     if (o->kind == H_EVENT) {
         uint32_t before = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
         event_set_fast(o);
-        if ((h & ~1ull) == 0xA4ull)
+        if ((h & ~1ull) == 0xA4ull && w64_event_trace_enabled())
             w64_log("[event-host] op=sem-release-set tid=%llx handle=%#llx manual=%d before=%u after=%u waiters=%u",
                     (unsigned long long)w64_thread_id(), (unsigned long long)h, o->manual, before,
                     (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire),
