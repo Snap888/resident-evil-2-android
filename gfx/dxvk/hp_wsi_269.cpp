@@ -73,10 +73,14 @@ int hp_wsi_has_window(void) { std::lock_guard<std::mutex> l(g_mu); return g_wind
 void hp_wsi_set_screen(uint32_t w, uint32_t h) {
     std::lock_guard<std::mutex> l(g_mu);
     g_screen_w = w; g_screen_h = h; g_screen_fixed = true;
-    int rc = g_window ? ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0) : -1;
-    w64_log("[wsi-surface] screen request=%ux%u fixed=1 rc=%d native=%dx%d buffer=%ux%u",
-        w, h, rc, g_window ? ANativeWindow_getWidth(g_window) : 0,
-        g_window ? ANativeWindow_getHeight(g_window) : 0, g_buf_w, g_buf_h);
+    /* Vulkan owns the Android BufferQueue through VkSurfaceKHR. Do not mutate
+     * ANativeWindow geometry here: repeated setBuffersGeometry calls while a
+     * swapchain is active can renegotiate the BufferQueue underneath Present.
+     * Activity.setFixedSize() establishes the render target before SDL starts. */
+    g_buf_w = g_buf_h = 0;
+    w64_log("[wsi-surface] screen request=%ux%u fixed=1 native=%dx%d (geometry owned by SurfaceView)",
+        w, h, g_window ? ANativeWindow_getWidth(g_window) : 0,
+        g_window ? ANativeWindow_getHeight(g_window) : 0);
 }
 void hp_wsi_set_hz(uint32_t hz) {
     std::lock_guard<std::mutex> l(g_mu);
@@ -88,8 +92,10 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         if (window == g_window) return g_handle;
         if (window) {
             ANativeWindow_acquire(window);
-            if (g_screen_fixed) ANativeWindow_setBuffersGeometry(window, (int32_t)g_screen_w, (int32_t)g_screen_h, 0);
-            else { g_screen_w = (uint32_t)ANativeWindow_getWidth(window); g_screen_h = (uint32_t)ANativeWindow_getHeight(window); }
+            if (!g_screen_fixed) {
+                g_screen_w = (uint32_t)ANativeWindow_getWidth(window);
+                g_screen_h = (uint32_t)ANativeWindow_getHeight(window);
+            }
         }
         if (g_window) ANativeWindow_release(g_window);
         g_window = window;
@@ -209,13 +215,15 @@ public:
 #ifdef __ANDROID__
         const uint32_t requestedW = w, requestedH = h;
         if (g_screen_fixed) { w = g_screen_w; h = g_screen_h; }
-        if (g_window && window && (w != g_buf_w || h != g_buf_h)) {
-            int rc = ANativeWindow_setBuffersGeometry(g_window, (int32_t)w, (int32_t)h, 0);
-            if (rc == 0) { g_buf_w = w; g_buf_h = h; }
-            w64_log("[wsi-surface] resize requested=%ux%u applied=%ux%u fixed=%d rc=%d native=%dx%d tracked_buffer=%ux%u",
-                requestedW, requestedH, w, h, g_screen_fixed ? 1 : 0, rc,
-                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window), g_buf_w, g_buf_h);
+        if (g_window && window && (requestedW != g_screen_w || requestedH != g_screen_h)) {
+            /* Keep the Win32 window size logical only. Vulkan's surface
+             * currentExtent is authoritative on Android; changing the native
+             * BufferQueue geometry from ResizeBuffers races active Presents. */
+            w64_log("[wsi-surface] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
+                requestedW, requestedH, g_screen_w, g_screen_h,
+                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
         }
+        (void)w; (void)h;
 #else
         (void)window; (void)w; (void)h;
 #endif
