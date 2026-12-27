@@ -137,11 +137,14 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
             SDL_ClearAudioStream(g_astream);
         }
         w64_user32_post_input(WM_ACTIVATEAPP, 0, 0);
+        /* Activity visibility transitions are not equivalent to Vulkan
+         * ANativeWindow destruction. Launcher -> game Activity can emit
+         * WILL_ENTER_BACKGROUND while SDL's Surface is being handed off.
+         * Keep the native-window reference and VkSurface alive: detaching here
+         * invalidates DXVK's WSI surface and can strand menu presents on some
+         * Turnip builds. */
         hp_wsi_pause(1, 2000);
-        hp_wsi_set_window(NULL);
-        if (w64_jit_flush_cache) w64_jit_flush_cache();
-        if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
-        w64_log("[android] paused (surface detached)");
+        w64_log("[android] paused (surface retained; WSI detach deferred)");
     } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
         attach_surface();
         hp_wsi_pause(0, 0);
@@ -736,6 +739,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             break;
         case SDL_EVENT_TERMINATING:
         case SDL_EVENT_QUIT:
+            /* Persist caches on real shutdown, not transient Activity
+             * visibility changes which may occur during normal hand-off. */
+            if (w64_jit_flush_cache) w64_jit_flush_cache();
+            if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
             w64_shutdown(0);
             break;
         default:
