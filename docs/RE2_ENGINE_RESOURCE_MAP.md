@@ -114,10 +114,10 @@ The two referenced fields have a consistent 16-byte local shape when read as fou
 
 | Field VA | word 0 | word 1 | word 2 | word 3 |
 |---|---:|---:|---:|---:|
-| `0x14610FE64` | `0x00085B43` (rel32 to `CompressionService`) | `0x00004A69` | `0` | `0` |
+| `0x14610FE64` | `0x00085B43` (rel32 to `CompressionService`) | `0x00044A69` | `0` | `0` |
 | `0x146038704` | `0x001AA313` (rel32 to `rawTbl`) | `0x0000AFD2` | `0` | `0` |
 
-The second word behaves like a compact metadata identifier, not a native address. The identifiers recur in other data tables: `0x4A69` appears in several ID/index arrays and `0xAFD2` appears in other parameter-ID lists. Nearby structures include a sequential parameter-ID region around `0x1463F3D74`, an ID array around `0x1463F8CA4`, and a compact ID-to-value-looking record around `0x14601A5F8`. These correlations suggest that the relative-name records are part of a generated reflection/metadata system with separate ID tables. They do not yet reveal the native method pointer binding, and the exact semantics of the IDs remain unproven.
+The second word behaves like a compact metadata identifier, not a native address. The full 32-bit identifier in the `CompressionService` record is `0x00044A69` (not `0x00004A69` or merely `0x4A69`). An exact 32-bit scan finds this value at the record's ID word (`0x14610FE68`) and again at `0x14661C678`. The second occurrence is embedded in a larger structured region and is a better lead for tracing how the type ID is consumed. The `rawTbl` identifier `0x0000AFD2` appears at `0x146038708`, `0x144B09878`, `0x14553EAD0`, `0x1463F3D78`, and `0x14648B998`; these occurrences span a standalone value, a parameter-ID sequence, and other structured records. Nearby structures include a sequential parameter-ID region around `0x1463F3D74` and an ID array around `0x14648B980`. These correlations support a generated reflection/metadata system with separate ID tables. They do not yet reveal the native method pointer binding, and the exact semantics of the IDs remain unproven.
 
 The probe now prints the four 32-bit words following each discovered relative reference so future EXE revisions can compare record shape without manually dumping bytes. This is still read-only static analysis; no game executable or proprietary binary is added to the repository.
 
