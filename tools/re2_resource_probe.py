@@ -167,10 +167,10 @@ def main() -> None:
     for key in KEYS:
         matches = [(offset, target) for found_key, offset, target in occurrences if found_key == key]
         if not matches:
-            print(f"\\n{key.decode()}: not found")
+            print(f"\n{key.decode()}: not found")
             continue
         for offset, target in matches:
-            print(f"\\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
+            print(f"\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
             refs = pe.lea_xrefs(target)
             if not refs:
                 print("  lea_xrefs=none")
