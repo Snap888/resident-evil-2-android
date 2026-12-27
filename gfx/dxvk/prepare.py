@@ -458,7 +458,7 @@ replace(PCH,
 replace(PCC,
         '#include "dxvk_pipecache.h"\n\nnamespace dxvk {',
         '#include "dxvk_pipecache.h"\n'
-        '#include <cstdio>\n#include <mutex>\n#include <thread>\n#include <vector>\n\n'
+        '#include <cstdio>\n#include <mutex>\n#include <thread>\n#include <unistd.h>\n#include <vector>\n\n'
         'namespace dxvk {\n'
         '  static std::mutex g_hpPipeCacheMu;\n'
         '  static DxvkPipelineCache* g_hpPipeCache = nullptr;\n'
@@ -526,11 +526,14 @@ replace(PCC,
         "    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_handle, &sz, buf.data()) != VK_SUCCESS || sz == 0)\n"
         "      return;\n"
         "    std::string tmp = m_path + \".tmp\";\n"
-        "    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);\n"
-        "    if (out && out.write(buf.data(), std::streamsize(sz))) {\n"
-        "      out.close();\n"
-        "      std::rename(tmp.c_str(), m_path.c_str());\n"
-        "    }\n"
+        "    FILE* out = std::fopen(tmp.c_str(), \"wb\");\n"
+        "    if (!out) return;\n"
+        "    bool ok = std::fwrite(buf.data(), 1, sz, out) == sz\n"
+        "           && std::fflush(out) == 0 && ::fsync(::fileno(out)) == 0;\n"
+        "    if (std::fclose(out) != 0) ok = false;\n"
+        "    if (ok) {\n"
+        "      if (std::rename(tmp.c_str(), m_path.c_str()) != 0) std::remove(tmp.c_str());\n"
+        "    } else std::remove(tmp.c_str());\n"
         "  }")
 replace(PCC,
         "  DxvkPipelineCache::~DxvkPipelineCache() {\n"
