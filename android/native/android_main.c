@@ -607,22 +607,21 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (chdir(w64_gamedir)) {}
 
 
-    /* MAILBOX is the Android default for low queueing latency and best
-     * throughput when the GPU misses refresh deadlines. FIFO remains an
-     * explicit compatibility option. "auto" resolves to MAILBOX on Android. */
+    /* FIFO is the Android default. hp_native_present() owns the single
+     * monotonic frame pacer; DXGI sync interval must stay zero even with FIFO,
+     * otherwise Present blocks for VSync and the host pacer waits a second time
+     * (observed ~30 FPS with a 60 FPS cap). FIFO still provides compositor
+     * ordering without enabling a second DXGI VSync wait. */
     const char *requested_present_mode = getenv("RE2_DXVK_PRESENT_MODE");
     const char *present_mode = requested_present_mode && *requested_present_mode
         ? requested_present_mode : "auto";
     if (!strcmp(present_mode, "auto"))
-        present_mode = "mailbox";
+        present_mode = "fifo";
     if (!getenv("HP_DXVK_PRESENT_MODE"))
         setenv("HP_DXVK_PRESENT_MODE", present_mode, 0);
-    if (!getenv("HP_SYNC_INTERVAL")) {
-        if (!strcmp(present_mode, "fifo"))
-            setenv("HP_SYNC_INTERVAL", "1", 0);
-        else if (!strcmp(present_mode, "mailbox"))
-            setenv("HP_SYNC_INTERVAL", "0", 0);
-    }
+    /* One pacing clock only: the Android monotonic pacer in hp_native_present. */
+    if (!getenv("HP_SYNC_INTERVAL"))
+        setenv("HP_SYNC_INTERVAL", "0", 0);
     w64_log("[perf] present-mode=%s requested=%s (Android low-latency profile)",
         getenv("HP_DXVK_PRESENT_MODE"), requested_present_mode && *requested_present_mode
             ? requested_present_mode : "auto");
