@@ -867,10 +867,10 @@ replace(
 
 # 16. Profile CPU-side DXVK queue submission and queue-capacity backpressure.
 # This distinguishes a driver-side vkQueueSubmit stall from GPU execution time.
-replace(
+replace_regex(
     "src/dxvk/dxvk_queue.cpp",
-    '#include "dxvk_device.h"\\n#include "dxvk_queue.h"',
-    '#include "dxvk_device.h"\\n#include "dxvk_queue.h"\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>',
+    r"(#include [^\\n]+\\n)",
+    r"\\1" + "\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>\\n",
 )
 replace(
     "src/dxvk/dxvk_queue.cpp",
