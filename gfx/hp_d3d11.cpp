@@ -575,14 +575,6 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
         };
         if ((k = probe<ID3D11DeviceContext1>(self, fn, tr, 7))) return k;
     }
-    if ((k = probe<IDXGIAdapter4>(self, fn, adapter, 4))) return k;
-    if ((k = probe<IDXGIAdapter1>(self, fn, adapter, 2))) return k;
-    if ((k = probe<IDXGIOutput6>(self, fn, output, 2))) return k;
-    if ((k = probe<IDXGIOutput>(self, fn, output, 1))) return k;
-    if ((k = probe<IDXGISwapChain1>(self, fn, swap, 3))) return k;
-    if ((k = probe<IDXGISwapChain>(self, fn, swap, 3))) return k;
-    if ((k = probe<IDXGIFactory2>(self, fn, factory, 2))) return k;
-    if ((k = probe<IDXGIFactory>(self, fn, factory, 1))) return k;
     // Fast register-only dispatch for hot ID3D11DeviceContext1 methods (avoids 10 guest stack reads/call)
     static const Slot ctx_fast[] = {
         { vidx(&ID3D11DeviceContext::VSSetConstantBuffers), NK_REG4 },
@@ -660,6 +652,15 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
         { vidx(&ID3D11DeviceContext1::ClearView), NK_REG8 },
     };
     if ((k = probe<ID3D11DeviceContext1>(self, fn, ctx_fast, (int)(sizeof ctx_fast / sizeof ctx_fast[0])))) return k;
+    if ((k = probe<IDXGIAdapter4>(self, fn, adapter, 4))) return k;
+    if ((k = probe<IDXGIAdapter1>(self, fn, adapter, 2))) return k;
+    if ((k = probe<IDXGIOutput6>(self, fn, output, 2))) return k;
+    if ((k = probe<IDXGIOutput>(self, fn, output, 1))) return k;
+    if ((k = probe<IDXGISwapChain1>(self, fn, swap, 3))) return k;
+    if ((k = probe<IDXGISwapChain>(self, fn, swap, 3))) return k;
+    if ((k = probe<IDXGIFactory2>(self, fn, factory, 2))) return k;
+    if ((k = probe<IDXGIFactory>(self, fn, factory, 1))) return k;
+
     /* IUnknown methods (QueryInterface, AddRef, Release) on any D3D11/DXGI COM object: <=3 args */
     void** vt = *reinterpret_cast<void***>(self);
     if (vt && (reinterpret_cast<uint64_t>(vt[0]) == fn ||
