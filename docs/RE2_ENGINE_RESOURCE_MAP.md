@@ -103,7 +103,14 @@ A scan of the writable `.data` section found a string pool for the storage servi
 
 **Address correction:** earlier notes placed `beginCompress`, `endCompress`, and `isValidTicket` a few bytes before their actual string starts. The addresses above were recalculated from exact byte matches in the supplied PE image. They are string addresses only, never callable code addresses.
 
-The adjacent parameter labels and ticket-method names support the interpretation that this is a reflected storage/compression API string pool. A scan for direct absolute-VA and simple-RVA pointers to the exact string starts found none. This does not prove that the strings are directly referenced by runtime registration code; descriptors may use hashes, indices, packed offsets, or another metadata layer. The table remains a search anchor, not a recovered descriptor or safe hook point.
+The adjacent parameter labels and ticket-method names support the interpretation that this is a reflected storage/compression API string pool. A targeted scan of aligned signed 32-bit relative fields in writable `.data` found two references into this string pool:
+
+- Field VA `0x14610fe64` resolves (field address + 4 + signed displacement) to the `CompressionService` name at `0x1461959ab`.
+- Field VA `0x146038704` resolves by the same rule to `rawTbl` at `0x1461e2a1b`.
+
+Both fields sit in record-like data regions containing nearby small integer values and other relative offsets. This is the first concrete evidence of relative-offset metadata records pointing into the storage-service name pool. The record layout, index semantics, and relationship between these two records are not yet established. No aligned relative references to the other method-name strings were found by this targeted scan; that does not exclude unaligned references, hashes, indirect tables, or references outside `.data`.
+
+The name-pool strings are therefore no longer merely isolated labels: at least the type name and `rawTbl` parameter name are referenced by relative-offset fields. However, these are metadata references, not native function pointers. The table remains an incomplete descriptor lead, not a recovered method table or safe hook point.
 
 ### Next descriptor-recovery step
 
