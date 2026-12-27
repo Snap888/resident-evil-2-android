@@ -850,6 +850,13 @@ replace(
     "src/dxvk/dxvk_presenter.cpp",
     "    Tristate tearFree = m_device->config().tearFree;",
     """    const char* forcedMode = std::getenv("HP_DXVK_PRESENT_MODE");
+#ifdef __ANDROID__
+    // FIFO is the Android default: the host bridge already paces frames, while
+    // MAILBOX lets DXVK submit replacement frames continuously and can starve
+    // SurfaceFlinger / the Android UI under sustained GPU load.
+    if (!forcedMode || !forcedMode[0])
+      forcedMode = "fifo";
+#endif
     if (forcedMode && forcedMode[0] == 'm') {
       for (uint32_t i = 0; i < numSupported; i++)
         if (pSupported[i] == VK_PRESENT_MODE_MAILBOX_KHR)
