@@ -218,10 +218,26 @@ public:
         if (g_window && window && (requestedW != g_screen_w || requestedH != g_screen_h)) {
             /* Keep the Win32 window size logical only. Vulkan's surface
              * currentExtent is authoritative on Android; changing the native
-             * BufferQueue geometry from ResizeBuffers races active Presents. */
-            w64_log("[wsi-surface] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
-                requestedW, requestedH, g_screen_w, g_screen_h,
-                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+             * BufferQueue geometry from ResizeBuffers races active Presents.
+             *
+             * ResizeBuffers can be called repeatedly with the same dimensions.
+             * w64_log flushes synchronously, so logging every identical request
+             * adds storage/logcat work to the render thread and worsens frame
+             * pacing. Emit only when the rejected request tuple changes. */
+            static uint32_t last_req_w = UINT32_MAX, last_req_h = UINT32_MAX;
+            static uint32_t last_screen_w = UINT32_MAX, last_screen_h = UINT32_MAX;
+            static int last_native_w = -1, last_native_h = -1;
+            const int nativeW = ANativeWindow_getWidth(g_window);
+            const int nativeH = ANativeWindow_getHeight(g_window);
+            if (requestedW != last_req_w || requestedH != last_req_h
+                || g_screen_w != last_screen_w || g_screen_h != last_screen_h
+                || nativeW != last_native_w || nativeH != last_native_h) {
+                w64_log("[wsi-surface] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
+                    requestedW, requestedH, g_screen_w, g_screen_h, nativeW, nativeH);
+                last_req_w = requestedW; last_req_h = requestedH;
+                last_screen_w = g_screen_w; last_screen_h = g_screen_h;
+                last_native_w = nativeW; last_native_h = nativeH;
+            }
         }
         (void)w; (void)h;
 #else
