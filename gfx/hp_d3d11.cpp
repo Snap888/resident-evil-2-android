@@ -821,25 +821,34 @@ static void pace_frame_if_capped() {
         }
         next_ns += period_ns;
     }
-    if (requested_ns) {
-        wait_frames++;
-        requested_wait_ns += requested_ns;
-        actual_wait_ns += actual_ns;
+    /* Pacer telemetry is diagnostic-only. Keep the production frame path free
+     * of periodic synchronous log writes and rolling-stat updates unless opted in. */
+    static int trace_enabled = -1;
+    if (trace_enabled < 0) {
+        const char* e = getenv("HP_PACER_TRACE");
+        trace_enabled = e && *e && atoi(e) != 0;
     }
-    if (late_ns) {
-        late_frames++;
-        if (late_ns > late_max_ns) late_max_ns = late_ns;
-    }
-    if (overshoot_ns > overshoot_max_ns) overshoot_max_ns = overshoot_ns;
-    if (++trace_frames == 150u) {
-        w64_log("[pacer-trace] cap=%d frames=150 wait_frames=%u requested_wait_avg_ms=%.3f actual_wait_avg_ms=%.3f overshoot_max_ms=%.3f late_frames=%u late_max_ms=%.3f",
-            cap, wait_frames,
-            double(requested_wait_ns) / 150000000.0,
-            double(actual_wait_ns) / 150000000.0,
-            double(overshoot_max_ns) / 1000000.0,
-            late_frames, double(late_max_ns) / 1000000.0);
-        trace_frames = wait_frames = late_frames = 0;
-        requested_wait_ns = actual_wait_ns = overshoot_max_ns = late_max_ns = 0;
+    if (trace_enabled) {
+        if (requested_ns) {
+            wait_frames++;
+            requested_wait_ns += requested_ns;
+            actual_wait_ns += actual_ns;
+        }
+        if (late_ns) {
+            late_frames++;
+            if (late_ns > late_max_ns) late_max_ns = late_ns;
+        }
+        if (overshoot_ns > overshoot_max_ns) overshoot_max_ns = overshoot_ns;
+        if (++trace_frames == 150u) {
+            w64_log("[pacer-trace] cap=%d frames=150 wait_frames=%u requested_wait_avg_ms=%.3f actual_wait_avg_ms=%.3f overshoot_max_ms=%.3f late_frames=%u late_max_ms=%.3f",
+                cap, wait_frames,
+                double(requested_wait_ns) / 150000000.0,
+                double(actual_wait_ns) / 150000000.0,
+                double(overshoot_max_ns) / 1000000.0,
+                late_frames, double(late_max_ns) / 1000000.0);
+            trace_frames = wait_frames = late_frames = 0;
+            requested_wait_ns = actual_wait_ns = overshoot_max_ns = late_max_ns = 0;
+        }
     }
 }
 extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t sync, uint32_t flags, const void* params) {
