@@ -6,6 +6,7 @@
 //   - float arguments / results (ClearDepthStencilView, Set/GetResourceMinLOD),
 //   - DXGI descriptions with WCHAR names (DXVK native: 4-byte wchar_t, Windows: 2 bytes).
 #include <cstdint>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
