@@ -85,7 +85,7 @@ replace("src/vulkan/vulkan_presenter.cpp",
         "    // an extra image on top of the driver's minimum. Respect maxImageCount\n"
         "    // in the existing code below.\n"
         "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n"
-        "      count = std::max(caps.minImageCount, 3u);\n"
+        "      count = caps.minImageCount > 3u ? caps.minImageCount : 3u;\n"
         "#else\n"
         "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n"
         "      count = caps.minImageCount + 1;\n"
