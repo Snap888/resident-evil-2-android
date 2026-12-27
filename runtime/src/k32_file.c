@@ -807,22 +807,27 @@ static void ReadFile_(CPU *c)
         }
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
         else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
-    } else if (pak_file && requested >= W64_PAK_CACHE_MIN_BLOCK
-               && requested <= W64_PAK_CACHE_MAX_BLOCK) {
-        /* Keep Win32's shared file pointer semantics while allowing sync reads
-         * to reuse the same immutable PAK blocks as OVERLAPPED requests. */
+    } else if (pak_file) {
+        /* Serialize every non-OVERLAPPED PAK read on this handle so the
+         * pread+lseek cache path cannot race a smaller read on the same fd. */
         pthread_mutex_lock(&o->read_mu);
-        off_t sync_off = lseek(o->fd, 0, SEEK_CUR);
-        if (sync_off >= 0) {
-            if (pak_cache_read(o->fd, sync_off, AP(1), requested)) {
-                n = requested;
+        if (requested >= W64_PAK_CACHE_MIN_BLOCK
+            && requested <= W64_PAK_CACHE_MAX_BLOCK) {
+            off_t sync_off = lseek(o->fd, 0, SEEK_CUR);
+            if (sync_off >= 0) {
+                if (pak_cache_read(o->fd, sync_off, AP(1), requested)) {
+                    n = requested;
+                } else {
+                    do { n = pread(o->fd, AP(1), requested, sync_off); }
+                    while (n < 0 && errno == EINTR);
+                    if (n == (ssize_t)requested)
+                        pak_cache_store(o->fd, sync_off, AP(1), requested);
+                }
+                if (n > 0) (void)lseek(o->fd, sync_off + n, SEEK_SET);
             } else {
-                do { n = pread(o->fd, AP(1), requested, sync_off); }
+                do { n = read(o->fd, AP(1), requested); }
                 while (n < 0 && errno == EINTR);
-                if (n == (ssize_t)requested)
-                    pak_cache_store(o->fd, sync_off, AP(1), requested);
             }
-            if (n > 0) (void)lseek(o->fd, sync_off + n, SEEK_SET);
         } else {
             do { n = read(o->fd, AP(1), requested); }
             while (n < 0 && errno == EINTR);
@@ -927,7 +932,13 @@ static void SetFilePointer_(CPU *c)
     if (!o) RET(0xFFFFFFFFu);
     int64_t d = AI(1);
     if (A(2)) d = (int64_t)(((uint64_t)rd32(A(2)) << 32) | AU(1));
+    if (o->path[0] && strlen(o->path) >= 4
+        && !strcasecmp(o->path + strlen(o->path) - 4, ".pak"))
+        pthread_mutex_lock(&o->read_mu);
+    int pak_locked = o->path[0] && strlen(o->path) >= 4
+        && !strcasecmp(o->path + strlen(o->path) - 4, ".pak");
     off_t r = lseek(o->fd, d, AU(3) == 0 ? SEEK_SET : AU(3) == 1 ? SEEK_CUR : SEEK_END);
+    if (pak_locked) pthread_mutex_unlock(&o->read_mu);
     if (r < 0) { w64_set_last_error(131); RET(0xFFFFFFFFu); }
     if (A(2)) wr32(A(2), (uint32_t)((uint64_t)r >> 32));
     w64_set_last_error(0);
@@ -937,7 +948,11 @@ static void SetFilePointerEx_(CPU *c)
 {
     fobj_t *o = fobj(A(0));
     if (!o) RET(0);
+    int pak_locked = o->path[0] && strlen(o->path) >= 4
+        && !strcasecmp(o->path + strlen(o->path) - 4, ".pak");
+    if (pak_locked) pthread_mutex_lock(&o->read_mu);
     off_t r = lseek(o->fd, (off_t)(int64_t)A(1), AU(3) == 0 ? SEEK_SET : AU(3) == 1 ? SEEK_CUR : SEEK_END);
+    if (pak_locked) pthread_mutex_unlock(&o->read_mu);
     if (r < 0) { w64_set_last_error(131); RET(0); }
     if (A(2)) wr64(A(2), (uint64_t)r);
     RET(1);
