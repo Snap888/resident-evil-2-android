@@ -1428,18 +1428,26 @@ static void WaitForMultipleObjects_(CPU *c)
     uint64_t hs[64];
     if (n > 64) RET(WAIT_FAILED);
     for (uint32_t i = 0; i < n; i++) hs[i] = rd64(A(1) + 8 * i);
-    if (AU(3) == INFINITE_ || AU(3) >= 1000) {
+    /* Match WaitForSingleObject: infinite/long waits are common worker-idle
+     * behavior, not errors. Never synchronously flush diagnostic lines on the
+     * render/worker path unless explicit wait tracing was requested. */
+    static int trace_enabled = -1;
+    if (trace_enabled < 0) {
+        const char *e = getenv("W64_WAIT_TRACE");
+        trace_enabled = e && *e && atoi(e) != 0;
+    }
+    if (trace_enabled && (AU(3) == INFINITE_ || AU(3) >= 1000)) {
         unsigned seq = __atomic_fetch_add(&g_wait_trace_count, 1, __ATOMIC_RELAXED);
-        if (seq < 256) {
-        uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
-        w64_log("[wait-enter] seq=%u api=WaitForMultipleObjects tid=%llx count=%u wait_all=%u timeout=%u caller=%#llx",
-                seq, (unsigned long long)w64_thread_id(), n, AI(2) != 0, AU(3),
-                (unsigned long long)caller);
-        for (uint32_t i = 0; i < n && i < 8; i++) {
-            wobj_t *o = wobj(hs[i]);
-            w64_log("[wait-enter] seq=%u item=%u handle=%#llx kind=%d",
-                    seq, i, (unsigned long long)hs[i], o ? o->kind : 0);
-        }
+        if (seq < 64) {
+            uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
+            w64_log("[wait-enter] seq=%u api=WaitForMultipleObjects tid=%llx count=%u wait_all=%u timeout=%u caller=%#llx",
+                    seq, (unsigned long long)w64_thread_id(), n, AI(2) != 0, AU(3),
+                    (unsigned long long)caller);
+            for (uint32_t i = 0; i < n && i < 8; i++) {
+                wobj_t *o = wobj(hs[i]);
+                w64_log("[wait-enter] seq=%u item=%u handle=%#llx kind=%d",
+                        seq, i, (unsigned long long)hs[i], o ? o->kind : 0);
+            }
         }
     }
     for (uint32_t i = 0; i < n; i++) if (!wobj(hs[i])) {
