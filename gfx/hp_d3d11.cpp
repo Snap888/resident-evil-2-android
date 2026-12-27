@@ -991,8 +991,15 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         }
     }
     if (n == 1 || n == 100 || n == 1000) w64_log("[dxgi] %lu presents", n);
+    /* Synchronous log delivery can stall the render thread. Keep periodic FPS
+     * sampling opt-in; the frame profiler has its own bounded aggregates. */
+    static int fps_trace = -1;
+    if (fps_trace < 0) {
+        const char* e = getenv("HP_FPS_TRACE");
+        fps_trace = e && *e && atoi(e) != 0;
+    }
     static struct timespec t0;
-    if (n % 300 == 1) {
+    if (fps_trace && n % 300 == 1) {
         struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
         if (n > 1) w64_log("[dxgi] %.1f fps", 300.0 / ((t.tv_sec - t0.tv_sec) + (t.tv_nsec - t0.tv_nsec) / 1e9));
         t0 = t;
