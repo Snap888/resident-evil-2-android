@@ -12,6 +12,14 @@ Work is split into independently reviewable workstreams and integrated serially 
 - Android cache storage, limits, settings, and localization.
 - Build/CI integration and regression checks.
 
+## Current implementation record (2026-12-27)
+
+- Stage 0: isolated branch created; workflow now triggers on this branch; roadmap committed.
+- Stage 4, pipeline-cache bootstrap: fixed Android startup so both backend-specific app-private cache directories are created before DXVK initializes. DXVK 1.9.2 receives `DXVK_STATE_CACHE_PATH`; DXVK 2.6.9 receives a separate `DXVK_STATE_CACHE_PATH_269` to prevent cross-version cache collisions.
+- Stage 4, corruption recovery: DXVK 2.6.9 now retries pipeline-cache creation with an empty cache if stored Vulkan cache data is rejected, rather than disabling the cache for the whole run.
+- Build status: GitHub Actions runs #312–#317 all failed at runner startup before a job was created. This is not a source compilation result; native/APK build validation is still pending.
+- Texture-cache constraint: the checked-in bridge sees D3D11 texture creation only after RE Engine has prepared/decompressed initial subresource data. A content cache at that point cannot truthfully skip RE Engine decompression. The actual RE Engine PAK/resource decompressor and stable asset identity must be traced before implementing a persistent texture cache. No fake texture-cache setting has been added.
+
 ## Stages and completion criteria
 
 ### 0. Isolated implementation branch and CI
