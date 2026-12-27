@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include <setjmp.h>
 #include <sys/stat.h>
+#include <sys/uio.h>
 #include <time.h>
 #include <unistd.h>
 #include <utime.h>
@@ -186,13 +187,70 @@ static void ucrt_strcpy_s_(CPU *c)
     if (n >= cap) { dst[0] = 0; RET(34); }
     memcpy(dst, src, n + 1); RET(0);
 }
+/*
+ * Guest pointers are not trusted here. A malformed/stale pointer passed by
+ * the game must return an errno-style result instead of taking down the
+ * Android process inside libc strlen/memcpy. process_vm_* safely probes the
+ * current process address space and also handles pointers spanning pages.
+ */
+static ssize_t ucrt_guest_read(void *dst, uint64_t src, size_t size)
+{
+    struct iovec local = { dst, size };
+    struct iovec remote = { (void *)(uintptr_t)src, size };
+    if (!src || src > UINTPTR_MAX || !size) return size ? -1 : 0;
+    return process_vm_readv(getpid(), &local, 1, &remote, 1, 0);
+}
+static ssize_t ucrt_guest_write(uint64_t dst, const void *src, size_t size)
+{
+    struct iovec local = { (void *)src, size };
+    struct iovec remote = { (void *)(uintptr_t)dst, size };
+    if (!dst || dst > UINTPTR_MAX || !size) return size ? -1 : 0;
+    return process_vm_writev(getpid(), &local, 1, &remote, 1, 0);
+}
+static int ucrt_guest_cstr(uint64_t address, char *out, size_t limit, size_t *length)
+{
+    size_t used = 0;
+    if (!address || !out || !limit) return 0;
+    while (used < limit) {
+        char chunk[64];
+        size_t want = limit - used;
+        if (want > sizeof chunk) want = sizeof chunk;
+        ssize_t got = ucrt_guest_read(chunk, address + used, want);
+        if (got <= 0) return 0;
+        for (ssize_t i = 0; i < got; i++) {
+            out[used++] = chunk[i];
+            if (!chunk[i]) {
+                if (length) *length = used - 1;
+                return 1;
+            }
+        }
+        if ((size_t)got != want) return 0;
+    }
+    return 0;
+}
 static void ucrt_strcat_s_(CPU *c)
 {
-    char *dst = AP(0); size_t cap = (size_t)A(1); const char *src = AS(2);
-    if (!dst || !cap || !src) RET(22);
-    size_t dl = strlen(dst), sl = strlen(src);
-    if (dl + sl >= cap) { dst[0] = 0; RET(34); }
-    memcpy(dst + dl, src, sl + 1); RET(0);
+    uint64_t dst = A(0), src = A(2);
+    size_t cap = (size_t)A(1), dl = 0, sl = 0;
+    /* Bound hostile sizes; Windows strings used by the game are far smaller. */
+    if (!dst || !src || !cap) RET(22);
+    if (cap > 1024u * 1024u) RET(34);
+    char *dbuf = (char *)malloc(cap);
+    char *sbuf = (char *)malloc(cap);
+    if (!dbuf || !sbuf) { free(dbuf); free(sbuf); RET(12); }
+    if (!ucrt_guest_cstr(dst, dbuf, cap, &dl)
+        || !ucrt_guest_cstr(src, sbuf, cap, &sl)) {
+        free(dbuf); free(sbuf); RET(22);
+    }
+    if (dl + sl >= cap) {
+        const char zero = 0;
+        (void)ucrt_guest_write(dst, &zero, 1);
+        free(dbuf); free(sbuf); RET(34);
+    }
+    memcpy(dbuf + dl, sbuf, sl + 1);
+    int ok = ucrt_guest_write(dst, dbuf, dl + sl + 1) == (ssize_t)(dl + sl + 1);
+    free(dbuf); free(sbuf);
+    RET(ok ? 0 : 22);
 }
 static void ucrt_strncpy_s_(CPU *c)
 {
