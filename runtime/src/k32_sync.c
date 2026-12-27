@@ -1360,11 +1360,21 @@ uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
 static unsigned g_wait_trace_count;
 static void wait_trace_one(CPU *c, const char *api, uint64_t h, uint32_t ms)
 {
+    /* Infinite waits are common for idle RE Engine worker threads. Logging the
+     * first 256 of them synchronously (w64_log flushes each line) can turn
+     * startup into hundreds of storage writes and perturb frame pacing. Keep
+     * wait tracing opt-in; invalid handles are still reported by the callers. */
+    static int trace_enabled = -1;
+    if (trace_enabled < 0) {
+        const char *e = getenv("W64_WAIT_TRACE");
+        trace_enabled = e && *e && atoi(e) != 0;
+    }
+    if (!trace_enabled) return;
     wobj_t *o = wobj(h);
     uint64_t caller = c->rsp ? rd64(c->rsp) : 0;
     if (ms != INFINITE_ && ms < 1000) return;
     unsigned seq = __atomic_fetch_add(&g_wait_trace_count, 1, __ATOMIC_RELAXED);
-    if (seq >= 256) return;
+    if (seq >= 64) return;
     uint32_t state = 0;
     if (o) {
         if (o->kind == H_EVENT) state = (uint32_t)atomic_load_explicit(&o->signaled, memory_order_acquire);
