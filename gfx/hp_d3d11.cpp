@@ -106,7 +106,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87, NK_SGSR2_CSSHADER = 88, NK_SGSR2_PSSHADER = 89, NK_SGSR2_DISPATCH = 90, NK_SGSR2_DRAW = 91, NK_SGSR2_CREATE_CS = 92, NK_SGSR2_CREATE_PS = 93, NK_SGSR2_DRAW_INDEXED = 94, NK_SGSR2_GSSRVTRACE = 96, NK_SGSR2_HSSRVTRACE = 97, NK_SGSR2_DSSRVTRACE = 98, NK_SGSR2_VSCBTRACE = 99, NK_SGSR2_PSCBTRACE = 100, NK_SGSR2_CSCBTRACE = 101, NK_SGSR2_GSCBTRACE = 102, NK_SGSR2_HSCBTRACE = 103, NK_SGSR2_DSCBTRACE = 104, NK_SGSR2_CREATE_VS = 105, NK_SGSR2_CREATE_GS = 106, NK_SGSR2_CREATE_HS = 107, NK_SGSR2_CREATE_DS = 108, NK_SGSR2_VSSHADER = 109, NK_SGSR2_GSSHADER = 110, NK_SGSR2_HSSHADER = 111, NK_SGSR2_DSSHADER = 112 };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87, NK_SGSR2_CSSHADER = 88, NK_SGSR2_PSSHADER = 89, NK_SGSR2_DISPATCH = 90, NK_SGSR2_DRAW = 91, NK_SGSR2_CREATE_CS = 92, NK_SGSR2_CREATE_PS = 93, NK_SGSR2_DRAW_INDEXED = 94, NK_SGSR2_GSSRVTRACE = 96, NK_SGSR2_HSSRVTRACE = 97, NK_SGSR2_DSSRVTRACE = 98, NK_SGSR2_VSCBTRACE = 99, NK_SGSR2_PSCBTRACE = 100, NK_SGSR2_CSCBTRACE = 101, NK_SGSR2_GSCBTRACE = 102, NK_SGSR2_HSCBTRACE = 103, NK_SGSR2_DSCBTRACE = 104, NK_SGSR2_CREATE_VS = 105, NK_SGSR2_CREATE_GS = 106, NK_SGSR2_CREATE_HS = 107, NK_SGSR2_CREATE_DS = 108, NK_SGSR2_VSSHADER = 109, NK_SGSR2_GSSHADER = 110, NK_SGSR2_HSSHADER = 111, NK_SGSR2_DSSHADER = 112, NK_SGSR2_DRAW_INSTANCED = 113, NK_SGSR2_DRAW_INDEXED_INSTANCED = 114, NK_SGSR2_DRAW_INDIRECT = 115, NK_SGSR2_DRAW_INDEXED_INDIRECT = 116, NK_SGSR2_DISPATCH_INDIRECT = 117 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -131,6 +131,8 @@ static thread_local uintptr_t hp_sgsr2_current_gs = 0;
 static thread_local uintptr_t hp_sgsr2_current_hs = 0;
 static thread_local uintptr_t hp_sgsr2_current_ds = 0;
 static std::atomic<uint32_t> hp_sgsr2_pass_log_count { 0 };
+static std::atomic<uint32_t> hp_sgsr2_shader_log_count { 0 };
+static std::atomic<uint32_t> hp_sgsr2_dispatch_log_count { 0 };
 
 static uint32_t hp_sgsr2_bytecode_hash(const void* data, size_t size) {
     const uint8_t* p = static_cast<const uint8_t*>(data);
@@ -143,7 +145,17 @@ static uint32_t hp_sgsr2_bytecode_hash(const void* data, size_t size) {
 }
 
 static bool hp_sgsr2_log_pass() {
-    return hp_sgsr2_pass_log_count.fetch_add(1, std::memory_order_relaxed) < 384u;
+    return hp_sgsr2_pass_log_count.fetch_add(1, std::memory_order_relaxed) < 2048u;
+}
+
+static bool hp_sgsr2_log_shader() {
+    return hp_sgsr2_shader_log_count.fetch_add(1, std::memory_order_relaxed) < 768u;
+}
+
+static void hp_sgsr2_advance_draw() {
+    static unsigned long last_frame = ~0ul;
+    if (g_frame != last_frame) { last_frame = g_frame; g_draw_no = 0; }
+    ++g_draw_no;
 }
 
 // Is `self` (exactly) an object of interface T, and fn its method at one of the slots?
@@ -445,8 +457,6 @@ static void hp_sgsr2_trace_view(ID3D11View* view, const char* role, UINT slot)
 {
     if (!view) return;
     static std::atomic<uint32_t> logged { 0 };
-    uint32_t n = logged.fetch_add(1, std::memory_order_relaxed);
-    if (n >= 768) return;
     ID3D11Resource* resource = nullptr;
     view->GetResource(&resource);
     if (!resource) return;
@@ -456,7 +466,7 @@ static void hp_sgsr2_trace_view(ID3D11View* view, const char* role, UINT slot)
     if (FAILED(hr) || !texture) return;
     D3D11_TEXTURE2D_DESC desc{};
     texture->GetDesc(&desc);
-    if (desc.Width >= 320 && desc.Height >= 180) {
+    if (desc.Width >= 320 && desc.Height >= 180 && logged.fetch_add(1, std::memory_order_relaxed) < 768) {
         w64_log("[sgsr2-resource] frame=%lu draw=%u role=%s slot=%u resource=%p texture=%p size=%ux%u fmt=%u samples=%u bind=%#x misc=%#x",
             g_frame, g_draw_no, role, slot, resource, texture, desc.Width, desc.Height, unsigned(desc.Format),
             desc.SampleDesc.Count, desc.BindFlags, desc.MiscFlags);
@@ -547,19 +557,39 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     }
     case NK_SGSR2_DISPATCH: {
         uint64_t result = call();
+        uint32_t dispatch = hp_sgsr2_dispatch_log_count.fetch_add(1, std::memory_order_relaxed) + 1;
         if (hp_sgsr2_log_pass())
-            w64_log("[sgsr2-pass] Dispatch cs=%p groups=%ux%ux%u",
-                reinterpret_cast<void*>(hp_sgsr2_current_cs),
+            w64_log("[sgsr2-pass] frame=%lu draw=%u dispatch=%u Dispatch cs=%p groups=%ux%ux%u",
+                g_frame, g_draw_no, dispatch, reinterpret_cast<void*>(hp_sgsr2_current_cs),
                 unsigned(a[1]), unsigned(a[2]), unsigned(a[3]));
         return result;
     }
-    case NK_SGSR2_DRAW:
-    case NK_SGSR2_DRAW_INDEXED: {
+    case NK_SGSR2_DISPATCH_INDIRECT: {
         uint64_t result = call();
         if (hp_sgsr2_log_pass())
-            w64_log("[sgsr2-pass] frame=%lu draw=%u Draw VS=%p PS=%p indexed=%u count=%u",
-                g_frame, g_draw_no, reinterpret_cast<void*>(hp_sgsr2_current_vs), reinterpret_cast<void*>(hp_sgsr2_current_ps),
-                kind == NK_SGSR2_DRAW_INDEXED ? 1u : 0u, unsigned(a[1]));
+            w64_log("[sgsr2-pass] frame=%lu draw=%u DispatchIndirect cs=%p args=%p offset=%u",
+                g_frame, g_draw_no, reinterpret_cast<void*>(hp_sgsr2_current_cs),
+                reinterpret_cast<void*>(a[1]), unsigned(a[2]));
+        return result;
+    }
+    case NK_SGSR2_DRAW:
+    case NK_SGSR2_DRAW_INDEXED:
+    case NK_SGSR2_DRAW_INSTANCED:
+    case NK_SGSR2_DRAW_INDEXED_INSTANCED:
+    case NK_SGSR2_DRAW_INDIRECT:
+    case NK_SGSR2_DRAW_INDEXED_INDIRECT: {
+        hp_sgsr2_advance_draw();
+        uint64_t result = call();
+        const char* op = kind == NK_SGSR2_DRAW ? "Draw"
+                       : kind == NK_SGSR2_DRAW_INDEXED ? "DrawIndexed"
+                       : kind == NK_SGSR2_DRAW_INSTANCED ? "DrawInstanced"
+                       : kind == NK_SGSR2_DRAW_INDEXED_INSTANCED ? "DrawIndexedInstanced"
+                       : kind == NK_SGSR2_DRAW_INDIRECT ? "DrawInstancedIndirect" : "DrawIndexedInstancedIndirect";
+        if (hp_sgsr2_log_pass())
+            w64_log("[sgsr2-pass] frame=%lu draw=%u op=%s VS=%p PS=%p arg0=%u arg1=%u arg2=%u arg3=%u",
+                g_frame, g_draw_no, op, reinterpret_cast<void*>(hp_sgsr2_current_vs),
+                reinterpret_cast<void*>(hp_sgsr2_current_ps), unsigned(a[1]), unsigned(a[2]),
+                unsigned(a[3]), unsigned(a[4]));
         return result;
     }
     case NK_SGSR2_CREATE_CS:
@@ -578,7 +608,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
                           : kind == NK_SGSR2_CREATE_VS ? "VS"
                           : kind == NK_SGSR2_CREATE_GS ? "GS"
                           : kind == NK_SGSR2_CREATE_HS ? "HS" : "DS";
-        if (hp_sgsr2_log_pass())
+        if (hp_sgsr2_log_shader())
             w64_log("[sgsr2-shader] stage=%s shader=%p bytecode=%zu fnv1a=%08x",
                 stage, shader, bytecodeSize, hp_sgsr2_bytecode_hash(bytecode, bytecodeSize));
         return result;
@@ -763,8 +793,13 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
             { vidx(&ID3D11DeviceContext::HSSetShader), NK_SGSR2_HSSHADER },
             { vidx(&ID3D11DeviceContext::DSSetShader), NK_SGSR2_DSSHADER },
             { vidx(&ID3D11DeviceContext::Dispatch), NK_SGSR2_DISPATCH },
+            { vidx(&ID3D11DeviceContext::DispatchIndirect), NK_SGSR2_DISPATCH_INDIRECT },
             { vidx(&ID3D11DeviceContext::Draw), NK_SGSR2_DRAW },
             { vidx(&ID3D11DeviceContext::DrawIndexed), NK_SGSR2_DRAW_INDEXED },
+            { vidx(&ID3D11DeviceContext::DrawInstanced), NK_SGSR2_DRAW_INSTANCED },
+            { vidx(&ID3D11DeviceContext::DrawIndexedInstanced), NK_SGSR2_DRAW_INDEXED_INSTANCED },
+            { vidx(&ID3D11DeviceContext::DrawInstancedIndirect), NK_SGSR2_DRAW_INDIRECT },
+            { vidx(&ID3D11DeviceContext::DrawIndexedInstancedIndirect), NK_SGSR2_DRAW_INDEXED_INDIRECT },
         };
         if ((k = probe<ID3D11DeviceContext>(self, fn, sgsr2_trace,
                 (int)(sizeof sgsr2_trace / sizeof sgsr2_trace[0])))) return k;
