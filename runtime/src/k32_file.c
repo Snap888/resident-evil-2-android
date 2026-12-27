@@ -194,7 +194,7 @@ static fobj_t *fobj(uint64_t h)
 #define W64_ASYNC_READ_QUEUE_LIMIT 64
 /* Speculative cache warming is deliberately shallow: it must never occupy
  * demand-read workers or build a backlog on removable game storage. */
-#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 2
+#define W64_ASYNC_PREFETCH_QUEUE_LIMIT 1
 #define ERROR_IO_PENDING 997
 
 typedef struct async_read_req {
@@ -362,7 +362,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
     struct stat st;
     if (offset < 0 || fstat(fd, &st) != 0 || offset >= st.st_size) { close(r->fd); free(r); return 0; }
     size_t available = (size_t)((uint64_t)st.st_size - (uint64_t)offset);
-    if (size > (512u << 10)) size = (512u << 10);
+    if (size > (256u << 10)) size = (256u << 10);
     if (size > available) size = available;
     if (!size) { close(r->fd); free(r); return 0; }
     r->offset = offset;
@@ -585,7 +585,7 @@ static void ReadFile_(CPU *c)
             uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
             /* Only prefetch after two consecutive ranges from the same guest
              * thread. Random PAK seeks must not flood the removable-volume cache. */
-            if (previous_tid == tid && previous_end == off) {
+            if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
                 /* Once the same guest worker demonstrates contiguous package
                  * access, let the kernel widen its readahead window as well as
                  * explicitly warming the next range. This is only a hint:
@@ -627,17 +627,46 @@ static void ReadFile_(CPU *c)
             }
         }
     }
+    int sync_pak_demand = 0;
+    if (off >= 0 && requested >= (32u << 10)) {
+        size_t path_len = strlen(o->path);
+        sync_pak_demand = path_len >= 4 && !strcasecmp(o->path + path_len - 4, ".pak");
+    }
     if (ov) {
         /* Complete pread synchronously, but preserve Win32 OVERLAPPED
          * completion semantics for callers that wait on hEvent. */
         if (event) w64_event_reset_handle(event);
         wr64(ov, 0x103u); /* STATUS_PENDING while the host operation runs */
         wr64(ov + 8, 0);
+        if (sync_pak_demand) {
+            pthread_mutex_lock(&g_async_read_mu);
+            g_async_read_active++;
+            pthread_cond_broadcast(&g_async_read_cv);
+            pthread_mutex_unlock(&g_async_read_mu);
+        }
         n = pread(o->fd, AP(1), requested, off);
+        if (sync_pak_demand) {
+            pthread_mutex_lock(&g_async_read_mu);
+            if (g_async_read_active) g_async_read_active--;
+            pthread_cond_broadcast(&g_async_read_cv);
+            pthread_mutex_unlock(&g_async_read_mu);
+        }
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
         else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
     } else {
+        if (sync_pak_demand) {
+            pthread_mutex_lock(&g_async_read_mu);
+            g_async_read_active++;
+            pthread_cond_broadcast(&g_async_read_cv);
+            pthread_mutex_unlock(&g_async_read_mu);
+        }
         n = read(o->fd, AP(1), requested);
+        if (sync_pak_demand) {
+            pthread_mutex_lock(&g_async_read_mu);
+            if (g_async_read_active) g_async_read_active--;
+            pthread_cond_broadcast(&g_async_read_cv);
+            pthread_mutex_unlock(&g_async_read_mu);
+        }
     }
     clock_gettime(CLOCK_MONOTONIC, &ts1);
     /* Normalize the nanosecond borrow before converting to unsigned. Casting a
