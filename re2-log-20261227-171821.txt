@@ -1,0 +1,1788 @@
+=== Resident Evil 2 Android Diagnostic Header ===
+App: v0.3.5 (code 15, Lazy JIT re2jit-v4)
+Device: Xiaomi 23113RKC6G (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=720 preset=balanced fps=60 driver=custom:drv_1798379841614 touch=auto dxvk=2.6.9 present=mailbox wsi_trace=false gpu_timestamps=false
+Custom Vulkan Driver: Turnip v27.0.0-R4-patched (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798379841614/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip v27.0.0-R4-patched' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798379841614/libvulkan_freedreno.so, gpu='Adreno740v2')
+Render: 1280x576 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x6d02b49000..0x6d02f53e00)
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x576 fixed=1 rc=-1 native=0x0 buffer=0x0
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip v27.0.0-R4-patched' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798379841614/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x576 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: app-storage
+[diag] Game: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x576 screen=1280x576 buffer=0x0
+[android] surface 0x6e0b089f90
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] Lazy JIT ready (1 PE images, 58195 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 7596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x576 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x576)
+[wait-enter] seq=0 api=WaitForSingleObject tid=1008 handle=0x64 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e6382
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x6d15e4fdd3
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x6cedf55ad0 (CSteamID)
+[wait-enter] seq=1 api=WaitForSingleObject tid=100c handle=0x78 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x14234e186
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+[dxvk] D3D11DeviceFeatures: External memory features not supported
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x6d02ef95c0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x6d02f0a138 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f09cdc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3dbe4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3d658 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f4598c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f462c8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3d3f8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3e784 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0277c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f006d4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0023c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef95d0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efa0e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efa878 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efff9c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef9a7c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efade8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef984c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efb360 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef9d40 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=2 api=WaitForSingleObject tid=1010 handle=0xa4 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x142342a92
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[wait-enter] seq=3 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3512
+[wait-enter] seq=4 api=WaitForSingleObject tid=1018 handle=0x10c kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x14225b74f
+[wait-enter] seq=5 api=WaitForSingleObject tid=1020 handle=0x114 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1421da4d4
+[wait-enter] seq=6 api=WaitForSingleObject tid=101c handle=0x11c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1421d9a25
+[wait-enter] seq=7 api=WaitForSingleObject tid=105c handle=0x6c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e40cc
+[native] callback target=0x6d02f401c0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=4 maxImages=64 currentExtent=1280x576 minExtent=1x1 maxExtent=4096x4096 transform=0x2 supportedTransforms=0x1ff compositeAlpha=0x8 usage=0x9f nativeWindow=1280x576 screen=1280x576 trackedBuffer=0x0
+[native] callback target=0x6d02f41020 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41560 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f2c6bc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41588 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=8 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07a7f
+[wait-enter] seq=9 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=10 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=11 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=12 api=WaitForSingleObject tid=1058 handle=0x70 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141dcf444
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[wait-enter] seq=13 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02f415b4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f38fe8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x6d02f415c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x6d02ee8cc8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eefe98 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02e8f388 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb4aec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=14 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02eb1a20 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb124c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eae8f0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41550 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=15 api=WaitForSingleObject tid=105c handle=0x6c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e40cc
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=4 maxImages=64 currentExtent=1280x576 minExtent=1x1 maxExtent=4096x4096 transform=0x2 supportedTransforms=0x1ff compositeAlpha=0x8 usage=0x9f nativeWindow=1280x576 screen=1280x576 trackedBuffer=0x0
+[wait-enter] seq=16 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=17 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[native] callback target=0x6d02efc2c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0aab4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efeb94 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0be64 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efb788 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02effaa4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff4cc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff794 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=150 us
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1280x576, fmt 28, flags 0x2)
+[native] callback target=0x6d02f3aaec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[wait-enter] seq=18 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02eff228 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0dbd4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[adpf] session active (tid=28550, target=16.67 ms)
+[native] callback target=0x6d02f37bac image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=19 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=20 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=21 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=22 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=23 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=24 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=25 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=26 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=27 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=28 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=29 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=30 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=31 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=32 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=33 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=34 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=35 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=36 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=37 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=38 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=39 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=40 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=41 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=42 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=43 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=44 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=45 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=46 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=47 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=48 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=49 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=50 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=51 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=52 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=53 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=54 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=55 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=56 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02efedbc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0c834 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff000 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0d204 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb84bc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebe488 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb9ca0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebb498 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=57 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02ebcc90 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebfc50 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec07e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0c54 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6e38 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=58 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=59 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02efe5ec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0b48c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=60 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=61 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=62 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=63 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=64 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=65 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=66 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=67 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=68 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=69 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=70 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=71 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=72 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=73 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[native] callback target=0x6d02ebf09c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec2260 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=74 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[fsr-telemetry] target_bind frame=55 draw=0 role=color index=0 resource=0x6eab20e500 size=1920x1080 fmt=28 samples=1 display=1280x576 scale_to_display=0.667x0.533 aspect_ratio=0.800 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02ec46f0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec48c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3a2c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3c68 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec41d4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7788 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb752c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebf300 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6210 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=75 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=76 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca54a7
+[wasapi] MMDeviceEnumerator created
+[wait-enter] seq=77 api=WaitForSingleObject tid=1080 handle=0x248 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143cb74e2
+[xaudio2.9] XAudio2Create -> 0x6d169e8558
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x6cd01aeb98
+[wait-enter] seq=78 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=79 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=80 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=81 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=82 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=83 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=84 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=85 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=86 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=87 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=88 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=89 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=90 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=91 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=92 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=93 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=94 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=95 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=96 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=97 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=98 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=99 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[wait-enter] seq=100 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=101 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=102 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=103 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=104 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=105 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=106 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=107 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=108 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=109 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=110 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=112 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=113 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=114 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=111 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=115 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=116 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=117 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=118 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=119 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=120 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=121 api=WaitForSingleObject tid=1028 handle=0x240 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca5c59
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[wait-enter] seq=122 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=123 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=124 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=125 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=126 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=127 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=128 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=129 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=130 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=131 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=132 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=133 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=134 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=135 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=136 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=137 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=138 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=139 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=140 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=141 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=142 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=143 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=144 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=145 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=146 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=147 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=148 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=149 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=150 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=151 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=152 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=153 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=154 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=155 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=156 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=157 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=158 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=159 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=160 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=161 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=162 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=163 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca55e7
+[wait-enter] seq=164 api=WaitForSingleObject tid=1028 handle=0x240 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca5c59
+[wait-enter] seq=165 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca55e7
+[wait-enter] seq=166 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=167 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=168 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=169 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=170 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=171 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=172 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=173 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=174 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=175 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=176 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=177 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=178 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=179 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=180 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=181 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=182 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=183 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=184 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=185 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=186 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=187 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=188 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=189 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=190 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=191 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=192 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=193 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=194 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=195 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=196 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=197 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=198 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=199 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=200 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=201 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=202 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=203 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=204 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=205 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=206 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=207 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=208 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=209 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=210 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=211 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=212 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=213 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=214 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=215 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=216 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=217 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=218 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=219 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=220 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=221 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=222 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=223 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=224 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=225 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=226 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=227 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=228 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=229 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=230 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=231 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=232 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=233 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=234 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=235 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=236 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=237 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=238 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=239 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=240 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=241 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=242 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=243 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=244 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=245 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=246 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=247 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=248 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=249 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=250 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=251 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=252 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=253 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=254 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=255 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[dxgi] 100 presents
+[pacer-trace] cap=60 frames=150 wait_frames=148 requested_wait_avg_ms=12.246 actual_wait_avg_ms=12.280 overshoot_max_ms=1.686 late_frames=1 late_max_ms=19.091
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b3119df
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[user32] ShowWindow(0x10010, 5)
+[native] callback target=0x6d02f2c64c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3c318 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x6d02eb1d74 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0290 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb2c1c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0a60 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=151 draw=0 role=color index=0 resource=0x6eab232f80 size=1280x576 fmt=26 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=151 draw=0 role=depth index=0 resource=0x6eab1ae5c0 size=1280x576 fmt=19 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02e8d3a0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebeb58 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7228 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb8b94 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb90e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1280x576, fmt 28, flags 0x2)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x6d02eb7934 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7c84 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6350 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[fsr-telemetry] target_bind frame=160 draw=0 role=color index=0 resource=0x6eab2c7360 size=1280x576 fmt=87 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x6d15e559d5
+[pacer-trace] cap=60 frames=150 wait_frames=3 requested_wait_avg_ms=0.235 actual_wait_avg_ms=0.235 overshoot_max_ms=0.021 late_frames=147 late_max_ms=490.141
+[dxgi] 37.2 fps
+[native] callback target=0x6d02ee91e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ee9b20 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[xaudio2] last 10.0s: peak 0.297 frames 472576 (47.2kHz) cbs 461 q 0..4096 qlow 2 underruns 0
+[pacer-trace] cap=60 frames=150 wait_frames=5 requested_wait_avg_ms=0.103 actual_wait_avg_ms=0.103 overshoot_max_ms=0.000 late_frames=145 late_max_ms=83.876
+[wait-exit] api=WaitForSingleObject tid=1010 handle=0xa4 result=0 state=0 caller=0x142342a92
+[native] callback target=0x6d02eb6770 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3948 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6600 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb9350 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=1 resource=0x6eab2dbb20 size=1280x576 fmt=29 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=2 resource=0x6eab2d6930 size=1280x576 fmt=24 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=3 resource=0x6eab2d9450 size=1280x576 fmt=13 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=depth index=0 resource=0x6eab203880 size=1024x1024 fmt=39 samples=1 display=1280x576 scale_to_display=1.250x0.562 aspect_ratio=0.450 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=1 resource=0x6eab31b930 size=1280x576 fmt=61 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02eba378 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eba8c8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebbb70 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3aa98 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02e8d34c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef0250 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef15a8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=492 draw=0 role=color index=0 resource=0x6eab31f590 size=1280x576 fmt=10 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=493 draw=0 role=color index=0 resource=0x6eab211020 size=1024x1024 fmt=65 samples=1 display=1280x576 scale_to_display=1.250x0.562 aspect_ratio=0.450 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=494 draw=0 role=color index=0 resource=0x6eab36e520 size=1280x576 fmt=65 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[pacer-trace] cap=60 frames=150 wait_frames=1 requested_wait_avg_ms=0.015 actual_wait_avg_ms=0.015 overshoot_max_ms=0.000 late_frames=149 late_max_ms=86.099
+[dxgi] 29.7 fps
+[steam] SteamUser019#13 -> 0
+[xaudio2] last 10.0s: peak 0.310 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[wait-exit] api=WaitForSingleObject tid=1010 handle=0xa4 result=0 state=0 caller=0x142342a92
+[wsi-surface] attach gen=2 native=0x0 screen=1280x576 buffer=0x0
+[android] paused (surface detached)
+[wsi-surface] attach gen=3 native=1280x576 screen=1280x576 buffer=0x0
+[android] surface 0x6e0b187500
+[xaudio2] last 10.0s: peak 0.076 frames 441856 (44.2kHz) cbs 431 q 0..4096 qlow 3 underruns 0
+[CRASH] signal 11 addr=0x6cdc731000 host_pc=0x6cf002af4c (? in ?) lr=0x6cf002b384 sp=0x6c56b42320 guest_fn=0x1422b55ab+0x2ac last_hostfn=strcat_s
+  rip 0x1422b5731 rsp 0x6c5533f5f0 rax 0 rcx 0x6cda18d5c8 rdx 0x800 r8 0x6c5533f618 r9 0x143eb5e38
+  [rsp+0x10] 0x143eb5e38
+  [rsp+0x58] 0x142017601
+  [rsp+0x78] 0x141dd1cb0
+  [rsp+0x88] 0x142025a0b
+  [rsp+0xf8] 0x14023b9dd
+  [rsp+0x138] 0x142017601
+  [rsp+0x1f8] 0x143dc4292
+  [rsp+0x338] 0x141e16e8a
+  [rsp+0x358] 0x141e16e8a
+  [rsp+0x368] 0x1412d9133
+  [rsp+0x388] 0x1412d9133
+  [rsp+0x3b8] 0x1411b9b8c
+  [rsp+0x3d8] 0x1411b5365
+  [rsp+0x408] 0x1405caad5
+  [rsp+0x438] 0x141ea1cdf
+  [rsp+0x468] 0x141ea1cdf
+  [rsp+0x498] 0x1422b3631
+  [rsp+0x4c8] 0x14228bcac
+  [rsp+0x4e8] 0x141dca9e1
+  [rsp+0x508] 0x141e170e4
+  [rsp+0x538] 0x140fcfee9
+  [rsp+0x548] 0x1404ef4f6
+  [rsp+0x568] 0x141c3dbc8
+  [rsp+0x578] 0x1404f3c75
+
+=== stderr.log ===
+[perf] DXVK GPU timestamp query ring disabled; render-latency HUD disabled
+[perf] DXVK compiler threads=2 (override RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK minSwapchainLatency=True; queue target=1 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x6d02b49000..0x6d02f53e00)
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x576 fixed=1 rc=-1 native=0x0 buffer=0x0
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip v27.0.0-R4-patched' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798379841614/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x576 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: app-storage
+[diag] Game: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x576 screen=1280x576 buffer=0x0
+[android] surface 0x6e0b089f90
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-5118e72ea821d68f.bin loaded=58195 bytes=213909992
+[jit] init base=0x140000000 size=0x7731000 code=0x140001000..0x143e10b47 pdata=253362 eh=6235 cached=58195 sha16=5118e72ea821d68f
+[jit] Lazy JIT ready (1 PE images, 58195 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 7596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x576 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x576)
+[wait-enter] seq=0 api=WaitForSingleObject tid=1008 handle=0x64 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e6382
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x6d15e4fdd3
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x6cedf55ad0 (CSteamID)
+[wait-enter] seq=1 api=WaitForSingleObject tid=100c handle=0x78 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x14234e186
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 1
+info:    dxvk.minSwapchainLatency = True
+info:    d3d11.floatControls = False
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Turnip Adreno (TM) 740 (turnip Mesa driver 26.99.99)
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+info:  Adapter LUID 0: 0:1
+info:  Creating device:
+info:  Turnip Adreno (TM) 740:
+info:    Driver   : turnip Mesa driver 26.99.99
+info:  Queues:
+info:    Graphics : (0, 0)
+info:    Transfer : (0, 0)
+info:    Sparse   : (0, 0)
+info:  Memory:
+info:    Heap 0: 11.12 GiB (DEVICE_LOCAL)
+info:    Budget: 6.27 GiB
+info:      Type  0: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT
+info:      Type  1: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT | HOST_CACHED
+info:      Type  2: DEVICE_LOCAL | HOST_VISIBLE | HOST_CACHED
+info:      Type  3: DEVICE_LOCAL | LAZILY_ALLOCATED
+info:  Enabled extensions:
+info:    VK_EXT_attachment_feedback_loop_layout
+info:    VK_EXT_border_color_swizzle
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_dynamic_rendering_unused_attachments
+info:    VK_EXT_extended_dynamic_state3
+info:    VK_EXT_graphics_pipeline_library
+info:    VK_EXT_hdr_metadata
+info:    VK_EXT_line_rasterization
+info:    VK_EXT_multi_draw
+info:    VK_EXT_non_seamless_cube_map
+info:    VK_EXT_robustness2
+info:    VK_EXT_sample_locations
+info:    VK_EXT_shader_module_identifier
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_swapchain_maintenance1
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_dynamic_rendering_local_read
+info:    VK_KHR_incremental_present
+info:    VK_EXT_load_store_op_none
+info:    VK_KHR_maintenance5
+info:    VK_KHR_maintenance6
+info:    VK_KHR_maintenance7
+info:    VK_KHR_pipeline_library
+info:    VK_KHR_shader_float_controls2
+info:    VK_KHR_shader_subgroup_uniform_control_flow
+info:    VK_KHR_swapchain
+info:  Enabled features:
+info:    depthBiasClamp                 : 1
+info:    depthBounds                    : 1
+info:    depthClamp                     : 1
+info:    drawIndirectFirstInstance      : 1
+info:    dualSrcBlend                   : 1
+info:    fillModeNonSolid               : 1
+info:    fragmentStoresAndAtomics       : 1
+info:    fullDrawIndexUint32            : 1
+info:    geometryShader                 : 1
+info:    imageCubeArray                 : 1
+info:    independentBlend               : 1
+info:    largePoints                    : 1
+info:    logicOp                        : 1
+info:    multiDrawIndirect              : 1
+info:    multiViewport                  : 1
+info:    occlusionQueryPrecise          : 1
+info:    pipelineStatisticsQuery        : 1
+info:    robustBufferAccess             : 1
+info:    sampleRateShading              : 1
+info:    samplerAnisotropy              : 1
+info:    shaderClipDistance             : 1
+info:    shaderCullDistance             : 1
+info:    shaderFloat64                  : 0
+info:    shaderImageGatherExtended      : 1
+info:    shaderInt16                    : 1
+info:    shaderInt64                    : 1
+info:    shaderUniformBufferArrayDynamicIndexing : 1
+info:    shaderSampledImageArrayDynamicIndexing : 1
+info:    shaderStorageBufferArrayDynamicIndexing : 1
+info:    shaderStorageImageArrayDynamicIndexing : 1
+info:    sparseBinding                  : 0
+info:    sparseResidencyBuffer          : 0
+info:    sparseResidencyImage2D         : 0
+info:    sparseResidencyImage3D         : 0
+info:    sparseResidency2Samples        : 0
+info:    sparseResidency4Samples        : 0
+info:    sparseResidency8Samples        : 0
+info:    sparseResidency16Samples       : 0
+info:    sparseResidencyAliased         : 0
+info:    shaderResourceResidency        : 1
+info:    shaderResourceMinLod           : 1
+info:    tessellationShader             : 1
+info:    textureCompressionBC           : 1
+info:    variableMultisampleRate        : 1
+info:    vertexPipelineStoresAndAtomics : 1
+info:    wideLines                      : 1
+info:    shaderDrawParameters           : 1
+info:    storageBuffer16BitAccess       : 1
+info:    storagePushConstant16          : 1
+info:    bufferDeviceAddress            : 1
+info:    descriptorIndexing             : 1
+info:    storageBuffer8BitAccess        : 1
+info:    storagePushConstant8           : 1
+info:    shaderUniformTexelBufferArrayDynamicIndexing : 1
+info:    shaderStorageTexelBufferArrayDynamicIndexing : 1
+info:    shaderUniformBufferArrayNonUniformIndexing : 1
+info:    shaderSampledImageArrayNonUniformIndexing : 1
+info:    shaderStorageBufferArrayNonUniformIndexing : 1
+info:    shaderStorageImageArrayNonUniformIndexing : 1
+info:    shaderUniformTexelBufferArrayNonUniformIndexing : 1
+info:    shaderStorageTexelBufferArrayNonUniformIndexing : 1
+info:    descriptorBindingSampledImageUpdateAfterBind : 1
+info:    descriptorBindingUpdateUnusedWhilePending : 1
+info:    descriptorBindingPartiallyBound : 1
+info:    drawIndirectCount              : 1
+info:    hostQueryReset                 : 1
+info:    runtimeDescriptorArray         : 1
+info:    samplerFilterMinmax            : 1
+info:    samplerMirrorClampToEdge       : 1
+info:    scalarBlockLayout              : 1
+info:    shaderFloat16                  : 1
+info:    shaderInt8                     : 1
+info:    shaderOutputViewportIndex      : 1
+info:    shaderOutputLayer              : 1
+info:    timelineSemaphore              : 1
+info:    uniformBufferStandardLayout    : 1
+info:    vulkanMemoryModel              : 1
+info:    inlineUniformBlock             : 1
+info:    computeFullSubgroups           : 1
+info:    dynamicRendering               : 1
+info:    maintenance4                   : 1
+info:    robustImageAccess              : 0
+info:    pipelineCreationCacheControl   : 1
+info:    shaderDemoteToHelperInvocation : 1
+info:    shaderZeroInitializeWorkgroupMemory : 1
+info:    subgroupSizeControl            : 1
+info:    synchronization2               : 1
+info:  VK_EXT_attachment_feedback_loop_layout:
+info:    attachmentFeedbackLoopLayout   : 1
+info:  VK_EXT_border_color_swizzle:
+info:    borderColorSwizzle             : 1
+info:    borderColorSwizzleFromImage    : 1
+info:  VK_EXT_calibrated_timestamps:
+info:    extCalibratedTimestamps        : 0
+info:  VK_EXT_conservative_rasterization:
+info:    extConservativeRasterization   : 1
+info:  VK_EXT_custom_border_color:
+info:    customBorderColors             : 1
+info:    customBorderColorWithoutFormat : 1
+info:  VK_EXT_depth_clip_enable:
+info:    depthClipEnable                : 1
+info:  VK_EXT_depth_bias_control:
+info:    depthBiasControl               : 0
+info:    leastRepresentableValueForceUnormRepresentation : 0
+info:    floatRepresentation            : 0
+info:    depthBiasExact                 : 0
+info:  VK_EXT_dynamic_rendering_unused_attachments:
+info:    dynamicRenderingUnusedAttachments : 1
+info:  VK_EXT_extended_dynamic_state3:
+info:    extendedDynamicState3AlphaToCoverageEnable : 1
+info:    extendedDynamicState3DepthClipEnable : 1
+info:    extendedDynamicState3RasterizationSamples : 1
+info:    extendedDynamicState3SampleMask : 1
+info:    extendedDynamicState3LineRasterizationMode : 1
+info:    extendedDynamicState3SampleLocationsEnable : 1
+info:  VK_EXT_fragment_shader_interlock:
+info:    fragmentShaderSampleInterlock  : 0
+info:    fragmentShaderPixelInterlock   : 0
+info:  VK_EXT_full_screen_exclusive:
+info:    extFullScreenExclusive         : 0
+info:  VK_EXT_graphics_pipeline_library:
+info:    graphicsPipelineLibrary        : 1
+info:  VK_EXT_hdr_metadata:
+info:    extHdrMetadata                 : 1
+info:  VK_EXT_line_rasterization:
+info:    rectangularLines               : 1
+info:    smoothLines                    : 0
+info:  VK_EXT_memory_budget:
+info:    extMemoryBudget                : 1
+info:  VK_EXT_memory_priority:
+info:    memoryPriority                 : 0
+info:  VK_EXT_multi_draw:
+info:    multiDraw                      : 1
+info:  VK_EXT_non_seamless_cube_map:
+info:    nonSeamlessCubeMap             : 1
+info:  VK_EXT_pageable_device_local_memory:
+info:    pageableDeviceLocalMemory      : 0
+info:  VK_EXT_robustness2:
+info:    robustBufferAccess2            : 1
+info:    robustImageAccess2             : 1
+info:    nullDescriptor                 : 1
+info:  VK_EXT_sample_locations:
+info:    extSampleLocations             : 1
+info:  VK_EXT_shader_module_identifier:
+info:    shaderModuleIdentifier         : 1
+info:  VK_EXT_shader_stencil_export:
+info:    extShaderStencilExport         : 1
+info:  VK_EXT_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 1
+info:  VK_EXT_transform_feedback:
+info:    transformFeedback              : 1
+info:    geometryStreams                : 1
+info:  VK_EXT_vertex_attribute_divisor:
+info:    vertexAttributeInstanceRateDivisor : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_dynamic_rendering_local_read:
+info:    dynamicRenderingLocalRead      : 1
+info:  VK_KHR_external_memory_win32:
+info:    khrExternalMemoryWin32         : 0
+info:  VK_KHR_external_semaphore_win32:
+info:    khrExternalSemaphoreWin32      : 0
+info:  VK_KHR_incremental_present:
+info:    khrIncrementalPresent          : 1
+info:  VK_EXT_load_store_op_none:
+info:    extLoadStoreOpNone             : 1
+info:  VK_KHR_maintenance5:
+info:    maintenance5                   : 1
+info:  VK_KHR_maintenance6:
+info:    maintenance6                   : 1
+info:  VK_KHR_maintenance7:
+info:    maintenance7                   : 1
+info:  VK_KHR_maintenance8:
+info:    maintenance8                   : 0
+info:  VK_KHR_maintenance9:
+info:    maintenance9                   : 0
+info:  VK_KHR_maintenance10:
+info:    maintenance10                  : 0
+info:  VK_KHR_pipeline_library:
+info:    khrPipelineLibrary             : 1
+info:  VK_KHR_present_id:
+info:    presentId                      : 0
+info:  VK_KHR_present_id2:
+info:    presentId2                     : 0
+info:  VK_KHR_present_wait:
+info:    presentWait                    : 0
+info:  VK_KHR_present_wait2:
+info:    presentWait2                   : 0
+info:  VK_KHR_shader_float_controls2:
+info:    shaderFloatControls2           : 1
+info:  VK_KHR_shader_subgroup_uniform_control_flow:
+info:    shaderSubgroupUniformControlFlow : 1
+info:  VK_KHR_shader_untyped_pointers:
+info:    shaderUntypedPointers          : 0
+info:  VK_KHR_swapchain:
+info:    khrSwapchain                   : 1
+info:  VK_KHR_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 0
+info:  VK_KHR_swapchain_mutable_format:
+info:    khrSwapchainMutableFormat      : 0
+info:  VK_KHR_unified_image_layouts:
+info:    unifiedImageLayouts            : 0
+info:  VK_KHR_win32_keyed_mutex:
+info:    khrWin32KeyedMutex             : 0
+info:  VK_AMD_memory_overallocation_behavior:
+info:    amdMemoryOverallocationBehaviour : 0
+info:  VK_AMD_shader_fragment_mask:
+info:    amdShaderFragmentMask          : 0
+info:  VK_NV_low_latency2:
+info:    nvLowLatency2                  : 0
+info:  VK_NV_raw_access_chains:
+info:    shaderRawAccessChains          : 0
+info:  VK_NV_descriptor_pool_overallocation:
+info:    descriptorPoolOverallocation   : 0
+info:  VK_NVX_binary_import:
+info:    nvxBinaryImport                : 0
+info:  VK_NVX_image_view_handle:
+info:    nvxImageViewHandle             : 0
+info:  DXVK-269: VkPipelineCache loaded (4258 KiB)
+info:  DXVK: Read 73 valid state cache entries
+info:  DXVK: Graphics pipeline libraries not supported
+[dxvk] D3D11DeviceFeatures: External memory features not supported
+warn:  D3D11DeviceFeatures: External memory features not supported
+info:  D3D11InternalCreateDevice: Maximum supported feature level: D3D_FEATURE_LEVEL_11_1
+info:  D3D11InternalCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x6d02ef95c0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x6d02f0a138 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f09cdc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3dbe4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3d658 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  DXGI: Using default display metadata on Android WSI.
+[native] callback target=0x6d02f4598c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f462c8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3d3f8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3e784 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0277c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f006d4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0023c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef95d0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efa0e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efa878 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efff9c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef9a7c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efade8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef984c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efb360 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef9d40 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=2 api=WaitForSingleObject tid=1010 handle=0xa4 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x142342a92
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[wait-enter] seq=3 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3512
+[wait-enter] seq=4 api=WaitForSingleObject tid=1018 handle=0x10c kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x14225b74f
+[wait-enter] seq=5 api=WaitForSingleObject tid=1020 handle=0x114 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1421da4d4
+[wait-enter] seq=6 api=WaitForSingleObject tid=101c handle=0x11c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1421d9a25
+[wait-enter] seq=7 api=WaitForSingleObject tid=105c handle=0x6c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e40cc
+[native] callback target=0x6d02f401c0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=4 maxImages=64 currentExtent=1280x576 minExtent=1x1 maxExtent=4096x4096 transform=0x2 supportedTransforms=0x1ff compositeAlpha=0x8 usage=0x9f nativeWindow=1280x576 screen=1280x576 trackedBuffer=0x0
+info:  Latency control enabled, using built-in algorithm
+[native] callback target=0x6d02f41020 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41560 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f2c6bc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41588 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=8 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07a7f
+[wait-enter] seq=9 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=10 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=11 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=12 api=WaitForSingleObject tid=1058 handle=0x70 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141dcf444
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[wait-enter] seq=13 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02f415b4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f38fe8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x6d02f415c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x6d02ee8cc8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eefe98 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02e8f388 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb4aec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=14 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02eb1a20 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb124c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eae8f0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f41550 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=15 api=WaitForSingleObject tid=105c handle=0x6c kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1424e40cc
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=4 maxImages=64 currentExtent=1280x576 minExtent=1x1 maxExtent=4096x4096 transform=0x2 supportedTransforms=0x1ff compositeAlpha=0x8 usage=0x9f nativeWindow=1280x576 screen=1280x576 trackedBuffer=0x0
+info:  Presenter: Surface image limits min=4 max=64 selected=4
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  4
+[wait-enter] seq=16 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=17 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[native] callback target=0x6d02efc2c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0aab4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efeb94 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0be64 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02efb788 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02effaa4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff4cc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff794 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  DXVK: Using 2 compiler threads
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=150 us
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1280x576, fmt 28, flags 0x2)
+[native] callback target=0x6d02f3aaec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[wait-enter] seq=18 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02eff228 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  5
+[native] callback target=0x6d02f0dbd4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[adpf] session active (tid=28550, target=16.67 ms)
+[native] callback target=0x6d02f37bac image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=19 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=20 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=21 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=22 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=23 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=24 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=25 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=26 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=27 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=28 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=29 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=30 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=31 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=32 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=33 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=34 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=35 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=36 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=37 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=38 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=39 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=40 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=41 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=42 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=43 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=44 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=45 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=46 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=47 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=48 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=49 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=50 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=51 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=52 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=53 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=54 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=55 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=56 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02efedbc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0c834 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eff000 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0d204 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb84bc image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebe488 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb9ca0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebb498 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=57 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02ebcc90 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebfc50 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec07e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0c54 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6e38 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=58 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=59 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[native] callback target=0x6d02efe5ec image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f0b48c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=60 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=61 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=62 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=63 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=64 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=65 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=66 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=67 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=68 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=69 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=70 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=71 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=72 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=73 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[native] callback target=0x6d02ebf09c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec2260 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=74 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[fsr-telemetry] target_bind frame=55 draw=0 role=color index=0 resource=0x6eab20e500 size=1920x1080 fmt=28 samples=1 display=1280x576 scale_to_display=0.667x0.533 aspect_ratio=0.800 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02ec46f0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec48c4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3a2c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3c68 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec41d4 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7788 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb752c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebf300 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6210 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wait-enter] seq=75 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=76 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca54a7
+[wasapi] MMDeviceEnumerator created
+[wait-enter] seq=77 api=WaitForSingleObject tid=1080 handle=0x248 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143cb74e2
+[xaudio2.9] XAudio2Create -> 0x6d169e8558
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+Low latency audio enabled
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x6cd01aeb98
+[wait-enter] seq=78 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=79 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=80 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=81 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=82 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=83 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=84 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=85 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=86 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=87 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=88 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=89 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=90 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=91 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=92 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=93 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=94 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=95 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=96 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=97 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=98 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[wait-enter] seq=99 api=WaitForSingleObject tid=106c handle=0x48 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e59f72
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[wait-enter] seq=100 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=101 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=102 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=103 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=104 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=105 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=106 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=107 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=108 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=109 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=110 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=112 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=113 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=114 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=111 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=115 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=116 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=117 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=118 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=119 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=120 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=121 api=WaitForSingleObject tid=1028 handle=0x240 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca5c59
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[wait-enter] seq=122 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=123 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=124 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=125 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=126 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=127 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=128 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=129 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=130 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=131 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=132 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=133 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=134 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=135 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=136 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=137 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=138 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=139 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=140 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=141 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=142 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=143 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=144 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=145 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=146 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=147 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=148 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=149 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=150 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=151 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=152 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=153 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=154 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=155 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=156 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=157 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=158 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=159 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=160 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=161 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=162 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=163 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca55e7
+[wait-enter] seq=164 api=WaitForSingleObject tid=1028 handle=0x240 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca5c59
+[wait-enter] seq=165 api=WaitForSingleObject tid=1074 handle=0x230 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x143ca55e7
+[wait-enter] seq=166 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=167 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=168 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=169 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=170 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=171 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=172 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=173 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=174 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=175 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=176 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=177 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=178 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=179 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=180 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=181 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=182 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=183 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=184 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=185 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=186 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=187 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=188 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=189 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=190 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=191 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=192 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=193 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=194 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=195 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=196 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=197 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=198 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=199 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=200 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=201 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=202 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=203 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=204 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=205 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=206 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=207 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=208 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=209 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=210 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=211 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=212 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=213 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=214 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=215 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=216 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=217 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=218 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=219 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=220 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=221 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=222 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=223 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=224 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=225 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=226 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=227 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=228 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=229 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=230 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=231 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=232 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=233 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=234 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=235 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=236 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=237 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=238 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=239 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=240 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=241 api=WaitForSingleObject tid=1068 handle=0x40 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e5ac52
+[wait-enter] seq=242 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=243 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=244 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[wait-enter] seq=245 api=WaitForSingleObject tid=1054 handle=0xf4 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c5ff4
+[wait-enter] seq=246 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=247 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=248 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=249 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=250 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=251 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=252 api=WaitForSingleObject tid=1060 handle=0x104 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f07b6a
+[wait-enter] seq=253 api=WaitForSingleObject tid=1064 handle=0x58 kind=2 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141e57912
+[wait-enter] seq=254 api=WaitForSingleObject tid=1054 handle=0x108 kind=4 state=1 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x141f08226
+[wait-enter] seq=255 api=WaitForSingleObject tid=1014 handle=0xf0 kind=4 state=0 manual=0 waiters=0 multi=0 timeout=4294967295 caller=0x1422c3835
+[dxgi] 100 presents
+[pacer-trace] cap=60 frames=150 wait_frames=148 requested_wait_avg_ms=12.246 actual_wait_avg_ms=12.280 overshoot_max_ms=1.686 late_frames=1 late_max_ms=19.091
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b3119df
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[user32] ShowWindow(0x10010, 5)
+[native] callback target=0x6d02f2c64c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3c318 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x6d02eb1d74 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0290 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb2c1c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec0a60 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=151 draw=0 role=color index=0 resource=0x6eab232f80 size=1280x576 fmt=26 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=151 draw=0 role=depth index=0 resource=0x6eab1ae5c0 size=1280x576 fmt=19 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02e8d3a0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebeb58 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7228 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb8b94 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb90e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] ResizeBuffers(3, 1280x576, fmt 28, flags 0x2)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x6d02eb7934 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb7c84 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6350 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  5
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[fsr-telemetry] target_bind frame=160 draw=0 role=color index=0 resource=0x6eab2c7360 size=1280x576 fmt=87 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663052 B) -> 663052
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x6d15e559d5
+[pacer-trace] cap=60 frames=150 wait_frames=3 requested_wait_avg_ms=0.235 actual_wait_avg_ms=0.235 overshoot_max_ms=0.021 late_frames=147 late_max_ms=490.141
+[dxgi] 37.2 fps
+[native] callback target=0x6d02ee91e0 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ee9b20 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[xaudio2] last 10.0s: peak 0.297 frames 472576 (47.2kHz) cbs 461 q 0..4096 qlow 2 underruns 0
+[pacer-trace] cap=60 frames=150 wait_frames=5 requested_wait_avg_ms=0.103 actual_wait_avg_ms=0.103 overshoot_max_ms=0.000 late_frames=145 late_max_ms=83.876
+[wait-exit] api=WaitForSingleObject tid=1010 handle=0xa4 result=0 state=0 caller=0x142342a92
+[native] callback target=0x6d02eb6770 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ec3948 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb6600 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eb9350 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=1 resource=0x6eab2dbb20 size=1280x576 fmt=29 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=2 resource=0x6eab2d6930 size=1280x576 fmt=24 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=3 resource=0x6eab2d9450 size=1280x576 fmt=13 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=depth index=0 resource=0x6eab203880 size=1024x1024 fmt=39 samples=1 display=1280x576 scale_to_display=1.250x0.562 aspect_ratio=0.450 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=491 draw=0 role=color index=1 resource=0x6eab31b930 size=1280x576 fmt=61 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[native] callback target=0x6d02eba378 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02eba8c8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ebbb70 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02f3aa98 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02e8d34c image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef0250 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x6d02ef15a8 image=/data/app/~~jl3W3Ui6FmNvCYgbmVtMZg==/ch.plum.re2recomp-Ff32WDUqedEg2H9j2fc89Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[fsr-telemetry] target_bind frame=492 draw=0 role=color index=0 resource=0x6eab31f590 size=1280x576 fmt=10 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=493 draw=0 role=color index=0 resource=0x6eab211020 size=1024x1024 fmt=65 samples=1 display=1280x576 scale_to_display=1.250x0.562 aspect_ratio=0.450 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=494 draw=0 role=color index=0 resource=0x6eab36e520 size=1280x576 fmt=65 samples=1 display=1280x576 scale_to_display=1.000x1.000 aspect_ratio=1.000 config_mode=1 pass_invocation=unverified
+[pacer-trace] cap=60 frames=150 wait_frames=1 requested_wait_avg_ms=0.015 actual_wait_avg_ms=0.015 overshoot_max_ms=0.000 late_frames=149 late_max_ms=86.099
+[dxgi] 29.7 fps
+[steam] SteamUser019#13 -> 0
+[xaudio2] last 10.0s: peak 0.310 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[wait-exit] api=WaitForSingleObject tid=1010 handle=0xa4 result=0 state=0 caller=0x142342a92
+[wsi-surface] attach gen=2 native=0x0 screen=1280x576 buffer=0x0
+[android] paused (surface detached)
+[wsi-surface] attach gen=3 native=1280x576 screen=1280x576 buffer=0x0
+[android] surface 0x6e0b187500
+[xaudio2] last 10.0s: peak 0.076 frames 441856 (44.2kHz) cbs 431 q 0..4096 qlow 3 underruns 0
+[CRASH] signal 11 addr=0x6cdc731000 host_pc=0x6cf002af4c (? in ?) lr=0x6cf002b384 sp=0x6c56b42320 guest_fn=0x1422b55ab+0x2ac last_hostfn=strcat_s
+  rip 0x1422b5731 rsp 0x6c5533f5f0 rax 0 rcx 0x6cda18d5c8 rdx 0x800 r8 0x6c5533f618 r9 0x143eb5e38
+  [rsp+0x10] 0x143eb5e38
+  [rsp+0x58] 0x142017601
+  [rsp+0x78] 0x141dd1cb0
+  [rsp+0x88] 0x142025a0b
+  [rsp+0xf8] 0x14023b9dd
+  [rsp+0x138] 0x142017601
+  [rsp+0x1f8] 0x143dc4292
+  [rsp+0x338] 0x141e16e8a
+  [rsp+0x358] 0x141e16e8a
+  [rsp+0x368] 0x1412d9133
+  [rsp+0x388] 0x1412d9133
+  [rsp+0x3b8] 0x1411b9b8c
+  [rsp+0x3d8] 0x1411b5365
+  [rsp+0x408] 0x1405caad5
+  [rsp+0x438] 0x141ea1cdf
+  [rsp+0x468] 0x141ea1cdf
+  [rsp+0x498] 0x1422b3631
+  [rsp+0x4c8] 0x14228bcac
+  [rsp+0x4e8] 0x141dca9e1
+  [rsp+0x508] 0x141e170e4
+  [rsp+0x538] 0x140fcfee9
+  [rsp+0x548] 0x1404ef4f6
+  [rsp+0x568] 0x141c3dbc8
+  [rsp+0x578] 0x1404f3c75
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 1
+info:    dxvk.minSwapchainLatency = True
+info:    d3d11.floatControls = False
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Turnip Adreno (TM) 740 (turnip Mesa driver 26.99.99)
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+info:  Adapter LUID 0: 0:1
+info:  Creating device:
+info:  Turnip Adreno (TM) 740:
+info:    Driver   : turnip Mesa driver 26.99.99
+info:  Queues:
+info:    Graphics : (0, 0)
+info:    Transfer : (0, 0)
+info:    Sparse   : (0, 0)
+info:  Memory:
+info:    Heap 0: 11.12 GiB (DEVICE_LOCAL)
+info:    Budget: 6.27 GiB
+info:      Type  0: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT
+info:      Type  1: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT | HOST_CACHED
+info:      Type  2: DEVICE_LOCAL | HOST_VISIBLE | HOST_CACHED
+info:      Type  3: DEVICE_LOCAL | LAZILY_ALLOCATED
+info:  Enabled extensions:
+info:    VK_EXT_attachment_feedback_loop_layout
+info:    VK_EXT_border_color_swizzle
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_dynamic_rendering_unused_attachments
+info:    VK_EXT_extended_dynamic_state3
+info:    VK_EXT_graphics_pipeline_library
+info:    VK_EXT_hdr_metadata
+info:    VK_EXT_line_rasterization
+info:    VK_EXT_multi_draw
+info:    VK_EXT_non_seamless_cube_map
+info:    VK_EXT_robustness2
+info:    VK_EXT_sample_locations
+info:    VK_EXT_shader_module_identifier
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_swapchain_maintenance1
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_dynamic_rendering_local_read
+info:    VK_KHR_incremental_present
+info:    VK_EXT_load_store_op_none
+info:    VK_KHR_maintenance5
+info:    VK_KHR_maintenance6
+info:    VK_KHR_maintenance7
+info:    VK_KHR_pipeline_library
+info:    VK_KHR_shader_float_controls2
+info:    VK_KHR_shader_subgroup_uniform_control_flow
+info:    VK_KHR_swapchain
+info:  Enabled features:
+info:    depthBiasClamp                 : 1
+info:    depthBounds                    : 1
+info:    depthClamp                     : 1
+info:    drawIndirectFirstInstance      : 1
+info:    dualSrcBlend                   : 1
+info:    fillModeNonSolid               : 1
+info:    fragmentStoresAndAtomics       : 1
+info:    fullDrawIndexUint32            : 1
+info:    geometryShader                 : 1
+info:    imageCubeArray                 : 1
+info:    independentBlend               : 1
+info:    largePoints                    : 1
+info:    logicOp                        : 1
+info:    multiDrawIndirect              : 1
+info:    multiViewport                  : 1
+info:    occlusionQueryPrecise          : 1
+info:    pipelineStatisticsQuery        : 1
+info:    robustBufferAccess             : 1
+info:    sampleRateShading              : 1
+info:    samplerAnisotropy              : 1
+info:    shaderClipDistance             : 1
+info:    shaderCullDistance             : 1
+info:    shaderFloat64                  : 0
+info:    shaderImageGatherExtended      : 1
+info:    shaderInt16                    : 1
+info:    shaderInt64                    : 1
+info:    shaderUniformBufferArrayDynamicIndexing : 1
+info:    shaderSampledImageArrayDynamicIndexing : 1
+info:    shaderStorageBufferArrayDynamicIndexing : 1
+info:    shaderStorageImageArrayDynamicIndexing : 1
+info:    sparseBinding                  : 0
+info:    sparseResidencyBuffer          : 0
+info:    sparseResidencyImage2D         : 0
+info:    sparseResidencyImage3D         : 0
+info:    sparseResidency2Samples        : 0
+info:    sparseResidency4Samples        : 0
+info:    sparseResidency8Samples        : 0
+info:    sparseResidency16Samples       : 0
+info:    sparseResidencyAliased         : 0
+info:    shaderResourceResidency        : 1
+info:    shaderResourceMinLod           : 1
+info:    tessellationShader             : 1
+info:    textureCompressionBC           : 1
+info:    variableMultisampleRate        : 1
+info:    vertexPipelineStoresAndAtomics : 1
+info:    wideLines                      : 1
+info:    shaderDrawParameters           : 1
+info:    storageBuffer16BitAccess       : 1
+info:    storagePushConstant16          : 1
+info:    bufferDeviceAddress            : 1
+info:    descriptorIndexing             : 1
+info:    storageBuffer8BitAccess        : 1
+info:    storagePushConstant8           : 1
+info:    shaderUniformTexelBufferArrayDynamicIndexing : 1
+info:    shaderStorageTexelBufferArrayDynamicIndexing : 1
+info:    shaderUniformBufferArrayNonUniformIndexing : 1
+info:    shaderSampledImageArrayNonUniformIndexing : 1
+info:    shaderStorageBufferArrayNonUniformIndexing : 1
+info:    shaderStorageImageArrayNonUniformIndexing : 1
+info:    shaderUniformTexelBufferArrayNonUniformIndexing : 1
+info:    shaderStorageTexelBufferArrayNonUniformIndexing : 1
+info:    descriptorBindingSampledImageUpdateAfterBind : 1
+info:    descriptorBindingUpdateUnusedWhilePending : 1
+info:    descriptorBindingPartiallyBound : 1
+info:    drawIndirectCount              : 1
+info:    hostQueryReset                 : 1
+info:    runtimeDescriptorArray         : 1
+info:    samplerFilterMinmax            : 1
+info:    samplerMirrorClampToEdge       : 1
+info:    scalarBlockLayout              : 1
+info:    shaderFloat16                  : 1
+info:    shaderInt8                     : 1
+info:    shaderOutputViewportIndex      : 1
+info:    shaderOutputLayer              : 1
+info:    timelineSemaphore              : 1
+info:    uniformBufferStandardLayout    : 1
+info:    vulkanMemoryModel              : 1
+info:    inlineUniformBlock             : 1
+info:    computeFullSubgroups           : 1
+info:    dynamicRendering               : 1
+info:    maintenance4                   : 1
+info:    robustImageAccess              : 0
+info:    pipelineCreationCacheControl   : 1
+info:    shaderDemoteToHelperInvocation : 1
+info:    shaderZeroInitializeWorkgroupMemory : 1
+info:    subgroupSizeControl            : 1
+info:    synchronization2               : 1
+info:  VK_EXT_attachment_feedback_loop_layout:
+info:    attachmentFeedbackLoopLayout   : 1
+info:  VK_EXT_border_color_swizzle:
+info:    borderColorSwizzle             : 1
+info:    borderColorSwizzleFromImage    : 1
+info:  VK_EXT_calibrated_timestamps:
+info:    extCalibratedTimestamps        : 0
+info:  VK_EXT_conservative_rasterization:
+info:    extConservativeRasterization   : 1
+info:  VK_EXT_custom_border_color:
+info:    customBorderColors             : 1
+info:    customBorderColorWithoutFormat : 1
+info:  VK_EXT_depth_clip_enable:
+info:    depthClipEnable                : 1
+info:  VK_EXT_depth_bias_control:
+info:    depthBiasControl               : 0
+info:    leastRepresentableValueForceUnormRepresentation : 0
+info:    floatRepresentation            : 0
+info:    depthBiasExact                 : 0
+info:  VK_EXT_dynamic_rendering_unused_attachments:
+info:    dynamicRenderingUnusedAttachments : 1
+info:  VK_EXT_extended_dynamic_state3:
+info:    extendedDynamicState3AlphaToCoverageEnable : 1
+info:    extendedDynamicState3DepthClipEnable : 1
+info:    extendedDynamicState3RasterizationSamples : 1
+info:    extendedDynamicState3SampleMask : 1
+info:    extendedDynamicState3LineRasterizationMode : 1
+info:    extendedDynamicState3SampleLocationsEnable : 1
+info:  VK_EXT_fragment_shader_interlock:
+info:    fragmentShaderSampleInterlock  : 0
+info:    fragmentShaderPixelInterlock   : 0
+info:  VK_EXT_full_screen_exclusive:
+info:    extFullScreenExclusive         : 0
+info:  VK_EXT_graphics_pipeline_library:
+info:    graphicsPipelineLibrary        : 1
+info:  VK_EXT_hdr_metadata:
+info:    extHdrMetadata                 : 1
+info:  VK_EXT_line_rasterization:
+info:    rectangularLines               : 1
+info:    smoothLines                    : 0
+info:  VK_EXT_memory_budget:
+info:    extMemoryBudget                : 1
+info:  VK_EXT_memory_priority:
+info:    memoryPriority                 : 0
+info:  VK_EXT_multi_draw:
+info:    multiDraw                      : 1
+info:  VK_EXT_non_seamless_cube_map:
+info:    nonSeamlessCubeMap             : 1
+info:  VK_EXT_pageable_device_local_memory:
+info:    pageableDeviceLocalMemory      : 0
+info:  VK_EXT_robustness2:
+info:    robustBufferAccess2            : 1
+info:    robustImageAccess2             : 1
+info:    nullDescriptor                 : 1
+info:  VK_EXT_sample_locations:
+info:    extSampleLocations             : 1
+info:  VK_EXT_shader_module_identifier:
+info:    shaderModuleIdentifier         : 1
+info:  VK_EXT_shader_stencil_export:
+info:    extShaderStencilExport         : 1
+info:  VK_EXT_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 1
+info:  VK_EXT_transform_feedback:
+info:    transformFeedback              : 1
+info:    geometryStreams                : 1
+info:  VK_EXT_vertex_attribute_divisor:
+info:    vertexAttributeInstanceRateDivisor : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_dynamic_rendering_local_read:
+info:    dynamicRenderingLocalRead      : 1
+info:  VK_KHR_external_memory_win32:
+info:    khrExternalMemoryWin32         : 0
+info:  VK_KHR_external_semaphore_win32:
+info:    khrExternalSemaphoreWin32      : 0
+info:  VK_KHR_incremental_present:
+info:    khrIncrementalPresent          : 1
+info:  VK_EXT_load_store_op_none:
+info:    extLoadStoreOpNone             : 1
+info:  VK_KHR_maintenance5:
+info:    maintenance5                   : 1
+info:  VK_KHR_maintenance6:
+info:    maintenance6                   : 1
+info:  VK_KHR_maintenance7:
+info:    maintenance7                   : 1
+info:  VK_KHR_maintenance8:
+info:    maintenance8                   : 0
+info:  VK_KHR_maintenance9:
+info:    maintenance9                   : 0
+info:  VK_KHR_maintenance10:
+info:    maintenance10                  : 0
+info:  VK_KHR_pipeline_library:
+info:    khrPipelineLibrary             : 1
+info:  VK_KHR_present_id:
+info:    presentId                      : 0
+info:  VK_KHR_present_id2:
+info:    presentId2                     : 0
+info:  VK_KHR_present_wait:
+info:    presentWait                    : 0
+info:  VK_KHR_present_wait2:
+info:    presentWait2                   : 0
+info:  VK_KHR_shader_float_controls2:
+info:    shaderFloatControls2           : 1
+info:  VK_KHR_shader_subgroup_uniform_control_flow:
+info:    shaderSubgroupUniformControlFlow : 1
+info:  VK_KHR_shader_untyped_pointers:
+info:    shaderUntypedPointers          : 0
+info:  VK_KHR_swapchain:
+info:    khrSwapchain                   : 1
+info:  VK_KHR_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 0
+info:  VK_KHR_swapchain_mutable_format:
+info:    khrSwapchainMutableFormat      : 0
+info:  VK_KHR_unified_image_layouts:
+info:    unifiedImageLayouts            : 0
+info:  VK_KHR_win32_keyed_mutex:
+info:    khrWin32KeyedMutex             : 0
+info:  VK_AMD_memory_overallocation_behavior:
+info:    amdMemoryOverallocationBehaviour : 0
+info:  VK_AMD_shader_fragment_mask:
+info:    amdShaderFragmentMask          : 0
+info:  VK_NV_low_latency2:
+info:    nvLowLatency2                  : 0
+info:  VK_NV_raw_access_chains:
+info:    shaderRawAccessChains          : 0
+info:  VK_NV_descriptor_pool_overallocation:
+info:    descriptorPoolOverallocation   : 0
+info:  VK_NVX_binary_import:
+info:    nvxBinaryImport                : 0
+info:  VK_NVX_image_view_handle:
+info:    nvxImageViewHandle             : 0
+info:  DXVK-269: VkPipelineCache loaded (4258 KiB)
+info:  DXVK: Read 73 valid state cache entries
+info:  DXVK: Graphics pipeline libraries not supported
+warn:  D3D11DeviceFeatures: External memory features not supported
+info:  D3D11InternalCreateDevice: Maximum supported feature level: D3D_FEATURE_LEVEL_11_1
+info:  D3D11InternalCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  DXGI: Using default display metadata on Android WSI.
+info:  Latency control enabled, using built-in algorithm
+info:  Presenter: Surface image limits min=4 max=64 selected=4
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  4
+info:  DXVK: Using 2 compiler threads
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  5
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x576
+info:    Image count:  5
+
+=== logcat (recent process lines) ===
+--------- beginning of system
+12-27 17:03:24.771 18282 23887 D MiuiDownscaleImpl: set override inverted scale : 1.0
+12-27 17:03:24.795 18282 23890 I ActivityThread: TrafficStats init done
+12-27 17:03:24.798 18282 18282 D ActivityThread: useGrowthLimitOutExpendMethod invoke error.
+12-27 17:03:24.814 18282 23890 I ActivityThread: Miui Feature Init done
+12-27 17:03:24.827 18282 23890 I ActivityThread: HardwareRenderer preload  done
+12-27 17:03:24.899 18282 18282 D MiuiCameraCoveredManager: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String android.provider.MiuiSettings$SettingsCloudData$CloudData.getString(java.lang.String, java.lang.String)' on a null object reference
+12-27 17:03:24.899 18282 18282 D FramePredict: FramePredict init: false
+12-27 17:03:24.899 18282 18282 D FramePredict: init success
+12-27 17:03:24.901 18282 23904 E FramePredict: registerContentObserver fail
+12-27 17:03:24.967 18282 18282 D MiuiMultiWindowUtils: freeform resolution args raw data:{  "wide_default":{    "freeform_args": {        "vertical_portrait":{"aspect_ratio":0.626, "original_ratio":0.5643,"original_scale":0.74,"top_margin":0.168,"left_margin":0.484},        "horizontal_portrait":{"aspect_ratio":0.626, "original_ratio":0.5643,"original_scale":0.74,"top_margin":0.1222,"left_margin":0.59745},        "vertical_landscape":{"aspect_ratio":1.6, "original_ratio":1,"original_scale":0.604,"top_margin":0.2596,"left_margin":0.2624},        "horizontal_landscape":{"aspect_ratio":1.6, "original_ratio":1,"original_scale":0.604,"top_margin":0.213,"left_margin":0.3758}    },    "mini_freeform_args":{        "vertical_portrait":{"original_ratio":0.147},        "horizontal_portrait":{"original_ratio":0.147},        "vertical_landscape":{"original_ratio":0.165},        "horizontal_landscape":{"original_ratio":0.165}    }  },  "narrow_default": {    "freeform_args": {        "vertical_portrait":{"aspect_ratio":0.626, "original_ratio":1,"original_scale":0.74,"top_margin":0.0753,"left_margin":-1},        "horizontal_portrait":{"aspect_ratio":0.626, "original_ratio":1,"original_scale":0.5756,"top_margin":-1,"left_margin":0.0753},        "vertical_landscape":{"aspect_ratio":1.6, "original_ratio":0.6847,"original_scale":0.587,"top_margin":0.0753,"left_margin":-1},        "horizontal_landscape":{"aspect_ratio":1.6, "original_ratio":0.6847,"original_scale":0.587,"top_margin":-1,"left_margin":0.0753}    },    "mini_freeform_args":{        "vertical_portrait":{"original_ratio":0.26},        "horizontal_portrait":{"original_ratio":0.26},        "vertical_landscape":{"original_ratio":0.293},        "horizontal_landscape":{"original_ratio":0.293}    }  },  "regular_default": {    "freeform_args": {      "vertical_portrait":{"aspect_ratio":0.625, "original_ratio":1,"original_scale":0.7,"top_margin":0.109,"left_margin":-1},      "horizontal_portrait":{"aspect_ratio":0.6667, "original_ratio":1,"original_scale":0.6102,"top_margin":-1,"left_margin":0.026},      "vertical_landscape":{"aspect_ratio":1.6, "original_ratio":1,"original_scale":0.4244,"top_margin":0.109,"left_margin":-1},      "horizontal_landscape":{"aspect_ratio":1.6, "original_ratio":1,"original_scale":0.4244,"top_margin":-1,"left_margin":0.026}    },    "mini_freeform_args":{      "vertical_portrait":{"original_ratio":0.25},      "horizontal_portrait":{"original_ratio":0.25},      "vertical_landscape":{"original_ratio":0.25},      "horizontal_landscape":{"original_ratio":0.25}    }  },  "pad_default": {    "freeform_args": {      "vertical_portrait":{"aspect_ratio":0.5625, "original_ratio":0.375,"original_scale":0.835,"top_margin":0.049,"left_margin":0.2775},      "horizontal_portrait":{"aspect_ratio":0.5625, "original_ratio":0.375,"original_scale":0.835,"top_margin":-1,"left_margin":0.6525},      "vertical_landscape":{"aspect_ratio":-1, "original_ratio":1,"original_scale":0.468,"top_margin":0.049,"left_margin":-1},      "horizontal_landscape":{"aspect_ratio":-1, "original_ratio":1,"original_scale":0.468,"top_margin":-1,"left_margin":0.4976}    },    "mini_freeform_args":{      "vertical_portrait":{"original_ratio":0.144},      "horizontal_portrait":{"original_ratio":0.144},      "vertical_landscape":{"original_ratio":0.2},      "horizontal_landscape":{"original_ratio":0.2}    }  }}
+12-27 17:03:24.967 18282 18282 D MiuiMultiWindowUtils: initFreeFormResolutionArgs failed, device is vermeer
+12-27 17:03:24.978 18282 18282 D DecorViewImmersiveImpl: onAttachedToWindow:ch.plum.re2recomp/ch.plum.re2recomp.Launcher
+12-27 17:03:25.013 18282 18282 D UserSceneDetector: invoke error.
+12-27 17:04:12.755 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+12-27 17:05:03.131 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+12-27 17:14:54.151 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+12-27 17:15:07.322 18282 18282 E ActivityThread:  fail in deliverResultsIfNeeded java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String android.os.Bundle.getString(java.lang.String)' on a null object reference
+12-27 17:15:10.500 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+--------- beginning of main
+12-27 17:15:44.019 18282 23891 D AppScoutStateMachine: 18282-ScoutStateMachinecreated
+12-27 17:15:44.020 18282 18282 D VRI[Launcher]: vri.reportNextDraw android.view.ViewRootImpl.handleResized:2773 android.view.ViewRootImpl.-$$Nest$mhandleResized:0 android.view.ViewRootImpl$W.resized:12759 android.app.servertransaction.WindowStateResizeItem.execute:64 android.app.servertransaction.WindowStateTransactionItem.execute:59 
+12-27 17:15:44.024 18282 18282 D VRI[Launcher]: vri.Setup new sync=wmsSync-VRI[Launcher]#16
+12-27 17:15:44.025 18282 18282 D VRI[Launcher]: vri.reportDrawFinished
+12-27 17:15:44.036 18282 18282 D SecurityManager: checkAccessControl flag0
+12-27 17:15:44.059 18282 23911 D ViewRootImplStubImpl: requestedTypes: 1
+12-27 17:15:44.060 18282 18282 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-27 17:15:44.060 18282 18282 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-27 17:15:44.060 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】checkUtil disable.
+12-27 17:15:44.060 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】package permission check disable.
+12-27 17:15:44.060 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】get Service disable.
+12-27 17:15:44.061 18282 18282 D VRI[Launcher]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4972 android.view.ViewRootImpl.doTraversal:3560 android.view.ViewRootImpl$TraversalRunnable.run:11601 android.view.Choreographer$CallbackRecord.run:1747 android.view.Choreographer$CallbackRecord.run:1756 
+12-27 17:15:44.061 18282 18282 D VRI[Launcher]: vri.Setup new sync=wmsSync-VRI[Launcher]#18
+12-27 17:15:44.061 18282 26903 I .plum.re2recomp: 【MiuiBoosterUtils】improve disable.
+12-27 17:15:44.076 18282 18282 D VRI[Launcher]: vri.reportDrawFinished
+12-27 17:15:44.077 18282 18282 D VRI[Launcher]: vri.reportNextDraw android.view.ViewRootImpl.handleResized:2773 android.view.ViewRootImpl.-$$Nest$mhandleResized:0 android.view.ViewRootImpl$W.resized:12759 android.app.servertransaction.WindowStateResizeItem.execute:64 android.app.servertransaction.WindowStateTransactionItem.execute:59 
+12-27 17:15:44.078 18282 18282 D VRI[Launcher]: vri.Setup new sync=wmsSync-VRI[Launcher]#20
+12-27 17:15:44.083 18282 18282 D VRI[Launcher]: vri.reportDrawFinished
+12-27 17:15:44.099 18282 18282 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-27 17:15:44.099 18282 18282 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-27 17:15:44.128 18282 23911 D ViewRootImplStubImpl: requestedTypes: 2
+12-27 17:15:44.239 18282 18282 D InsetsController: cancelAnimation of types: 1, animType: 1, host: ch.plum.re2recomp/ch.plum.re2recomp.Launcher invokeCallback=false reason=android.view.InsetsController.notifyFinished:1793 android.view.InsetsAnimationThreadControlRunner$1.lambda$notifyFinished$0:84 android.view.InsetsAnimationThreadControlRunner$1.$r8$lambda$cDFF0h4Ncq-8EXdGszv69jrUu7c:0 android.view.InsetsAnimationThreadControlRunner$1$$ExternalSyntheticLambda1.run:0 android.os.Handler.handleCallback:959 android.os.Handler.dispatchMessage:100 android.os.Looper.loopOnce:249 android.os.Looper.loop:337 android.app.ActivityThread.main:9608 java.lang.reflect.Method.invoke:-2 
+12-27 17:15:44.305 18282 18282 D InsetsController: cancelAnimation of types: 2, animType: 1, host: ch.plum.re2recomp/ch.plum.re2recomp.Launcher invokeCallback=false reason=android.view.InsetsController.notifyFinished:1793 android.view.InsetsAnimationThreadControlRunner$1.lambda$notifyFinished$0:84 android.view.InsetsAnimationThreadControlRunner$1.$r8$lambda$cDFF0h4Ncq-8EXdGszv69jrUu7c:0 android.view.InsetsAnimationThreadControlRunner$1$$ExternalSyntheticLambda1.run:0 android.os.Handler.handleCallback:959 android.os.Handler.dispatchMessage:100 android.os.Looper.loopOnce:249 android.os.Looper.loop:337 android.app.ActivityThread.main:9608 java.lang.reflect.Method.invoke:-2 
+12-27 17:15:45.420 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446425798, downTime=446425798, phoneEventTime=17:15:45.416 } moveCount:0
+12-27 17:15:45.502 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446425881, downTime=446425798, phoneEventTime=17:15:45.499 } moveCount:0
+12-27 17:15:46.512 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446426888, downTime=446426888, phoneEventTime=17:15:46.506 } moveCount:0
+12-27 17:15:46.572 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446426950, downTime=446426888, phoneEventTime=17:15:46.568 } moveCount:0
+12-27 17:15:47.717 18282 23881 W .plum.re2recomp: Missing inline cache for void android.view.InputEventManagerImpl.logOnInputEvent(android.view.InputEvent, java.lang.String)
+12-27 17:15:47.717 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446428092, downTime=446428092, phoneEventTime=17:15:47.711 } moveCount:0
+12-27 17:15:47.818 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446428196, downTime=446428092, phoneEventTime=17:15:47.814 } moveCount:0
+12-27 17:15:48.316 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446428689, downTime=446428689, phoneEventTime=17:15:48.307 } moveCount:0
+12-27 17:15:48.397 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446428776, downTime=446428689, phoneEventTime=17:15:48.394 } moveCount:0
+12-27 17:15:51.793 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446432172, downTime=446432172, phoneEventTime=17:15:51.791 } moveCount:0
+12-27 17:15:52.833 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446433213, downTime=446432172, phoneEventTime=17:15:52.831 } moveCount:105
+12-27 17:15:54.552 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446434929, downTime=446434929, phoneEventTime=17:15:54.548 } moveCount:0
+12-27 17:15:57.009 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446437388, downTime=446434929, phoneEventTime=17:15:57.007 } moveCount:131
+12-27 17:15:57.010 18282 18282 D SplineOverScroller: mFlingDuration: 2038,mFlingDistance: 1839.069580078125,mVelocity: -4004
+12-27 17:16:03.388 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446443765, downTime=446443765, phoneEventTime=17:16:03.383 } moveCount:0
+12-27 17:16:03.432 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446443811, downTime=446443765, phoneEventTime=17:16:03.430 } moveCount:0
+12-27 17:16:09.521 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446449898, downTime=446449898, phoneEventTime=17:16:09.517 } moveCount:0
+12-27 17:16:09.560 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446449938, downTime=446449898, phoneEventTime=17:16:09.557 } moveCount:0
+12-27 17:16:11.093 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446451469, downTime=446451469, phoneEventTime=17:16:11.088 } moveCount:0
+12-27 17:16:11.107 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_CANCEL, id[0]=0, id[1]=1, id[2]=2, pointerCount=3, eventTime=446451488, downTime=446451469, phoneEventTime=17:16:11.107 } moveCount:0
+12-27 17:16:12.559 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446452936, downTime=446452936, phoneEventTime=17:16:12.554 } moveCount:0
+12-27 17:16:13.047 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446453427, downTime=446452936, phoneEventTime=17:16:13.046 } moveCount:54
+12-27 17:16:13.757 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446454133, downTime=446454133, phoneEventTime=17:16:13.751 } moveCount:0
+12-27 17:16:14.666 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446455045, downTime=446454133, phoneEventTime=17:16:14.664 } moveCount:66
+12-27 17:16:15.306 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446455681, downTime=446455681, phoneEventTime=17:16:15.300 } moveCount:0
+12-27 17:16:15.320 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_CANCEL, id[0]=0, id[1]=1, id[2]=2, pointerCount=3, eventTime=446455701, downTime=446455681, phoneEventTime=17:16:15.320 } moveCount:0
+12-27 17:16:17.768 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446458146, downTime=446458146, phoneEventTime=17:16:17.765 } moveCount:0
+12-27 17:16:17.860 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446458239, downTime=446458146, phoneEventTime=17:16:17.857 } moveCount:0
+12-27 17:16:18.188 18282 18282 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-27 17:16:18.207 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+12-27 17:18:20.006 18282 23891 D AppScoutStateMachine: 18282-ScoutStateMachinecreated
+12-27 17:18:20.009 18282 18282 D SecurityManager: checkAccessControl flag0
+12-27 17:18:20.038 18282 18282 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-27 17:18:20.038 18282 18282 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-27 17:18:20.038 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】checkUtil disable.
+12-27 17:18:20.038 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】package permission check disable.
+12-27 17:18:20.038 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】get Service disable.
+12-27 17:18:20.039 18282 18282 D VRI[Launcher]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4972 android.view.ViewRootImpl.doTraversal:3560 android.view.ViewRootImpl$TraversalRunnable.run:11601 android.view.Choreographer$CallbackRecord.run:1747 android.view.Choreographer$CallbackRecord.run:1756 
+12-27 17:18:20.039 18282 18282 D VRI[Launcher]: vri.Setup new sync=wmsSync-VRI[Launcher]#22
+12-27 17:18:20.040 18282 28763 I .plum.re2recomp: 【MiuiBoosterUtils】improve disable.
+12-27 17:18:20.052 18282 18282 D VRI[Launcher]: vri.reportDrawFinished
+12-27 17:18:20.069 18282 18282 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-27 17:18:20.069 18282 18282 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-27 17:18:21.126 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=446581502, downTime=446581502, phoneEventTime=17:18:21.120 } moveCount:0
+12-27 17:18:21.202 18282 18282 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'ch.plum.re2recomp/ch.plum.re2recomp.Launcher', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=446581581, downTime=446581502, phoneEventTime=17:18:21.200 } moveCount:0
+12-27 17:18:21.233 18282 18282 E FileUtils: err write to mi_exception_log
+12-27 17:18:21.581 18282 18282 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-27 17:18:21.751 18282 18282 D ActivityThread: Fail to check app heapsize due to java.lang.NoSuchMethodException: dalvik.system.VMRuntime.getBlockingGcCountForAlloc []
+12-27 17:18:23.436 18282 23912 D AppScoutStateMachine: 18282-ScoutStateMachinecreated
+12-27 17:18:23.439 18282 18282 E ActivityThread:  fail in deliverResultsIfNeeded java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String android.os.Bundle.getString(java.lang.String)' on a null object reference
+12-27 17:18:23.441 18282 18282 D SecurityManager: checkAccessControl flag0
+12-27 17:18:23.454 18282 18282 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-27 17:18:23.454 18282 18282 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-27 17:18:23.454 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】checkUtil disable.
+12-27 17:18:23.454 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】package permission check disable.
+12-27 17:18:23.454 18282 18282 I .plum.re2recomp: 【MiuiBoosterUtils】get Service disable.
+12-27 17:18:23.455 18282 18282 D VRI[Launcher]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4972 android.view.ViewRootImpl.doTraversal:3560 android.view.ViewRootImpl$TraversalRunnable.run:11601 android.view.Choreographer$CallbackRecord.run:1747 android.view.Choreographer$CallbackRecord.run:1756 
+12-27 17:18:23.455 18282 28806 I .plum.re2recomp: 【MiuiBoosterUtils】improve disable.
+12-27 17:18:23.455 18282 18282 D VRI[Launcher]: vri.Setup new sync=wmsSync-VRI[Launcher]#24
