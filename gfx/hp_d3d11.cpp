@@ -106,7 +106,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87, NK_SGSR2_CSSHADER = 88, NK_SGSR2_PSSHADER = 89, NK_SGSR2_DISPATCH = 90, NK_SGSR2_DRAW = 91, NK_SGSR2_CREATE_CS = 92, NK_SGSR2_CREATE_PS = 93, NK_SGSR2_DRAW_INDEXED = 94, NK_SGSR2_GSSRVTRACE = 96, NK_SGSR2_HSSRVTRACE = 97, NK_SGSR2_DSSRVTRACE = 98, NK_SGSR2_VSCBTRACE = 99, NK_SGSR2_PSCBTRACE = 100, NK_SGSR2_CSCBTRACE = 101, NK_SGSR2_GSCBTRACE = 102, NK_SGSR2_HSCBTRACE = 103, NK_SGSR2_DSCBTRACE = 104, NK_SGSR2_CREATE_VS = 105, NK_SGSR2_CREATE_GS = 106, NK_SGSR2_CREATE_HS = 107, NK_SGSR2_CREATE_DS = 108 };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_RTTRACE = 80, NK_SGSR2_OMTRACE = 81, NK_SGSR2_SRVTRACE = 82, NK_SGSR2_UAVTRACE = 83, NK_SGSR2_OMUAVTRACE = 84, NK_SGSR2_PSSRVTRACE = 85, NK_SGSR2_VSSRVTRACE = 86, NK_SGSR2_CSSRVTRACE = 87, NK_SGSR2_CSSHADER = 88, NK_SGSR2_PSSHADER = 89, NK_SGSR2_DISPATCH = 90, NK_SGSR2_DRAW = 91, NK_SGSR2_CREATE_CS = 92, NK_SGSR2_CREATE_PS = 93, NK_SGSR2_DRAW_INDEXED = 94, NK_SGSR2_GSSRVTRACE = 96, NK_SGSR2_HSSRVTRACE = 97, NK_SGSR2_DSSRVTRACE = 98, NK_SGSR2_VSCBTRACE = 99, NK_SGSR2_PSCBTRACE = 100, NK_SGSR2_CSCBTRACE = 101, NK_SGSR2_GSCBTRACE = 102, NK_SGSR2_HSCBTRACE = 103, NK_SGSR2_DSCBTRACE = 104, NK_SGSR2_CREATE_VS = 105, NK_SGSR2_CREATE_GS = 106, NK_SGSR2_CREATE_HS = 107, NK_SGSR2_CREATE_DS = 108, NK_SGSR2_VSSHADER = 109, NK_SGSR2_GSSHADER = 110, NK_SGSR2_HSSHADER = 111, NK_SGSR2_DSSHADER = 112 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -126,6 +126,10 @@ struct Slot { int idx, kind; };
 
 static thread_local uintptr_t hp_sgsr2_current_cs = 0;
 static thread_local uintptr_t hp_sgsr2_current_ps = 0;
+static thread_local uintptr_t hp_sgsr2_current_vs = 0;
+static thread_local uintptr_t hp_sgsr2_current_gs = 0;
+static thread_local uintptr_t hp_sgsr2_current_hs = 0;
+static thread_local uintptr_t hp_sgsr2_current_ds = 0;
 static std::atomic<uint32_t> hp_sgsr2_pass_log_count { 0 };
 
 static uint32_t hp_sgsr2_bytecode_hash(const void* data, size_t size) {
@@ -518,14 +522,27 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         return result;
     }
     case NK_SGSR2_CSSHADER:
-    case NK_SGSR2_PSSHADER: {
+    case NK_SGSR2_PSSHADER:
+    case NK_SGSR2_VSSHADER:
+    case NK_SGSR2_GSSHADER:
+    case NK_SGSR2_HSSHADER:
+    case NK_SGSR2_DSSHADER: {
         uint64_t result = call();
         uintptr_t shader = uintptr_t(a[1]);
+        const char* stage = kind == NK_SGSR2_CSSHADER ? "CS"
+                          : kind == NK_SGSR2_PSSHADER ? "PS"
+                          : kind == NK_SGSR2_VSSHADER ? "VS"
+                          : kind == NK_SGSR2_GSSHADER ? "GS"
+                          : kind == NK_SGSR2_HSSHADER ? "HS" : "DS";
         if (kind == NK_SGSR2_CSSHADER) hp_sgsr2_current_cs = shader;
-        else hp_sgsr2_current_ps = shader;
+        else if (kind == NK_SGSR2_PSSHADER) hp_sgsr2_current_ps = shader;
+        else if (kind == NK_SGSR2_VSSHADER) hp_sgsr2_current_vs = shader;
+        else if (kind == NK_SGSR2_GSSHADER) hp_sgsr2_current_gs = shader;
+        else if (kind == NK_SGSR2_HSSHADER) hp_sgsr2_current_hs = shader;
+        else hp_sgsr2_current_ds = shader;
         if (hp_sgsr2_log_pass())
-            w64_log("[sgsr2-pass] stage=%s shader=%p",
-                kind == NK_SGSR2_CSSHADER ? "CS" : "PS", reinterpret_cast<void*>(shader));
+            w64_log("[sgsr2-pass] frame=%lu draw=%u stage=%s shader=%p",
+                g_frame, g_draw_no, stage, reinterpret_cast<void*>(shader));
         return result;
     }
     case NK_SGSR2_DISPATCH: {
@@ -540,8 +557,8 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     case NK_SGSR2_DRAW_INDEXED: {
         uint64_t result = call();
         if (hp_sgsr2_log_pass())
-            w64_log("[sgsr2-pass] Draw stage=PS shader=%p indexed=%u count=%u",
-                reinterpret_cast<void*>(hp_sgsr2_current_ps),
+            w64_log("[sgsr2-pass] frame=%lu draw=%u Draw VS=%p PS=%p indexed=%u count=%u",
+                g_frame, g_draw_no, reinterpret_cast<void*>(hp_sgsr2_current_vs), reinterpret_cast<void*>(hp_sgsr2_current_ps),
                 kind == NK_SGSR2_DRAW_INDEXED ? 1u : 0u, unsigned(a[1]));
         return result;
     }
@@ -741,6 +758,10 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
             { vidx(&ID3D11DeviceContext::CSSetUnorderedAccessViews), NK_SGSR2_UAVTRACE },
             { vidx(&ID3D11DeviceContext::CSSetShader), NK_SGSR2_CSSHADER },
             { vidx(&ID3D11DeviceContext::PSSetShader), NK_SGSR2_PSSHADER },
+            { vidx(&ID3D11DeviceContext::VSSetShader), NK_SGSR2_VSSHADER },
+            { vidx(&ID3D11DeviceContext::GSSetShader), NK_SGSR2_GSSHADER },
+            { vidx(&ID3D11DeviceContext::HSSetShader), NK_SGSR2_HSSHADER },
+            { vidx(&ID3D11DeviceContext::DSSetShader), NK_SGSR2_DSSHADER },
             { vidx(&ID3D11DeviceContext::Dispatch), NK_SGSR2_DISPATCH },
             { vidx(&ID3D11DeviceContext::Draw), NK_SGSR2_DRAW },
             { vidx(&ID3D11DeviceContext::DrawIndexed), NK_SGSR2_DRAW_INDEXED },
