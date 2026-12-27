@@ -21,8 +21,8 @@ layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 layout(binding = 1) uniform highp sampler2D InputColor;
 layout(binding = 2) uniform highp sampler2D InputDepth;
 layout(binding = 3) uniform highp sampler2D InputVelocity;
-layout(binding = 0, rgba16f) uniform writeonly mediump image2D MotionDepthClipAlphaBuffer;
-layout(binding = 1, r32ui) uniform writeonly highp uimage2D YCoCgColor;
+layout(binding = 4, rgba16f) uniform writeonly mediump image2D MotionDepthClipAlphaBuffer;
+layout(binding = 5, r32ui) uniform writeonly highp uimage2D YCoCgColor;
 
 layout(binding = 0) uniform readonly Params
 {
