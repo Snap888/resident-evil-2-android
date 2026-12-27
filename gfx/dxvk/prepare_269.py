@@ -864,6 +864,88 @@ replace(
     Tristate tearFree = m_device->config().tearFree;""",
 )
 
+
+# 16. Profile CPU-side DXVK queue submission and queue-capacity backpressure.
+# This distinguishes a driver-side vkQueueSubmit stall from GPU execution time.
+replace(
+    "src/dxvk/dxvk_queue.cpp",
+    '#include "dxvk_device.h"\\n#include "dxvk_queue.h"',
+    '#include "dxvk_device.h"\\n#include "dxvk_queue.h"\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>',
+)
+replace(
+    "src/dxvk/dxvk_queue.cpp",
+    "namespace dxvk {",
+    """namespace dxvk {
+  static bool hpQueueTraceEnabled() {
+    static const bool enabled = [] {
+      const char* e = std::getenv("HP_WSI_TRACE");
+      return e && *e && e[0] != '0';
+    }();
+    return enabled;
+  }
+
+  static void hpReportQueueTiming(const char* stage, uint64_t elapsedNs) {
+    if (!hpQueueTraceEnabled()) return;
+    struct Stats {
+      std::atomic<uint32_t> count { 0u };
+      std::atomic<uint64_t> totalNs { 0u };
+      std::atomic<uint64_t> maxNs { 0u };
+      std::atomic<uint32_t> ge1ms { 0u };
+      std::atomic<uint32_t> ge4ms { 0u };
+      std::atomic<uint32_t> ge16ms { 0u };
+    };
+    static Stats submitStats, backpressureStats;
+    Stats& stats = stage[0] == 'v' ? submitStats : backpressureStats;
+    stats.totalNs.fetch_add(elapsedNs, std::memory_order_relaxed);
+    uint64_t oldMax = stats.maxNs.load(std::memory_order_relaxed);
+    while (oldMax < elapsedNs && !stats.maxNs.compare_exchange_weak(
+        oldMax, elapsedNs, std::memory_order_relaxed)) { }
+    if (elapsedNs >= 1000000ull) stats.ge1ms.fetch_add(1u, std::memory_order_relaxed);
+    if (elapsedNs >= 4000000ull) stats.ge4ms.fetch_add(1u, std::memory_order_relaxed);
+    if (elapsedNs >= 16000000ull) stats.ge16ms.fetch_add(1u, std::memory_order_relaxed);
+    if (stats.count.fetch_add(1u, std::memory_order_relaxed) + 1u >= 150u) {
+      uint32_t count = stats.count.exchange(0u, std::memory_order_relaxed);
+      uint64_t total = stats.totalNs.exchange(0u, std::memory_order_relaxed);
+      uint64_t maximum = stats.maxNs.exchange(0u, std::memory_order_relaxed);
+      uint32_t ge1 = stats.ge1ms.exchange(0u, std::memory_order_relaxed);
+      uint32_t ge4 = stats.ge4ms.exchange(0u, std::memory_order_relaxed);
+      uint32_t ge16 = stats.ge16ms.exchange(0u, std::memory_order_relaxed);
+      if (count)
+        Logger::info(str::format("[queue-timing] stage=", stage, " calls=", count,
+          " avg_ms=", double(total) / double(count) / 1000000.0,
+          " max_ms=", double(maximum) / 1000000.0,
+          " ge1ms=", ge1, " ge4ms=", ge4, " ge16ms=", ge16));
+    }
+  }""",
+)
+replace(
+    "src/dxvk/dxvk_queue.cpp",
+    """    m_finishCond.wait(lock, [this] {
+      return m_submitQueue.size() + m_finishQueue.size() <= MaxNumQueuedCommandBuffers;
+    });""",
+    """    auto hpQueueWaitStart = std::chrono::steady_clock::now();
+    m_finishCond.wait(lock, [this] {
+      return m_submitQueue.size() + m_finishQueue.size() <= MaxNumQueuedCommandBuffers;
+    });
+    hpReportQueueTiming("queue-backpressure", uint64_t(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - hpQueueWaitStart).count()));""",
+)
+replace(
+    "src/dxvk/dxvk_queue.cpp",
+    """          entry.result = entry.submit.cmdList->submit(
+            m_semaphores, m_timelines, trackedSubmitId);
+          entry.timelines = m_timelines;""",
+    """          auto hpVkSubmitStart = std::chrono::steady_clock::now();
+          entry.result = entry.submit.cmdList->submit(
+            m_semaphores, m_timelines, trackedSubmitId);
+          hpReportQueueTiming("vk-queue-submit", uint64_t(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+              std::chrono::steady_clock::now() - hpVkSubmitStart).count()));
+          entry.timelines = m_timelines;""",
+)
+
+
 # Record SHA256 of prepare_269.py for incremental builds
 sha = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 (dst / "PREPARE_269_SHA256").write_text(sha + "\n")
