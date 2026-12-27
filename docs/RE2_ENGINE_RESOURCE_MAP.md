@@ -31,7 +31,7 @@ The executable contains reflected engine types and method metadata for:
 Useful code locations identified from RIP-relative references and .pdata:
 
 - TextureResource reflection-registration function: [0x1428912c0, 0x1428932bc). This contains type/method metadata registration, not the resource loader itself.
-- beginDecompress reflection wrapper: [0x1401d17a0, 0x1401d1837).
+- A candidate reflection adapter at [0x1401d17a0, 0x1401d1837), whose relationship to CompressionService is not proven.
 - endDecompress reflection wrapper begins at 0x1401d1840. These wrappers dispatch through an object/vtable; they are not proven decompression implementations and must not be patched as if they were.
 - A function containing references to the RangeDecompression marker is [0x1424b26fb, 0x1424b3377). The references are used to build/hash the marker. This is a profiling/metadata clue, not proof that the function performs the decompression itself.
 
@@ -61,9 +61,9 @@ Trace the concrete CompressionService implementation and the TextureResource.Str
 The reflected registration path was followed one layer farther. This narrows the interception target but still does not identify a safe decompression callback.
 
 - The second beginDecompress metadata occurrence at 0x143fb2390 is referenced from the registration function [0x142856190, 0x14287df4f). The first occurrence at 0x143fb21b0 is referenced from [0x14289bf00, 0x1428b1054); the registration code for the first overload is also visible in [0x1428bec60, 0x1428c04c2).
-- The first overload registers the reflected wrapper at 0x1401d17a0. The wrapper reads a service/argument object through the incoming object at +0x30, calls helper 0x1402dd530, and writes the returned internal object into the incoming object at +0x38. The adjacent wrapper at 0x1401d1840 follows the same broad ticket-wrapper pattern through helper 0x1402dd5d0.
-- These wrappers do not contain a decompression loop, codec dispatch, or destination-buffer copy. They are generated/reflection-facing adapters around internal service state. Hooking either wrapper would therefore cache a ticket/dispatch object, not the decoded texture payload.
-- The helper path reaches internal buffer/state helpers, including 0x141ddccb0 ([0x141ddccb0, 0x141ddcd21)). Separately, the thunk at 0x143d920af resolves through IAT RVA 0x3e11af8 to VCRUNTIME140.dll!memcpy (import-table index 15). This identifies a copy operation, not a decompressor or a stable cache boundary. It must not be mistaken for the CompressionService implementation.
+- Disassembly of 0x1401d17a0 and 0x1401d1840 shows adapter-shaped code: each reads an object at incoming-argument offset +0x30, calls a helper (0x1402dd530 or 0x1402dd5d0), then stores the returned pointer at +0x38. This alone does not prove that the functions are CompressionService ticket wrappers.
+- Neither adapter contains a visible decompression loop or codec dispatch. More importantly, their helper chain has not been tied to the compression service. Treating them as decompression entry points or as a decoded-payload cache boundary would be unjustified.
+- The adapter helper 0x1402dd5d0 calls 0x141ddccb0, but cross-reference analysis found 519 direct callers of 0x141ddccb0, including clearly named AK MemoryMgr routines such as SetPoolName. Its code constructs/initializes a small memory-pool object and is not evidence of RE Engine decompression. The call at 0x1402dd592 / 0x1402dd62e goes through thunk 0x143d920af; PE import parsing confirms IAT RVA 0x3e11af8 is VCRUNTIME140.dll!memcpy (import index 15). These are generic memory-management/copy paths, not the CompressionService implementation.
 - getStreamingHandle has xrefs in TextureResource reflection-registration functions [0x142885fc0, 0x142886654) and [0x1428b4510, 0x1428bec5e). Those xrefs establish reflected method registration, not the method body or the uniqueness/lifetime contract of its returned handle.
 
 ### Runtime interception constraint
@@ -72,4 +72,17 @@ The current lazy-JIT path does not expose a generic per-guest-function callback.
 
 ### Decision
 
-Do not implement decoded texture caching at the reflected wrapper layer. It would risk caching ticket objects, stale pointers, or incomplete asynchronous results. The existing .pak read cache remains the safe active optimization: it reuses compressed archive bytes and avoids repeat storage reads, but it does not bypass decompression. The next static target is the internal state transition behind helpers 0x1402dd530/0x1402dd5d0 and their calls into the service subsystem, followed by validation of the TextureResource streaming-handle lifetime.
+Do not implement decoded texture caching at the reflected wrapper layer. It would risk caching ticket objects, stale pointers, or incomplete asynchronous results. The existing .pak read cache remains the safe active optimization: it reuses compressed archive bytes and avoids repeat storage reads, but it does not bypass decompression. The previous helper-chain hypothesis is withdrawn. The next static target is to independently identify the actual reflected method function pointers in the CompressionService registration data (rather than assuming the nearby adapter addresses), then trace the concrete vtable implementation and the TextureResource streaming-handle lifetime.
+## Correction from disassembly and PE import parsing (2026-12-28)
+
+A second-pass disassembly exposed an overreach in the earlier interpretation: addresses 0x1401d17a0 and 0x1401d1840 were described as CompressionService wrappers, but the available evidence does not establish that association. Their helper path reaches generic AK memory-management code; 0x141ddccb0 is called from hundreds of sites, including AK MemoryMgr::SetPoolName. The IAT thunk at 0x143d920af is indeed VCRUNTIME140.dll!memcpy, but that only identifies the copy helper used in those generic routines.
+
+The reflection metadata strings at 0x143fb21b0/0x143fb2390/0x143fb27f8 remain confirmed as strings/data in the executable. Their actual registered native function pointers have not yet been extracted reliably. No decompressor address, ABI, buffer ownership contract, or safe interception point is currently confirmed. Any earlier wording that implied the adapter/helper chain had reached the CompressionService implementation should be treated as superseded by this correction.
+
+### Static evidence retained
+
+- PE import directory: VCRUNTIME140.dll IAT begins at RVA 0x3e11a80; slot RVA 0x3e11af8 is import index 15, memcpy.
+- 0x1401d17a0 range: [0x1401d17a0, 0x1401d1837); calls 0x1402dd530.
+- 0x1401d1840 range: [0x1401d1840, 0x1401d18d7); calls 0x1402dd5d0.
+- 0x141ddccb0 range: [0x141ddccb0, 0x141ddcd21); broad cross-reference set includes AK memory-pool setup callers.
+- The safe implementation decision remains unchanged: do not add a decoded-texture cache or binary hook until the true native registration target, ABI, asynchronous completion semantics, and resource identity are proven.
