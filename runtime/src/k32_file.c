@@ -932,11 +932,9 @@ static void SetFilePointer_(CPU *c)
     if (!o) RET(0xFFFFFFFFu);
     int64_t d = AI(1);
     if (A(2)) d = (int64_t)(((uint64_t)rd32(A(2)) << 32) | AU(1));
-    if (o->path[0] && strlen(o->path) >= 4
-        && !strcasecmp(o->path + strlen(o->path) - 4, ".pak"))
-        pthread_mutex_lock(&o->read_mu);
     int pak_locked = o->path[0] && strlen(o->path) >= 4
         && !strcasecmp(o->path + strlen(o->path) - 4, ".pak");
+    if (pak_locked) pthread_mutex_lock(&o->read_mu);
     off_t r = lseek(o->fd, d, AU(3) == 0 ? SEEK_SET : AU(3) == 1 ? SEEK_CUR : SEEK_END);
     if (pak_locked) pthread_mutex_unlock(&o->read_mu);
     if (r < 0) { w64_set_last_error(131); RET(0xFFFFFFFFu); }
