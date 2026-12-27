@@ -110,6 +110,17 @@ The adjacent parameter labels and ticket-method names support the interpretation
 
 Both fields sit in record-like data regions containing nearby small integer values and other relative offsets. This is the first concrete evidence of relative-offset metadata records pointing into the storage-service name pool. The record layout, index semantics, and relationship between these two records are not yet established. No aligned relative references to the other method-name strings were found by this targeted scan; that does not exclude unaligned references, hashes, indirect tables, or references outside `.data`.
 
+The two referenced fields have a consistent 16-byte local shape when read as four little-endian 32-bit words:
+
+| Field VA | word 0 | word 1 | word 2 | word 3 |
+|---|---:|---:|---:|---:|
+| `0x14610FE64` | `0x00085B43` (rel32 to `CompressionService`) | `0x00004A69` | `0` | `0` |
+| `0x146038704` | `0x001AA313` (rel32 to `rawTbl`) | `0x0000AFD2` | `0` | `0` |
+
+The second word behaves like a compact metadata identifier, not a native address. The identifiers recur in other data tables: `0x4A69` appears in several ID/index arrays and `0xAFD2` appears in other parameter-ID lists. Nearby structures include a sequential parameter-ID region around `0x1463F3D74`, an ID array around `0x1463F8CA4`, and a compact ID-to-value-looking record around `0x14601A5F8`. These correlations suggest that the relative-name records are part of a generated reflection/metadata system with separate ID tables. They do not yet reveal the native method pointer binding, and the exact semantics of the IDs remain unproven.
+
+The probe now prints the four 32-bit words following each discovered relative reference so future EXE revisions can compare record shape without manually dumping bytes. This is still read-only static analysis; no game executable or proprietary binary is added to the repository.
+
 The name-pool strings are therefore no longer merely isolated labels: at least the type name and `rawTbl` parameter name are referenced by relative-offset fields. However, these are metadata references, not native function pointers. The table remains an incomplete descriptor lead, not a recovered method table or safe hook point.
 
 ### Next descriptor-recovery step
