@@ -240,6 +240,8 @@ typedef struct pak_cache_entry {
     off_t file_size;
     time_t mtime_sec;
     long mtime_nsec;
+    time_t ctime_sec;
+    long ctime_nsec;
     off_t offset;
     uint32_t size;
     uint8_t *data;
@@ -249,7 +251,7 @@ typedef struct pak_cache_entry {
 static pthread_mutex_t g_pak_cache_mu = PTHREAD_MUTEX_INITIALIZER;
 static pak_cache_entry_t *g_pak_cache_head, *g_pak_cache_tail;
 static size_t g_pak_cache_bytes;
-static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_evictions;
+static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_evictions, g_pak_cache_invalidations;
 
 static void pak_cache_unlink(pak_cache_entry_t *e)
 {
@@ -285,6 +287,8 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             && e->file_size == st.st_size
             && e->mtime_sec == st.st_mtim.tv_sec
             && e->mtime_nsec == st.st_mtim.tv_nsec
+            && e->ctime_sec == st.st_ctim.tv_sec
+            && e->ctime_nsec == st.st_ctim.tv_nsec
             && e->offset == offset && e->size == size) {
             memcpy(dst, e->data, size);
             pak_cache_unlink(e);
@@ -296,14 +300,15 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     }
     if (!hit) g_pak_cache_misses++;
     uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
-    uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses, evictions = g_pak_cache_evictions;
+    uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses, evictions = g_pak_cache_evictions, invalidations = g_pak_cache_invalidations;
     size_t resident_kib = g_pak_cache_bytes >> 10;
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu evictions=%llu resident=%zu KiB",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu evictions=%llu invalidations=%llu resident=%zu KiB",
             (unsigned long long)ops, (unsigned long long)hits,
-            (unsigned long long)misses, (unsigned long long)evictions, resident_kib);
+            (unsigned long long)misses, (unsigned long long)evictions,
+            (unsigned long long)invalidations, resident_kib);
     return hit;
 }
 
@@ -324,13 +329,31 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     e->file_size = st.st_size;
     e->mtime_sec = st.st_mtim.tv_sec;
     e->mtime_nsec = st.st_mtim.tv_nsec;
+    e->ctime_sec = st.st_ctim.tv_sec;
+    e->ctime_nsec = st.st_ctim.tv_nsec;
     e->offset = offset;
     e->size = size;
 
     pthread_mutex_lock(&g_pak_cache_mu);
+    /* A package modified in place must not leave obsolete generations
+     * occupying the bounded cache after their keys become unreachable. */
+    for (pak_cache_entry_t *q = g_pak_cache_head, *next; q; q = next) {
+        next = q->next;
+        if (q->dev == e->dev && q->ino == e->ino
+            && (q->file_size != e->file_size || q->mtime_sec != e->mtime_sec
+                || q->mtime_nsec != e->mtime_nsec || q->ctime_sec != e->ctime_sec
+                || q->ctime_nsec != e->ctime_nsec)) {
+            pak_cache_unlink(q);
+            g_pak_cache_bytes -= q->size;
+            g_pak_cache_invalidations++;
+            free(q->data);
+            free(q);
+        }
+    }
     for (pak_cache_entry_t *q = g_pak_cache_head; q; q = q->next) {
         if (q->dev == e->dev && q->ino == e->ino && q->file_size == e->file_size
             && q->mtime_sec == e->mtime_sec && q->mtime_nsec == e->mtime_nsec
+            && q->ctime_sec == e->ctime_sec && q->ctime_nsec == e->ctime_nsec
             && q->offset == e->offset && q->size == e->size) {
             pthread_mutex_unlock(&g_pak_cache_mu);
             free(e->data); free(e);
