@@ -291,12 +291,14 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     }
     if (!hit) g_pak_cache_misses++;
     uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
+    uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses, evictions = g_pak_cache_evictions;
+    size_t resident_kib = g_pak_cache_bytes >> 10;
+    pthread_mutex_unlock(&g_pak_cache_mu);
+    /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
         w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu evictions=%llu resident=%zu KiB",
-            (unsigned long long)ops, (unsigned long long)g_pak_cache_hits,
-            (unsigned long long)g_pak_cache_misses, (unsigned long long)g_pak_cache_evictions,
-            g_pak_cache_bytes >> 10);
-    pthread_mutex_unlock(&g_pak_cache_mu);
+            (unsigned long long)ops, (unsigned long long)hits,
+            (unsigned long long)misses, (unsigned long long)evictions, resident_kib);
     return hit;
 }
 
