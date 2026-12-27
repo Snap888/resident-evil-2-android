@@ -190,6 +190,7 @@ public class Re2Activity extends SDLActivity {
         if (!dxvk269CacheReady) {
             Log.w("RE2Recomp", "Unable to create DXVK 2.6.9 cache directory: " + dxvk269Cache);
         } else {
+            nativeSetenv("DXVK_STATE_CACHE_PATH_269", dxvk269Cache.getAbsolutePath());
             Log.i("RE2Recomp", "DXVK 2.6.9 pipeline cache path: " + dxvk269Cache.getAbsolutePath());
         }
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
