@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Inspect RE2's PE image for RE Engine texture/resource metadata references.
+
+This tool does not modify the executable. It is intended for repeatable static
+analysis of a user-supplied re2.exe; do not ship the proprietary game binary.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Section:
+    name: str
+    virtual_address: int
+    virtual_size: int
+    raw_offset: int
+    raw_size: int
+
+
+class PEImage:
+    def __init__(self, data: bytes):
+        self.data = data
+        if data[:2] != b"MZ":
+            raise ValueError("Not an MZ/PE file")
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        if data[pe:pe + 4] != b"PE\0\0":
+            raise ValueError("Missing PE signature")
+        section_count = struct.unpack_from("<H", data, pe + 6)[0]
+        optional_size = struct.unpack_from("<H", data, pe + 20)[0]
+        optional = pe + 24
+        magic = struct.unpack_from("<H", data, optional)[0]
+        if magic != 0x20B:
+            raise ValueError("Expected PE32+ (64-bit)")
+        self.image_base = struct.unpack_from("<Q", data, optional + 24)[0]
+        self.entry_rva = struct.unpack_from("<I", data, optional + 16)[0]
+        self.image_size = struct.unpack_from("<I", data, optional + 56)[0]
+        table = optional + optional_size
+        sections = []
+        for index in range(section_count):
+            pos = table + index * 40
+            name = data[pos:pos + 8].split(b"\0", 1)[0].decode("ascii", "replace")
+            virtual_size, virtual_address, raw_size, raw_offset = struct.unpack_from(
+                "<IIII", data, pos + 8
+            )
+            sections.append(Section(name, virtual_address, virtual_size, raw_offset, raw_size))
+        self.sections = sections
+
+    def section(self, name: str) -> Section:
+        for section in self.sections:
+            if section.name == name:
+                return section
+        raise ValueError(f"Missing section {name}")
+
+    def file_offset_to_va(self, offset: int) -> int:
+        for section in self.sections:
+            if section.raw_offset <= offset < section.raw_offset + section.raw_size:
+                return self.image_base + section.virtual_address + offset - section.raw_offset
+        raise ValueError(f"File offset 0x{offset:x} is not in a section")
+
+    def pdata_function(self, va: int) -> tuple[int, int] | None:
+        pdata = self.section(".pdata")
+        blob = self.data[pdata.raw_offset:pdata.raw_offset + pdata.raw_size]
+        target_rva = va - self.image_base
+        for pos in range(0, len(blob) - 11, 12):
+            begin, end, _unwind = struct.unpack_from("<III", blob, pos)
+            if begin <= target_rva < end:
+                return self.image_base + begin, self.image_base + end
+        return None
+
+    def lea_xrefs(self, target_va: int) -> list[int]:
+        text = self.section(".text")
+        code = self.data[text.raw_offset:text.raw_offset + text.raw_size]
+        refs = []
+        # REX.W + LEA r64,[RIP+disp32], seven-byte instruction.
+        for match in re.finditer(rb"[\x48-\x4f]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", code):
+            pos = match.start()
+            if pos + 7 > len(code):
+                continue
+            displacement = struct.unpack_from("<i", code, pos + 3)[0]
+            instruction_va = self.image_base + text.virtual_address + pos
+            if instruction_va + 7 + displacement == target_va:
+                refs.append(instruction_va)
+        return refs
+
+
+KEYS = (
+    b"via.render.TextureResource",
+    b"getStreamingHandle",
+    b"isStreaming",
+    b"via.storage.CompressionService",
+    b"beginDecompress",
+    b"endDecompress",
+    b"RangeDecompression",
+    b"via.ResourceManager",
+    b"InitializeResourceManager",
+    b"SetupResourceManager",
+)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path, help="path to the user's re2.exe")
+    args = parser.parse_args()
+    data = args.exe.read_bytes()
+    pe = PEImage(data)
+    print(f"file={args.exe}")
+    print(f"size={len(data)} sha256={hashlib.sha256(data).hexdigest()}")
+    print(f"image_base=0x{pe.image_base:x} image_size=0x{pe.image_size:x} entry=0x{pe.image_base + pe.entry_rva:x}")
+    for section in pe.sections:
+        print(
+            f"section={section.name} rva=0x{section.virtual_address:x} "
+            f"virtual=0x{section.virtual_size:x} raw=0x{section.raw_offset:x}+0x{section.raw_size:x}"
+        )
+    for key in KEYS:
+        offset = data.find(key)
+        if offset < 0:
+            print(f"\n{key.decode()}: not found")
+            continue
+        target = pe.file_offset_to_va(offset)
+        print(f"\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
+        refs = pe.lea_xrefs(target)
+        if not refs:
+            print("  lea_xrefs=none")
+        for ref in refs:
+            bounds = pe.pdata_function(ref)
+            suffix = f" function=[0x{bounds[0]:x},0x{bounds[1]:x})" if bounds else ""
+            print(f"  lea=0x{ref:x}{suffix}")
+
+
+if __name__ == "__main__":
+    main()
