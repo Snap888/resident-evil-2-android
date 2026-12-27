@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Prepare Digger1955/dxvk-gplall (DXVK 2.6.9 Vulkan 1.3 + GPL + Async + Low Latency)
+"""Prepare Digger1955/dxvk-all (DXVK 2.6.9 Vulkan 1.3 + GPL + Async + Low Latency)
 for Android arm64 DXVK-Native shared library build (libhp_dxvk_269.so).
 
-Usage: prepare_269.py <src third_party/dxvk-gplall> <dst build/dxvk-269>
+Usage: prepare_269.py <src third_party/dxvk-gplall (source: Digger1955/dxvk-all)> <dst build/dxvk-269>
 """
 import hashlib, pathlib, re, shutil, subprocess, sys
 
