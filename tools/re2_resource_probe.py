@@ -90,6 +90,16 @@ class PEImage:
                 refs.append(field_va)
         return wanted
 
+    def data_words(self, field_va: int, count: int = 4) -> list[int]:
+        """Read a small sequence of little-endian metadata words at a .data VA."""
+        section = self.section(".data")
+        rva = field_va - self.image_base
+        if not (section.virtual_address <= rva
+                and rva + count * 4 <= section.virtual_address + section.raw_size):
+            return []
+        offset = section.raw_offset + rva - section.virtual_address
+        return list(struct.unpack_from("<" + "I" * count, self.data, offset))
+
     def lea_xrefs(self, target_va: int) -> list[int]:
         text = self.section(".text")
         code = self.data[text.raw_offset:text.raw_offset + text.raw_size]
@@ -172,7 +182,9 @@ def main() -> None:
             if not data_refs:
                 print("  data_rel32_xrefs=none")
             for ref in data_refs:
-                print(f"  data_rel32=0x{ref:x} (field+4-relative)")
+                words = pe.data_words(ref)
+                suffix = " ".join(f"{word:08x}" for word in words)
+                print(f"  data_rel32=0x{ref:x} (field+4-relative) record_words=[{suffix}]")
 
 
 
