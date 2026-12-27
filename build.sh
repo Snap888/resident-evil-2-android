@@ -41,6 +41,7 @@ fi
 if [ "$MODE" = "lazy" ]; then
   exec docker run --rm -v "$ROOT:/w" -w /w \
     -e JOBS="${JOBS:-}" \
+    -e GRADLE_USER_HOME=/w/work/gradle-cache \
     -e FORCE="${FORCE:-}" \
     -e RE2_KEYSTORE="${RE2_KEYSTORE:-}" \
     -e RE2_KEYSTORE_PASSWORD="${RE2_KEYSTORE_PASSWORD:-}" \
@@ -61,6 +62,7 @@ fi
 # shellcheck disable=SC2086
 exec docker run --rm -v "$ROOT:/w" -v "$MOUNT:/game:ro" -w /w \
   -e JOBS="${JOBS:-}" \
+    -e GRADLE_USER_HOME=/w/work/gradle-cache \
   -e FORCE="${FORCE:-}" \
   -e RE2_KEYSTORE="${RE2_KEYSTORE:-}" \
   -e RE2_KEYSTORE_PASSWORD="${RE2_KEYSTORE_PASSWORD:-}" \
