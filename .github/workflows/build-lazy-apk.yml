@@ -24,7 +24,7 @@ on:
 
 concurrency:
   group: dxvk-269-apk-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel a long native APK build when another commit (for example a log upload) lands.\n  cancel-in-progress: false
 
 permissions:
   contents: write
