@@ -66,6 +66,31 @@ replace("src/d3d11/d3d11_swapchain.cpp",
 # ---- d3d11 and dxgi live in one library here: one logger instance ---------
 replace("src/dxgi/dxgi_main.cpp", '  Logger Logger::s_instance("dxgi.log");\n', '  // logger instance: see d3d11_main.cpp (single library)\n')
 
+# ---- Android mobile WSI: FIFO + bounded swapchain image count -----------------
+replace("src/vulkan/vulkan_presenter.cpp",
+        "    // Just pick the first desired and supported mode\n",
+        "#ifdef __ANDROID__\n"
+        "    // Android game loop is already paced by the host bridge. Prefer FIFO\n"
+        "    // over MAILBOX to prevent the renderer from continuously replacing\n"
+        "    // queued frames and keeping Adreno busy while the UI/compositor starves.\n"
+        "    for (uint32_t j = 0; j < numSupported; j++)\n"
+        "      if (pSupported[j] == VK_PRESENT_MODE_FIFO_KHR)\n"
+        "        return VK_PRESENT_MODE_FIFO_KHR;\n"
+        "#endif\n"
+        "    // Just pick the first desired and supported mode\n")
+replace("src/vulkan/vulkan_presenter.cpp",
+        "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n      count = caps.minImageCount + 1;\n",
+        "#ifdef __ANDROID__\n"
+        "    // Request the surface minimum on Android (normally 3); do not add\n"
+        "    // an extra image on top of the driver's minimum. Respect maxImageCount\n"
+        "    // in the existing code below.\n"
+        "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n"
+        "      count = std::max(caps.minImageCount, 3u);\n"
+        "#else\n"
+        "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n"
+        "      count = caps.minImageCount + 1;\n"
+        "#endif\n")
+
 # ---- Android Qualcomm: drain GPU before replacing the D3D11 back buffer -----------------------
 # DXGI ResizeBuffers reaches ChangeProperties(), which replaces the old back buffer immediately.
 # On Adreno the old image may still be referenced by queued work at this point; waiting only later
