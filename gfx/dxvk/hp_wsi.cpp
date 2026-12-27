@@ -292,11 +292,25 @@ void resizeWindow(HWND window, DxvkWindowState*, uint32_t w, uint32_t h) {
 #ifdef __ANDROID__
     if (g_window && window) {
         const uint32_t requestedW = w, requestedH = h;
-        if (requestedW != g_screen_w || requestedH != g_screen_h)
-            __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-                "[wsi] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
-                requestedW, requestedH, g_screen_w, g_screen_h,
-                ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window));
+        if (requestedW != g_screen_w || requestedH != g_screen_h) {
+            /* ResizeBuffers may repeat an unchanged request. Avoid synchronous
+             * logcat writes on every render-thread resize callback. */
+            static uint32_t last_req_w = UINT32_MAX, last_req_h = UINT32_MAX;
+            static uint32_t last_screen_w = UINT32_MAX, last_screen_h = UINT32_MAX;
+            static int last_native_w = -1, last_native_h = -1;
+            const int nativeW = ANativeWindow_getWidth(g_window);
+            const int nativeH = ANativeWindow_getHeight(g_window);
+            if (requestedW != last_req_w || requestedH != last_req_h
+                || g_screen_w != last_screen_w || g_screen_h != last_screen_h
+                || nativeW != last_native_w || nativeH != last_native_h) {
+                __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+                    "[wsi] resize ignored requested=%ux%u; fixed surface=%ux%u native=%dx%d",
+                    requestedW, requestedH, g_screen_w, g_screen_h, nativeW, nativeH);
+                last_req_w = requestedW; last_req_h = requestedH;
+                last_screen_w = g_screen_w; last_screen_h = g_screen_h;
+                last_native_w = nativeW; last_native_h = nativeH;
+            }
+        }
         /* Android VkSurfaceKHR currentExtent is the source of truth. Never
          * reconfigure the SurfaceView BufferQueue from DXGI ResizeBuffers. */
     }
