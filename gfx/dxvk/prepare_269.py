@@ -869,8 +869,8 @@ replace(
 # This distinguishes a driver-side vkQueueSubmit stall from GPU execution time.
 replace_regex(
     "src/dxvk/dxvk_queue.cpp",
-    r"(#include [^\\n]+\\n)",
-    r"\\1" + "\\n#include <atomic>\\n#include <chrono>\\n#include <cstdlib>\\n",
+    r"(#include [^\n]+\n)",
+    r"\1" + "\n#include <atomic>\n#include <chrono>\n#include <cstdlib>\n",
 )
 replace(
     "src/dxvk/dxvk_queue.cpp",
