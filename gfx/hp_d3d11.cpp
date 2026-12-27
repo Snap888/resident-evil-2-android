@@ -552,11 +552,17 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     }
     int k;
     if ((k = probe<ID3D11DeviceContext>(self, fn, ctx, 3))) return k;
-    if (getenv("HP_RE2_RT_TRACE")) {
+    /* Environment lookups may take libc locks. These switches are immutable
+     * for the process lifetime, so resolve them once instead of on every
+     * guest D3D11 call (the classifier is on the render-thread hot path). */
+    static const bool rt_trace_enabled = getenv("HP_RE2_RT_TRACE") != nullptr;
+    static const bool resource_log_enabled =
+        getenv("HP_TEXLOG") != nullptr || getenv("HP_RESLOG") != nullptr;
+    if (rt_trace_enabled) {
         static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
         if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
     }
-    if (getenv("HP_TEXLOG") || getenv("HP_RESLOG")) {
+    if (resource_log_enabled) {
         static const Slot dev[] = {
             { vidx(&ID3D11Device::CreateTexture2D), NK_TEX2D }, { vidx(&ID3D11Device::CreateTexture1D), NK_TEX1D },
             { vidx(&ID3D11Device::CreateTexture3D), NK_TEX3D }, { vidx(&ID3D11Device::CreateBuffer), NK_BUF },
