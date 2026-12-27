@@ -73,22 +73,22 @@ class PEImage:
                 return self.image_base + begin, self.image_base + end
         return None
 
-    def data_rel32_xrefs(self, target_va: int) -> list[int]:
-        """Find 4-byte-aligned signed relative references in the writable .data section.
+    def data_rel32_xrefs(self, target_vas: set[int]) -> dict[int, list[int]]:
+        """Index aligned signed relative references in writable .data in one pass.
 
         This is a metadata-discovery aid, not proof that a referenced record is a
-        callable method pointer. The displacement is relative to the end of its
-        own 32-bit field.
+        callable method pointer. Each displacement is relative to its own field+4.
         """
         data = self.section(".data")
         blob = self.data[data.raw_offset:data.raw_offset + data.raw_size]
-        refs = []
+        wanted = {target: [] for target in target_vas}
         for pos in range(0, len(blob) - 3, 4):
             displacement = struct.unpack_from("<i", blob, pos)[0]
             field_va = self.image_base + data.virtual_address + pos
-            if field_va + 4 + displacement == target_va:
+            refs = wanted.get(field_va + 4 + displacement)
+            if refs is not None:
                 refs.append(field_va)
-        return refs
+        return wanted
 
     def lea_xrefs(self, target_va: int) -> list[int]:
         text = self.section(".text")
@@ -141,14 +141,26 @@ def main() -> None:
             f"section={section.name} rva=0x{section.virtual_address:x} "
             f"virtual=0x{section.virtual_size:x} raw=0x{section.raw_offset:x}+0x{section.raw_size:x}"
         )
+    occurrences = []
+    data_targets = set()
+    data_section = pe.section(".data")
     for key in KEYS:
-        offsets = [match.start() for match in re.finditer(re.escape(key), data)]
-        if not offsets:
-            print(f"\n{key.decode()}: not found")
-            continue
-        for offset in offsets:
+        for match in re.finditer(re.escape(key), data):
+            offset = match.start()
             target = pe.file_offset_to_va(offset)
-            print(f"\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
+            occurrences.append((key, offset, target))
+            target_rva = target - pe.image_base
+            if data_section.virtual_address <= target_rva < data_section.virtual_address + data_section.virtual_size:
+                data_targets.add(target)
+    data_ref_index = pe.data_rel32_xrefs(data_targets)
+
+    for key in KEYS:
+        matches = [(offset, target) for found_key, offset, target in occurrences if found_key == key]
+        if not matches:
+            print(f"\\n{key.decode()}: not found")
+            continue
+        for offset, target in matches:
+            print(f"\\n{key.decode()}: file=0x{offset:x} va=0x{target:x}")
             refs = pe.lea_xrefs(target)
             if not refs:
                 print("  lea_xrefs=none")
@@ -156,11 +168,12 @@ def main() -> None:
                 bounds = pe.pdata_function(ref)
                 suffix = f" function=[0x{bounds[0]:x},0x{bounds[1]:x})" if bounds else ""
                 print(f"  lea=0x{ref:x}{suffix}")
-            data_refs = pe.data_rel32_xrefs(target)
+            data_refs = data_ref_index.get(target, [])
             if not data_refs:
                 print("  data_rel32_xrefs=none")
             for ref in data_refs:
                 print(f"  data_rel32=0x{ref:x} (field+4-relative)")
+
 
 
 if __name__ == "__main__":
