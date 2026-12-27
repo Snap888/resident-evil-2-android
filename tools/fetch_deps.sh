@@ -26,8 +26,8 @@ fi
 
 if [ ! -d dxvk-gplall/.git ]; then
   git clone -q --depth 1 --recurse-submodules --shallow-submodules \
-    --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-gplall.git dxvk-gplall
-  echo "dxvk-gplall GPLALL-master-2.6.9"
+    --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-all.git dxvk-gplall
+  echo "dxvk-all GPLALL-master-2.6.9 (local directory: dxvk-gplall)"
 else
   # DXVK's DirectX/Vulkan/SPIR-V headers are git submodules, not part of the main clone.
   git -C dxvk-gplall submodule update --init --recursive --depth 1
