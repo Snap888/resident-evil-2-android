@@ -575,6 +575,9 @@ static void ReadFile_(CPU *c)
                 (long long)off, requested, ov != 0, (unsigned long long)event,
                 (unsigned long long)caller);
     ssize_t n;
+    int prefetch_pending = 0;
+    off_t prefetch_offset = 0;
+    size_t prefetch_size = 0;
     if (ov && off >= 0 && requested >= (32u << 10)) {
         size_t path_len = strlen(o->path);
         int package_file = path_len >= 4
@@ -586,22 +589,13 @@ static void ReadFile_(CPU *c)
             /* Only prefetch after two consecutive ranges from the same guest
              * thread. Random PAK seeks must not flood the removable-volume cache. */
             if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
-                /* Once the same guest worker demonstrates contiguous package
-                 * access, let the kernel widen its readahead window as well as
-                 * explicitly warming the next range. This is only a hint:
-                 * random-access PAK workloads keep the default policy. */
                 /* Do not switch the whole PAK to POSIX_FADV_SEQUENTIAL:
                  * RE Engine mixes streaming and random seeks in the same file.
-                 * Warm only the immediately following requested range, capped
-                 * at 512 KiB, and let the kernel retain its normal read policy. */
-                off_t ahead = off + (off_t)requested;
-                size_t prefetch = requested;
-                if (prefetch > (512u << 10)) prefetch = (512u << 10);
-                /* Queue cache warming away from the game thread. This worker
-                 * uses only a duplicated fd; it never retains guest buffers or
-                 * OVERLAPPED pointers and therefore cannot recreate the crash
-                 * from event-less asynchronous ReadFile completion. */
-                (void)async_prefetch_submit(o->fd, ahead, prefetch);
+                 * Defer a small cache hint until the demand read is queued or
+                 * completed, so speculative work cannot jump ahead of it. */
+                prefetch_pending = 1;
+                prefetch_offset = off + (off_t)requested;
+                prefetch_size = requested > (256u << 10) ? (256u << 10) : requested;
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
@@ -621,6 +615,9 @@ static void ReadFile_(CPU *c)
             wr64(ov, 0x103u);
             wr64(ov + 8, 0);
             if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
+                /* Demand is now visible to its workers before cache warming. */
+                if (prefetch_pending)
+                    (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
                 if (A(3)) wr32(A(3), 0);
                 w64_set_last_error(ERROR_IO_PENDING);
                 RET(0);
@@ -668,6 +665,8 @@ static void ReadFile_(CPU *c)
             pthread_mutex_unlock(&g_async_read_mu);
         }
     }
+    if (n >= 0 && prefetch_pending)
+        (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
     clock_gettime(CLOCK_MONOTONIC, &ts1);
     /* Normalize the nanosecond borrow before converting to unsigned. Casting a
      * negative tv_nsec delta to uint64_t first wraps to ~2^64 and corrupts logs. */
