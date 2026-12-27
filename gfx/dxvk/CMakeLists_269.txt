@@ -1,4 +1,4 @@
-# DXVK 2.6.9 GPLALL (Digger1955/dxvk-gplall) shared backend plugin: libhp_dxvk_269.so
+# DXVK 2.6.9 GPLALL (Digger1955/dxvk-all) shared backend plugin: libhp_dxvk_269.so
 cmake_minimum_required(VERSION 3.18)
 project(hp_dxvk_269 C CXX)
 
