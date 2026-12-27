@@ -582,17 +582,20 @@ static void ReadFile_(CPU *c)
         size_t path_len = strlen(o->path);
         int package_file = path_len >= 4
             && !strcasecmp(o->path + path_len - 4, ".pak");
-        if (package_file) {
+        /* Android shared/removable storage is commonly FUSE-backed. Repeated
+         * readahead() hints there caused thousands of speculative 256 KiB
+         * cache-warm operations during gameplay, competing with real PAK
+         * demand reads and memory reclaim. Keep demand I/O asynchronous, but
+         * disable speculative PAK readahead on /storage/*; retain it for direct
+         * filesystem paths where kernel readahead is predictable. */
+        int storage_fuse_path = !strncmp(o->path, "/storage/", 9);
+        if (package_file && !storage_fuse_path) {
             uint64_t tid = w64_thread_id();
             off_t previous_end = __atomic_load_n(&o->last_read_end, __ATOMIC_RELAXED);
             uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
             /* Only prefetch after two consecutive ranges from the same guest
-             * thread. Random PAK seeks must not flood the removable-volume cache. */
+             * thread. Random PAK seeks must not flood the filesystem cache. */
             if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
-                /* Do not switch the whole PAK to POSIX_FADV_SEQUENTIAL:
-                 * RE Engine mixes streaming and random seeks in the same file.
-                 * Defer a small cache hint until the demand read is queued or
-                 * completed, so speculative work cannot jump ahead of it. */
                 prefetch_pending = 1;
                 prefetch_offset = off + (off_t)requested;
                 prefetch_size = requested > (256u << 10) ? (256u << 10) : requested;
