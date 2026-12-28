@@ -422,7 +422,13 @@ static void hid_GetHidGuid_(CPU *c)
 }
 
 /* ---- amd_ags_x64.dll (report no AMD driver so RE Engine uses standard D3D11) ---- */
-static void ags_Initialize_(CPU *c) { RET(4); /* AGS_NO_AMD_DRIVER_INSTALLED */ }
+static void ags_Initialize_(CPU *c)
+{
+    /* AGSReturnCode: AGS_NO_AMD_DRIVER_INSTALLED is enum value 6.
+     * AGS signature: (version, config, AGSContext **context, AGSGPUInfo *gpuInfo). */
+    if (A(2)) wr64(A(2), 0);
+    RET(6);
+}
 static void ags_DeInitialize_(CPU *c) { RET(0); }
 static void ags_Fail_(CPU *c) { RET(1); }
 
@@ -455,8 +461,8 @@ static void vr_GetGenericInterface_(CPU *c)
 }
 static void vr_GetInitToken_(CPU *c) { RET(0); }
 
-static void ags_GetVersionNumber_(CPU *c) { if (A(0)) wr32(A(0), 0); RET(4); }
-static void ags_CheckDriverVersion_(CPU *c) { RET(4); }
+static void ags_GetVersionNumber_(CPU *c) { RET((6u << 22) | (3u << 12) | 1u); }
+static void ags_CheckDriverVersion_(CPU *c) { RET(2); /* AGS_SOFTWAREVERSIONCHECK_UNDEFINED */ }
 
 /* ---- USER32 display config / raw input helpers ---- */
 static void u32_GetDisplayConfigBufferSizes_(CPU *c) { RET(50); /* ERROR_NOT_SUPPORTED */ }
