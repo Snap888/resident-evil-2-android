@@ -16,7 +16,8 @@ static string Fingerprint(string game)
                  .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
     {
         var fi = new FileInfo(file);
-        var row = $"{Path.GetRelativePath(game, file).Replace('\\\\','/')}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}\\n";
+        var relative = Path.GetRelativePath(game, file).Replace(Path.DirectorySeparatorChar, '/');
+        var row = $"{relative}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}\n";
         sha.AppendData(System.Text.Encoding.UTF8.GetBytes(row));
     }
     return Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
