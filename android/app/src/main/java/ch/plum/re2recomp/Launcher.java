@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Start screen for Resident Evil 2 Android: locates or imports PC game data
+ * Start screen for Resident Evil 3 Android: locates or imports PC game data
  * (including removable SD cards via getExternalFilesDirs), manages Vulkan drivers
  * (Auto / Bundled Turnip / System / Custom .zip/.so), saves, presets, and launches the game.
  */
@@ -390,7 +390,7 @@ public class Launcher extends Activity {
 
     private void appendDiagnosticHeader(StringBuilder sb) {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-        sb.append("=== Resident Evil 2 Android Diagnostic Header ===\n");
+        sb.append("=== Resident Evil 3 Android Diagnostic Header ===\n");
         boolean hasAot = Re2Activity.hasBundledAot(this);
         sb.append("App: v").append(BuildConfig.VERSION_NAME)
           .append(" (code ").append(BuildConfig.VERSION_CODE)
@@ -599,7 +599,7 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0.40f));
 
         TextView title = new TextView(this);
-        title.setText("RESIDENT EVIL 2");
+        title.setText("RESIDENT EVIL 3");
         title.setTextColor(Color.rgb(244,241,240));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
         title.setTypeface(Typeface.DEFAULT_BOLD);
