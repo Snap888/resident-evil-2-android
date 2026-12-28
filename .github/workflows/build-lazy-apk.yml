@@ -87,6 +87,13 @@ jobs:
           ls -lh out/*.apk out/SHA256SUMS.txt
           cat out/SHA256SUMS.txt
 
+      - name: Compile RE3 AOT host compiler
+        env:
+          CARGO_HOME: ${{ github.workspace }}/work/cargo
+        run: |
+          cd jit
+          cargo build --release --locked --bin aot_compile
+
       - name: Upload Lazy JIT APK artifact
         uses: actions/upload-artifact@v4
         with:
