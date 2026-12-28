@@ -7,12 +7,12 @@
 //! (< 2 GB RAM), and pairs seamlessly with the embedded `re3jit-v4` Cranelift Lazy-JIT fallback
 //! for any unharvested functions or older-CPU fallback.
 
-use re3jit::cache::{AotBundleWriter, CACHE_VERSION, FLAG_EH};
-use re3jit::decoder::{decode_function, MappedPe};
-use re3jit::lower::{
+use re2jit::cache::{AotBundleWriter, CACHE_VERSION, FLAG_EH};
+use re2jit::decoder::{decode_function, MappedPe};
+use re2jit::lower::{
     aarch64_android_isa_with_caps, compile_function_for_isa_with_tso, CompiledCode,
 };
-use re3jit::sha256::sha256_hex_prefix;
+use re2jit::sha256::sha256_hex_prefix;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -175,7 +175,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
         eprintln!(
-            "Usage: {} <RE2_game_dir_or_re3.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N]",
+            "Usage: {} <RE3_game_dir_or_re3.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N]",
             args[0]
         );
         std::process::exit(2);
@@ -266,7 +266,7 @@ fn main() {
     );
 
     let out_file = out_dir.join(format!(
-        "re3jit-v{CACHE_VERSION}-aarch64-aot-c{caps}-t{tso}-{pe_sha16}.bin"
+        "re2jit-v{CACHE_VERSION}-aarch64-aot-c{caps}-t{tso}-{pe_sha16}.bin"
     ));
     let writer = Mutex::new(AotBundleWriter::create(&out_file, pe_size).unwrap_or_else(|e| {
         eprintln!("[re3-aot] ERROR creating {}: {e}", out_file.display());
