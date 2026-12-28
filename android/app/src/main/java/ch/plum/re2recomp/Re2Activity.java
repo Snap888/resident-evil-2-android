@@ -177,10 +177,13 @@ public class Re2Activity extends SDLActivity {
         String content = "";
         try {
             if (config.isFile()) {
-                byte[] bytes = new byte[(int) Math.min(config.length(), 1024 * 1024)];
-                try (java.io.FileInputStream in = new java.io.FileInputStream(config)) {
-                    int n = in.read(bytes);
-                    if (n > 0) content = new String(bytes, 0, n, java.nio.charset.StandardCharsets.UTF_8);
+                try (java.io.FileInputStream in = new java.io.FileInputStream(config);
+                     java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream()) {
+                    byte[] chunk = new byte[4096];
+                    int n;
+                    while ((n = in.read(chunk)) > 0 && buffer.size() < 1024 * 1024)
+                        buffer.write(chunk, 0, Math.min(n, 1024 * 1024 - buffer.size()));
+                    content = buffer.toString("UTF-8");
                 }
             }
             String tuned = content.replaceAll("(?im)^\\s*dxgi\\.maxFrameLatency\\s*=\\s*\\d+\\s*$",
@@ -195,14 +198,13 @@ public class Re2Activity extends SDLActivity {
                     out.write(tuned.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                     out.getFD().sync();
                 }
-                if (config.exists() && !config.delete()) {
+                try {
+                    java.nio.file.Files.move(tmp.toPath(), config.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (Throwable moveError) {
                     tmp.delete();
-                    Log.w("RE3Recomp", "Could not replace dxvk.conf; keeping existing frame latency");
-                    return;
-                }
-                if (!tmp.renameTo(config)) {
-                    tmp.delete();
-                    Log.w("RE3Recomp", "Could not install low-latency dxvk.conf");
+                    Log.w("RE3Recomp", "Could not install low-latency dxvk.conf; keeping existing frame latency", moveError);
                     return;
                 }
                 Log.i("RE3Recomp", "DXVK low-latency queue: dxgi.maxFrameLatency=1");
