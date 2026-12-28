@@ -230,10 +230,10 @@ static int g_async_prefetch_ready;
  * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
  * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
  * does not pretend to bypass the game's decompressor. */
-#define W64_PAK_CACHE_LIMIT (32u << 20)
+#define W64_PAK_CACHE_LIMIT (128u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
-#define W64_PAK_CACHE_BUCKETS 4096u
+#define W64_PAK_CACHE_BUCKETS 16384u
 
 typedef struct pak_cache_ghost {
     dev_t dev;
