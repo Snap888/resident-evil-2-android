@@ -1,6 +1,6 @@
 /*
- * modules_lazy.c - Clean-room module layout table for Resident Evil 2 Lazy JIT builds.
- * Loads re2.exe from the user's PC copy at runtime.
+ * modules_lazy.c - Clean-room module layout table for Resident Evil 3 Lazy JIT builds.
+ * Loads re3.exe from the user's PC copy at runtime.
  */
 #ifdef W64_LAZY_JIT
 #include "w64_gen.h"
@@ -8,7 +8,7 @@
 static const uint32_t k_zero_disp = 0;
 
 const w64_modspec_t w64_modspecs[] = {
-    { "re2", "re2.exe", 0x140000000ull, NULL, &k_zero_disp, NULL, 0 },
+    { "re3", "re3.exe", 0x140000000ull, NULL, &k_zero_disp, NULL, 0 },
 };
 
 const int w64_nmodspecs = (int)(sizeof(w64_modspecs) / sizeof(w64_modspecs[0]));
