@@ -13,6 +13,22 @@
 void *w64_local_alloc(size_t n);
 const char *w64_getenv(const char *name);
 
+/* VERSION.dll: the game executable has no embedded version resource in the
+ * Android-mapped image path; report a clean resource-not-found result. */
+static void GetFileVersionInfoSizeW_(CPU *c)
+{
+    if (A(1)) wr32(A(1), 0);
+    w64_set_last_error(1812); /* ERROR_RESOURCE_DATA_NOT_FOUND */
+    RET(0);
+}
+static void GetFileVersionInfoW_(CPU *c) { RET(0); }
+static void VerQueryValueW_(CPU *c)
+{
+    if (A(2)) wr64(A(2), 0);
+    if (A(3)) wr32(A(3), 0);
+    RET(0);
+}
+
 /* ------------------------------------------------------------------ version / DPI */
 /* shell32/comctl32 DllGetVersion: Unity refuses to start below shell 5. Report 6.0.19041. */
 static void DllGetVersion_(CPU *c)
@@ -307,6 +323,9 @@ static const w64_export_t more_exports[] = {
     { "OLEAUT32.dll", "#12", OleNotImpl_ }, { "OLEAUT32.dll", "#15", OleNull_ }, { "OLEAUT32.dll", "#16", OleNotImpl_ },
     { "OLEAUT32.dll", "#17", OleNull_ }, { "OLEAUT32.dll", "#19", OleNotImpl_ }, { "OLEAUT32.dll", "#20", OleNotImpl_ },
     { "OLEAUT32.dll", "#23", OleNotImpl_ }, { "OLEAUT32.dll", "#24", OleNotImpl_ }, { "OLEAUT32.dll", "#77", OleNotImpl_ },
+    { "VERSION.dll", "GetFileVersionInfoSizeW", GetFileVersionInfoSizeW_ },
+    { "VERSION.dll", "GetFileVersionInfoW", GetFileVersionInfoW_ },
+    { "VERSION.dll", "VerQueryValueW", VerQueryValueW_ },
     { "KERNEL32.dll", "GetEnvironmentVariableW", GetEnvironmentVariableW_ },
     { "KERNEL32.dll", "K32GetModuleBaseNameW", K32GetModuleBaseNameW_ },
     { "KERNEL32.dll", "K32GetProcessMemoryInfo", K32GetProcessMemoryInfo_ },
