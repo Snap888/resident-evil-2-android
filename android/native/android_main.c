@@ -107,6 +107,8 @@ static int g_rc = -1;
 static void *game_thread(void *arg)
 {
     (void)arg;
+    /* Prepare PAKs on the game worker so the SDL/launcher UI thread stays responsive. */
+    w64_pak_disk_cache_prepare();
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
     g_rc = w64_run_entry();
     w64_log("[android] game returned %d", g_rc);
@@ -506,8 +508,6 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     snprintf(w64_gamedir, sizeof w64_gamedir, "%s", argc > 1 ? argv[1] : "/sdcard/Android/data/ch.plum.re2recomp/files/game");
     snprintf(w64_userdir, sizeof w64_userdir, "%s", argc > 2 ? argv[2] : "/sdcard/Android/data/ch.plum.re2recomp/files/user");
     mkdir(w64_userdir, 0777);
-    /* Warm the private PAK archive cache before RE Engine opens resource files. */
-    w64_pak_disk_cache_prepare();
     setenv("DXVK_STATE_CACHE_PATH", w64_userdir, 0);
     setenv("DXVK_LOG_PATH", w64_userdir, 0);
     {
