@@ -854,6 +854,96 @@ static void HeapQueryInformation_(CPU *c) { RET(0); }
 static void GetStartupInfoA_(CPU *c) { memset(AP(0), 0, 104); wr32(A(0), 104); RETV(); }
 static void GetNumaHighestNodeNumber_(CPU *c) { if (A(0)) wr32(A(0), 0); RET(1); }
 
+/* RE3 additional Win32/WSA imports. */
+static void inet_pton_(CPU *c)
+{
+    int af = AI(0);
+    if (af == 23) af = AF_INET6; /* Windows AF_INET6 differs from Linux/Bionic. */
+    int r = inet_pton(af, AS(1), AP(2));
+    if (r < 0) w64_set_last_error(10047);       /* WSAEAFNOSUPPORT */
+    else if (r == 0) w64_set_last_error(10022); /* WSAEINVAL */
+    RET(r);
+}
+static void InetPtonW_(CPU *c)
+{
+    char *src = w16_to_utf8(AW(1), -1);
+    int af = AI(0); if (af == 23) af = AF_INET6;
+    int r = src ? inet_pton(af, src, AP(2)) : 0;
+    free(src);
+    if (r < 0) w64_set_last_error(10047);
+    else if (r == 0) w64_set_last_error(10022);
+    RET(r);
+}
+static void LookupPrivilegeValueW_(CPU *c)
+{
+    if (A(2)) { wr32(A(2), 0); wr32(A(2) + 4, 0); }
+    RET(1);
+}
+static void AdjustTokenPrivileges_(CPU *c)
+{
+    if (A(5)) wr32(A(5), 0);
+    RET(1);
+}
+static void RegGetValueA_(CPU *c)
+{
+    pthread_mutex_lock(&g_reg_mu); reg_load();
+    char *sub = A(1) ? strdup(AS(1)) : strdup("");
+    char *name = A(2) ? strdup(AS(2)) : strdup("");
+    char path[512];
+    if (key_path(A(0), sub, path)) {
+        free(sub); free(name); pthread_mutex_unlock(&g_reg_mu); RET(6);
+    }
+    free(sub);
+    regval_t *v = val_find(path, name);
+    free(name);
+    if (!v) { pthread_mutex_unlock(&g_reg_mu); RET(2); }
+    if (A(4)) wr32(A(4), v->type);
+    uint32_t have = A(6) ? rd32(A(6)) : 0;
+    if (A(6)) wr32(A(6), v->size);
+    if (A(5) && have < v->size) { pthread_mutex_unlock(&g_reg_mu); RET(234); }
+    if (A(5) && v->size) memcpy(AP(5), v->data, v->size);
+    pthread_mutex_unlock(&g_reg_mu);
+    RET(0);
+}
+static void RegQueryInfoKeyA_(CPU *c)
+{
+    const int args[] = {2,4,5,6,7,8,9,10};
+    for (unsigned i = 0; i < sizeof args / sizeof args[0]; i++)
+        if (w64_arg(c, (unsigned)args[i])) wr32(w64_arg(c, (unsigned)args[i]), 0);
+    if (A(11)) memset(AP(11), 0, 8);
+    RET(0);
+}
+static void RegEnumKeyExA_(CPU *c)
+{
+    if (A(3)) wr32(A(3), 0);
+    if (A(6)) wr32(A(6), 0);
+    w64_set_last_error(259); /* ERROR_NO_MORE_ITEMS */
+    RET(259);
+}
+static void ShellExecuteExW_(CPU *c)
+{
+    if (!A(0)) RET(0);
+    /* Do not launch external Windows programs on Android; report a harmless shell success. */
+    if (A(0) && rd32(A(0)) >= 112) {
+        wr64(A(0) + 56, 33); /* hInstApp: SE_ERR_NOASSOC-compatible success marker */
+        wr64(A(0) + 104, 0); /* hProcess */
+    }
+    RET(1);
+}
+static void CoCreateInstance_(CPU *c)
+{
+    if (A(4)) wr64(A(4), 0);
+    RET(0x80040154u); /* REGDB_E_CLASSNOTREG: no Windows COM class registry on Android */
+}
+
+    { "WS2_32.dll", "inet_pton", inet_pton_ }, { "WS2_32.dll", "InetPtonW", InetPtonW_ },
+    { "ADVAPI32.dll", "LookupPrivilegeValueW", LookupPrivilegeValueW_ },
+    { "ADVAPI32.dll", "AdjustTokenPrivileges", AdjustTokenPrivileges_ },
+    { "ADVAPI32.dll", "RegGetValueA", RegGetValueA_ },
+    { "ADVAPI32.dll", "RegQueryInfoKeyA", RegQueryInfoKeyA_ },
+    { "ADVAPI32.dll", "RegEnumKeyExA", RegEnumKeyExA_ },
+    { "SHELL32.dll", "ShellExecuteExW", ShellExecuteExW_ },
+    { "ole32.dll", "CoCreateInstance", CoCreateInstance_ },
 static const w64_export_t extra_exports[] = {
     { "WS2_32.dll", "#115", WSAStartup_ }, { "WS2_32.dll", "WSAStartup", WSAStartup_ },
     { "WS2_32.dll", "#116", WSACleanup_ }, { "WS2_32.dll", "WSACleanup", WSACleanup_ },
