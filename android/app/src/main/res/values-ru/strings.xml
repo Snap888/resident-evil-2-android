@@ -9,7 +9,7 @@
     <string name="external_permission_required">Выбранная папка будет запущена напрямую с SD/USB. Для Android 11+ требуется разрешение на доступ ко всем файлам.</string>
     <string name="external_permission_failed">Не удалось открыть настройки доступа к накопителю: %1$s</string>
     <string name="external_unsupported_volume">Выберите съёмную SD-карту или USB-накопитель в системном файловом диалоге Android.</string>
-    <string name="external_game_not_found">Не удалось прочитать игровые файлы на накопителе. Проверьте наличие re2.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
+    <string name="external_game_not_found">Не удалось прочитать игровые файлы на накопителе. Проверьте наличие re3.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
     <string name="external_game_selected">Выбрана папка игры: %1$s</string>
     <string name="external_import_complete">Импортировано со съёмного накопителя: %1$s</string>
     <string name="btn_performance_profile">Оптимизация производительности (720p Balanced)</string>
@@ -21,7 +21,7 @@
     <string name="ui_driver_title">Драйвер и управление</string>
     <string name="ui_extra_title">Дополнительно</string>
     <string name="ui_async_loading_unavailable">Асинхронная загрузка ресурсов пока не поддерживается текущим движком.</string>
-    <string name="ui_legal_footer">Требуется собственная копия Resident Evil 2 для ПК.</string>
+    <string name="ui_legal_footer">Требуется собственная копия Resident Evil 3 для ПК.</string>
     <string name="btn_import_aot_cache">Добавить AOT-кеш ARM64 (.bin)</string>
     <string name="status_aot_imported">AOT-кеш установлен: %1$s (%2$s). Перезапустите игру.</string>
     <string name="status_aot_import_failed">Ошибка импорта AOT-кеша: %1$s</string>
