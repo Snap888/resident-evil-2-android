@@ -91,6 +91,11 @@ jobs:
         env:
           CARGO_HOME: ${{ github.workspace }}/work/cargo
         run: |
+          # The Android build may populate the shared Cargo cache from a root
+          # container. Restore runner ownership before the host Cargo process
+          # writes registry/cache entries or updates the index.
+          sudo mkdir -p "$CARGO_HOME"
+          sudo chown -R "$(id -u):$(id -g)" "$CARGO_HOME"
           cd jit
           cargo build --release --locked --bin aot_compile
 
