@@ -172,34 +172,81 @@ static void pak_disk_scan(const char *dir,unsigned depth,uint64_t *sum)
 }
 static void pak_disk_prepare(void)
 {
-    pthread_mutex_lock(&g_pak_disk_mu);if(g_pak_disk_prepared){pthread_mutex_unlock(&g_pak_disk_mu);return;}
-    g_pak_disk_prepared=1;pthread_mutex_unlock(&g_pak_disk_mu);
-    char root[1200];snprintf(root,sizeof root,"%s/pak_disk_cache",w64_userdir);pak_disk_mkdirs(root);
-    uint64_t total=0;pak_disk_scan(w64_gamedir,0,&total);
+    pthread_mutex_lock(&g_pak_disk_mu);
+    if(g_pak_disk_prepared){pthread_mutex_unlock(&g_pak_disk_mu);return;}
+    g_pak_disk_prepared=1;
+    pthread_mutex_unlock(&g_pak_disk_mu);
+
+    char root[1200];
+    snprintf(root,sizeof root,"%s/pak_disk_cache",w64_userdir);
+    pak_disk_mkdirs(root);
+    uint64_t total=0;
+    pak_disk_scan(w64_gamedir,0,&total);
     if(!g_pak_disk_count){w64_log("[pak-disk-cache] no PAK files found");return;}
-    struct statvfs sv;
-    if(total>W64_PAK_DISK_MAX_BYTES||statvfs(w64_userdir,&sv)){w64_log("[pak-disk-cache] disabled: size limit/free-space query");g_pak_disk_count=0;return;}
-    uint64_t freeb=(uint64_t)sv.f_bavail*(uint64_t)sv.f_frsize;
-    if(total>freeb||freeb-total<W64_PAK_DISK_RESERVE){
-        w64_log("[pak-disk-cache] skipped: need=%llu MiB free=%llu MiB reserve=512 MiB",
-          (unsigned long long)(total>>20),(unsigned long long)(freeb>>20));g_pak_disk_count=0;return;}
-    w64_log("[pak-disk-cache] preparing %zu archives, %llu MiB",g_pak_disk_count,(unsigned long long)(total>>20));
-    for(size_t i=0;i<g_pak_disk_count;i++){
-        pak_disk_entry_t *e=&g_pak_disk_entries[i];struct stat st;
-        if(stat(e->source,&st)||!S_ISREG(st.st_mode))continue;
-        uint64_t key=pak_disk_hash(e->source,&st);char dst[1400],meta[1440],want[1400];
-        snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);snprintf(meta,sizeof meta,"%s.meta",dst);
-        snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",e->source,
-          (unsigned long long)st.st_size,(long long)st.st_ino,(long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
-          (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
-        struct stat cs;int ok=!stat(dst,&cs)&&S_ISREG(cs.st_mode)&&cs.st_size==st.st_size&&pak_disk_meta_ok(meta,want);
-        if(!ok&&pak_disk_copy(e->source,dst,meta,want,&st)){
-            w64_log("[pak-disk-cache] copy failed; using original: %s",e->source);continue;}
-        snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
-        w64_log("[pak-disk-cache] %s %s",ok?"reuse":"ready",e->source);
+    if(total>W64_PAK_DISK_MAX_BYTES){
+        w64_log("[pak-disk-cache] skipped: archive set exceeds 32 GiB");
+        g_pak_disk_count=0;return;
     }
-    size_t ready=0;for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid)ready++;
-    w64_log("[pak-disk-cache] complete ready=%zu/%zu",ready,g_pak_disk_count);
+
+    /* Validate existing entries first. Only missing/stale archives consume
+     * additional space; an already populated cache must work with low free space. */
+    uint64_t missing=0;
+    for(size_t i=0;i<g_pak_disk_count;i++){
+        pak_disk_entry_t *e=&g_pak_disk_entries[i];
+        struct stat st,cs;
+        if(stat(e->source,&st)||!S_ISREG(st.st_mode))continue;
+        uint64_t key=pak_disk_hash(e->source,&st);
+        char dst[1400],meta[1440],want[1400];
+        snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
+        snprintf(meta,sizeof meta,"%s.meta",dst);
+        snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
+            e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
+            (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
+            (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
+        if(!stat(dst,&cs)&&S_ISREG(cs.st_mode)&&cs.st_size==st.st_size&&pak_disk_meta_ok(meta,want)){
+            snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
+        }else{
+            if((uint64_t)st.st_size>W64_PAK_DISK_MAX_BYTES-missing){missing=W64_PAK_DISK_MAX_BYTES+1;break;}
+            missing+=(uint64_t)st.st_size;
+        }
+    }
+    struct statvfs sv;
+    if(missing>W64_PAK_DISK_MAX_BYTES||statvfs(w64_userdir,&sv)){
+        w64_log("[pak-disk-cache] disabled: missing set exceeds limit or free-space query failed");
+        g_pak_disk_count=0;return;
+    }
+    uint64_t freeb=(uint64_t)sv.f_bavail*(uint64_t)sv.f_frsize;
+    if(missing>freeb||freeb-missing<W64_PAK_DISK_RESERVE){
+        w64_log("[pak-disk-cache] partial reuse only: need=%llu MiB free=%llu MiB reserve=512 MiB",
+            (unsigned long long)(missing>>20),(unsigned long long)(freeb>>20));
+        /* Keep validated entries; unavailable entries transparently use source files. */
+    }else{
+        w64_log("[pak-disk-cache] preparing %zu archives, %llu MiB missing",
+            g_pak_disk_count,(unsigned long long)(missing>>20));
+        for(size_t i=0;i<g_pak_disk_count;i++){
+            pak_disk_entry_t *e=&g_pak_disk_entries[i];
+            if(e->valid)continue;
+            struct stat st;
+            if(stat(e->source,&st)||!S_ISREG(st.st_mode))continue;
+            uint64_t key=pak_disk_hash(e->source,&st);
+            char dst[1400],meta[1440],want[1400];
+            snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
+            snprintf(meta,sizeof meta,"%s.meta",dst);
+            snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
+                e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
+                (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
+                (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
+            if(pak_disk_copy(e->source,dst,meta,want,&st)){
+                w64_log("[pak-disk-cache] copy failed; using original: %s",e->source);
+                continue;
+            }
+            snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
+            w64_log("[pak-disk-cache] ready %s",e->source);
+        }
+    }
+    size_t ready=0;
+    for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid)ready++;
+    w64_log("[pak-disk-cache] complete ready=%zu/%zu; others use original storage",ready,g_pak_disk_count);
 }
 void w64_pak_disk_cache_prepare(void){pak_disk_prepare();}
 static int pak_disk_lookup(const char *src,char *out,size_t cap)
