@@ -308,7 +308,26 @@ static int pak_disk_lookup(const char *src,char *out,size_t cap)
     int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
     for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
         snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;}
-    pthread_mutex_unlock(&g_pak_disk_mu);return ok;
+    pthread_mutex_unlock(&g_pak_disk_mu);
+    if(ok)return 1;
+
+    /* Offline mirror mode: the Termux cache builder preserves the archive's
+     * game-relative path under <userdir>/pak_disk_cache/offline/archives.
+     * Resolve this before CreateFileW/open_file so the game can run with its
+     * original .pak files absent. Keep byte offsets and archive bytes intact. */
+    size_t gl=strlen(w64_gamedir);
+    if(gl && !strncmp(src,w64_gamedir,gl) && src[gl]=='/' && pak_disk_ext(src)){
+        char mirror[1400];
+        int n=snprintf(mirror,sizeof mirror,"%s/pak_disk_cache/offline/archives%s",
+                       w64_userdir,src+gl);
+        struct stat st;
+        if(n>0 && (size_t)n<sizeof mirror && stat(mirror,&st)==0
+           && S_ISREG(st.st_mode)){
+            snprintf(out,cap,"%s",mirror);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 
