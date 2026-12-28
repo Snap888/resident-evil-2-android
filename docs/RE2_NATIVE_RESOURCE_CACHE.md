@@ -12,7 +12,7 @@ unchanged during cache creation.
 chmod +x tools/build_re2_pak_cache.sh
 tools/build_re2_pak_cache.sh \
   --source "/path/to/RESIDENT EVIL 2 BIOHAZARD RE2" \
-  --cache "$HOME/re2-native-cache"
+  --cache "$HOME/re2-native-cache/offline"
 ```
 
 Verify it later:
