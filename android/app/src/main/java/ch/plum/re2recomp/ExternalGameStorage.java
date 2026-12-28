@@ -29,7 +29,7 @@ final class ExternalGameStorage {
     static boolean canReadGame(String path) {
         if (path == null) return false;
         File root = new File(path);
-        File exe = find(root, "re2.exe"), pak = find(root, "re_chunk_000.pak");
+        File exe = find(root, "re3.exe"), pak = find(root, "re_chunk_000.pak");
         if (exe == null || pak == null) return false;
         try (FileInputStream a = new FileInputStream(exe); FileInputStream b = new FileInputStream(pak)) {
             return a.read() >= 0 && b.read() >= 0;
