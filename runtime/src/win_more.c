@@ -111,6 +111,70 @@ static void ReadProcessMemory_(CPU *c)                    /* own process only: a
 static void FailInvalidHandle_(CPU *c) { w64_set_last_error(6); RET((uint64_t)-1); }
 static void Fail0_(CPU *c) { w64_set_last_error(50); RET(0); }
 static void Ok1_(CPU *c) { RET(1); }
+/* Win32 FILETIME conversion helpers. FILETIME ticks are 100 ns since 1601-01-01.
+ * Local FILETIME stores local wall-clock components in the same integer format. */
+#define FILETIME_UNIX_EPOCH 11644473600LL
+#define FILETIME_TICKS_PER_SEC 10000000ULL
+static int filetime_to_system(uint64_t ft, uint8_t *out, int local)
+{
+    if (!out || ft < FILETIME_UNIX_EPOCH * FILETIME_TICKS_PER_SEC) return 0;
+    uint64_t ticks = ft - FILETIME_UNIX_EPOCH * FILETIME_TICKS_PER_SEC;
+    time_t sec = (time_t)(ticks / FILETIME_TICKS_PER_SEC);
+    struct tm tmv;
+    if (!gmtime_r(&sec, &tmv)) return 0;
+    if (local) {
+        tmv.tm_isdst = -1;
+        time_t utc = mktime(&tmv);
+        if (!gmtime_r(&utc, &tmv)) return 0;
+    }
+    uint16_t st[8] = {
+        (uint16_t)(tmv.tm_year + 1900), (uint16_t)(tmv.tm_mon + 1),
+        (uint16_t)tmv.tm_wday, (uint16_t)tmv.tm_mday,
+        (uint16_t)tmv.tm_hour, (uint16_t)tmv.tm_min,
+        (uint16_t)tmv.tm_sec, (uint16_t)((ticks % FILETIME_TICKS_PER_SEC) / 10000ULL)
+    };
+    memcpy(out, st, sizeof st);
+    return 1;
+}
+static uint64_t filetime_change_zone(uint64_t ft, int to_local)
+{
+    if (ft < FILETIME_UNIX_EPOCH * FILETIME_TICKS_PER_SEC) return ft;
+    uint64_t ticks = ft - FILETIME_UNIX_EPOCH * FILETIME_TICKS_PER_SEC;
+    time_t sec = (time_t)(ticks / FILETIME_TICKS_PER_SEC);
+    struct tm tmv;
+    time_t converted;
+    if (to_local) {
+        if (!localtime_r(&sec, &tmv)) return ft;
+        converted = timegm(&tmv);
+    } else {
+        if (!gmtime_r(&sec, &tmv)) return ft;
+        tmv.tm_isdst = -1;
+        converted = mktime(&tmv);
+    }
+    if (converted < -FILETIME_UNIX_EPOCH) return ft;
+    return ((uint64_t)(converted + FILETIME_UNIX_EPOCH) * FILETIME_TICKS_PER_SEC)
+           + (ticks % FILETIME_TICKS_PER_SEC);
+}
+static void FileTimeToSystemTime_(CPU *c)
+{
+    RET(filetime_to_system(A(0) ? rd64(A(0)) : 0, AP(1), 0));
+}
+static void LocalFileTimeToSystemTime_(CPU *c)
+{
+    RET(filetime_to_system(A(0) ? rd64(A(0)) : 0, AP(1), 1));
+}
+static void FileTimeToLocalFileTime_(CPU *c)
+{
+    if (!A(0) || !A(1)) RET(0);
+    wr64(A(1), filetime_change_zone(rd64(A(0)), 1));
+    RET(1);
+}
+static void LocalFileTimeToFileTime_(CPU *c)
+{
+    if (!A(0) || !A(1)) RET(0);
+    wr64(A(1), filetime_change_zone(rd64(A(0)), 0));
+    RET(1);
+}
 static void CopyFileTime_(CPU *c) { if (A(0) && A(1)) memcpy(AP(1), AP(0), 8); RET(1); }   /* local == UTC here */
 static void TzLocalToSystem_(CPU *c) { if (A(1) && A(2)) memcpy(AP(2), AP(1), 16); RET(1); }
 
@@ -255,7 +319,10 @@ static const w64_export_t more_exports[] = {
     { "KERNEL32.dll", "CancelIoEx", Fail0_ }, { "KERNEL32.dll", "PeekNamedPipe", Fail0_ },
     { "KERNEL32.dll", "OpenFileMappingW", Fail0_ }, { "KERNEL32.dll", "DeleteVolumeMountPointW", Fail0_ },
     { "KERNEL32.dll", "SetDllDirectoryW", Ok1_ },
-    { "KERNEL32.dll", "LocalFileTimeToFileTime", CopyFileTime_ },
+    { "KERNEL32.dll", "LocalFileTimeToFileTime", LocalFileTimeToFileTime_ },
+    { "KERNEL32.dll", "FileTimeToLocalFileTime", FileTimeToLocalFileTime_ },
+    { "KERNEL32.dll", "FileTimeToSystemTime", FileTimeToSystemTime_ },
+    { "KERNEL32.dll", "LocalFileTimeToSystemTime", LocalFileTimeToSystemTime_ },
     { "KERNEL32.dll", "TzSpecificLocalTimeToSystemTime", TzLocalToSystem_ },
     { "WINMM.dll", "timeGetTime", timeGetTime_ },
     { "WINMM.dll", "waveOutGetNumDevs", ret0 }, { "WINMM.dll", "waveInGetNumDevs", ret0 },
