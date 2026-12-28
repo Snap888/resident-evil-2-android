@@ -794,7 +794,7 @@ static void pace_frame_if_capped() {
     static int spin_us = -1;
     if (spin_us < 0) {
         const char* e = getenv("HP_PACER_SPIN_US");
-        spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 150);
+        spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 50);
         if (spin_us < 0) spin_us = 0;
         if (spin_us > 500) spin_us = 500;
         w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
