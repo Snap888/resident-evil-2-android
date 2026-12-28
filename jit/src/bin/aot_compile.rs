@@ -3,8 +3,8 @@
 //! Maps the user's legally owned Win64 PE32+ `re3.exe` (Steam DX11 non-RT branch) at its exact
 //! runtime base (`0x140000000`), harvests all `.pdata` functions (+ SteamStub 3.1 OEP), compiles
 //! them in parallel across host CPU cores into an ASLR-safe relocatable `aarch64-linux-android`
-//! code bundle (`re3jit-v4-aarch64-aot-c<caps>-t<tso>-<sha16>.bin`) streamed directly to disk
-//! (< 2 GB RAM), and pairs seamlessly with the embedded `re3jit-v4` Cranelift Lazy-JIT fallback
+//! code bundle (`re2jit-v4-aarch64-aot-c<caps>-t<tso>-<sha16>.bin`) streamed directly to disk
+//! (< 2 GB RAM), and pairs seamlessly with the embedded `re2jit-v4` Cranelift Lazy-JIT fallback
 //! for any unharvested functions or older-CPU fallback.
 
 use re2jit::cache::{AotBundleWriter, CACHE_VERSION, FLAG_EH};
