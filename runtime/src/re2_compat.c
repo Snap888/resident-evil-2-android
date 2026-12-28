@@ -488,12 +488,6 @@ static void ImageDirectoryEntryToData_(CPU *c)
     if (A(3)) wr32(A(3), size);
     RET(m->base + rva);
 }
-static void CoCreateInstanceFallback_(CPU *c)
-{
-    if (A(4)) wr64(A(4), 0);
-    RET(0x80040154u);
-}
-
 /* ---- USER32 display config / raw input helpers ---- */
 static void u32_GetDisplayConfigBufferSizes_(CPU *c) { RET(50); /* ERROR_NOT_SUPPORTED */ }
 static void u32_QueryDisplayConfig_(CPU *c) { RET(50); }
@@ -1784,7 +1778,6 @@ static const w64_export_t re2_compat_exports[] = {
     R("amd_ags_x64.dll", "agsDriverExtensionsDX12_PopMarker", ags_Fail_),
 
     R("dbghelp.dll", "ImageDirectoryEntryToData", ImageDirectoryEntryToData_),
-    R("ole32.dll", "CoCreateInstance", CoCreateInstanceFallback_),
     /* USER32 */
     R("USER32.dll", "GetDisplayConfigBufferSizes", u32_GetDisplayConfigBufferSizes_),
     R("USER32.dll", "QueryDisplayConfig", u32_QueryDisplayConfig_),
