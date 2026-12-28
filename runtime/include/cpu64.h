@@ -178,11 +178,8 @@ static inline __attribute__((always_inline)) void eflags_unpack(CPU *c, uint64_t
 static inline __attribute__((always_inline)) void push64(CPU *c, uint64_t v) { c->rsp -= 8; wr64(c->rsp, v); }
 static inline __attribute__((always_inline)) uint64_t pop64(CPU *c) { uint64_t v = rd64(c->rsp); c->rsp += 8; return v; }
 
-/* ---- cpuid ----
- * Forwarded to the host, which is the same architecture: the guest is asking
- * what this CPU can do, and the lifted code will run on this CPU. Making up an
- * answer would either hide SSE levels the host has or promise ones it does
- * not. */
+/* ---- CPUID virtualization ----
+ * Keep the guest feature contract deterministic across Lazy JIT and AOT paths. */
 /* RE3 guest CPU profile: expose the SSE4.2/CMPXCHG16B bits its startup probe
  * expects, but keep AVX/AVX2 hidden so the JIT never selects unsupported YMM paths. */
 static inline __attribute__((always_inline)) void do_cpuid(CPU *c)
