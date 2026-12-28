@@ -380,7 +380,7 @@ static void k32_Module32NextW_(CPU *c) { RET(0); }
 static void k32_K32EnumProcessModules_(CPU *c) { if (A(3)) wr32(A(3), 0); RET(1); }
 static void k32_K32GetModuleFileNameExA_(CPU *c)
 {
-    static const char *p = "C:\\Game\\re2.exe";
+    static const char *p = "C:\\Game\\re3.exe";
     uint32_t sz = AU(3);
     if (A(2) && sz > 0) {
         size_t n = strlen(p);
