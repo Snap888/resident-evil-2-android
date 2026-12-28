@@ -137,7 +137,8 @@ static int pak_disk_copy(const char *src,const char *dst,const char *meta,const 
     int in=open(src,O_RDONLY|O_CLOEXEC);if(in<0)return -1;
     struct stat st;
     if(fstat(in,&st)||st.st_dev!=orig->st_dev||st.st_ino!=orig->st_ino||st.st_size!=orig->st_size
-       ||st.st_mtim.tv_sec!=orig->st_mtim.tv_sec||st.st_mtim.tv_nsec!=orig->st_mtim.tv_nsec){close(in);return -1;}
+       ||st.st_mtim.tv_sec!=orig->st_mtim.tv_sec||st.st_mtim.tv_nsec!=orig->st_mtim.tv_nsec
+       ||st.st_ctim.tv_sec!=orig->st_ctim.tv_sec||st.st_ctim.tv_nsec!=orig->st_ctim.tv_nsec){close(in);return -1;}
     int out=open(tmp,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0600);if(out<0){close(in);return -1;}
     uint8_t *buf=malloc(W64_PAK_DISK_CHUNK);if(!buf){close(in);close(out);unlink(tmp);return -1;}
     uint64_t copied=0;int bad=0;
@@ -146,6 +147,7 @@ static int pak_disk_copy(const char *src,const char *dst,const char *meta,const 
     free(buf);struct stat after;
     if(fstat(in,&after)||after.st_dev!=orig->st_dev||after.st_ino!=orig->st_ino||after.st_size!=orig->st_size
        ||after.st_mtim.tv_sec!=orig->st_mtim.tv_sec||after.st_mtim.tv_nsec!=orig->st_mtim.tv_nsec
+       ||after.st_ctim.tv_sec!=orig->st_ctim.tv_sec||after.st_ctim.tv_nsec!=orig->st_ctim.tv_nsec
        ||copied!=(uint64_t)orig->st_size)bad=1;
     if(!bad&&fsync(out))bad=1;close(in);if(close(out))bad=1;
     if(bad||rename(tmp,dst)){unlink(tmp);return -1;}
@@ -153,6 +155,9 @@ static int pak_disk_copy(const char *src,const char *dst,const char *meta,const 
     if(mf<0||pak_disk_write_all(mf,mt,strlen(mt))||fsync(mf)){
         if(mf>=0)close(mf);unlink(mpt);unlink(meta);return -1;}
     if(close(mf)||rename(mpt,meta)){unlink(mpt);unlink(meta);return -1;}
+    char parent[1400];snprintf(parent,sizeof parent,"%s",dst);
+    char *slash=strrchr(parent,'/');
+    if(slash){*slash=0;int dfd=open(parent,O_RDONLY|O_DIRECTORY|O_CLOEXEC);if(dfd>=0){int sync_error=fsync(dfd);close(dfd);if(sync_error){unlink(meta);return -1;}}}
     return 0;
 }
 static int pak_disk_ext(const char *n){size_t z=strlen(n);return z>=4&&!strcasecmp(n+z-4,".pak");}
@@ -160,7 +165,7 @@ static void pak_disk_scan(const char *dir,unsigned depth,uint64_t *sum)
 {
     if(depth>16||g_pak_disk_count>=W64_PAK_DISK_MAX_FILES)return;
     DIR *d=opendir(dir);if(!d)return;struct dirent *de;
-    while((de=readdir(d))&&g_pak_disk_count<W64_PAK_DISK_MAX_FILES){
+    while((de=readdir(d))&&g_pak_disk_count<W64_PAK_DISK_MAX_FILES&&*sum<=W64_PAK_DISK_MAX_BYTES){
         if(!strcmp(de->d_name,".")||!strcmp(de->d_name,".."))continue;
         char p[1200];int n=snprintf(p,sizeof p,"%s/%s",dir,de->d_name);if(n<=0||(size_t)n>=sizeof p)continue;
         struct stat st;if(lstat(p,&st))continue;
