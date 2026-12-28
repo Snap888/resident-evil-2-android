@@ -189,8 +189,8 @@ public class Re2Activity extends SDLActivity {
             String tuned = content.replaceAll("(?im)^\\s*dxgi\\.maxFrameLatency\\s*=\\s*\\d+\\s*$",
                     "dxgi.maxFrameLatency = 1");
             if (tuned.equals(content)) {
-                if (!tuned.isEmpty() && !tuned.endsWith("\\n")) tuned += "\\n";
-                tuned += "dxgi.maxFrameLatency = 1\\n";
+                if (!tuned.isEmpty() && !tuned.endsWith("\n")) tuned += "\n";
+                tuned += "dxgi.maxFrameLatency = 1\n";
             }
             if (!tuned.equals(content)) {
                 File tmp = new File(userPath, "dxvk.conf.tmp");
