@@ -295,6 +295,77 @@ int w64_modules_init(const char *gamedir)
                 }
             }
         }
+        /* Delay-load imports (PE DataDirectory[13]).  RE3 delay-loads Steam and
+         * OpenVR; bind their IATs before the guest entry point so the compiler can
+         * call the same host sentinels as ordinary imports.  PE32+ linkers emit
+         * RVA-based descriptors (dlattrRva, bit 0). */
+        {
+            uint32_t pe = u32(m->base + 0x3c);
+            uint64_t optva = m->base + pe + 24;
+            uint32_t delay_rva = u32(optva + 112 + 13 * 8);
+            uint32_t delay_sz  = u32(optva + 112 + 13 * 8 + 4);
+            if (delay_rva && delay_sz >= 32) {
+                uint64_t d = m->base + delay_rva;
+                uint64_t dend = d + delay_sz;
+                for (; d + 32 <= dend; d += 32) {
+                    uint32_t attrs = u32(d + 0);
+                    uint32_t name_rva = u32(d + 4);
+                    uint32_t iat_rva = u32(d + 12);
+                    uint32_t int_rva = u32(d + 16);
+                    if (!name_rva && !iat_rva && !int_rva) break;
+                    if (!(attrs & 1)) {
+                        w64_log("[mod] %s: unsupported VA-based delay-import descriptor (attrs=%#x)", m->spec->name, attrs);
+                        continue;
+                    }
+                    if (!name_rva || !iat_rva) {
+                        w64_log("[mod] %s: malformed delay-import descriptor", m->spec->name);
+                        continue;
+                    }
+                    const char *dll = (const char *)(uintptr_t)(m->base + name_rva);
+                    w64_module_t *t = w64_module_find(dll);
+                    uint64_t lookup = m->base + (int_rva ? int_rva : iat_rva);
+                    uint64_t iat = m->base + iat_rva;
+                    uint32_t bound = 0;
+                    for (;;) {
+                        uint64_t thunk = rd64(lookup);
+                        if (!thunk) break;
+                        char ord_buf[32];
+                        const char *name_str;
+                        const char *name_exp;
+                        if (thunk & (1ull << 63)) {
+                            uint16_t ord = (uint16_t)(thunk & 0xffffu);
+                            snprintf(ord_buf, sizeof ord_buf, "#%u", ord);
+                            name_str = ord_buf;
+                            name_exp = (const char *)(uintptr_t)ord;
+                        } else {
+                            name_str = (const char *)(uintptr_t)(m->base + (thunk & 0x7fffffffffffffffull) + 2);
+                            name_exp = name_str;
+                        }
+                        uint64_t value = 0;
+                        if (t) {
+                            value = w64_module_export(t, name_exp);
+                            if (value) inter++;
+                        }
+                        if (!value) {
+                            value = w64_data_import(dll, name_exp);
+                            if (value) host++;
+                        }
+                        if (!value) {
+                            uint32_t slot = w64_import_slot(dll, name_str);
+                            value = HLE_SENTINEL(slot);
+                            if (!w64_find(dll, name_str)) missing++;
+                            host++;
+                        }
+                        wr64(iat, value);
+                        lookup += 8;
+                        iat += 8;
+                        bound++;
+                    }
+                    w64_log("[mod] %-24s delay-import %-20s bound %u", m->spec->name, dll, bound);
+                    nbound += bound;
+                }
+            }
+        }
         w64_log("[mod] %-24s %#llx-%#llx entry %#llx tls %d imports %u",
                 m->spec->name, (unsigned long long)m->base, (unsigned long long)(m->base + m->size),
                 (unsigned long long)m->entry, m->tls_index, nbound);
