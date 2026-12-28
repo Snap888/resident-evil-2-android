@@ -242,6 +242,9 @@ static void pak_disk_prepare(void)
         if(!stat(dst,&cs)&&S_ISREG(cs.st_mode)&&cs.st_size==st.st_size&&pak_disk_meta_ok(meta,want)){
             snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
         }else{
+            /* A stale/corrupt generation must not consume the new copy budget. */
+            unlink(dst);
+            unlink(meta);
             if((uint64_t)st.st_size>W64_PAK_DISK_MAX_BYTES-missing){missing=W64_PAK_DISK_MAX_BYTES+1;break;}
             missing+=(uint64_t)st.st_size;
         }
