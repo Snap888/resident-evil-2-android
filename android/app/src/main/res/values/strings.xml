@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Resident Evil 2</string>
+    <string name="app_name">Resident Evil 3</string>
     <string name="subtitle_lazy">Clean-Room Lazy JIT for Android (v%1$s)</string>
     <string name="subtitle_aot">ARM64 AOT + Lazy JIT Fallback for Android (v%1$s)</string>
     <string name="btn_play">Play</string>
@@ -45,7 +45,7 @@
     <string name="status_source_internal">Internal storage</string>
     <string name="status_source_sdcard">SD card</string>
     <string name="status_source_hub">OBB / Plum Hub</string>
-    <string name="status_no_data">No game data yet. Import your PC copy of Resident Evil 2 (DX11 non-RT) or copy it via USB/SD card.</string>
+    <string name="status_no_data">No game data yet. Import your PC copy of Resident Evil 3 (DX11 non-RT) or copy it via USB/SD card.</string>
     <string name="status_jit_cache_cleared">JIT code cache cleared. Functions will recompile cleanly on next launch.</string>
     <string name="status_jit_cache_empty">empty</string>
     <string name="status_log_copied">Diagnostic header + runtime log copied to clipboard (%1$d KB).</string>
@@ -57,8 +57,8 @@
     <string name="status_pack_unreadable_err">Data pack could not be read: %1$s</string>
     <string name="progress_extracting">Extracting data pack: %1$s … %2$.2f / %3$.2f GB%4$s</string>
     <string name="progress_copying">Copying %1$s … %2$.2f / %3$.2f GB%4$s</string>
-    <string name="help_text">Requires your own PC copy of Resident Evil 2 / Biohazard RE:2 (DirectX 11 non-RT branch; containing re2.exe and re_chunk_000.pak; approx. 23.5 GB).\n\nImport target (%1$s, %2$.1f GB free):\n%3$s\n\nYou can also copy the PC folder directly via USB/SD card into any external app folder listed above or OBB folder:\n%4$s\n\nAccessible saves:\n%5$s\n\nConfig overlay and JIT cache:\n%6$s</string>
-    <string name="imp_missing_files">re2.exe and re_chunk_000.pak are missing in this folder. Select your Resident Evil 2 PC installation folder (DX11 non-RT branch).</string>
+    <string name="help_text">Requires your own PC copy of Resident Evil 3 / Biohazard RE:3 (DirectX 11 non-RT branch; containing re3.exe and re_chunk_000.pak; approx. 23.5 GB).\n\nImport target (%1$s, %2$.1f GB free):\n%3$s\n\nYou can also copy the PC folder directly via USB/SD card into any external app folder listed above or OBB folder:\n%4$s\n\nAccessible saves:\n%5$s\n\nConfig overlay and JIT cache:\n%6$s</string>
+    <string name="imp_missing_files">re3.exe and re_chunk_000.pak are missing in this folder. Select your Resident Evil 3 PC installation folder (DX11 non-RT branch).</string>
     <string name="imp_low_space">Not enough free storage: %1$.1f GB required, %2$.1f GB free.</string>
     <string name="imp_low_space_extract">Not enough free storage to extract: %1$.1f GB required, %2$.1f GB free.</string>
     <string name="imp_cancelled">Import cancelled.</string>
@@ -66,8 +66,8 @@
     <string name="imp_done">Import complete: %1$d files, %2$.2f GB.</string>
     <string name="imp_failed">Import failed: %1$s</string>
     <string name="imp_extract_failed">Extraction failed: %1$s</string>
-    <string name="imp_pack_no_exe">The data pack does not contain re2.exe and re_chunk_000.pak.</string>
-    <string name="imp_pack_incomplete">The data pack is incomplete (missing re2.exe or re_chunk_000.pak).</string>
+    <string name="imp_pack_no_exe">The data pack does not contain re3.exe and re_chunk_000.pak.</string>
+    <string name="imp_pack_incomplete">The data pack is incomplete (missing re3.exe or re_chunk_000.pak).</string>
     <string name="imp_pack_done">Data pack extracted: %1$.2f GB.</string>
     <string name="imp_zip_eof">unexpected end of ZIP file</string>
     <string name="imp_zip_too_small">file too small for ZIP</string>
@@ -78,7 +78,7 @@
     <string name="imp_zip_bad_local">corrupt ZIP local header for %1$s</string>
     <string name="imp_zip_bad_method">unsupported ZIP compression (%1$d) for %2$s</string>
     <string name="imp_write_failed">cannot write: %1$s</string>
-    <string name="boot_jit_title">Starting Resident Evil 2…</string>
+    <string name="boot_jit_title">Starting Resident Evil 3…</string>
     <string name="boot_jit_init">Loading game &amp; JIT cache (first launch takes 1–3 min)…</string>
     <string name="boot_jit_cached">Loaded %1$d cached functions — initializing Vulkan…</string>
     <string name="boot_jit_compiling">Compiling JIT: %1$d new (%2$d cached) — please wait…</string>
@@ -88,7 +88,7 @@
     <string name="external_permission_required">The selected game folder will be copied into app-private storage for faster in-game loading.</string>
     <string name="external_permission_failed">Could not open storage permission settings: %1$s</string>
     <string name="external_unsupported_volume">Select a removable SD card or USB drive provided by the Android system file picker.</string>
-    <string name="external_game_not_found">Game files are not readable on this drive. Check that re2.exe and re_chunk_000.pak are in the selected folder and grant all-files access.</string>
+    <string name="external_game_not_found">Game files are not readable on this drive. Check that re3.exe and re_chunk_000.pak are in the selected folder and grant all-files access.</string>
     <string name="external_game_selected">Game folder selected: %1$s</string>
     <string name="external_import_complete">Imported from removable storage: %1$s</string>
     <string name="btn_performance_profile">Optimize for performance (720p Balanced)</string>
@@ -100,7 +100,7 @@
     <string name="ui_driver_title">Driver &amp; Controls</string>
     <string name="ui_extra_title">Additional</string>
     <string name="ui_async_loading_unavailable">Async asset loading: not exposed by the current runtime yet.</string>
-    <string name="ui_legal_footer">Requires your own PC copy of Resident Evil 2.</string>
+    <string name="ui_legal_footer">Requires your own PC copy of Resident Evil 3.</string>
     <string name="btn_import_aot_cache">Import ARM64 AOT cache (.bin)</string>
     <string name="status_aot_imported">AOT cache installed: %1$s (%2$s). Restart the game to use it.</string>
     <string name="status_aot_import_failed">AOT cache import failed: %1$s</string>
