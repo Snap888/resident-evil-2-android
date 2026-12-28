@@ -183,13 +183,13 @@ static inline __attribute__((always_inline)) uint64_t pop64(CPU *c) { uint64_t v
  * what this CPU can do, and the lifted code will run on this CPU. Making up an
  * answer would either hide SSE levels the host has or promise ones it does
  * not. */
-/* Virtual CPU: an SSE2-only x86-64 (no SSE3+/AVX), so every CPUID-dispatched AVX/SSE4 path in
- * the CRT and libraries takes its baseline branch. */
+/* RE3 guest CPU profile: expose the SSE4.2/CMPXCHG16B bits its startup probe
+ * expects, but keep AVX/AVX2 hidden so the JIT never selects unsupported YMM paths. */
 static inline __attribute__((always_inline)) void do_cpuid(CPU *c)
 {
     uint32_t leaf = (uint32_t)c->rax, a = 0, b = 0, cc = 0, d = 0;
     if (leaf == 0) { a = 1; b = 0x756e6547; d = 0x49656e69; cc = 0x6c65746e; }
-    else if (leaf == 1) { a = 0x000306A9; b = 0x00040800;
+    else if (leaf == 1) { a = 0x000306A9; b = 0x00040800; cc = (1u<<13)|(1u<<20);
         d = (1u<<0)|(1u<<4)|(1u<<5)|(1u<<6)|(1u<<8)|(1u<<11)|(1u<<15)|(1u<<23)|(1u<<24)|(1u<<25)|(1u<<26); }
     else if (leaf == 0x80000000u) a = 0x80000001u;
     else if (leaf == 0x80000001u) { cc = 1; d = (1u<<29)|(1u<<20)|(1u<<11); }
