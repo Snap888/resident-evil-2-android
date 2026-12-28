@@ -87,7 +87,8 @@ extern int g_nmods;
 w64_module_t *w64_module_find(const char *name);
 w64_module_t *w64_module_by_va(uint64_t va);
 w64_module_t *w64_module_by_base(uint64_t base);
-uint64_t w64_module_export(w64_module_t *m, const char *name);   /* name may be an ordinal (< 0x10000) */
+uint64_t w64_module_export(w64_module_t *m, const char *name);
+uint64_t w64_data_import(const char *dll, const char *name);   /* name may be an ordinal (< 0x10000) */
 int  w64_module_attach(w64_module_t *m);
 int  w64_modules_init(const char *gamedir);
 void w64_modules_thread_attach(CPU *c);
