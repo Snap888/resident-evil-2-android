@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ResidentEvil2Recomp"
 include(":app")
+// Keep Maven Central's Google-hosted mirror first to avoid CI HTTP 429 throttling.
