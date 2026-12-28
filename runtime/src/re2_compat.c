@@ -425,6 +425,24 @@ static void ags_Initialize_(CPU *c) { RET(4); /* AGS_NO_AMD_DRIVER_INSTALLED */ 
 static void ags_DeInitialize_(CPU *c) { RET(0); }
 static void ags_Fail_(CPU *c) { RET(1); }
 
+/* ---- OpenVR offline fallback (RE3 imports these through Delay Import) ----
+ * Report the documented InterfaceNotFound error so optional VR startup fails
+ * cleanly instead of jumping through an unresolved delay-IAT entry. */
+#define VR_INIT_ERROR_INTERFACE_NOT_FOUND 105u
+static void vr_ShutdownInternal_(CPU *c) { RETV(); }
+static void vr_InitInternal2_(CPU *c)
+{
+    if (A(0)) wr32(A(0), VR_INIT_ERROR_INTERFACE_NOT_FOUND);
+    RET(0);
+}
+static void vr_IsInterfaceVersionValid_(CPU *c) { RET(0); }
+static void vr_GetGenericInterface_(CPU *c)
+{
+    if (A(1)) wr32(A(1), VR_INIT_ERROR_INTERFACE_NOT_FOUND);
+    RET(0);
+}
+static void vr_GetInitToken_(CPU *c) { RET(0); }
+
 /* ---- USER32 display config / raw input helpers ---- */
 static void u32_GetDisplayConfigBufferSizes_(CPU *c) { RET(50); /* ERROR_NOT_SUPPORTED */ }
 static void u32_QueryDisplayConfig_(CPU *c) { RET(50); }
@@ -1586,6 +1604,12 @@ static void d3dkmt_QueryStatistics_(CPU *c)
 }
 
 static const w64_export_t re2_compat_exports[] = {
+    /* openvr_api.dll: RE3 optional VR path is unavailable on Android. */
+    R("openvr_api.dll", "VR_ShutdownInternal", vr_ShutdownInternal_),
+    R("openvr_api.dll", "VR_InitInternal2", vr_InitInternal2_),
+    R("openvr_api.dll", "VR_IsInterfaceVersionValid", vr_IsInterfaceVersionValid_),
+    R("openvr_api.dll", "VR_GetGenericInterface", vr_GetGenericInterface_),
+    R("openvr_api.dll", "VR_GetInitToken", vr_GetInitToken_),
     /* CONCRT140.dll */
     R("CONCRT140.dll", "??0_Concurrent_queue_base_v4@details@Concurrency@@IEAA@_K@Z", concrt_cq_ctor_),
     R("CONCRT140.dll", "??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ", concrt_cq_dtor_),
