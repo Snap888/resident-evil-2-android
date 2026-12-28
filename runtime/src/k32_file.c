@@ -324,6 +324,10 @@ static int pak_disk_lookup(const char *src,char *out,size_t cap)
         if(n>0 && (size_t)n<sizeof mirror && stat(mirror,&st)==0
            && S_ISREG(st.st_mode)){
             snprintf(out,cap,"%s",mirror);
+            static unsigned offline_hit_logs;
+            unsigned hit_id=__atomic_fetch_add(&offline_hit_logs,1,__ATOMIC_RELAXED);
+            if(hit_id<16)
+                w64_log("[pak-offline] redirect #%u %s -> %s",hit_id+1,src,mirror);
             return 1;
         }
     }
