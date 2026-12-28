@@ -6,7 +6,7 @@ android {
     ndkVersion = "27.3.13750724"
     buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "ch.plum.re2recomp"
+        applicationId = "ch.plum.re3recomp"
         minSdk = 29
         targetSdk = 35
         versionCode = 15
