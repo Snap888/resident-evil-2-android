@@ -425,6 +425,17 @@ static void ags_Initialize_(CPU *c) { RET(4); /* AGS_NO_AMD_DRIVER_INSTALLED */ 
 static void ags_DeInitialize_(CPU *c) { RET(0); }
 static void ags_Fail_(CPU *c) { RET(1); }
 
+/* MSSpatial.dll is an optional Wwise spatial-audio plug-in. Android uses the
+ * regular stereo audio path; expose an empty plug-in-list pointer so Wwise skips
+ * the Windows Spatial Audio backend without loading its Windows-only worker. */
+static void *g_msspatial_empty_plugin_list;
+uint64_t w64_data_import(const char *dll, const char *name)
+{
+    if (dll && name && !strcasecmp(dll, "MSSpatial.dll") && !strcmp(name, "g_pAKPluginList"))
+        return (uint64_t)(uintptr_t)&g_msspatial_empty_plugin_list;
+    return 0;
+}
+
 /* ---- OpenVR offline fallback (RE3 imports these through Delay Import) ----
  * Report the documented InterfaceNotFound error so optional VR startup fails
  * cleanly instead of jumping through an unresolved delay-IAT entry. */
