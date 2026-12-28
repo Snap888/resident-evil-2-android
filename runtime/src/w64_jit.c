@@ -118,8 +118,8 @@ static inline void sync_se_to_w64(CPU *c, const SeCpu *sc)
     c->mxcsr = sc->mxcsr;
 }
 
-/* Match AOT do_cpuid() in cpu64.h (baseline x86-64 + SSE2, ECX=0) so Unity 6, IL2CPP,
- * CRT, and Burst take the exact verified baseline 128-bit SSE2 paths without SSE4.2/AVX. */
+/* Match AOT do_cpuid() in cpu64.h: RE3 startup requires SSE4.2 and CMPXCHG16B,
+ * while AVX/AVX2 remain hidden (max basic leaf 1, AVX bit clear, XCR0=0x3). */
 static int32_t se_cpuid_cb(void *ctx, uint32_t leaf, uint32_t subleaf, uint32_t *out)
 {
     (void)ctx; (void)subleaf;
@@ -134,8 +134,8 @@ static int32_t se_cpuid_cb(void *ctx, uint32_t leaf, uint32_t subleaf, uint32_t 
     case 1:
         out[0] = 0x000306A9u;
         out[1] = 0x00040800u;
-        /* UE5.4 checks CPUID leaf 1 ECX bit 20 (SSE4.2) in FWindowsPlatformMisc::PlatformPreInit.
-         * Keep SSSE3/SSE4.1/AVX disabled so libpng/zlib/CRT stay on verified SSE2 paths. */
+        /* RE3's startup probe checks SSE4.2. Keep SSSE3/SSE4.1 and AVX disabled;
+         * the guest's YMM/AVX2 implementations must remain behind a false CPUID gate. */
         out[2] = (1u << 13) | (1u << 20);
         out[3] = (1u << 0) | (1u << 4) | (1u << 5) | (1u << 6) | (1u << 8) | (1u << 11)
                | (1u << 15) | (1u << 23) | (1u << 24) | (1u << 25) | (1u << 26);
