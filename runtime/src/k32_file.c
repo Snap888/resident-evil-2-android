@@ -17,6 +17,7 @@
 #include <strings.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -87,6 +88,129 @@ static void ci_resolve(char *p)
     snprintf(p, 1024, "%s", out);
 }
 
+
+/* Persistent byte-identical PAK cache. Copies archives without unpacking.
+ * A cache file becomes visible only after complete copy + fsync + atomic rename.
+ */
+#define W64_PAK_DISK_MAX_FILES 512
+#define W64_PAK_DISK_MAX_BYTES (32ull << 30)
+#define W64_PAK_DISK_RESERVE (512ull << 20)
+#define W64_PAK_DISK_CHUNK (1u << 20)
+typedef struct { char source[1024], cached[1200]; int valid; } pak_disk_entry_t;
+static pak_disk_entry_t g_pak_disk_entries[W64_PAK_DISK_MAX_FILES];
+static size_t g_pak_disk_count;
+static pthread_mutex_t g_pak_disk_mu = PTHREAD_MUTEX_INITIALIZER;
+static int g_pak_disk_prepared;
+
+static uint64_t pak_disk_hash(const char *s, const struct stat *st)
+{
+    uint64_t h=1469598103934665603ull;
+    for (;*s;++s) { h^=(uint8_t)*s; h*=1099511628211ull; }
+#define PH(v) do { uint64_t x=(uint64_t)(v); for(int k=0;k<8;k++){h^=(uint8_t)x;h*=1099511628211ull;x>>=8;} } while(0)
+    PH(st->st_dev); PH(st->st_ino); PH(st->st_size); PH(st->st_mtim.tv_sec);
+    PH(st->st_mtim.tv_nsec); PH(st->st_ctim.tv_sec); PH(st->st_ctim.tv_nsec);
+#undef PH
+    return h;
+}
+static void pak_disk_mkdirs(const char *p)
+{
+    char t[1400]; snprintf(t,sizeof t,"%s",p);
+    for(char *q=t+1;*q;q++) if(*q=='/'){*q=0;mkdir(t,0700);*q='/';}
+    mkdir(t,0700);
+}
+static int pak_disk_write_all(int fd,const void *buf,size_t n)
+{
+    const uint8_t *p=buf;
+    while(n){ssize_t k=write(fd,p,n);if(k<0&&errno==EINTR)continue;if(k<=0)return -1;p+=k;n-=(size_t)k;}
+    return 0;
+}
+static int pak_disk_meta_ok(const char *path,const char *want)
+{
+    int fd=open(path,O_RDONLY|O_CLOEXEC);if(fd<0)return 0;
+    char b[1400];ssize_t n;do{n=read(fd,b,sizeof b-1);}while(n<0&&errno==EINTR);close(fd);
+    if(n<0)return 0;b[n]=0;return !strcmp(b,want);
+}
+static int pak_disk_copy(const char *src,const char *dst,const char *meta,const char *mt,const struct stat *orig)
+{
+    char tmp[1400],mpt[1400];snprintf(tmp,sizeof tmp,"%s.tmp.%ld",dst,(long)getpid());
+    snprintf(mpt,sizeof mpt,"%s.tmp.%ld",meta,(long)getpid());
+    int in=open(src,O_RDONLY|O_CLOEXEC);if(in<0)return -1;
+    struct stat st;
+    if(fstat(in,&st)||st.st_dev!=orig->st_dev||st.st_ino!=orig->st_ino||st.st_size!=orig->st_size
+       ||st.st_mtim.tv_sec!=orig->st_mtim.tv_sec||st.st_mtim.tv_nsec!=orig->st_mtim.tv_nsec){close(in);return -1;}
+    int out=open(tmp,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0600);if(out<0){close(in);return -1;}
+    uint8_t *buf=malloc(W64_PAK_DISK_CHUNK);if(!buf){close(in);close(out);unlink(tmp);return -1;}
+    uint64_t copied=0;int bad=0;
+    for(;;){ssize_t n=read(in,buf,W64_PAK_DISK_CHUNK);if(n<0&&errno==EINTR)continue;
+        if(n<0){bad=1;break;}if(!n)break;if(pak_disk_write_all(out,buf,(size_t)n)){bad=1;break;}copied+=(uint64_t)n;}
+    free(buf);struct stat after;
+    if(fstat(in,&after)||after.st_dev!=orig->st_dev||after.st_ino!=orig->st_ino||after.st_size!=orig->st_size
+       ||after.st_mtim.tv_sec!=orig->st_mtim.tv_sec||after.st_mtim.tv_nsec!=orig->st_mtim.tv_nsec
+       ||copied!=(uint64_t)orig->st_size)bad=1;
+    if(!bad&&fsync(out))bad=1;close(in);if(close(out))bad=1;
+    if(bad||rename(tmp,dst)){unlink(tmp);return -1;}
+    int mf=open(mpt,O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC,0600);
+    if(mf<0||pak_disk_write_all(mf,mt,strlen(mt))||fsync(mf)){
+        if(mf>=0)close(mf);unlink(mpt);unlink(meta);return -1;}
+    if(close(mf)||rename(mpt,meta)){unlink(mpt);unlink(meta);return -1;}
+    return 0;
+}
+static int pak_disk_ext(const char *n){size_t z=strlen(n);return z>=4&&!strcasecmp(n+z-4,".pak");}
+static void pak_disk_scan(const char *dir,unsigned depth,uint64_t *sum)
+{
+    if(depth>16||g_pak_disk_count>=W64_PAK_DISK_MAX_FILES)return;
+    DIR *d=opendir(dir);if(!d)return;struct dirent *de;
+    while((de=readdir(d))&&g_pak_disk_count<W64_PAK_DISK_MAX_FILES){
+        if(!strcmp(de->d_name,".")||!strcmp(de->d_name,".."))continue;
+        char p[1200];int n=snprintf(p,sizeof p,"%s/%s",dir,de->d_name);if(n<=0||(size_t)n>=sizeof p)continue;
+        struct stat st;if(lstat(p,&st))continue;
+        if(S_ISDIR(st.st_mode)){pak_disk_scan(p,depth+1,sum);continue;}
+        if(!S_ISREG(st.st_mode)||!pak_disk_ext(de->d_name)||st.st_size<0)continue;
+        if((uint64_t)st.st_size>W64_PAK_DISK_MAX_BYTES-*sum){*sum=W64_PAK_DISK_MAX_BYTES+1;break;}
+        *sum+=(uint64_t)st.st_size;snprintf(g_pak_disk_entries[g_pak_disk_count++].source,1024,"%s",p);
+    }closedir(d);
+}
+static void pak_disk_prepare(void)
+{
+    pthread_mutex_lock(&g_pak_disk_mu);if(g_pak_disk_prepared){pthread_mutex_unlock(&g_pak_disk_mu);return;}
+    g_pak_disk_prepared=1;pthread_mutex_unlock(&g_pak_disk_mu);
+    char root[1200];snprintf(root,sizeof root,"%s/pak_disk_cache",w64_userdir);pak_disk_mkdirs(root);
+    uint64_t total=0;pak_disk_scan(w64_gamedir,0,&total);
+    if(!g_pak_disk_count){w64_log("[pak-disk-cache] no PAK files found");return;}
+    struct statvfs sv;
+    if(total>W64_PAK_DISK_MAX_BYTES||statvfs(w64_userdir,&sv)){w64_log("[pak-disk-cache] disabled: size limit/free-space query");g_pak_disk_count=0;return;}
+    uint64_t freeb=(uint64_t)sv.f_bavail*(uint64_t)sv.f_frsize;
+    if(total>freeb||freeb-total<W64_PAK_DISK_RESERVE){
+        w64_log("[pak-disk-cache] skipped: need=%llu MiB free=%llu MiB reserve=512 MiB",
+          (unsigned long long)(total>>20),(unsigned long long)(freeb>>20));g_pak_disk_count=0;return;}
+    w64_log("[pak-disk-cache] preparing %zu archives, %llu MiB",g_pak_disk_count,(unsigned long long)(total>>20));
+    for(size_t i=0;i<g_pak_disk_count;i++){
+        pak_disk_entry_t *e=&g_pak_disk_entries[i];struct stat st;
+        if(stat(e->source,&st)||!S_ISREG(st.st_mode))continue;
+        uint64_t key=pak_disk_hash(e->source,&st);char dst[1400],meta[1440],want[1400];
+        snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);snprintf(meta,sizeof meta,"%s.meta",dst);
+        snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",e->source,
+          (unsigned long long)st.st_size,(long long)st.st_ino,(long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
+          (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
+        struct stat cs;int ok=!stat(dst,&cs)&&S_ISREG(cs.st_mode)&&cs.st_size==st.st_size&&pak_disk_meta_ok(meta,want);
+        if(!ok&&pak_disk_copy(e->source,dst,meta,want,&st)){
+            w64_log("[pak-disk-cache] copy failed; using original: %s",e->source);continue;}
+        snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
+        w64_log("[pak-disk-cache] %s %s",ok?"reuse":"ready",e->source);
+    }
+    size_t ready=0;for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid)ready++;
+    w64_log("[pak-disk-cache] complete ready=%zu/%zu",ready,g_pak_disk_count);
+}
+void w64_pak_disk_cache_prepare(void){pak_disk_prepare();}
+static int pak_disk_lookup(const char *src,char *out,size_t cap)
+{
+    int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
+    for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
+        snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;}
+    pthread_mutex_unlock(&g_pak_disk_mu);return ok;
+}
+
+
 void w64_host_path(const char *win, char *out, size_t cap)
 {
     char tmp[1024], norm[1024];
@@ -129,6 +253,7 @@ void w64_host_path(const char *win, char *out, size_t cap)
             }
         }
     }
+    if (pak_disk_lookup(tmp, out, cap)) return;
     snprintf(out, cap, "%s", tmp);
 }
 
