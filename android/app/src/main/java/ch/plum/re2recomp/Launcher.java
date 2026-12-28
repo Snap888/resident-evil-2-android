@@ -1170,7 +1170,8 @@ public class Launcher extends Activity {
         if (uriText == null) uriText = p.getString(PREF_EXTERNAL_URI, null);
         if (uriText == null) return;
         Uri tree = Uri.parse(uriText);
-        String path = ExternalGameStorage.resolveTreePath(tree);
+        String selectedPath = ExternalGameStorage.resolveTreePath(tree);
+        String path = ExternalGameStorage.findGameRoot(selectedPath);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return;
         if (path == null || !ExternalGameStorage.canReadGame(path)) {
             status.setText(R.string.external_game_not_found);
