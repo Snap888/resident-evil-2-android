@@ -118,11 +118,18 @@ static void *game_thread(void *arg)
     /* Load the executable immediately. A full PAK pre-copy can take minutes
      * on removable storage and must never delay first launch. */
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
-    /* Warm the persistent PAK cache in the background. Until the cache table
-     * is fully published, all file opens safely continue using original PAKs. */
-    pthread_t cache_thread;
-    if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL))
-        pthread_detach(cache_thread);
+    /* The persistent PAK disk cache is only for game data imported into
+     * app-private storage. SAF-selected folders (shared internal storage,
+     * USB OTG, and SD cards) must never be scanned or copied at startup. */
+    const char *game_storage = getenv("RE2_GAME_STORAGE");
+    if (!game_storage || !strcmp(game_storage, "app-storage")) {
+        pthread_t cache_thread;
+        if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL))
+            pthread_detach(cache_thread);
+    } else {
+        w64_log("[pak-disk-cache] skipped: game loaded directly from folder/removable storage (%s)",
+            game_storage);
+    }
     else
         w64_log("[pak-disk-cache] background worker creation failed; using original PAKs");
     g_rc = w64_run_entry();
