@@ -175,6 +175,27 @@ static void pak_disk_scan(const char *dir,unsigned depth,uint64_t *sum)
         *sum+=(uint64_t)st.st_size;snprintf(g_pak_disk_entries[g_pak_disk_count++].source,1024,"%s",p);
     }closedir(d);
 }
+static int pak_disk_keep_file(const char *path)
+{
+    for(size_t i=0;i<g_pak_disk_count;i++){
+        const char *base=g_pak_disk_entries[i].cached;
+        if(base[0]&&!strcmp(path,base))return 1;
+        if(base[0]){char m[1400];snprintf(m,sizeof m,"%s.meta",base);if(!strcmp(path,m))return 1;}
+    }
+    return 0;
+}
+static void pak_disk_prune(const char *root)
+{
+    DIR *d=opendir(root);if(!d)return;struct dirent *de;unsigned removed=0;
+    while((de=readdir(d))){
+        if(!strcmp(de->d_name,".")||!strcmp(de->d_name,".."))continue;
+        char p[1400];snprintf(p,sizeof p,"%s/%s",root,de->d_name);
+        struct stat st;if(lstat(p,&st)||!S_ISREG(st.st_mode))continue;
+        if(!pak_disk_keep_file(p)&&!unlink(p))removed++;
+    }
+    closedir(d);
+    if(removed)w64_log("[pak-disk-cache] pruned %u stale cache files",removed);
+}
 static void pak_disk_prepare(void)
 {
     pthread_mutex_lock(&g_pak_disk_mu);
@@ -204,6 +225,7 @@ static void pak_disk_prepare(void)
         char dst[1400],meta[1440],want[1400];
         snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
         snprintf(meta,sizeof meta,"%s.meta",dst);
+        snprintf(e->cached,sizeof e->cached,"%s",dst);
         snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
             e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
             (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
@@ -215,6 +237,7 @@ static void pak_disk_prepare(void)
             missing+=(uint64_t)st.st_size;
         }
     }
+    pak_disk_prune(root);
     struct statvfs sv;
     if(missing>W64_PAK_DISK_MAX_BYTES||statvfs(w64_userdir,&sv)){
         w64_log("[pak-disk-cache] disabled: missing set exceeds limit or free-space query failed");
