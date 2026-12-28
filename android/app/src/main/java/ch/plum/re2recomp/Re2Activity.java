@@ -166,10 +166,59 @@ public class Re2Activity extends SDLActivity {
         }
     }
 
+    /*
+     * The Android Vulkan driver requires at least five swapchain images on this device,
+     * so DXVK cannot safely reduce the swapchain itself. Limit DXGI's in-flight frame
+     * queue instead: one frame minimizes CPU/GPU queueing latency without changing
+     * render resolution, quality, or the game's FPS cap.
+     */
+    private static void applyLowLatencyDxvkConfig(String userPath) {
+        File config = new File(userPath, "dxvk.conf");
+        String content = "";
+        try {
+            if (config.isFile()) {
+                byte[] bytes = new byte[(int) Math.min(config.length(), 1024 * 1024)];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(config)) {
+                    int n = in.read(bytes);
+                    if (n > 0) content = new String(bytes, 0, n, java.nio.charset.StandardCharsets.UTF_8);
+                }
+            }
+            String tuned = content.replaceAll("(?im)^\\s*dxgi\\.maxFrameLatency\\s*=\\s*\\d+\\s*$",
+                    "dxgi.maxFrameLatency = 1");
+            if (tuned.equals(content)) {
+                if (!tuned.isEmpty() && !tuned.endsWith("\\n")) tuned += "\\n";
+                tuned += "dxgi.maxFrameLatency = 1\\n";
+            }
+            if (!tuned.equals(content)) {
+                File tmp = new File(userPath, "dxvk.conf.tmp");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    out.write(tuned.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    out.getFD().sync();
+                }
+                if (config.exists() && !config.delete()) {
+                    tmp.delete();
+                    Log.w("RE3Recomp", "Could not replace dxvk.conf; keeping existing frame latency");
+                    return;
+                }
+                if (!tmp.renameTo(config)) {
+                    tmp.delete();
+                    Log.w("RE3Recomp", "Could not install low-latency dxvk.conf");
+                    return;
+                }
+                Log.i("RE3Recomp", "DXVK low-latency queue: dxgi.maxFrameLatency=1");
+            }
+        } catch (Throwable t) {
+            Log.w("RE3Recomp", "Unable to tune DXVK frame latency: " + t);
+        }
+    }
+
     @Override protected String[] getArguments() {
         String g = getIntent() != null ? getIntent().getStringExtra("game_dir") : null;
         String u = getIntent() != null ? getIntent().getStringExtra("user_dir") : null;
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
+        String selectedDxvk = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE)
+                .getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
+        if ("2.6.9".equals(selectedDxvk)) applyLowLatencyDxvkConfig(userPath);
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
