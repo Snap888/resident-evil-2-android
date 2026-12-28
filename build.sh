@@ -1,10 +1,10 @@
 #!/bin/sh
-# One-command Dual-Mode Android APK build for Resident Evil 2 / Biohazard RE:2 (arm64-v8a):
+# One-command Dual-Mode Android APK build for Resident Evil 3 / Biohazard RE:3 (arm64-v8a):
 #   Clean-Room Lazy JIT APK (default, zero game files needed):
 #     ./build.sh --lazy
 #   Self-Build ARM64 AOT APK (with automatic Lazy-JIT fallback, from your own PC DX11 non-RT copy):
-#     ./build.sh --aot "/path/to/RESIDENT EVIL 2  BIOHAZARD RE2" [--caps 0|7] [--tso 3]
-#     ./build.sh "/path/to/RESIDENT EVIL 2  BIOHAZARD RE2"
+#     ./build.sh --aot "/path/to/RESIDENT EVIL 3  BIOHAZARD RE2" [--caps 0|7] [--tso 3]
+#     ./build.sh "/path/to/RESIDENT EVIL 3  BIOHAZARD RE2"
 set -e
 ROOT=$(cd "$(dirname "$0")" && pwd)
 cd "$ROOT"
@@ -17,11 +17,11 @@ while [ $# -gt 0 ]; do
     --lazy)
       MODE="lazy"; shift ;;
     --aot)
-      MODE="aot"; GAME=${2:?--aot requires a path to your RE2 folder, ZIP, or re2.exe}; shift 2 ;;
+      MODE="aot"; GAME=${2:?--aot requires a path to your RE3 folder, ZIP, or re3.exe}; shift 2 ;;
     --caps|--tso|--limit|--jobs)
       EXTRA_AOT_ARGS="$EXTRA_AOT_ARGS $1 ${2:?$1 requires a value}"; shift 2 ;;
     -h|--help)
-      echo "usage: ./build.sh [--lazy] | [--aot] <RE2 folder, ZIP, or re2.exe> [--caps 0|7] [--tso 3] [--limit N]"
+      echo "usage: ./build.sh [--lazy] | [--aot] <RE3 folder, ZIP, or re3.exe> [--caps 0|7] [--tso 3] [--limit N]"
       exit 0 ;;
     *)
       if [ -z "$GAME" ]; then
