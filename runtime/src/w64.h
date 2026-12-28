@@ -128,6 +128,7 @@ uint16_t *utf8_to_w16_dup(const char *s);
 extern char w64_gamedir[1024];       /* host directory holding resources.gpak */
 extern char w64_userdir[1024];       /* host directory for saves/config (C:\ maps here) */
 void w64_host_path(const char *win, char *out, size_t cap);   /* Windows path -> host path */
+void w64_pak_disk_cache_prepare(void);
 
 /* ---- handles ---- */
 enum { H_FREE, H_FILE, H_EVENT, H_MUTEX, H_SEM, H_THREAD, H_FIND, H_MAPPING, H_HEAP, H_MODULE, H_OTHER };
