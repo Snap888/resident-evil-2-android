@@ -309,8 +309,11 @@ static void msvcp_init_cerr(void)
     ios_init_obj_w(wcin_va + 16, wsb);
 }
 
+static void *g_msspatial_empty_plugin_list;
 uint64_t w64_data_import(const char *dll, const char *name)
 {
+    if (dll && name && !strcasecmp(dll, "MSSpatial.dll") && !strcmp(name, "g_pAKPluginList"))
+        return (uint64_t)(uintptr_t)&g_msspatial_empty_plugin_list;
     if (!dll || !name || strcasecmp(dll, "MSVCP140.dll") != 0) return 0;
     if (!strcmp(name, "?cerr@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A") ||
         !strcmp(name, "?clog@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A")) {
