@@ -183,8 +183,10 @@ fn main() {
     let input = PathBuf::from(&args[1]);
     let out_dir = PathBuf::from(&args[2]);
 
+    // RE3 has 341k unwind-described functions and a 93 MiB .text section.
+    // Four workers keep peak memory and mobile thermals bounded; --jobs can override.
     let mut jobs = std::thread::available_parallelism()
-        .map(|n| n.get())
+        .map(|n| n.get().min(4))
         .unwrap_or(4);
     let mut caps: u32 = 0; // Portable baseline ARMv8-A by default (runs on 100% of ARM64 devices)
     let mut tso: u32 = 3;  // Full x86-TSO LDAR/STLR (matches Android ARM64 default SE64_JIT_TSO=3)
