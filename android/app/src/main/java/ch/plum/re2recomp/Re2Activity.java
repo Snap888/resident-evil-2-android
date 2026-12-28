@@ -29,7 +29,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 
 /**
- * Runs Resident Evil 2 / Biohazard RE:2 via Clean-Room Cranelift Lazy JIT:
+ * Runs Resident Evil 3 / Biohazard RE:3 via Clean-Room Cranelift Lazy JIT:
  * SDL3 hosts the Vulkan surface, input and audio; libmain.so hosts the Win64 runtime,
  * Cranelift ARM64 JIT, WASAPI audio sink, libadrenotools Vulkan loader, and Direct3D 11 via DXVK Native.
  */
@@ -158,11 +158,11 @@ public class Re2Activity extends SDLActivity {
                 }
                 if (out.exists()) out.delete();
                 if (tmp.renameTo(out)) {
-                    Log.i("RE2Recomp", "Seeded bundled ARM64 AOT bundle: " + out.getName() + " (" + (out.length() >> 20) + " MiB)");
+                    Log.i("RE3Recomp", "Seeded bundled ARM64 AOT bundle: " + out.getName() + " (" + (out.length() >> 20) + " MiB)");
                 }
             }
         } catch (Throwable t) {
-            Log.w("RE2Recomp", "seedBundledAotCache failed: " + t);
+            Log.w("RE3Recomp", "seedBundledAotCache failed: " + t);
         }
     }
 
@@ -183,15 +183,15 @@ public class Re2Activity extends SDLActivity {
                 || (dxvk269Cache.mkdirs() && dxvk269Cache.isDirectory());
         if (stateCacheReady) {
             nativeSetenv("DXVK_STATE_CACHE_PATH", dxvkStateCache.getAbsolutePath());
-            Log.i("RE2Recomp", "DXVK 1.9.2 pipeline cache path: " + dxvkStateCache.getAbsolutePath());
+            Log.i("RE3Recomp", "DXVK 1.9.2 pipeline cache path: " + dxvkStateCache.getAbsolutePath());
         } else {
-            Log.w("RE2Recomp", "Unable to create DXVK 1.9.2 cache directory: " + dxvkStateCache);
+            Log.w("RE3Recomp", "Unable to create DXVK 1.9.2 cache directory: " + dxvkStateCache);
         }
         if (!dxvk269CacheReady) {
-            Log.w("RE2Recomp", "Unable to create DXVK 2.6.9 cache directory: " + dxvk269Cache);
+            Log.w("RE3Recomp", "Unable to create DXVK 2.6.9 cache directory: " + dxvk269Cache);
         } else {
             nativeSetenv("DXVK_STATE_CACHE_PATH_269", dxvk269Cache.getAbsolutePath());
-            Log.i("RE2Recomp", "DXVK 2.6.9 pipeline cache path: " + dxvk269Cache.getAbsolutePath());
+            Log.i("RE3Recomp", "DXVK 2.6.9 pipeline cache path: " + dxvk269Cache.getAbsolutePath());
         }
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
@@ -286,7 +286,7 @@ public class Re2Activity extends SDLActivity {
             flp.setMargins(margin, margin, 0, 0);
             mLayout.addView(fpsHudView, flp);
             fpsHudHandler.postDelayed(fpsHudPoll, 750L);
-            Log.i("RE2Recomp", "FPS HUD enabled (DXGI Present counter)");
+            Log.i("RE3Recomp", "FPS HUD enabled (DXGI Present counter)");
         }
 
         /* Accessible saves in Android/media/<pkg>/saves */
@@ -310,19 +310,19 @@ public class Re2Activity extends SDLActivity {
                 ? in.getStringExtra("dxvk_backend")
                 : prefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
         nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "1.9.2");
-        Log.i("RE2Recomp", "DXVK backend requested: " + dxvkBackend);
+        Log.i("RE3Recomp", "DXVK backend requested: " + dxvkBackend);
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
         nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
-        Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
+        Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
         boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
         boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
-        Log.i("RE2Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
+        Log.i("RE3Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
                 + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF"));
         android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
         /* Most 120 Hz OLED panels reject 30 Hz and fall back to 120 Hz; request 60 Hz (exact 2x divider) for 30 FPS. */
@@ -365,7 +365,7 @@ public class Re2Activity extends SDLActivity {
             int w = Math.max(dm.widthPixels, dm.heightPixels), h = Math.min(dm.widthPixels, dm.heightPixels);
             if (w > maxW) {
                 int sw = maxW, sh = Math.round((float) h * maxW / w / 4f) * 4;
-                Log.i("RE2Recomp", "render surface " + sw + "x" + sh + " (display " + w + "x" + h + ")");
+                Log.i("RE3Recomp", "render surface " + sw + "x" + sh + " (display " + w + "x" + h + ")");
                 mSurface.setLayoutParams(new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 mSurface.getHolder().setFixedSize(sw, sh);
                 nativeSetenv("W64_RENDER_SIZE", sw + "x" + sh);
