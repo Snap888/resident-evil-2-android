@@ -8,6 +8,7 @@ on:
       - 'feature/dxvk-269-gplall-backend'
       - 'feature/re2-frame-profiler'
       - 'feature/re2-resource-cache'
+      - 're3'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -89,9 +90,9 @@ jobs:
       - name: Upload Lazy JIT APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: resident-evil-2-android-lazy-apk
+          name: resident-evil-3-android-lazy-apk
           path: |
-            out/ResidentEvil2-Android-Lazy-*.apk
+            out/ResidentEvil3-Android-Lazy-*.apk
             out/SHA256SUMS.txt
           retention-days: 30
 
@@ -105,12 +106,12 @@ jobs:
           else
             TAG="${{ github.event.inputs.release_tag || 'v0.1.0-lazy' }}"
           fi
-          APK=$(ls out/ResidentEvil2-Android-Lazy-*.apk | head -n 1)
-          NOTES="Clean-room **Lazy JIT Edition** (zero copyrighted game files, no PC build required). Install on ARM64 Android, import your legally owned **PC Resident Evil 2 / Biohazard RE:2 (DirectX 11 non-RT branch)** folder or ZIP/ZIP64 pack (internal storage or removable SD card), and play — x86-64 code from \`re2.exe\` compiles on-device via Cranelift ARM64 JIT into a persistent cache."
+          APK=$(ls out/ResidentEvil3-Android-Lazy-*.apk | head -n 1)
+          NOTES="Clean-room **Lazy JIT Edition** (zero copyrighted game files, no PC build required). Install on ARM64 Android, import your legally owned **PC Resident Evil 3 / Biohazard RE:3 (DirectX 11 non-RT branch)** folder or ZIP/ZIP64 pack (internal storage or removable SD card), and play — x86-64 code from \`re3.exe\` compiles on-device via Cranelift ARM64 JIT into a persistent cache."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" out/SHA256SUMS.txt --clobber
           else
             gh release create "$TAG" "$APK" out/SHA256SUMS.txt \
-              --title "Resident Evil 2 Android — Lazy JIT ($TAG)" \
+              --title "Resident Evil 3 Android — Lazy JIT ($TAG)" \
               --notes "$NOTES"
           fi
