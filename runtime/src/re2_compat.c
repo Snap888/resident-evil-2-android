@@ -454,6 +454,9 @@ static void vr_GetGenericInterface_(CPU *c)
 }
 static void vr_GetInitToken_(CPU *c) { RET(0); }
 
+static void ags_GetVersionNumber_(CPU *c) { if (A(0)) wr32(A(0), 0); RET(4); }
+static void ags_CheckDriverVersion_(CPU *c) { RET(4); }
+
 /* ---- USER32 display config / raw input helpers ---- */
 static void u32_GetDisplayConfigBufferSizes_(CPU *c) { RET(50); /* ERROR_NOT_SUPPORTED */ }
 static void u32_QueryDisplayConfig_(CPU *c) { RET(50); }
@@ -1615,6 +1618,30 @@ static void d3dkmt_QueryStatistics_(CPU *c)
 }
 
 static const w64_export_t re2_compat_exports[] = {
+    /* Complete AMD AGS exports for dynamic GetProcAddress lookups. */
+    R("amd_ags_x64.dll", "agsCheckDriverVersion", ags_CheckDriverVersion_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_CreateBuffer", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_CreateFromDevice", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_CreateTexture1D", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_CreateTexture2D", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_CreateTexture3D", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_Destroy", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_GetMaxClipRects", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_IASetPrimitiveTopology", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_MultiDrawInstancedIndirect", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_MultiDrawInstancedIndirectCountIndirect", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_NotifyResourceBeginAllAccess", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_NotifyResourceEndAllAccess", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_NotifyResourceEndWrites", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_NumPendingAsyncCompileJobs", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_SetClipRects", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_SetDiskShaderCacheEnabled", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_SetMaxAsyncCompileThreadCount", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX11_SetViewBroadcastMasks", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX12_CreateFromDevice", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX12_Destroy", ags_Fail_),
+    R("amd_ags_x64.dll", "agsDriverExtensionsDX12_SetMarker", ags_Fail_),
+    R("amd_ags_x64.dll", "agsGetVersionNumber", ags_GetVersionNumber_),
     /* openvr_api.dll: RE3 optional VR path is unavailable on Android. */
     R("openvr_api.dll", "VR_ShutdownInternal", vr_ShutdownInternal_),
     R("openvr_api.dll", "VR_InitInternal2", vr_InitInternal2_),
