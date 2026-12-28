@@ -475,7 +475,7 @@ static void ImageDirectoryEntryToData_(CPU *c)
     uint32_t pe = rd32(m->base + 0x3c);
     if ((uint64_t)pe + 24 + 112 > m->size) RET(0);
     uint64_t opt = m->base + pe + 24;
-    uint16_t magic = rd16(opt);
+    uint16_t magic; memcpy(&magic, (const void *)(uintptr_t)opt, sizeof magic);
     uint32_t dir_off = magic == 0x20b ? 112u : (magic == 0x10b ? 96u : 0u);
     uint32_t count_off = magic == 0x20b ? 108u : (magic == 0x10b ? 92u : 0u);
     if (!dir_off) RET(0);
