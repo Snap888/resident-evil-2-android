@@ -1,25 +1,25 @@
-//! Clean-room parallel ARM64 AOT cross-compiler for Resident Evil 2 / Biohazard RE:2 (`re2.exe`).
+//! Clean-room parallel ARM64 AOT cross-compiler for Resident Evil 3 / Biohazard RE:3 (`re3.exe`).
 //!
-//! Maps the user's legally owned Win64 PE32+ `re2.exe` (Steam DX11 non-RT branch) at its exact
+//! Maps the user's legally owned Win64 PE32+ `re3.exe` (Steam DX11 non-RT branch) at its exact
 //! runtime base (`0x140000000`), harvests all `.pdata` functions (+ SteamStub 3.1 OEP), compiles
 //! them in parallel across host CPU cores into an ASLR-safe relocatable `aarch64-linux-android`
-//! code bundle (`re2jit-v4-aarch64-aot-c<caps>-t<tso>-<sha16>.bin`) streamed directly to disk
-//! (< 2 GB RAM), and pairs seamlessly with the embedded `re2jit-v4` Cranelift Lazy-JIT fallback
+//! code bundle (`re3jit-v4-aarch64-aot-c<caps>-t<tso>-<sha16>.bin`) streamed directly to disk
+//! (< 2 GB RAM), and pairs seamlessly with the embedded `re3jit-v4` Cranelift Lazy-JIT fallback
 //! for any unharvested functions or older-CPU fallback.
 
-use re2jit::cache::{AotBundleWriter, CACHE_VERSION, FLAG_EH};
-use re2jit::decoder::{decode_function, MappedPe};
-use re2jit::lower::{
+use re3jit::cache::{AotBundleWriter, CACHE_VERSION, FLAG_EH};
+use re3jit::decoder::{decode_function, MappedPe};
+use re3jit::lower::{
     aarch64_android_isa_with_caps, compile_function_for_isa_with_tso, CompiledCode,
 };
-use re2jit::sha256::sha256_hex_prefix;
+use re3jit::sha256::sha256_hex_prefix;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
-const RE2_BASE: u64 = 0x14000_0000;
+const RE3_BASE: u64 = 0x14000_0000;
 
 fn rd16(b: &[u8], off: usize) -> u16 {
     u16::from_le_bytes(b[off..off + 2].try_into().unwrap())
@@ -175,7 +175,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
         eprintln!(
-            "Usage: {} <RE2_game_dir_or_re2.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N]",
+            "Usage: {} <RE2_game_dir_or_re3.exe> <out_dir> [--jobs N] [--caps 0..7] [--tso 0..3] [--limit N]",
             args[0]
         );
         std::process::exit(2);
@@ -217,24 +217,24 @@ fn main() {
     }
 
     let exe_path = if input.is_dir() {
-        find_file_case_insensitive(&input, "re2.exe").unwrap_or_else(|| {
-            eprintln!("[re2-aot] ERROR: re2.exe not found in {}", input.display());
+        find_file_case_insensitive(&input, "re3.exe").unwrap_or_else(|| {
+            eprintln!("[re3-aot] ERROR: re3.exe not found in {}", input.display());
             std::process::exit(1);
         })
     } else if input.is_file() {
         input
     } else {
-        eprintln!("[re2-aot] ERROR: path does not exist: {}", input.display());
+        eprintln!("[re3-aot] ERROR: path does not exist: {}", input.display());
         std::process::exit(1);
     };
 
     let t0 = Instant::now();
-    let (img, pe_sha16, entry_va) = map_pe64(&exe_path, RE2_BASE).unwrap_or_else(|e| {
-        eprintln!("[re2-aot] ERROR: {e}");
+    let (img, pe_sha16, entry_va) = map_pe64(&exe_path, RE3_BASE).unwrap_or_else(|e| {
+        eprintln!("[re3-aot] ERROR: {e}");
         std::process::exit(1);
     });
     let pe_size = img.len() as u64;
-    let pe = unsafe { MappedPe::from_memory(RE2_BASE, img.as_ptr(), img.len()) };
+    let pe = unsafe { MappedPe::from_memory(RE3_BASE, img.as_ptr(), img.len()) };
 
     let mut target_set: BTreeSet<u64> = BTreeSet::new();
     for &(lo, _) in &pe.pdata {
@@ -251,7 +251,7 @@ fn main() {
     }
     let total = targets.len();
     eprintln!(
-        "[re2-aot] mapped re2.exe base=0x{:x} size=0x{:x} code=0x{:x}..0x{:x} pdata={} eh={} sha16={} caps={} tso={} targets={} jobs={}",
+        "[re3-aot] mapped re3.exe base=0x{:x} size=0x{:x} code=0x{:x}..0x{:x} pdata={} eh={} sha16={} caps={} tso={} targets={} jobs={}",
         pe.base,
         pe.size,
         pe.code_lo,
@@ -266,10 +266,10 @@ fn main() {
     );
 
     let out_file = out_dir.join(format!(
-        "re2jit-v{CACHE_VERSION}-aarch64-aot-c{caps}-t{tso}-{pe_sha16}.bin"
+        "re3jit-v{CACHE_VERSION}-aarch64-aot-c{caps}-t{tso}-{pe_sha16}.bin"
     ));
     let writer = Mutex::new(AotBundleWriter::create(&out_file, pe_size).unwrap_or_else(|e| {
-        eprintln!("[re2-aot] ERROR creating {}: {e}", out_file.display());
+        eprintln!("[re3-aot] ERROR creating {}: {e}", out_file.display());
         std::process::exit(1);
     }));
 
@@ -290,7 +290,7 @@ fn main() {
                     let mut w = writer.lock().unwrap();
                     for (va, flags, code) in local.drain(..) {
                         if let Err(e) = w.write_record(va, flags, &code) {
-                            eprintln!("[re2-aot] ERROR writing record 0x{va:x}: {e}");
+                            eprintln!("[re3-aot] ERROR writing record 0x{va:x}: {e}");
                             std::process::exit(1);
                         }
                     }
@@ -313,7 +313,7 @@ fn main() {
                                 let done = ok_count.fetch_add(1, Ordering::Relaxed) + 1;
                                 if done % 25_000 == 0 {
                                     eprintln!(
-                                        "[re2-aot] progress: {done}/{total} ({:.1}%) in {:.1}s",
+                                        "[re3-aot] progress: {done}/{total} ({:.1}%) in {:.1}s",
                                         (done as f64) * 100.0 / (total as f64),
                                         t0.elapsed().as_secs_f64()
                                     );
@@ -338,12 +338,12 @@ fn main() {
         .unwrap()
         .finish()
         .unwrap_or_else(|e| {
-            eprintln!("[re2-aot] ERROR finalizing {}: {e}", out_file.display());
+            eprintln!("[re3-aot] ERROR finalizing {}: {e}", out_file.display());
             std::process::exit(1);
         });
 
     eprintln!(
-        "[re2-aot] DONE: compiled={} skipped={} (Lazy-JIT fallback) size={:.2} MiB time={:.1}s -> {}",
+        "[re3-aot] DONE: compiled={} skipped={} (Lazy-JIT fallback) size={:.2} MiB time={:.1}s -> {}",
         written_recs,
         skip_count.load(Ordering::Relaxed),
         (bytes as f64) / (1024.0 * 1024.0),
