@@ -104,12 +104,27 @@ static void env_from_property(void)
 }
 
 static int g_rc = -1;
+static void *pak_cache_worker(void *arg)
+{
+    (void)arg;
+    w64_log("[pak-disk-cache] background preparation started");
+    w64_pak_disk_cache_prepare();
+    return NULL;
+}
+
 static void *game_thread(void *arg)
 {
     (void)arg;
-    /* Prepare PAKs on the game worker so the SDL/launcher UI thread stays responsive. */
-    w64_pak_disk_cache_prepare();
+    /* Load the executable immediately. A full PAK pre-copy can take minutes
+     * on removable storage and must never delay first launch. */
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
+    /* Warm the persistent PAK cache in the background. Until the cache table
+     * is fully published, all file opens safely continue using original PAKs. */
+    pthread_t cache_thread;
+    if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL))
+        pthread_detach(cache_thread);
+    else
+        w64_log("[pak-disk-cache] background worker creation failed; using original PAKs");
     g_rc = w64_run_entry();
     w64_log("[android] game returned %d", g_rc);
     w64_shutdown(g_rc);
