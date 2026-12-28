@@ -1588,6 +1588,44 @@ static uint64_t find_first(const char *win, uint8_t *data)
     if (!find_fill(f, data)) { closedir(f->d); free(f); w64_set_last_error(ERROR_FILE_NOT_FOUND); return INVALID_HANDLE; }
     return w64_handle_new(H_FIND, f);
 }
+static int find_fill_a(findobj_t *f, uint8_t *b)
+{
+    uint8_t wide[592];
+    if (!find_fill(f, wide)) return 0;
+    memset(b, 0, 320);
+    memcpy(b, wide, 44);
+    char *name = w16_to_utf8((const uint16_t *)(wide + 44), -1);
+    if (name) {
+        snprintf((char *)b + 44, 260, "%s", name);
+        free(name);
+    }
+    return 1;
+}
+static uint64_t find_first_a(const char *win, uint8_t *data)
+{
+    char p[1024];
+    w64_host_path(win, p, sizeof p);
+    findobj_t *f = calloc(1, sizeof *f);
+    if (!f) return INVALID_HANDLE;
+    char *sl = strrchr(p, '/');
+    if (sl) { *sl = 0; snprintf(f->dir, sizeof f->dir, "%s", p[0] ? p : "/"); snprintf(f->pat, sizeof f->pat, "%s", sl + 1); }
+    else { snprintf(f->dir, sizeof f->dir, "."); snprintf(f->pat, sizeof f->pat, "%s", p); }
+    const char *ow = win + strlen(win);
+    while (ow > win && ow[-1] != '\\' && ow[-1] != '/') ow--;
+    snprintf(f->pat, sizeof f->pat, "%s", ow);
+    f->d = opendir(f->dir);
+    if (!f->d) { free(f); w64_set_last_error(ERROR_PATH_NOT_FOUND); return INVALID_HANDLE; }
+    if (!find_fill_a(f, data)) { closedir(f->d); free(f); w64_set_last_error(ERROR_FILE_NOT_FOUND); return INVALID_HANDLE; }
+    return w64_handle_new(H_FIND, f);
+}
+static void FindFirstFileA_(CPU *c) { RET(find_first_a(AS(0), AP(1))); }
+static void FindNextFileA_(CPU *c)
+{
+    findobj_t *f = w64_handle_get(A(0), H_FIND);
+    if (!f) RET(0);
+    if (!find_fill_a(f, AP(1))) { w64_set_last_error(ERROR_NO_MORE_FILES); RET(0); }
+    RET(1);
+}
 static void FindFirstFileExW_(CPU *c) { char *u = w16_to_utf8(AW(0), -1); uint64_t h = find_first(u, AP(2)); free(u); RET(h); }
 static void FindFirstFileW_(CPU *c) { char *u = w16_to_utf8(AW(0), -1); uint64_t h = find_first(u, AP(1)); free(u); RET(h); }
 static void FindNextFileW_(CPU *c)
@@ -2028,6 +2066,8 @@ static const w64_export_t k32_file_exports[] = {
     { "KERNEL32.dll", "MoveFileExW", MoveFileExW_ },
     { "KERNEL32.dll", "CopyFileExW", CopyFileExW_ },
     { "KERNEL32.dll", "FindFirstFileExW", FindFirstFileExW_ },
+    { "KERNEL32.dll", "FindFirstFileA", FindFirstFileA_ },
+    { "KERNEL32.dll", "FindNextFileA", FindNextFileA_ },
     { "KERNEL32.dll", "FindFirstFileW", FindFirstFileW_ },
     { "KERNEL32.dll", "FindNextFileW", FindNextFileW_ },
     { "KERNEL32.dll", "FindClose", FindClose_ },
