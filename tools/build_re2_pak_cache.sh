@@ -57,7 +57,7 @@ def inside_cache(p):
     except ValueError: return False
     return True
 
-archives = sorted(p for p in source.rglob("*.pak") if p.is_file() and not inside_cache(p))
+archives = sorted(p for p in source.rglob("*") if p.is_file() and p.suffix.lower() == ".pak" and not inside_cache(p))
 if not archives:
     raise SystemExit("No .pak archives found under source directory")
 
