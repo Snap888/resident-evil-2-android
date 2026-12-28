@@ -233,7 +233,20 @@ static int g_async_prefetch_ready;
 #define W64_PAK_CACHE_LIMIT (32u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
-#define W64_PAK_CACHE_BUCKETS 1024u
+#define W64_PAK_CACHE_BUCKETS 4096u
+
+typedef struct pak_cache_ghost {
+    dev_t dev;
+    ino_t ino;
+    off_t file_size;
+    time_t mtime_sec;
+    long mtime_nsec;
+    time_t ctime_sec;
+    long ctime_nsec;
+    off_t offset;
+    uint32_t size;
+    int valid;
+} pak_cache_ghost_t;
 
 typedef struct pak_cache_entry {
     dev_t dev;
@@ -252,8 +265,13 @@ typedef struct pak_cache_entry {
 static pthread_mutex_t g_pak_cache_mu = PTHREAD_MUTEX_INITIALIZER;
 static pak_cache_entry_t *g_pak_cache_head, *g_pak_cache_tail;
 static pak_cache_entry_t *g_pak_cache_buckets[W64_PAK_CACHE_BUCKETS];
+/* TinyLFU-style admission history: one bounded ghost key per hash slot. A
+ * first-seen streaming block is not admitted; a repeated block earns RAM
+ * residency. This prevents one-pass world streaming from flushing hot data. */
+static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes;
-static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_evictions, g_pak_cache_invalidations;
+static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
+static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 
 /* The LRU list remains responsible for eviction order. A fixed hash index
  * makes the render/resource read hot path independent of the number of
@@ -311,13 +329,15 @@ static int pak_cache_identity(int fd, struct stat *st)
     return fstat(fd, st) == 0 && S_ISREG(st->st_mode);
 }
 
+/* Return 1 for a RAM hit, 2 for a miss that has now been observed often
+ * enough to admit, and 0 for a first-seen/non-cacheable miss. */
 static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
 {
     if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK)
         return 0;
     struct stat st;
     if (!pak_cache_identity(fd, &st)) return 0;
-    int hit = 0;
+    int result = 0;
     pthread_mutex_lock(&g_pak_cache_mu);
     unsigned bucket = pak_cache_bucket(st.st_dev, st.st_ino, offset, size);
     for (pak_cache_entry_t *e = g_pak_cache_buckets[bucket]; e; e = e->hash_next) {
@@ -332,22 +352,49 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             pak_cache_unlink(e);
             pak_cache_front(e);
             g_pak_cache_hits++;
-            hit = 1;
+            result = 1;
             break;
         }
     }
-    if (!hit) g_pak_cache_misses++;
+    if (!result) {
+        g_pak_cache_misses++;
+        pak_cache_ghost_t *g = &g_pak_cache_ghosts[bucket];
+        if (g->valid && g->dev == st.st_dev && g->ino == st.st_ino
+            && g->file_size == st.st_size
+            && g->mtime_sec == st.st_mtim.tv_sec
+            && g->mtime_nsec == st.st_mtim.tv_nsec
+            && g->ctime_sec == st.st_ctim.tv_sec
+            && g->ctime_nsec == st.st_ctim.tv_nsec
+            && g->offset == offset && g->size == size) {
+            result = 2;
+            g_pak_cache_admissions++;
+        } else {
+            g->dev = st.st_dev;
+            g->ino = st.st_ino;
+            g->file_size = st.st_size;
+            g->mtime_sec = st.st_mtim.tv_sec;
+            g->mtime_nsec = st.st_mtim.tv_nsec;
+            g->ctime_sec = st.st_ctim.tv_sec;
+            g->ctime_nsec = st.st_ctim.tv_nsec;
+            g->offset = offset;
+            g->size = size;
+            g->valid = 1;
+        }
+    }
     uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
-    uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses, evictions = g_pak_cache_evictions, invalidations = g_pak_cache_invalidations;
+    uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses;
+    uint64_t admissions = g_pak_cache_admissions;
+    uint64_t evictions = g_pak_cache_evictions, invalidations = g_pak_cache_invalidations;
     size_t resident_kib = g_pak_cache_bytes >> 10;
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu evictions=%llu invalidations=%llu resident=%zu KiB",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu admissions=%llu evictions=%llu invalidations=%llu resident=%zu KiB",
             (unsigned long long)ops, (unsigned long long)hits,
-            (unsigned long long)misses, (unsigned long long)evictions,
-            (unsigned long long)invalidations, resident_kib);
-    return hit;
+            (unsigned long long)misses, (unsigned long long)admissions,
+            (unsigned long long)evictions, (unsigned long long)invalidations,
+            resident_kib);
+    return result;
 }
 
 static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size)
@@ -430,12 +477,13 @@ static void *async_read_worker(void *unused)
         pthread_mutex_unlock(&g_async_read_mu);
 
         ssize_t n;
-        if (pak_cache_read(r->fd, r->offset, r->buffer, r->size)) {
+        int cache_result = pak_cache_read(r->fd, r->offset, r->buffer, r->size);
+        if (cache_result == 1) {
             n = r->size;
         } else {
             do { n = pread(r->fd, r->buffer, r->size, r->offset); }
             while (n < 0 && errno == EINTR);
-            if (n == (ssize_t)r->size)
+            if (cache_result == 2 && n == (ssize_t)r->size)
                 pak_cache_store(r->fd, r->offset, r->buffer, r->size);
         }
         /* Publish OVERLAPPED completion under the same mutex used by the
@@ -855,11 +903,12 @@ static void ReadFile_(CPU *c)
             pthread_cond_broadcast(&g_async_read_cv);
             pthread_mutex_unlock(&g_async_read_mu);
         }
-        if (pak_cacheable && pak_cache_read(o->fd, off, AP(1), requested)) {
+        int cache_result = pak_cacheable ? pak_cache_read(o->fd, off, AP(1), requested) : 0;
+        if (cache_result == 1) {
             n = requested;
         } else {
             n = pread(o->fd, AP(1), requested, off);
-            if (pak_cacheable && n == (ssize_t)requested)
+            if (cache_result == 2 && n == (ssize_t)requested)
                 pak_cache_store(o->fd, off, AP(1), requested);
         }
         if (sync_pak_demand) {
@@ -878,12 +927,13 @@ static void ReadFile_(CPU *c)
             && requested <= W64_PAK_CACHE_MAX_BLOCK) {
             off_t sync_off = lseek(o->fd, 0, SEEK_CUR);
             if (sync_off >= 0) {
-                if (pak_cache_read(o->fd, sync_off, AP(1), requested)) {
+                int cache_result = pak_cache_read(o->fd, sync_off, AP(1), requested);
+                if (cache_result == 1) {
                     n = requested;
                 } else {
                     do { n = pread(o->fd, AP(1), requested, sync_off); }
                     while (n < 0 && errno == EINTR);
-                    if (n == (ssize_t)requested)
+                    if (cache_result == 2 && n == (ssize_t)requested)
                         pak_cache_store(o->fd, sync_off, AP(1), requested);
                 }
                 if (n > 0) (void)lseek(o->fd, sync_off + n, SEEK_SET);
