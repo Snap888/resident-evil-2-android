@@ -5,6 +5,8 @@
 #include "w64.h"
 #include <ctype.h>
 #include <errno.h>
+#include <glob.h>
+#include <locale.h>
 #include <math.h>
 #include <pthread.h>
 #include <setjmp.h>
@@ -650,6 +652,148 @@ static void ucrt_vswscanf_(CPU *c)
     RET((uint32_t)matched);
 }
 
+/* Additional UCRT imports used by RE3's filesystem and text paths. */
+static void ucrt_strncat_s_(CPU *c)
+{
+    char *dst = AP(0); const char *src = AS(2);
+    size_t cap = (size_t)A(1), count = (size_t)A(3);
+    if (!dst || !src || !cap) RET(EINVAL);
+    size_t used = strnlen(dst, cap);
+    if (used >= cap) { dst[0] = 0; RET(EINVAL); }
+    size_t n = strnlen(src, count);
+    if (n >= cap - used) { dst[0] = 0; RET(ERANGE); }
+    memcpy(dst + used, src, n); dst[used + n] = 0;
+    RET(0);
+}
+static void ucrt_towlower_(CPU *c) { RET((uint16_t)towlower((wint_t)A(0))); }
+static void ucrt_wcsnlen_(CPU *c)
+{
+    const uint16_t *p = AW(0); size_t n = (size_t)A(1), i = 0;
+    if (p) while (i < n && p[i]) i++;
+    RET(i);
+}
+static void ucrt_fdopen_(CPU *c)
+{
+    FILE *f = fdopen(AI(0), AS(1));
+    RET((uintptr_t)f);
+}
+static void ucrt_atol_(CPU *c) { RET((int32_t)strtol(AS(0), NULL, 10)); }
+static void ucrt_strtoull_(CPU *c)
+{
+    char *end = NULL;
+    unsigned long long v = strtoull(AS(0), A(1) ? &end : NULL, AI(2));
+    if (A(1)) wr64(A(1), (uintptr_t)end);
+    RET(v);
+}
+static void ucrt_wcstoll_(CPU *c)
+{
+    char *u = w16_to_utf8(AW(0), -1), *end = NULL;
+    long long v = u ? strtoll(u, &end, AI(2)) : 0;
+    if (A(1)) {
+        size_t off = end && u ? (size_t)(end - u) : 0;
+        wr64(A(1), (uintptr_t)(AW(0) + off)); /* numeric strings are ASCII */
+    }
+    free(u);
+    RET(v);
+}
+static void ucrt_wcstombs_s_(CPU *c)
+{
+    uint64_t out_count = A(0); char *dst = AP(1);
+    size_t cap = (size_t)A(2), count = (size_t)A(4);
+    char *src = w16_to_utf8(AW(3), -1);
+    if (!src) { if (out_count) wr64(out_count, 0); RET(EINVAL); }
+    size_t n = strlen(src);
+    if (count != SIZE_MAX && n > count) n = count;
+    if (out_count) wr64(out_count, n + 1);
+    if (!dst || !cap) { free(src); RET(cap ? EINVAL : 0); }
+    if (n + 1 > cap) { dst[0] = 0; free(src); RET(ERANGE); }
+    memcpy(dst, src, n); dst[n] = 0;
+    free(src);
+    RET(0);
+}
+static void ucrt_lseek_(CPU *c)
+{
+    off_t r = lseek(AI(0), (off_t)(int32_t)A(1), AI(2));
+    RET(r < 0 ? (uint64_t)-1 : (uint64_t)(int32_t)r);
+}
+static void ucrt_localeconv_(CPU *c) { RET((uintptr_t)localeconv()); }
+
+/* _finddata64i32_t: 32-bit size, 64-bit timestamps, ANSI filename. */
+typedef struct {
+    uint32_t attrib;
+    int64_t time_create, time_access, time_write;
+    int32_t size;
+    char name[260];
+} ucrt_finddata64i32_t;
+typedef struct { glob_t paths; size_t index; } ucrt_find_t;
+static ucrt_find_t *g_ucrt_find[128];
+static pthread_mutex_t g_ucrt_find_mu = PTHREAD_MUTEX_INITIALIZER;
+#define UCRT_FIND_HANDLE_BASE 0x60000000u
+static int ucrt_find_fill(ucrt_find_t *f, ucrt_finddata64i32_t *out)
+{
+    if (!f || !out || f->index >= f->paths.gl_pathc) return 0;
+    const char *path = f->paths.gl_pathv[f->index];
+    struct stat st;
+    if (stat(path, &st)) return 0;
+    memset(out, 0, sizeof *out);
+    const char *name = strrchr(path, '/'); name = name ? name + 1 : path;
+    out->attrib = S_ISDIR(st.st_mode) ? 0x10u : 0x80u;
+    if (name[0] == '.') out->attrib |= 0x2u;
+    out->time_create = (int64_t)st.st_ctime;
+    out->time_access = (int64_t)st.st_atime;
+    out->time_write = (int64_t)st.st_mtime;
+    out->size = st.st_size > INT32_MAX ? INT32_MAX : (int32_t)st.st_size;
+    snprintf(out->name, sizeof out->name, "%s", name);
+    return 1;
+}
+static void ucrt_findfirst64i32_(CPU *c)
+{
+    char host[2048];
+    w64_host_path(AS(0), host, sizeof host);
+    size_t l = strlen(host);
+    if (l >= 3 && !strcmp(host + l - 3, "*.*")) host[l - 2] = 0; /* Windows *.* means * */
+    ucrt_find_t *f = calloc(1, sizeof *f);
+    if (!f || glob(host, 0, NULL, &f->paths) || !f->paths.gl_pathc) {
+        if (f) { globfree(&f->paths); free(f); }
+        RET((uint64_t)-1);
+    }
+    ucrt_finddata64i32_t tmp;
+    if (!ucrt_find_fill(f, &tmp)) { globfree(&f->paths); free(f); RET((uint64_t)-1); }
+    if (A(1)) memcpy(AP(1), &tmp, sizeof tmp);
+    pthread_mutex_lock(&g_ucrt_find_mu);
+    int slot = -1;
+    for (int i = 0; i < 128; i++) if (!g_ucrt_find[i]) { slot = i; break; }
+    if (slot >= 0) g_ucrt_find[slot] = f;
+    pthread_mutex_unlock(&g_ucrt_find_mu);
+    if (slot < 0) { globfree(&f->paths); free(f); RET((uint64_t)-1); }
+    RET(UCRT_FIND_HANDLE_BASE + (uint32_t)slot);
+}
+static void ucrt_findnext64i32_(CPU *c)
+{
+    uint64_t h = A(0);
+    if (h < UCRT_FIND_HANDLE_BASE || h >= UCRT_FIND_HANDLE_BASE + 128) RET((uint64_t)-1);
+    pthread_mutex_lock(&g_ucrt_find_mu);
+    ucrt_find_t *f = g_ucrt_find[h - UCRT_FIND_HANDLE_BASE];
+    if (f) f->index++;
+    pthread_mutex_unlock(&g_ucrt_find_mu);
+    ucrt_finddata64i32_t tmp;
+    if (!f || !ucrt_find_fill(f, &tmp)) RET((uint64_t)-1);
+    if (A(1)) memcpy(AP(1), &tmp, sizeof tmp);
+    RET(0);
+}
+static void ucrt_findclose_(CPU *c)
+{
+    uint64_t h = A(0);
+    if (h < UCRT_FIND_HANDLE_BASE || h >= UCRT_FIND_HANDLE_BASE + 128) RET(-1);
+    pthread_mutex_lock(&g_ucrt_find_mu);
+    ucrt_find_t *f = g_ucrt_find[h - UCRT_FIND_HANDLE_BASE];
+    g_ucrt_find[h - UCRT_FIND_HANDLE_BASE] = NULL;
+    pthread_mutex_unlock(&g_ucrt_find_mu);
+    if (!f) RET(-1);
+    globfree(&f->paths); free(f);
+    RET(0);
+}
+
 static const w64_export_t ucrt_exports[] = {
     /* tbbmalloc */
     { "tbbmalloc.dll", "scalable_malloc", scalable_malloc_ },
@@ -732,6 +876,21 @@ static const w64_export_t ucrt_exports[] = {
     { "api-ms-win-crt-math-l1-1-0.dll", "_finite", m_finite_ },
     { "api-ms-win-crt-math-l1-1-0.dll", "_isnan", m_isnan_ },
     { "api-ms-win-crt-math-l1-1-0.dll", "__setusermatherr", m_setusermatherr_ },
+    /* RE3 CRT imports not present in the older RE2 profile. */
+    { "api-ms-win-crt-string-l1-1-0.dll", "strncat_s", ucrt_strncat_s_ },
+    { "api-ms-win-crt-string-l1-1-0.dll", "towlower", ucrt_towlower_ },
+    { "api-ms-win-crt-string-l1-1-0.dll", "wcsnlen", ucrt_wcsnlen_ },
+    { "api-ms-win-crt-convert-l1-1-0.dll", "atol", ucrt_atol_ },
+    { "api-ms-win-crt-convert-l1-1-0.dll", "strtoull", ucrt_strtoull_ },
+    { "api-ms-win-crt-convert-l1-1-0.dll", "wcstoll", ucrt_wcstoll_ },
+    { "api-ms-win-crt-convert-l1-1-0.dll", "wcstombs_s", ucrt_wcstombs_s_ },
+    { "api-ms-win-crt-stdio-l1-1-0.dll", "_fdopen", ucrt_fdopen_ },
+    { "api-ms-win-crt-stdio-l1-1-0.dll", "_lseek", ucrt_lseek_ },
+    { "api-ms-win-crt-stdio-l1-1-0.dll", "__stdio_common_vswprintf_s", ucrt_vswprintf_ },
+    { "api-ms-win-crt-locale-l1-1-0.dll", "localeconv", ucrt_localeconv_ },
+    { "api-ms-win-crt-filesystem-l1-1-0.dll", "_findfirst64i32", ucrt_findfirst64i32_ },
+    { "api-ms-win-crt-filesystem-l1-1-0.dll", "_findnext64i32", ucrt_findnext64i32_ },
+    { "api-ms-win-crt-filesystem-l1-1-0.dll", "_findclose", ucrt_findclose_ },
     /* filesystem */
     { "api-ms-win-crt-filesystem-l1-1-0.dll", "_wmkdir", ucrt_wmkdir_ },
     { "api-ms-win-crt-filesystem-l1-1-0.dll", "_wstat64i32", ucrt_wstat64i32_ },
