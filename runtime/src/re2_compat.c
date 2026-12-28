@@ -1,5 +1,5 @@
 /*
- * re2_compat.c - Resident Evil 2 (RE Engine, Win64) compatibility exports:
+ * re2_compat.c - Resident Evil 3 (RE Engine, Win64) compatibility exports:
  *   - CONCRT140.dll _Concurrent_queue_base_v4 (ABI-exact vtable callbacks)
  *   - amd_ags_x64.dll (clean non-AMD fallback to standard D3D11)
  *   - SETUPAPI.dll / HID.DLL / D3DKMT* / IMM32 / WINHTTP / CRYPT32 / MFPlat / MFReadWrite
