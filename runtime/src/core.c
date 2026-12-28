@@ -34,7 +34,7 @@ void w64_log(const char *fmt, ...)
     va_end(ap);
     pthread_mutex_lock(&g_log_mu);
 #ifdef __ANDROID__
-    __android_log_write(ANDROID_LOG_INFO, "RE2Recomp", buf);
+    __android_log_write(ANDROID_LOG_INFO, "RE3Recomp", buf);
 #endif
     fputs(buf, stderr);
     if (buf[0] && buf[strlen(buf) - 1] != '\n') fputc('\n', stderr);
