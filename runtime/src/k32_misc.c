@@ -27,7 +27,7 @@ static const char *g_hostmods[] = {
     "api-ms-win-core-winrt-robuffer-l1-1-0.dll", "api-ms-win-core-winrt-error-l1-1-0.dll",
     "uiautomationcore.dll", "steam_api64.dll", "dinput8.dll",
     "xaudio2_9redist.dll", "xaudio2_9.dll", "x3daudio1_7.dll", "xapofx1_5.dll",
-    "libvorbis_64.dll", "libvorbisfile_64.dll", "libogg_64.dll", "msspatial.dll", "openvr_api.dll",
+    "libvorbis_64.dll", "libvorbisfile_64.dll", "libogg_64.dll", "msspatial.dll", "openvr_api.dll", "amd_ags_x64.dll",
     "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "tbbmalloc.dll",
     "uxtheme.dll", "psapi.dll", "opengl32.dll", "dsound.dll", NULL
 };
