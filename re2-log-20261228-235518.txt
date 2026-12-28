@@ -1,0 +1,288 @@
+=== Resident Evil 3 Android Diagnostic Header ===
+App: v0.3.5 (code 15, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=720 preset=balanced fps=60 driver=auto touch=auto dxvk=2.6.9 present=fifo wsi_trace=false gpu_timestamps=false
+GPU: Adreno740v2
+Vulkan driver: System (auto, gpu='Adreno740v2')
+Render: 1280x564 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=fifo requested=fifo (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x769efa8000..0x769f3b3200)
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x564 fixed=1 native=0x0 (geometry owned by SurfaceView)
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: System (auto, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da3bf90
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1493e6000 entry 0x14477a08c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (8 not implemented)
+[jit] Lazy JIT ready (1 PE images, 0 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[run] entry 0x14477a08c
+[pak-disk-cache] background preparation started
+[pak-disk-cache] pruned 1 stale cache files
+[pak-disk-cache] partial mode: missing=22892 MiB budget=47662 MiB reserve=512 MiB
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[android] paused (surface retained; WSI detach deferred)
+[wsi-surface] attach gen=2 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da5be80
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak (25430 MiB remaining budget)
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/dlc/re_dlc_stm_1158730.pak
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_003.pak (25255 MiB remaining budget)
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_001.pak
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_002.pak
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/dlc/re_dlc_stm_1348140.pak (25254 MiB remaining budget)
+[pak-disk-cache] complete ready=3/6; others use original storage
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a87c85e6
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x7692ab6ad0 (CSteamID)
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+[dxgi] CreateDXGIFactory(flags 0) -> 0 0x785da92b90
+[native] callback target=0x769f3a0344 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x769f39e430 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f3a0308 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f3a036c image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f39fca0 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f39da1c image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[CRASH] signal 11 addr=0x0 host_pc=0x759f64df08 (? in ?) lr=0x759f64de94 sp=0x76998448d0 guest_fn=0x142aa6600+0xf08 last_hostfn=COM method
+  rip 0x142aa67da rsp 0x7692ab5630 rax 0x3 rcx 0x785da92b90 rdx 0x1 r8 0x7692ab5678 r9 0
+  [rsp+0x8] 0x142278a9c
+  [rsp+0x28] 0x1422dfec1
+  [rsp+0xc8] 0x1400608b9
+  [rsp+0x108] 0x1445b2df8
+  [rsp+0x128] 0x142278a9c
+  [rsp+0x190] 0x14480665f
+  [rsp+0x210] 0x14629ee00
+  [rsp+0x288] 0x14234ab7c
+  [rsp+0x308] 0x1400608b9
+  [rsp+0x368] 0x144514ff9
+  [rsp+0x3a8] 0x1422581b3
+  [rsp+0x3f0] 0x146d38580
+  [rsp+0x450] 0x14480665f
+  [rsp+0x4e8] 0x14234ab7c
+  [rsp+0x508] 0x142018a00
+  [rsp+0x528] 0x1402197a2
+  [rsp+0x588] 0x14225cc2e
+  [rsp+0x5a8] 0x1478a7ec2
+  [rsp+0x5e8] 0x144508618
+  [rsp+0x670] 0x145e49080
+  [rsp+0x688] 0x140060800
+  [rsp+0x6e8] 0x144514ff9
+  [rsp+0x728] 0x1422581b3
+  [rsp+0x748] 0x144508fd9
+
+=== stderr.log ===
+[perf] DXVK GPU timestamp query ring disabled; render-latency HUD disabled
+[perf] DXVK compiler threads=2 (override RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK minSwapchainLatency=False; queue target=2 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] present-mode=fifo requested=fifo (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x769efa8000..0x769f3b3200)
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x564 fixed=1 native=0x0 (geometry owned by SurfaceView)
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: System (auto, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da3bf90
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1493e6000 entry 0x14477a08c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (8 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-ab1000ea0df88047.bin loaded=0 bytes=0
+[jit] init base=0x140000000 size=0x93e6000 code=0x140001000..0x1493e6000 pdata=296774 eh=7067 cached=0 sha16=ab1000ea0df88047
+[jit] Lazy JIT ready (1 PE images, 0 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[run] entry 0x14477a08c
+[pak-disk-cache] background preparation started
+[pak-disk-cache] pruned 1 stale cache files
+[pak-disk-cache] partial mode: missing=22892 MiB budget=47662 MiB reserve=512 MiB
+[jit] compiled count=1 target=0x14477a08c insns=4 bytes=292 eh=0
+[jit] compiled count=2 target=0x14477cbf0 insns=40 bytes=976 eh=0
+[jit] compiled count=3 target=0x144779f18 insns=91 bytes=2856 eh=1
+[jit] compiled count=4 target=0x14477968c insns=23 bytes=440 eh=0
+[jit] compiled count=5 target=0x14477a33c insns=111 bytes=1892 eh=0
+[jit] compiled count=6 target=0x1403093d0 insns=2 bytes=44 eh=0
+[jit] compiled count=7 target=0x144779650 insns=17 bytes=312 eh=0
+[jit] compiled count=8 target=0x14477a55c insns=4 bytes=60 eh=0
+[jit] compiled count=16 target=0x1447796d8 insns=55 bytes=1584 eh=0
+[jit] compiled count=32 target=0x144779908 insns=86 bytes=1900 eh=1
+[jit] compiled count=64 target=0x140005020 insns=7 bytes=148 eh=0
+[jit] compiled count=128 target=0x140005930 insns=10 bytes=184 eh=0
+[jit] compiled count=256 target=0x14000b880 insns=9 bytes=376 eh=0
+[jit] compiled count=512 target=0x140017110 insns=5 bytes=140 eh=0
+[jit] compiled count=1024 target=0x140017dd0 insns=5 bytes=140 eh=0
+[jit] compiled count=2048 target=0x14001a730 insns=5 bytes=140 eh=0
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[jit] compiled count=4096 target=0x142f940a0 insns=35 bytes=896 eh=0
+[android] paused (surface retained; WSI detach deferred)
+[wsi-surface] attach gen=2 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da5be80
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak (25430 MiB remaining budget)
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/dlc/re_dlc_stm_1158730.pak
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_003.pak (25255 MiB remaining budget)
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_001.pak
+[pak-disk-cache] copy failed; using original: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/re_chunk_000.pak.patch_002.pak
+[pak-disk-cache] ready /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3/dlc/re_dlc_stm_1348140.pak (25254 MiB remaining budget)
+[pak-disk-cache] complete ready=3/6; others use original storage
+[jit] compiled count=8192 target=0x1442bc6f0 insns=147 bytes=4980 eh=1
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a87c85e6
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x7692ab6ad0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.floatControls = False
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Adreno (TM) 740 (Qualcomm Technologies Inc. Adreno Vulkan Driver 0.676.66)
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+[dxgi] CreateDXGIFactory(flags 0) -> 0 0x785da92b90
+[native] callback target=0x769f3a0344 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x769f39e430 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f3a0308 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f3a036c image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x769f39fca0 image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  Adapter LUID 0: 0:1
+[native] callback target=0x769f39da1c image=/data/app/~~xpE9vxFRPXu_2SEHYslQ7A==/ch.plum.re3recomp-fctm_EQ108QIjtBonr9j3Q==/lib/arm64/libhp_dxvk_269.so symbol=?
+[CRASH] signal 11 addr=0x0 host_pc=0x759f64df08 (? in ?) lr=0x759f64de94 sp=0x76998448d0 guest_fn=0x142aa6600+0xf08 last_hostfn=COM method
+  rip 0x142aa67da rsp 0x7692ab5630 rax 0x3 rcx 0x785da92b90 rdx 0x1 r8 0x7692ab5678 r9 0
+  [rsp+0x8] 0x142278a9c
+  [rsp+0x28] 0x1422dfec1
+  [rsp+0xc8] 0x1400608b9
+  [rsp+0x108] 0x1445b2df8
+  [rsp+0x128] 0x142278a9c
+  [rsp+0x190] 0x14480665f
+  [rsp+0x210] 0x14629ee00
+  [rsp+0x288] 0x14234ab7c
+  [rsp+0x308] 0x1400608b9
+  [rsp+0x368] 0x144514ff9
+  [rsp+0x3a8] 0x1422581b3
+  [rsp+0x3f0] 0x146d38580
+  [rsp+0x450] 0x14480665f
+  [rsp+0x4e8] 0x14234ab7c
+  [rsp+0x508] 0x142018a00
+  [rsp+0x528] 0x1402197a2
+  [rsp+0x588] 0x14225cc2e
+  [rsp+0x5a8] 0x1478a7ec2
+  [rsp+0x5e8] 0x144508618
+  [rsp+0x670] 0x145e49080
+  [rsp+0x688] 0x140060800
+  [rsp+0x6e8] 0x144514ff9
+  [rsp+0x728] 0x1422581b3
+  [rsp+0x748] 0x144508fd9
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.floatControls = False
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Adreno (TM) 740 (Qualcomm Technologies Inc. Adreno Vulkan Driver 0.676.66)
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+info:  Adapter LUID 0: 0:1
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+12-28 23:55:09.523 11084 11084 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-28 23:55:09.523 11084 11084 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: QUALCOMM build          : ac42ce8aee, I8e937e587a
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Build Date              : 11/15/24
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Shader Compiler Version : E031.41.03.57
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Local Branch            : 
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Remote Branch           : refs/tags/AU_LINUX_ANDROID_LA.VENDOR.13.2.0.11.00.00.855.856
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Remote Branch           : NONE
+12-28 23:55:09.540 11084 11114 I AdrenoVK-0: Reconstruct Branch      : NOTHING
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Build Config            : S P 14.1.4 AArch64
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Driver Version          : 0676.66
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: PFP                     : 0x01740158
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: ME                      : 0x00000000
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Application Name    : android framework
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Application Version : 0x00000000
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Engine Name         : android framework
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Engine Version      : 0x00000000
+12-28 23:55:09.541 11084 11114 I AdrenoVK-0: Api Version         : 0x00401000
+12-28 23:55:09.543 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.543 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.545 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.545 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.546 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.546 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.547 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.547 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.548 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.548 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.548 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.548 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.549 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.549 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.549 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.549 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.550 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.551 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.551 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.551 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.551 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.552 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.552 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:09.552 11084 11114 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-28 23:55:18.874 11084 11084 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-28 23:55:21.652 11084 11084 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-28 23:55:21.653 11084 11084 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-28 23:55:21.647 11084 11084 W .plum.re3recomp: type=1400 audit(0.0:383157): avc:  denied  { read } for  name="u:object_r:vendor_display_prop:s0" dev="tmpfs" ino=465 scontext=u:r:untrusted_app:s0:c14,c261,c512,c768 tcontext=u:object_r:vendor_display_prop:s0 tclass=file permissive=0 app=ch.plum.re3recomp
