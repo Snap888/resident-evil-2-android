@@ -716,7 +716,29 @@ static void ucrt_lseek_(CPU *c)
     off_t r = lseek(AI(0), (off_t)(int32_t)A(1), AI(2));
     RET(r < 0 ? (uint64_t)-1 : (uint64_t)(int32_t)r);
 }
-static void ucrt_localeconv_(CPU *c) { RET((uintptr_t)localeconv()); }
+typedef struct {
+    char *decimal_point, *thousands_sep, *grouping, *int_curr_symbol, *currency_symbol;
+    char *mon_decimal_point, *mon_thousands_sep, *mon_grouping, *positive_sign, *negative_sign;
+    char int_frac_digits, frac_digits, p_cs_precedes, p_sep_by_space;
+    char n_cs_precedes, n_sep_by_space, p_sign_posn, n_sign_posn;
+    char int_p_cs_precedes, int_p_sep_by_space, int_n_cs_precedes, int_n_sep_by_space;
+    char int_p_sign_posn, int_n_sign_posn;
+} ucrt_lconv_t;
+static ucrt_lconv_t g_ucrt_lconv;
+static pthread_once_t g_ucrt_lconv_once = PTHREAD_ONCE_INIT;
+static void ucrt_lconv_init(void)
+{
+    struct lconv *l = localeconv();
+    g_ucrt_lconv = (ucrt_lconv_t){
+        l->decimal_point, l->thousands_sep, l->grouping, l->int_curr_symbol, l->currency_symbol,
+        l->mon_decimal_point, l->mon_thousands_sep, l->mon_grouping, l->positive_sign, l->negative_sign,
+        l->int_frac_digits, l->frac_digits, l->p_cs_precedes, l->p_sep_by_space,
+        l->n_cs_precedes, l->n_sep_by_space, l->p_sign_posn, l->n_sign_posn,
+        l->int_p_cs_precedes, l->int_p_sep_by_space, l->int_n_cs_precedes, l->int_n_sep_by_space,
+        l->int_p_sign_posn, l->int_n_sign_posn
+    };
+}
+static void ucrt_localeconv_(CPU *c) { pthread_once(&g_ucrt_lconv_once, ucrt_lconv_init); RET((uintptr_t)&g_ucrt_lconv); }
 
 /* _finddata64i32_t: 32-bit size, 64-bit timestamps, ANSI filename. */
 typedef struct {
