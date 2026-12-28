@@ -54,7 +54,7 @@
     <string name="status_pack_unreadable_err">Datenpaket nicht lesbar: %1$s</string>
     <string name="progress_extracting">Entpacke Datenpaket: %1$s … %2$.2f / %3$.2f GB%4$s</string>
     <string name="progress_copying">Kopiere %1$s … %2$.2f / %3$.2f GB%4$s</string>
-    <string name="help_text">Benötigt wird deine eigene PC-Installation von Resident Evil 3 / Biohazard RE:3 (DirectX-11-Non-RT-Branch; mit re3.exe und re_chunk_000.pak; ca. 23,5 GB).\n\nImport-Ziel (%1$s, %2$.1f GB frei):\n%3$s\n\nAlternativ kannst du den PC-Ordner direkt per USB/SD-Karte in das genannte Verzeichnis oder in den OBB-Ordner kopieren:\n%4$s\n\nZugängliche Spielstände:\n%5$s\n\nKonfig-Overlay und JIT-Cache:\n%6$s</string>
+    <string name="help_text">Benötigt wird deine eigene PC-Installation von Resident Evil 3 / Biohazard RE:3 (DirectX-11-Non-RT-Branch; mit re3.exe und re_chunk_000.pak).\n\nImport-Ziel (%1$s, %2$.1f GB frei):\n%3$s\n\nAlternativ kannst du den PC-Ordner direkt per USB/SD-Karte in das genannte Verzeichnis oder in den OBB-Ordner kopieren:\n%4$s\n\nZugängliche Spielstände:\n%5$s\n\nKonfig-Overlay und JIT-Cache:\n%6$s</string>
     <string name="imp_missing_files">In diesem Ordner fehlen re3.exe und re_chunk_000.pak. Wähle deinen Resident-Evil-3-PC-Ordner (DX11-Non-RT-Branch).</string>
     <string name="imp_low_space">Zu wenig freier Speicher: %1$.1f GB nötig, %2$.1f GB frei.</string>
     <string name="imp_low_space_extract">Zu wenig freier Speicher zum Entpacken: %1$.1f GB nötig, %2$.1f GB frei.</string>
