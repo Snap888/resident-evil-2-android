@@ -124,14 +124,15 @@ static void *game_thread(void *arg)
     const char *game_storage = getenv("RE2_GAME_STORAGE");
     if (!game_storage || !strcmp(game_storage, "app-storage")) {
         pthread_t cache_thread;
-        if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL))
+        if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL)) {
             pthread_detach(cache_thread);
+        } else {
+            w64_log("[pak-disk-cache] background worker creation failed; using original PAKs");
+        }
     } else {
         w64_log("[pak-disk-cache] skipped: game loaded directly from folder/removable storage (%s)",
             game_storage);
     }
-    else
-        w64_log("[pak-disk-cache] background worker creation failed; using original PAKs");
     g_rc = w64_run_entry();
     w64_log("[android] game returned %d", g_rc);
     w64_shutdown(g_rc);
