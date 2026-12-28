@@ -61,6 +61,29 @@ See [port/RECOMP_STATUS.md](port/RECOMP_STATUS.md) for the full verification led
 - **Win64 Runtime (`runtime/src/`):** Big.LITTLE performance-core CPU reporting (`w64_reported_cpus()`), lock-free atomic+futex SRW locks, `H_EVENT`, and recursive `CRITICAL_SECTION`, real per-thread Win32 message queues (`PostThreadMessageW`), thread-safe `re2_config.ini` INI persistence (`game_overlay/` COW with `DirectX11` guard), RAM-aware `SetupDi`/`D3DKMT` VRAM reporting (`8.00 GB` on 12+ GB / `3.00 GB` on 8 GB), WASAPI 48 kHz stereo float → SDL3 AAudio, native XInput + Raw Input, and offline async `ISteamRemoteStorage014` saves in `Android/media/ch.plum.re2recomp/saves/`.
 - **Storage, Presets & Lifecycle (`Launcher.java`, `Re2Activity.java`, `GameImporter.java`):** Automatically detects removable SD cards (`getExternalFilesDirs`) for the ~23.5 GB `re_chunk_000.pak`, supports SAF folder import, ZIP/ZIP64 packs, USB/SD copy, `Low / Balanced / High` presets, `540p / 720p / 900p / 1080p / Native` scaling, isolated `:game` process for clean restarts without Force-Stop, 1-Tap Copy Log, and **Export Log (GitHub)** via Android SAF (`ACTION_CREATE_DOCUMENT`).
 
+## Native PAK Cache (Termux / Ubuntu ARM64)
+
+A separate development branch is implementing offline PAK mirrors and native
+runtime path redirection. See [the cache architecture and current validation
+limits](docs/RE2_NATIVE_RESOURCE_CACHE.md).
+
+Build a byte-identical cache from all base, patch and DLC archives:
+
+```bash
+chmod +x tools/build_re2_pak_cache.sh
+tools/build_re2_pak_cache.sh \
+  --source "/path/to/RESIDENT EVIL 2 BIOHAZARD RE2" \
+  --cache "$HOME/re2-native-cache/offline"
+tools/build_re2_pak_cache.sh \
+  --source "/path/to/RESIDENT EVIL 2 BIOHAZARD RE2" \
+  --cache "$HOME/re2-native-cache/offline" --verify-only
+```
+
+The runtime redirector expects this `offline` directory under
+`<w64_userdir>/pak_disk_cache/offline` in the app's private files area.
+This is an archive mirror, not a decoded texture/shader cache. Keep original
+PAK files until the no-originals runtime validation is complete.
+
 ## Required PC Files
 Switch your Steam copy to the **`dx11_non-rt`** beta branch (DirectX 11, non-raytraced) and provide your PC folder containing at minimum:
 - `re2.exe` (~150.7 MB, DX11 non-RT build)
