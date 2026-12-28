@@ -102,6 +102,8 @@ static pak_disk_entry_t g_pak_disk_entries[W64_PAK_DISK_MAX_FILES];
 static size_t g_pak_disk_count;
 static pthread_mutex_t g_pak_disk_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_pak_disk_prepared;
+/* Publish the lookup table only after the background scan/copies finish. */
+static int g_pak_disk_ready;
 
 static uint64_t pak_disk_hash(const char *s, const struct stat *st)
 {
@@ -301,12 +303,15 @@ static void pak_disk_prepare(void)
     size_t ready=0;
     for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid)ready++;
     w64_log("[pak-disk-cache] complete ready=%zu/%zu; others use original storage",ready,g_pak_disk_count);
+    pthread_mutex_lock(&g_pak_disk_mu);
+    g_pak_disk_ready=1;
+    pthread_mutex_unlock(&g_pak_disk_mu);
 }
 void w64_pak_disk_cache_prepare(void){pak_disk_prepare();}
 static int pak_disk_lookup(const char *src,char *out,size_t cap)
 {
     int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
-    for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
+    if(g_pak_disk_ready) for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
         snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;}
     pthread_mutex_unlock(&g_pak_disk_mu);return ok;
 }
