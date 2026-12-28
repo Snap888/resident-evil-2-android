@@ -640,6 +640,7 @@ static int cmpw(uint32_t fl, const uint16_t *a, int32_t na, const uint16_t *b, i
 }
 static void CompareStringEx_(CPU *c) { RET(cmpw(AU(1), AP(2), AI(3), AP(4), AI(5))); }
 static void CompareStringW_(CPU *c) { RET(cmpw(AU(1), AP(2), AI(3), AP(4), AI(5))); }
+static void lstrcmpiA_(CPU *c) { RET(strcasecmp(AS(0), AS(1))); }
 static void CompareStringA_(CPU *c)
 {
     const char *a = AS(2), *b = AS(4);
@@ -858,6 +859,7 @@ static const w64_export_t k32_misc_exports[] = {
     { "KERNEL32.dll", "CompareStringEx", CompareStringEx_ },
     { "KERNEL32.dll", "CompareStringW", CompareStringW_ },
     { "KERNEL32.dll", "CompareStringA", CompareStringA_ },
+    { "KERNEL32.dll", "lstrcmpiA", lstrcmpiA_ },
     { "KERNEL32.dll", "GetDateFormatW", GetDateFormatW_ },
     { "KERNEL32.dll", "GetTimeFormatW", GetTimeFormatW_ },
     { "KERNEL32.dll", "FormatMessageW", FormatMessageW_ },
