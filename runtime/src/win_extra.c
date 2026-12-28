@@ -936,6 +936,7 @@ static void CoCreateInstance_(CPU *c)
     RET(0x80040154u); /* REGDB_E_CLASSNOTREG: no Windows COM class registry on Android */
 }
 
+static const w64_export_t extra_exports[] = {
     { "WS2_32.dll", "inet_pton", inet_pton_ }, { "WS2_32.dll", "InetPtonW", InetPtonW_ },
     { "ADVAPI32.dll", "LookupPrivilegeValueW", LookupPrivilegeValueW_ },
     { "ADVAPI32.dll", "AdjustTokenPrivileges", AdjustTokenPrivileges_ },
@@ -944,7 +945,7 @@ static void CoCreateInstance_(CPU *c)
     { "ADVAPI32.dll", "RegEnumKeyExA", RegEnumKeyExA_ },
     { "SHELL32.dll", "ShellExecuteExW", ShellExecuteExW_ },
     { "ole32.dll", "CoCreateInstance", CoCreateInstance_ },
-static const w64_export_t extra_exports[] = {
+
     { "WS2_32.dll", "#115", WSAStartup_ }, { "WS2_32.dll", "WSAStartup", WSAStartup_ },
     { "WS2_32.dll", "#116", WSACleanup_ }, { "WS2_32.dll", "WSACleanup", WSACleanup_ },
     { "WS2_32.dll", "#23", socket_ }, { "WS2_32.dll", "socket", socket_ },
