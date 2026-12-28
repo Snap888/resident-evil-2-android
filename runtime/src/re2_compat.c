@@ -25,6 +25,12 @@
 
 extern void w64_shutdown(int code);
 
+static void msvcp_Random_device_(CPU *c)
+{
+    uint32_t value = ((uint32_t)rand() << 16) ^ (uint32_t)rand() ^ (uint32_t)time(NULL);
+    RET(value);
+}
+
 /* ---- CONCRT140.dll: Concurrency::details::_Concurrent_queue_base_v4 ---- */
 typedef struct cq_node {
     struct cq_node *next;
@@ -1679,6 +1685,7 @@ static const w64_export_t re2_compat_exports[] = {
     R("openvr_api.dll", "VR_IsInterfaceVersionValid", vr_IsInterfaceVersionValid_),
     R("openvr_api.dll", "VR_GetGenericInterface", vr_GetGenericInterface_),
     R("openvr_api.dll", "VR_GetInitToken", vr_GetInitToken_),
+    R("MSVCP140.dll", "?_Random_device@std@@YAIXZ", msvcp_Random_device_),
     /* CONCRT140.dll */
     R("CONCRT140.dll", "??0_Concurrent_queue_base_v4@details@Concurrency@@IEAA@_K@Z", concrt_cq_ctor_),
     R("CONCRT140.dll", "??1_Concurrent_queue_base_v4@details@Concurrency@@MEAA@XZ", concrt_cq_dtor_),
