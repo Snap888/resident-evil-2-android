@@ -464,6 +464,36 @@ static void vr_GetInitToken_(CPU *c) { RET(0); }
 static void ags_GetVersionNumber_(CPU *c) { RET((6u << 22) | (3u << 12) | 1u); }
 static void ags_CheckDriverVersion_(CPU *c) { RET(2); /* AGS_SOFTWAREVERSIONCHECK_UNDEFINED */ }
 
+/* dbghelp ImageDirectoryEntryToData for already mapped PE images. */
+static void ImageDirectoryEntryToData_(CPU *c)
+{
+    uint64_t base = A(0);
+    w64_module_t *m = w64_module_by_base(base);
+    if (!m) m = w64_module_by_va(base);
+    if (A(3)) wr32(A(3), 0);
+    if (!m || m->size < 0x100) RET(0);
+    uint32_t pe = rd32(m->base + 0x3c);
+    if ((uint64_t)pe + 24 + 112 > m->size) RET(0);
+    uint64_t opt = m->base + pe + 24;
+    uint16_t magic = rd16(opt);
+    uint32_t dir_off = magic == 0x20b ? 112u : (magic == 0x10b ? 96u : 0u);
+    uint32_t count_off = magic == 0x20b ? 108u : (magic == 0x10b ? 92u : 0u);
+    if (!dir_off) RET(0);
+    uint32_t count = rd32(opt + count_off);
+    uint32_t index = (uint32_t)A(2);
+    if (index >= count || (uint64_t)pe + 24 + dir_off + (uint64_t)index * 8 + 8 > m->size) RET(0);
+    uint32_t rva = rd32(opt + dir_off + (uint64_t)index * 8);
+    uint32_t size = rd32(opt + dir_off + (uint64_t)index * 8 + 4);
+    if (!rva || !size || (uint64_t)rva + size > m->size) RET(0);
+    if (A(3)) wr32(A(3), size);
+    RET(m->base + rva);
+}
+static void CoCreateInstanceFallback_(CPU *c)
+{
+    if (A(4)) wr64(A(4), 0);
+    RET(0x80040154u);
+}
+
 /* ---- USER32 display config / raw input helpers ---- */
 static void u32_GetDisplayConfigBufferSizes_(CPU *c) { RET(50); /* ERROR_NOT_SUPPORTED */ }
 static void u32_QueryDisplayConfig_(CPU *c) { RET(50); }
@@ -1753,6 +1783,8 @@ static const w64_export_t re2_compat_exports[] = {
     R("amd_ags_x64.dll", "agsDriverExtensionsDX12_PushMarker", ags_Fail_),
     R("amd_ags_x64.dll", "agsDriverExtensionsDX12_PopMarker", ags_Fail_),
 
+    R("dbghelp.dll", "ImageDirectoryEntryToData", ImageDirectoryEntryToData_),
+    R("ole32.dll", "CoCreateInstance", CoCreateInstanceFallback_),
     /* USER32 */
     R("USER32.dll", "GetDisplayConfigBufferSizes", u32_GetDisplayConfigBufferSizes_),
     R("USER32.dll", "QueryDisplayConfig", u32_QueryDisplayConfig_),
