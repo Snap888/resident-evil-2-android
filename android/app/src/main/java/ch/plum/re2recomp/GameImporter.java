@@ -24,11 +24,11 @@ import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Copies the player's own Resident Evil 2 (DX11 non-RT) PC installation into app storage
+ * Copies the player's own Resident Evil 3 (DX11 non-RT) PC installation into app storage
  * (internal or removable SD card), or unpacks a ZIP/ZIP64 data pack via FileChannel.
  */
 final class GameImporter {
-    static final String MAIN_EXE = "re2.exe";
+    static final String MAIN_EXE = "re3.exe";
     static final String MAIN_PAK = "re_chunk_000.pak";
 
     interface Progress { void update(String file, long done, long total, long bytesPerSecond); }
@@ -176,7 +176,7 @@ final class GameImporter {
             for (File f : fs) {
                 String n = f.getName().toLowerCase(Locale.ROOT);
                 if (f.isFile() && f.canRead() && n.endsWith(".zip")
-                        && (!dir.equals(HUB_FALLBACK) || n.startsWith("re2") || n.startsWith("resident-evil-2") || n.startsWith("residentevil2")))
+                        && (!dir.equals(HUB_FALLBACK) || n.startsWith("re3") || n.startsWith("resident-evil-3") || n.startsWith("residentevil3")))
                     return f;
             }
         }
