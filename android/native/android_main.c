@@ -506,6 +506,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     snprintf(w64_gamedir, sizeof w64_gamedir, "%s", argc > 1 ? argv[1] : "/sdcard/Android/data/ch.plum.re2recomp/files/game");
     snprintf(w64_userdir, sizeof w64_userdir, "%s", argc > 2 ? argv[2] : "/sdcard/Android/data/ch.plum.re2recomp/files/user");
     mkdir(w64_userdir, 0777);
+    /* Warm the private PAK archive cache before RE Engine opens resource files. */
+    w64_pak_disk_cache_prepare();
     setenv("DXVK_STATE_CACHE_PATH", w64_userdir, 0);
     setenv("DXVK_LOG_PATH", w64_userdir, 0);
     {
