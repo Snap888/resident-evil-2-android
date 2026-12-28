@@ -1,0 +1,24 @@
+name: RE2 Unpacked Cache Tool
+
+on:
+  push:
+    branches: [feature/re2-unpacked-resource-cache]
+    paths:
+      - "tools/re2-unpacked-cache/**"
+      - ".github/workflows/re2-unpacked-cache-tool.yml"
+  pull_request:
+    paths:
+      - "tools/re2-unpacked-cache/**"
+      - ".github/workflows/re2-unpacked-cache-tool.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore and build
+        run: dotnet build tools/re2-unpacked-cache/re2-unpacked-cache.csproj --configuration Release
