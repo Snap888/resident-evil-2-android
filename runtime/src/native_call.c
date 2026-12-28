@@ -406,45 +406,76 @@ void w64_native_log_unknown(CPU *c, uint64_t target)
     fclose(maps);
 }
 
-/* ---- method address -> kind, filled on first call ---- */
+/* ---- COM method classification ----
+ * A DXVK code address is not a globally unique method identity: identical or
+ * inherited implementations can be shared by different COM interface vtables.
+ * Cache by (method address, vtable), otherwise e.g. IDXGIAdapter::GetDesc and
+ * IDXGIOutput::GetDesc can inherit the first interface's ABI/structure handler. */
 #define KBITS 14
-static struct { uint64_t key; int kind; } g_kinds[1 << KBITS];
+static struct { uint64_t key, vtable; int kind; } g_kinds[1 << KBITS];
 static pthread_mutex_t g_kmu = PTHREAD_MUTEX_INITIALIZER;
-static __thread struct { uint64_t fn; int kind; } t_kcache[64];
+static __thread struct { uint64_t fn, vtable; int kind; } t_kcache[64];
+
+static inline uint32_t kind_hash(uint64_t fn, uint64_t vtable)
+{
+    uint64_t x = fn ^ (vtable + 0x9E3779B97F4A7C15ull + (fn << 6) + (fn >> 2));
+    return (uint32_t)((x * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
+}
+
+static inline uint32_t kind_cache_index(uint64_t fn, uint64_t vtable)
+{
+    return (uint32_t)((fn >> 4) ^ (fn >> 10) ^ (vtable >> 4) ^ (vtable >> 10)) & 63u;
+}
+
 static int kind_of(CPU *c, uint64_t fn)
 {
-    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 10)) & 63u;
-    if (__builtin_expect(t_kcache[ci].fn == fn, 1)) return t_kcache[ci].kind;
-    uint32_t h = (uint32_t)((fn * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
+    void *self = (void *)(uintptr_t)c->rcx;
+    uint64_t vtable = (self && c->rcx > 0x10000) ? rd64(c->rcx) : 0;
+    uint32_t ci = kind_cache_index(fn, vtable);
+    if (__builtin_expect(t_kcache[ci].fn == fn && t_kcache[ci].vtable == vtable, 1))
+        return t_kcache[ci].kind;
+
+    uint32_t h = kind_hash(fn, vtable);
     for (uint32_t k = 0; k < (1u << KBITS); k++, h = (h + 1) & ((1u << KBITS) - 1)) {
         uint64_t key = __atomic_load_n(&g_kinds[h].key, __ATOMIC_ACQUIRE);
-        if (key == fn) { int kd = g_kinds[h].kind; t_kcache[ci].fn = fn; t_kcache[ci].kind = kd; return kd; }
+        if (key == fn && g_kinds[h].vtable == vtable) {
+            int kd = g_kinds[h].kind;
+            t_kcache[ci].fn = fn; t_kcache[ci].vtable = vtable; t_kcache[ci].kind = kd;
+            return kd;
+        }
         if (!key) break;
     }
-    /* first call of this method: `this` is the object it is called on */
+
+    /* First call for this interface/method pair: classify using its own vtable. */
     int kind = NK_GENERIC;
     if (w64_native_code(fn)) {
         Dl_info di;
         if (dladdr((void *)(uintptr_t)fn, &di) && di.dli_fname)
-            w64_log("[native] callback target=%#llx image=%s symbol=%s",
-                    (unsigned long long)fn, di.dli_fname, di.dli_sname ? di.dli_sname : "?");
+            w64_log("[native] callback target=%#llx vtable=%#llx image=%s symbol=%s",
+                    (unsigned long long)fn, (unsigned long long)vtable,
+                    di.dli_fname, di.dli_sname ? di.dli_sname : "?");
     }
-    void *self = (void *)(uintptr_t)c->rcx;
-    if (self && c->rcx > 0x10000 && w64_native_image(rd64(c->rcx))) kind = hp_native_classify(self, fn);
+    if (self && vtable && w64_native_image(vtable))
+        kind = hp_native_classify(self, fn);
     if (kind <= 0) kind = NK_GENERIC;
+
     pthread_mutex_lock(&g_kmu);
-    h = (uint32_t)((fn * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
+    h = kind_hash(fn, vtable);
     for (uint32_t k = 0; k < (1u << KBITS); k++, h = (h + 1) & ((1u << KBITS) - 1)) {
-        if (g_kinds[h].key == fn) break;
-        if (!g_kinds[h].key) {
+        uint64_t key = g_kinds[h].key;
+        if (key == fn && g_kinds[h].vtable == vtable) break;
+        if (!key) {
+            g_kinds[h].vtable = vtable;
             g_kinds[h].kind = kind;
             __atomic_store_n(&g_kinds[h].key, fn, __ATOMIC_RELEASE);
             break;
         }
     }
     pthread_mutex_unlock(&g_kmu);
-    t_kcache[ci].fn = fn; t_kcache[ci].kind = kind;
-    if (kind != NK_GENERIC && w64_trace) w64_log("[native] %#llx kind %d", (unsigned long long)fn, kind);
+    t_kcache[ci].fn = fn; t_kcache[ci].vtable = vtable; t_kcache[ci].kind = kind;
+    if (kind != NK_GENERIC && w64_trace)
+        w64_log("[native] %#llx vtable=%#llx kind %d",
+                (unsigned long long)fn, (unsigned long long)vtable, kind);
     return kind;
 }
 
@@ -459,16 +490,22 @@ int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
 {
     if (__builtin_expect(!w64_native_code(fn), 0))
         return 0;
-    uint32_t ci = (uint32_t)((fn >> 4) ^ (fn >> 10)) & 63u;
+    uint64_t self = r[1];
+    uint64_t vtable = (self > 0x10000) ? rd64(self) : 0;
+    uint32_t ci = kind_cache_index(fn, vtable);
     int kind = 0;
-    if (__builtin_expect(t_kcache[ci].fn == fn, 1)) {
+    if (__builtin_expect(t_kcache[ci].fn == fn && t_kcache[ci].vtable == vtable, 1)) {
         kind = t_kcache[ci].kind;
     } else {
-        uint32_t h = (uint32_t)((fn * 0x9E3779B97F4A7C15ull) >> (64 - KBITS));
+        uint32_t h = kind_hash(fn, vtable);
         for (uint32_t k = 0; k < (1u << KBITS); k++, h = (h + 1) & ((1u << KBITS) - 1)) {
             uint64_t key = __atomic_load_n(&g_kinds[h].key, __ATOMIC_ACQUIRE);
-            if (key == fn) { kind = g_kinds[h].kind; t_kcache[ci].fn = fn; t_kcache[ci].kind = kind; break; }
-            if (!key) return 0; /* first call of this method: classify on full path */
+            if (key == fn && g_kinds[h].vtable == vtable) {
+                kind = g_kinds[h].kind;
+                t_kcache[ci].fn = fn; t_kcache[ci].vtable = vtable; t_kcache[ci].kind = kind;
+                break;
+            }
+            if (!key) return 0; /* first call of this interface/method pair: classify on full path */
         }
     }
     if (__builtin_expect(kind == NK_REG4, 1)) {
