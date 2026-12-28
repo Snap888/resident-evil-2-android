@@ -202,6 +202,9 @@ public class Re2Activity extends SDLActivity {
                     java.nio.file.Files.move(tmp.toPath(), config.toPath(),
                             java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                             java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                    java.nio.file.Files.move(tmp.toPath(), config.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 } catch (Throwable moveError) {
                     tmp.delete();
                     Log.w("RE3Recomp", "Could not install low-latency dxvk.conf; keeping existing frame latency", moveError);
