@@ -3,7 +3,7 @@
 #   Clean-Room Lazy JIT APK (default, zero game files needed):
 #     ./build.sh --lazy
 #   Self-Build ARM64 AOT APK (with automatic Lazy-JIT fallback, from your own PC DX11 non-RT copy):
-#     ./build.sh --aot "/path/to/RESIDENT EVIL 3  BIOHAZARD RE2" [--caps 0|7] [--tso 3]
+#     ./build.sh --aot "/path/to/RESIDENT EVIL 3  BIOHAZARD RE3" [--caps 0|7] [--tso 3]
 #     ./build.sh "/path/to/RESIDENT EVIL 3  BIOHAZARD RE2"
 set -e
 ROOT=$(cd "$(dirname "$0")" && pwd)
