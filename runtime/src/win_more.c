@@ -175,7 +175,6 @@ static void LocalFileTimeToFileTime_(CPU *c)
     wr64(A(1), filetime_change_zone(rd64(A(0)), 0));
     RET(1);
 }
-static void CopyFileTime_(CPU *c) { if (A(0) && A(1)) memcpy(AP(1), AP(0), 8); RET(1); }   /* local == UTC here */
 static void TzLocalToSystem_(CPU *c) { if (A(1) && A(2)) memcpy(AP(2), AP(1), 16); RET(1); }
 
 /* ------------------------------------------------------------------ libraries with nothing behind them */
