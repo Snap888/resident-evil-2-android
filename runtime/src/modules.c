@@ -1,7 +1,7 @@
 /*
  * modules.c - several lifted PE modules in one process.
  *
- * Shared Win64 PE module registry and host import binding for Resident Evil 2.
+ * Shared Win64 PE module registry and host import binding for Resident Evil 3.
  * They all link at 0x180000000, so the build rebased each to its own base before lifting
  * (tools/rebase.py, ref/lift/layout.json) and the lifted C has those addresses baked in. Here the
  * player's original files are mapped at exactly those bases and relocated the same way, imports
