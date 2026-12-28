@@ -11,16 +11,15 @@ static string Arg(string[] args, string key, string? fallback = null)
 }
 static string Fingerprint(string game)
 {
-    using var sha = SHA256.Create();
+    using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
     foreach (var file in Directory.EnumerateFiles(game, "*.pak", SearchOption.AllDirectories)
                  .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
     {
         var fi = new FileInfo(file);
-        var row = $"{Path.GetRelativePath(game, file).Replace('\\','/')}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}\n";
-        sha.TransformBlock(System.Text.Encoding.UTF8.GetBytes(row), 0, System.Text.Encoding.UTF8.GetByteCount(row), null, 0);
+        var row = $"{Path.GetRelativePath(game, file).Replace('\\\\','/')}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}\\n";
+        sha.AppendData(System.Text.Encoding.UTF8.GetBytes(row));
     }
-    sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-    return Convert.ToHexString(sha.Hash!).ToLowerInvariant();
+    return Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
 }
 static string SafeOutputPath(string root, string relative)
 {
