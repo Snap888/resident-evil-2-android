@@ -10,6 +10,7 @@ on:
       - 'feature/re2-resource-cache'
       - 're3'
       - 're3_1.0'
+      - 're3_ndk'
     tags:
       - 'v*'
   workflow_dispatch:
