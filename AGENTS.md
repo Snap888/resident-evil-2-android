@@ -19,4 +19,4 @@ Clean-room on-device static/lazy recompilation of **Resident Evil 2 / Biohazard 
 - Native Android `.so` only: `ANDROID_SDK=/sdk W64_LAZY_JIT=1 sh tools/build_android_so.sh`
 
 ## Android Localization
-- Every launcher, importer, progress, and error string must be localized in both `android/app/src/main/res/values/strings.xml` (English default) and `android/app/src/main/res/values-de/strings.xml` (German).
+- Every launcher, importer, progress, and error string must be localized in `android/app/src/main/res/values/strings.xml` (English default), `values-de/strings.xml` (German), and `values-ru/strings.xml` (Russian). Keep resource keys and Java Formatter placeholders identical across locales.\n- Run `python3 tools/check_localizations.py` before building; the `mod` APK workflow runs this check automatically.
