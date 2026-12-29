@@ -48,3 +48,8 @@ Building the Android APK fetches and links the following open-source third-party
 
 ## Game Trademarks & Copyright
 *Resident Evil*, *Resident Evil 2*, *Biohazard*, and *RE Engine* are trademarks or registered trademarks of Capcom Co., Ltd. This is an independent, unofficial open-source compatibility project and is not affiliated with or endorsed by Capcom Co., Ltd. You must own a legal PC copy of the game (Steam DX11 non-RT branch) to supply the game files.
+
+
+## Oboe
+
+Oboe Android audio library, version 1.9.3. Copyright Google LLC. Licensed under the Apache License, Version 2.0. Source: https://github.com/google/oboe.
