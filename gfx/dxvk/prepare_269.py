@@ -750,7 +750,9 @@ replace(
     else bucket.ge33ms.fetch_add(1, std::memory_order_relaxed);
     const uint64_t sequence = stage[0] == 'p'
       ? presentSequence.fetch_add(1, std::memory_order_relaxed) + 1u : 0u;
-    if ((stage[0] == 'p' && elapsed >= 4000000ull) ||
+    /* FIFO Present commonly takes several milliseconds; only log genuinely slow
+     * Present calls so diagnostics do not add synchronous I/O to normal frames. */
+    if ((stage[0] == 'p' && elapsed >= 16000000ull) ||
         (stage[0] != 'p' && elapsed >= 2000000ull)) {
       uint32_t logged = slowLogCount.fetch_add(1, std::memory_order_relaxed);
       if (logged < 96u)
