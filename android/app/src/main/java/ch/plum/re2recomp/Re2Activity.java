@@ -166,61 +166,9 @@ public class Re2Activity extends SDLActivity {
         }
     }
 
-    /*
-     * The Android Vulkan driver requires at least five swapchain images on this device,
-     * so DXVK cannot safely reduce the swapchain itself. Limit DXGI's in-flight frame
-     * queue instead: one frame minimizes CPU/GPU queueing latency without changing
-     * render resolution, quality, or the game's FPS cap.
-     */
-    private static void applyLowLatencyDxvkConfig(String userPath) {
-        File config = new File(userPath, "dxvk.conf");
-        String content = "";
-        try {
-            if (config.isFile()) {
-                try (java.io.FileInputStream in = new java.io.FileInputStream(config);
-                     java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream()) {
-                    byte[] chunk = new byte[4096];
-                    int n;
-                    while ((n = in.read(chunk)) > 0 && buffer.size() < 1024 * 1024)
-                        buffer.write(chunk, 0, Math.min(n, 1024 * 1024 - buffer.size()));
-                    content = buffer.toString("UTF-8");
-                }
-            }
-            // Replace the complete setting line, including inline comments and
-            // whitespace. The previous numeric-only pattern missed lines such as
-            // "dxgi.maxFrameLatency = 2 # default", then appended a duplicate;
-            // DXVK could keep reading the earlier value.
-            String tuned = content.replaceAll("(?im)^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=[^\\r\\n]*$",
-                    "dxgi.maxFrameLatency = 1");
-            if (!java.util.regex.Pattern.compile("(?im)^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=").matcher(tuned).find()) {
-                if (!tuned.isEmpty() && !tuned.endsWith("\n")) tuned += "\n";
-                tuned += "dxgi.maxFrameLatency = 1\n";
-            }
-            if (!tuned.equals(content)) {
-                File tmp = new File(userPath, "dxvk.conf.tmp");
-                try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
-                    out.write(tuned.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                    out.getFD().sync();
-                }
-                try {
-                    java.nio.file.Files.move(tmp.toPath(), config.toPath(),
-                            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                    java.nio.file.Files.move(tmp.toPath(), config.toPath(),
-                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                } catch (Throwable moveError) {
-                    tmp.delete();
-                    Log.w("RE3Recomp", "Could not install low-latency dxvk.conf; keeping existing frame latency", moveError);
-                    return;
-                }
-                Log.i("RE3Recomp", "DXVK low-latency queue: dxgi.maxFrameLatency=1 file=" + config.getAbsolutePath());
-            }
-            Log.i("RE3Recomp", "DXVK maxFrameLatency config verified for " + config.getAbsolutePath());
-        } catch (Throwable t) {
-            Log.w("RE3Recomp", "Unable to tune DXVK frame latency: " + t);
-        }
-    }
+    // DXVK 2.6.9 configuration is generated once by android/native/android_main.c.
+    // Do not pre-write dxvk.conf here: native initialization is the sole owner, which
+    // prevents Java's maxFrameLatency value from being silently overwritten.
 
     @Override protected String[] getArguments() {
         String g = getIntent() != null ? getIntent().getStringExtra("game_dir") : null;
@@ -228,7 +176,6 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String selectedDxvk = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE)
                 .getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
-        if ("2.6.9".equals(selectedDxvk)) applyLowLatencyDxvkConfig(userPath);
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
