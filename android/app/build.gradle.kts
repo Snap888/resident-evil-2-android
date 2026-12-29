@@ -46,6 +46,14 @@ android {
             signingConfig = signingConfigs.getByName(if (ks != null) "own" else "debug")
         }
     }
+    externalNativeBuild {
+        cmake {
+            // AGP initializes Prefab and supplies game-activity's generated
+            // CMake package path; the standalone native build does not.
+            path = file("../native/gameactivity/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
