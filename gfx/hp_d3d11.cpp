@@ -990,6 +990,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                          w_gate_us / 150000.0, w_pace_us / 150000.0,
                          bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                          w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
+                dti = 0;
+                std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
                 w_gp_us = w_cp_us = w_sp_us = 0;
                 w_gate_us = w_pace_us = 0;
