@@ -186,9 +186,13 @@ public class Re2Activity extends SDLActivity {
                     content = buffer.toString("UTF-8");
                 }
             }
-            String tuned = content.replaceAll("(?im)^\\s*dxgi\\.maxFrameLatency\\s*=\\s*\\d+\\s*$",
+            // Replace the complete setting line, including inline comments and
+            // whitespace. The previous numeric-only pattern missed lines such as
+            // "dxgi.maxFrameLatency = 2 # default", then appended a duplicate;
+            // DXVK could keep reading the earlier value.
+            String tuned = content.replaceAll("(?im)^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=[^\\r\\n]*$",
                     "dxgi.maxFrameLatency = 1");
-            if (tuned.equals(content)) {
+            if (!tuned.matches("(?is).*^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=.*$.*")) {
                 if (!tuned.isEmpty() && !tuned.endsWith("\n")) tuned += "\n";
                 tuned += "dxgi.maxFrameLatency = 1\n";
             }
@@ -210,8 +214,9 @@ public class Re2Activity extends SDLActivity {
                     Log.w("RE3Recomp", "Could not install low-latency dxvk.conf; keeping existing frame latency", moveError);
                     return;
                 }
-                Log.i("RE3Recomp", "DXVK low-latency queue: dxgi.maxFrameLatency=1");
+                Log.i("RE3Recomp", "DXVK low-latency queue: dxgi.maxFrameLatency=1 file=" + config.getAbsolutePath());
             }
+            Log.i("RE3Recomp", "DXVK maxFrameLatency config verified for " + config.getAbsolutePath());
         } catch (Throwable t) {
             Log.w("RE3Recomp", "Unable to tune DXVK frame latency: " + t);
         }
