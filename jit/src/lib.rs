@@ -193,7 +193,7 @@ fn jit_profile_end(sample: Option<(&'static JitProfileSlot, Instant)>) {
     }
 }
 #[inline]
-fn invoke_jit_profiled(c: *mut SeCpu, target: u64, func: SeNtFn64, has_eh: bool) -> i32 {
+unsafe fn invoke_jit_profiled(c: *mut SeCpu, target: u64, func: SeNtFn64, has_eh: bool) -> i32 {
     let sample = jit_profile_begin(target);
     let rc = memory::invoke_jit(c, target, func, has_eh);
     jit_profile_end(sample);
