@@ -324,9 +324,9 @@ public class Re2Activity extends SDLActivity {
         Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
-        boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
+        boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, true);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
-        boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
+        boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, true);
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
         Log.i("RE3Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
                 + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF"));
