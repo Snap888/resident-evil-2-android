@@ -321,9 +321,9 @@ public class Launcher extends Activity {
                 : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
         presentModeBtn.setText(getString(R.string.setting_present_mode, getString(presentModeLabel)));
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
-                getString(p.getBoolean(PREF_WSI_TRACE, true) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
+                getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
-                getString(p.getBoolean(PREF_GPU_PROFILE, true) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
+                getString(p.getBoolean(PREF_GPU_PROFILE, false) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
         gpuProfileBtn.setEnabled("2.6.9".equals(dxvkBackend));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
@@ -337,8 +337,8 @@ public class Launcher extends Activity {
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
                 .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
-                .putBoolean(PREF_WSI_TRACE, true)
-                .putBoolean(PREF_GPU_PROFILE, true)
+                .putBoolean(PREF_WSI_TRACE, false)
+                .putBoolean(PREF_GPU_PROFILE, false)
                 .apply();
         updateSettingButtons();
         status.setText(R.string.status_performance_applied);
@@ -565,13 +565,13 @@ public class Launcher extends Activity {
             }
             optimize.putInt(PREF_FPS_OPTIMIZATION_MIGRATION, 1).apply();
         }
-        /* One-time diagnostic migration: collect sampled WSI and GPU timing data
-         * on the next launch. Both controls remain user-toggleable afterwards. */
-        if (startupPrefs.getInt(PREF_DIAGNOSTIC_MIGRATION, 0) < 2) {
+        /* After collecting the initial diagnostic logs, turn expensive WSI/GPU tracing off
+         * once. Both controls remain user-toggleable for future diagnosis. */
+        if (startupPrefs.getInt(PREF_DIAGNOSTIC_MIGRATION, 0) < 3) {
             startupPrefs.edit()
-                    .putBoolean(PREF_WSI_TRACE, true)
-                    .putBoolean(PREF_GPU_PROFILE, true)
-                    .putInt(PREF_DIAGNOSTIC_MIGRATION, 2)
+                    .putBoolean(PREF_WSI_TRACE, false)
+                    .putBoolean(PREF_GPU_PROFILE, false)
+                    .putInt(PREF_DIAGNOSTIC_MIGRATION, 3)
                     .apply();
         }
         for (File d : allImportDirs(this)) d.mkdirs();
