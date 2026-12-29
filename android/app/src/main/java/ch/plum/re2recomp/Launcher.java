@@ -408,8 +408,8 @@ public class Launcher extends Activity {
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
-          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, true))
-          .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, true)).append('\n');
+          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
+          .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             sb.append("Custom Vulkan Driver: ").append(cd.name).append(" (").append(cd.dirPath).append('/').append(cd.libName).append(")\n");
