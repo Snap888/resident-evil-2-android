@@ -64,6 +64,8 @@ android {
 dependencies {
     // Native host migration: GameActivity owns the Android native app lifecycle/input.
     implementation("androidx.games:games-activity:4.0.0")
+    // GameActivity exposes AndroidX Core window-insets types in its Java API.
+    implementation("androidx.core:core:1.15.0")
     // Oboe is intentionally deferred: its Prefab binary requires shared STL,
     // while the existing native runtime is built with static STL. Add it back
     // together with the coordinated STL migration when the audio backend moves.
