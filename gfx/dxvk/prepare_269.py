@@ -298,11 +298,11 @@ replace(
 # IDENTITY causes VK_SUBOPTIMAL_KHR on every present and needless WSI churn.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
-    "    swapInfo.preTransform           = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;",
-    """    swapInfo.preTransform           = caps.surfaceCapabilities.currentTransform;
+    "    swapInfo.preTransform           = caps.surfaceCapabilities.currentTransform;",
+    """    swapInfo.preTransform           = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
     Logger::info(str::format("[wsi-transform] current=",
       caps.surfaceCapabilities.currentTransform, " supported=",
-      caps.surfaceCapabilities.supportedTransforms, " selected=", swapInfo.preTransform));""",
+      caps.surfaceCapabilities.supportedTransforms, " selected=IDENTITY (DXVK landscape coordinates)"));""",
 )
 
 # Explain why GPL is unavailable instead of forcing a feature whose interpolation
