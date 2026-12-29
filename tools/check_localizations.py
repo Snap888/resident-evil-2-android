@@ -16,8 +16,7 @@ def load(path):
     return {node.attrib["name"]: (node.text or "") for node in root.findall("string")}
 
 def placeholders(value):
-    # Android/Java Formatter positional placeholders, including precision and type.
-    return sorted(re.findall(r"%(?:\d+\\$)?[-#+ 0,(<]*\\d*(?:\\.\\d+)?[a-zA-Z%]", value))
+    return sorted(re.findall(r"%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?[a-zA-Z%]", value))
 
 def main():
     base = load(DEFAULT)
@@ -37,7 +36,7 @@ def main():
                 errors.append(f"{locale}: formatter placeholders differ for {key}: {placeholders(base[key])} != {placeholders(values[key])}")
     refs = set()
     for path in JAVA.glob("*.java"):
-        refs.update(re.findall(r"R\\.string\\.([A-Za-z0-9_]+)", path.read_text(encoding="utf-8")))
+        refs.update(re.findall(r"R\.string\.([A-Za-z0-9_]+)", path.read_text(encoding="utf-8")))
     missing_refs = sorted(refs - set(base))
     if missing_refs: errors.append("Java references missing default strings: " + ", ".join(missing_refs))
     if errors:
