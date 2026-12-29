@@ -293,9 +293,9 @@ replace(
     optional=True,
 )
 
-# 9c. Android surface transform: use the compositor's current transform rather than
-# hard-coding IDENTITY. Adreno 740 reports currentTransform=ROTATE_90 (0x2);
-# IDENTITY causes VK_SUBOPTIMAL_KHR on every present and needless WSI churn.
+# 9c. Android surface transform: keep IDENTITY because DXVK's swapchain
+# coordinates are already landscape. Adreno 740 reports ROTATE_90 (0x2);
+# applying that transform again rotates the rendered frame into portrait.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     "    swapInfo.preTransform           = caps.surfaceCapabilities.currentTransform;",
