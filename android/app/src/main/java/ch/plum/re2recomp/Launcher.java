@@ -565,8 +565,8 @@ public class Launcher extends Activity {
             }
             optimize.putInt(PREF_FPS_OPTIMIZATION_MIGRATION, 1).apply();
         }
-        /* Clear old diagnostic toggles once. They add CPU/driver work and are
-         * no longer enabled for everyday gameplay; users can still opt in. */
+        /* One-time diagnostic migration: collect sampled WSI and GPU timing data
+         * on the next launch. Both controls remain user-toggleable afterwards. */
         if (startupPrefs.getInt(PREF_DIAGNOSTIC_MIGRATION, 0) < 2) {
             startupPrefs.edit()
                     .putBoolean(PREF_WSI_TRACE, true)
