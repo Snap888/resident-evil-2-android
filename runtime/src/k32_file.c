@@ -1092,16 +1092,22 @@ static void ReadFile_(CPU *c)
          * disable speculative PAK readahead on /storage/*; retain it for direct
          * filesystem paths where kernel readahead is predictable. */
         int storage_fuse_path = !strncmp(o->path, "/storage/", 9);
-        if (package_file && !storage_fuse_path) {
+        const char *shared_prefetch_env = getenv("W64_PAK_PREFETCH_SHARED");
+        int allow_shared_prefetch = shared_prefetch_env && *shared_prefetch_env
+            && atoi(shared_prefetch_env) != 0;
+        if (package_file && (!storage_fuse_path || allow_shared_prefetch)) {
             uint64_t tid = w64_thread_id();
             off_t previous_end = __atomic_load_n(&o->last_read_end, __ATOMIC_RELAXED);
             uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
-            /* Only prefetch after two consecutive ranges from the same guest
-             * thread. Random PAK seeks must not flood the filesystem cache. */
-            if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
+            /* On FUSE/shared storage, use a deliberately smaller look-ahead and
+             * require large sequential reads. The single low-priority prefetch
+             * worker runs only while demand I/O is idle; random seeks never warm. */
+            uint32_t min_sequential = storage_fuse_path ? (512u << 10) : (128u << 10);
+            if (previous_tid == tid && previous_end == off && requested >= min_sequential) {
                 prefetch_pending = 1;
                 prefetch_offset = off + (off_t)requested;
-                prefetch_size = requested > (256u << 10) ? (256u << 10) : requested;
+                prefetch_size = storage_fuse_path ? (128u << 10)
+                    : (requested > (256u << 10) ? (256u << 10) : requested);
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);

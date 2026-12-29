@@ -549,6 +549,11 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
     /* Aggregate-only pacing telemetry: no per-frame logging or sleep changes. */
     if (!getenv("HP_PACER_TRACE")) setenv("HP_PACER_TRACE", "1", 0);
+    /* Sample 1/256 guest JIT calls to find CPU hotspots without tracing every call. */
+    if (!getenv("W64_JIT_PROFILE")) setenv("W64_JIT_PROFILE", "1", 0);
+    /* Bounded sequential look-ahead for shared/FUSE PAK storage: 128 KiB,
+     * one low-priority request, queued only after consecutive large reads. */
+    if (!getenv("W64_PAK_PREFETCH_SHARED")) setenv("W64_PAK_PREFETCH_SHARED", "1", 0);
     {
         char errp[1200];
         snprintf(errp, sizeof errp, "%s/stderr.log", w64_userdir);

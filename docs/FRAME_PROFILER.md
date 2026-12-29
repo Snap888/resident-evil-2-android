@@ -59,3 +59,11 @@ The precision frame pacer emits one aggregate every 150 frames (`[pacer-trace]`)
 The clean-room Lazy JIT APK workflow is enabled for this branch. It runs the repository
 clean-tree audit before building and uploads the APK plus SHA256 manifest as an Actions
 artifact. Device performance and stability still require on-device testing.
+
+
+## Additional targeted profiling (re3_1.0)
+
+- `W64_JIT_PROFILE=1` enables sampled inclusive timings for guest JIT functions. One of every 256 JIT invocations is timed; every 4096 samples the log prints the highest cumulative guest-function costs as `[jit-profile] target=... total_ms=... avg_us=... max_us=...`. This identifies hot guest functions; timings are inclusive and must not be summed across nested functions.
+- Lazy JIT compile log records now include `compile_us`, separating first-use compilation from steady-state function execution.
+- `W64_PAK_PREFETCH_SHARED=1` enables a tightly bounded shared-storage look-ahead only after two consecutive large reads from the same guest thread. It requests at most 128 KiB through the existing single low-priority readahead worker, never copies archives, never occupies demand-read workers, and remains disableable with `W64_PAK_PREFETCH_SHARED=0`.
+- The existing 512 MiB PAK RAM cache remains disabled for `/storage/` paths; this change does not re-enable its low-hit hash/fstat/copy overhead on FUSE storage.

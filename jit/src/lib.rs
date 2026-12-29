@@ -17,6 +17,7 @@ use crate::decoder::MappedPe;
 use core::ffi::{c_char, c_void, CStr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, RwLock};
+use std::time::Instant;
 
 struct JitEngine {
     images: RwLock<Vec<MappedPe>>,
@@ -58,6 +59,7 @@ impl JitEngine {
         if let Some(hit) = self.nt_table.get_tagged(target) {
             return Some(hit);
         }
+        let compile_started = Instant::now();
 
         let imgs = self.images.read().unwrap();
         let pe = imgs.iter().find(|p| p.contains_code(target))?;
@@ -107,10 +109,11 @@ impl JitEngine {
         let n = self.compiled_count.fetch_add(1, Ordering::Relaxed) + 1;
         if n <= 8 || (n & (n - 1)) == 0 {
             eprintln!(
-                "[jit] compiled count={n} target=0x{target:x} insns={} bytes={} eh={}",
+                "[jit] compiled count={n} target=0x{target:x} insns={} bytes={} eh={} compile_us={}",
                 decoded.instructions.len(),
                 patched.len(),
-                has_eh as u8
+                has_eh as u8,
+                compile_started.elapsed().as_micros()
             );
         }
         Some((func, has_eh))
@@ -121,6 +124,87 @@ static ENGINE: OnceLock<JitEngine> = OnceLock::new();
 
 fn engine() -> &'static JitEngine {
     ENGINE.get_or_init(JitEngine::new)
+}
+
+/* Sampled inclusive guest-function timings. One of every 256 JIT invocations is
+ * timed; fixed atomic slots avoid allocating or taking a mutex on the hot path. */
+struct JitProfileSlot {
+    target: AtomicU64,
+    count: AtomicU64,
+    total_ns: AtomicU64,
+    max_ns: AtomicU64,
+}
+impl JitProfileSlot {
+    const fn new() -> Self {
+        Self { target: AtomicU64::new(0), count: AtomicU64::new(0),
+            total_ns: AtomicU64::new(0), max_ns: AtomicU64::new(0) }
+    }
+}
+static JIT_PROFILE_ENABLED: OnceLock<bool> = OnceLock::new();
+static JIT_PROFILE_SLOTS: OnceLock<[JitProfileSlot; 128]> = OnceLock::new();
+static JIT_PROFILE_CALLS: AtomicU64 = AtomicU64::new(0);
+static JIT_PROFILE_SAMPLES: AtomicU64 = AtomicU64::new(0);
+
+fn jit_profile_enabled() -> bool {
+    *JIT_PROFILE_ENABLED.get_or_init(|| std::env::var_os("W64_JIT_PROFILE")
+        .map(|v| v != "0").unwrap_or(false))
+}
+fn jit_profile_slots() -> &'static [JitProfileSlot; 128] {
+    JIT_PROFILE_SLOTS.get_or_init(|| std::array::from_fn(|_| JitProfileSlot::new()))
+}
+fn jit_profile_begin(target: u64) -> Option<(&'static JitProfileSlot, Instant)> {
+    if !jit_profile_enabled() || (JIT_PROFILE_CALLS.fetch_add(1, Ordering::Relaxed) & 255) != 0 {
+        return None;
+    }
+    let slot = &jit_profile_slots()[((target >> 4) as usize) & 127];
+    let owner = slot.target.load(Ordering::Relaxed);
+    if owner != target && (owner != 0 || slot.target.compare_exchange(
+        0, target, Ordering::Relaxed, Ordering::Relaxed).is_err()) {
+        return None;
+    }
+    Some((slot, Instant::now()))
+}
+fn jit_profile_end(sample: Option<(&'static JitProfileSlot, Instant)>) {
+    let Some((slot, started)) = sample else { return; };
+    let ns = started.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+    slot.total_ns.fetch_add(ns, Ordering::Relaxed);
+    slot.count.fetch_add(1, Ordering::Relaxed);
+    let mut old = slot.max_ns.load(Ordering::Relaxed);
+    while old < ns && slot.max_ns.compare_exchange_weak(
+        old, ns, Ordering::Relaxed, Ordering::Relaxed).is_err() {
+        old = slot.max_ns.load(Ordering::Relaxed);
+    }
+    if JIT_PROFILE_SAMPLES.fetch_add(1, Ordering::Relaxed) + 1 == 4096 {
+        let mut top = Vec::with_capacity(128);
+        for s in jit_profile_slots() {
+            let count = s.count.swap(0, Ordering::Relaxed);
+            if count == 0 { continue; }
+            top.push((s.total_ns.swap(0, Ordering::Relaxed),
+                s.max_ns.swap(0, Ordering::Relaxed), count,
+                s.target.load(Ordering::Relaxed)));
+        }
+        top.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+        eprintln!("[jit-profile] sampled_calls=4096 unique_slots={} top inclusive guest-function CPU costs:", top.len());
+        for (total, max, count, target) in top.iter().take(12) {
+            eprintln!("[jit-profile] target=0x{target:x} samples={count} total_ms={:.2} avg_us={} max_us={}",
+                *total as f64 / 1_000_000.0, total / count / 1000, max / 1000);
+        }
+        JIT_PROFILE_SAMPLES.store(0, Ordering::Relaxed);
+    }
+}
+#[inline]
+fn invoke_jit_profiled(c: *mut SeCpu, target: u64, func: SeNtFn64, has_eh: bool) -> i32 {
+    let sample = jit_profile_begin(target);
+    let rc = memory::invoke_jit(c, target, func, has_eh);
+    jit_profile_end(sample);
+    rc
+}
+#[inline]
+fn invoke_raw_profiled(c: *mut SeCpu, target: u64, func: SeNtFn64) -> i32 {
+    let sample = jit_profile_begin(target);
+    let rc = func(c);
+    jit_profile_end(sample);
+    rc
 }
 
 #[inline(always)]
@@ -261,7 +345,7 @@ pub unsafe extern "C" fn w64_jit_call(c: *mut SeCpu, mut target: u64) -> i32 {
             (*c).error = SE_TARGET;
             return SE_TARGET;
         };
-        let rc = memory::invoke_jit(c, target, func, has_eh);
+        let rc = invoke_jit_profiled(c, target, func, has_eh);
         if rc == SE_TAIL_PENDING && (*c).error == SE_OK {
             target = (*c).rip;
             continue;
@@ -282,7 +366,7 @@ pub unsafe extern "C" fn w64_jit_call_raw(c: *mut SeCpu, mut target: u64) -> i32
         (*c).error = SE_TARGET;
         return SE_TARGET;
     };
-    let mut rc = func(c);
+    let mut rc = invoke_raw_profiled(c, target, func);
     while rc == SE_TAIL_PENDING && (*c).error == SE_OK {
         target = (*c).rip;
         let Some((f2, eh2)) = eng.nt_fast_lookup(target) else {
@@ -293,7 +377,7 @@ pub unsafe extern "C" fn w64_jit_call_raw(c: *mut SeCpu, mut target: u64) -> i32
             (*c).error = SE_TARGET;
             return SE_TARGET;
         };
-        rc = memory::invoke_jit(c, target, f2, eh2);
+        rc = invoke_jit_profiled(c, target, f2, eh2);
     }
     rc
 }
