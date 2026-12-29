@@ -66,6 +66,8 @@ dependencies {
     implementation("androidx.games:games-activity:4.0.0")
     // GameActivity exposes AndroidX Core window-insets types in its Java API.
     implementation("androidx.core:core:1.15.0")
+    // GameActivity 4.0.0 extends AppCompatActivity; include its base class explicitly.
+    implementation("androidx.appcompat:appcompat:1.7.0")
     // Oboe is intentionally deferred: its Prefab binary requires shared STL,
     // while the existing native runtime is built with static STL. Add it back
     // together with the coordinated STL migration when the audio backend moves.
