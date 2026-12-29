@@ -9,6 +9,7 @@ on:
       - 'feature/re2-frame-profiler'
       - 'feature/re2-resource-cache'
       - 're3'
+      - 're3_1.0'
     tags:
       - 'v*'
   workflow_dispatch:
