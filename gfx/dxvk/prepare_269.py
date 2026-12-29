@@ -293,6 +293,51 @@ replace(
     optional=True,
 )
 
+# 9c. Android surface transform: use the compositor's current transform rather than
+# hard-coding IDENTITY. Adreno 740 reports currentTransform=ROTATE_90 (0x2);
+# IDENTITY causes VK_SUBOPTIMAL_KHR on every present and needless WSI churn.
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "    swapInfo.preTransform           = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;",
+    """    swapInfo.preTransform           = caps.surfaceCapabilities.currentTransform;
+    Logger::info(str::format("[wsi-transform] current=",
+      caps.surfaceCapabilities.currentTransform, " supported=",
+      caps.surfaceCapabilities.supportedTransforms, " selected=", swapInfo.preTransform));""",
+)
+
+# Explain why GPL is unavailable instead of forcing a feature whose interpolation
+# requirements the driver may not satisfy.
+replace(
+    "src/dxvk/dxvk_device.cpp",
+    '#include "dxvk_device.h"',
+    '#include "dxvk_device.h"\n#include <atomic>',
+)
+replace(
+    "src/dxvk/dxvk_device.cpp",
+    """  bool DxvkDevice::canUseGraphicsPipelineLibrary() const {
+    // Without graphicsPipelineLibraryIndependentInterpolationDecoration, we
+    // cannot use this effectively in many games since no client API provides
+    // interpoation qualifiers in vertex shaders.
+    return m_features.extGraphicsPipelineLibrary.graphicsPipelineLibrary
+        && m_properties.extGraphicsPipelineLibrary.graphicsPipelineLibraryIndependentInterpolationDecoration
+        && m_options.enableGraphicsPipelineLibrary != Tristate::False;
+  }""",
+    """  bool DxvkDevice::canUseGraphicsPipelineLibrary() const {
+    // Without graphicsPipelineLibraryIndependentInterpolationDecoration, we
+    // cannot use this effectively in many games since no client API provides
+    // interpoation qualifiers in vertex shaders.
+    const bool feature = m_features.extGraphicsPipelineLibrary.graphicsPipelineLibrary;
+    const bool independent = m_properties.extGraphicsPipelineLibrary.graphicsPipelineLibraryIndependentInterpolationDecoration;
+    const bool enabled = m_options.enableGraphicsPipelineLibrary != Tristate::False;
+    static std::atomic<bool> reported { false };
+    if (!reported.exchange(true, std::memory_order_relaxed))
+      Logger::info(str::format("[gpl-capability] feature=", feature,
+        " independentInterpolation=", independent, " configEnabled=", enabled,
+        " option=", int(m_options.enableGraphicsPipelineLibrary)));
+    return feature && independent && enabled;
+  }""",
+)
+
 # 10. Android/ARM64: portable prefetch shim, 32 MiB chunk cap, AND thread-safety lock in import*Resource()
 replace(
     "src/dxvk/dxvk_memory.cpp",
