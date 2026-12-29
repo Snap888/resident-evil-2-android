@@ -9,16 +9,9 @@ set(RE2_JIT_LIB "${ROOT}/jit/target/aarch64-linux-android/release/libre2jit.a" C
 # Ensure every shared library (SDL3, libmain, DXVK backends, adrenotools hooks) is 16-KiB ELF page aligned for Android 15+.
 add_link_options("-Wl,-z,max-page-size=16384")
 
-# GameActivity host is built as a separate library during migration. Keeping it
-# separate prevents its android_main entry point from changing the SDL3 runtime.
-find_package(game-activity REQUIRED CONFIG)
-add_library(ndkhost SHARED game_activity_host.cpp)
-target_compile_options(ndkhost PRIVATE -O2 -fvisibility=hidden -std=c++17)
-target_link_options(ndkhost PRIVATE "-Wl,-u,Java_com_google_androidgamesdk_GameActivity_initializeNativeCode")
-target_link_libraries(ndkhost PRIVATE game-activity::game-activity_static android log)
-set_target_properties(ndkhost PROPERTIES OUTPUT_NAME "ndkhost")
-
-
+# GameActivity is built by AGP's Prefab-aware externalNativeBuild target.
+# This standalone CMake project is also used by tools/build_android_so.sh,
+# where Prefab is intentionally not initialized.
 set(SDL_SHARED ON CACHE BOOL "" FORCE)
 set(SDL_STATIC OFF CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
