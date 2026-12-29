@@ -184,7 +184,12 @@ static void xa_fire_pass_end(CPU *cb_cpu, uint64_t *pass_eng, int n_eng, uint64_
 static void *xa_mixer_thread(void *arg)
 {
     (void)arg;
-    setpriority(PRIO_PROCESS, 0, -16);
+    errno = 0;
+    int priority_rc = setpriority(PRIO_PROCESS, 0, -16);
+    int priority_errno = errno;
+    int actual_nice = getpriority(PRIO_PROCESS, 0);
+    w64_log("[xaudio2] mixer scheduling: setpriority rc=%d errno=%d nice=%d (negative nice may require elevated permission)",
+            priority_rc, priority_errno, actual_nice);
     int sink_ok = w64_audio_sink_open(XA_RATE, 2) == 0;
     int dev_frames = (sink_ok && w64_audio_sink_dev_frames) ? w64_audio_sink_dev_frames() : 1024;
     if (dev_frames < 256) dev_frames = 256;
