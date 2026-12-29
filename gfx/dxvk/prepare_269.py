@@ -299,13 +299,13 @@ replace(
 # Match the assignment independent of upstream whitespace or its current RHS.
 presenter = dst / "src/dxvk/dxvk_presenter.cpp"
 presenter_text = presenter.read_text()
-transform_pattern = re.compile(r'(?m)^([ \\t]*)swapInfo\\.preTransform\\s*=\\s*[^;]+;')
+transform_pattern = re.compile(r'(?m)^([ \t]*)swapInfo\.preTransform\s*=\s*[^;]+;')
 def set_android_pretransform(match):
     indent = match.group(1)
     return (
-        indent + "swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;\\n"
-        + indent + 'Logger::info(str::format("[wsi-transform] current=",\\n'
-        + indent + '  caps.surfaceCapabilities.currentTransform, " supported=",\\n'
+        indent + "swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;\n"
+        + indent + 'Logger::info(str::format("[wsi-transform] current=",\n'
+        + indent + '  caps.surfaceCapabilities.currentTransform, " supported=",\n'
         + indent + '  caps.surfaceCapabilities.supportedTransforms, " selected=IDENTITY (DXVK landscape coordinates)"));'
     )
 presenter_text, transform_count = transform_pattern.subn(set_android_pretransform, presenter_text, count=1)
