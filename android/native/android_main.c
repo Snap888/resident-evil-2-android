@@ -546,6 +546,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
+    /* Aggregate-only pacing telemetry: no per-frame logging or sleep changes. */
+    if (!getenv("HP_PACER_TRACE")) setenv("HP_PACER_TRACE", "1", 0);
     {
         char errp[1200];
         snprintf(errp, sizeof errp, "%s/stderr.log", w64_userdir);
@@ -626,6 +628,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             w64_log("[perf] DXVK minSwapchainLatency=False; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
+            w64_log("[perf] authoritative DXVK config=%s maxFrameLatency=%d compilerThreads=%d",
+                    confp, frame_latency, compiler_threads);
         }
     }
     char logp[1200];
@@ -659,6 +663,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     if (wsi_trace && *wsi_trace && atoi(wsi_trace) != 0) {
         setenv("HP_WSI_TRACE", "1", 0);
         w64_log("[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)");
+    } else {
+        w64_log("[perf] DXVK WSI timing trace disabled by launcher preference");
     }
 
     /* Load selected Vulkan driver (Auto Adreno-6xx Turnip / System / Custom user .zip/.so) BEFORE DXVK init. */
