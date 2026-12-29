@@ -454,6 +454,7 @@ typedef struct async_read_req {
     uint64_t overlapped;
     uint64_t event;
     int prefetch_only;
+    int cache_enabled;
     dev_t prefetch_dev;
     ino_t prefetch_ino;
     struct async_read_req *next;
@@ -721,13 +722,14 @@ static void *async_read_worker(void *unused)
         pthread_mutex_unlock(&g_async_read_mu);
 
         ssize_t n;
-        int cache_result = pak_cache_read(r->fd, r->offset, r->buffer, r->size);
+        int cache_result = r->cache_enabled
+            ? pak_cache_read(r->fd, r->offset, r->buffer, r->size) : 0;
         if (cache_result == 1) {
             n = r->size;
         } else {
             do { n = pread(r->fd, r->buffer, r->size, r->offset); }
             while (n < 0 && errno == EINTR);
-            if (cache_result == 2 && n == (ssize_t)r->size)
+            if (r->cache_enabled && cache_result == 2 && n == (ssize_t)r->size)
                 pak_cache_store(r->fd, r->offset, r->buffer, r->size);
         }
         /* Publish OVERLAPPED completion under the same mutex used by the
@@ -806,7 +808,7 @@ static void async_read_init(void)
 }
 
 static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
-                             uint64_t overlapped, uint64_t event)
+                             uint64_t overlapped, uint64_t event, int cache_enabled)
 {
     if (pthread_once(&g_async_read_once, async_read_init) != 0 || !g_async_read_ready)
         return 0;
@@ -819,6 +821,7 @@ static int async_read_submit(int fd, void *buffer, uint32_t size, off_t offset,
     r->offset = offset;
     r->overlapped = overlapped;
     r->event = event;
+    r->cache_enabled = cache_enabled;
 
     pthread_mutex_lock(&g_async_read_mu);
     if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT) {
@@ -1117,7 +1120,12 @@ static void ReadFile_(CPU *c)
             w64_event_reset_handle(event);
             wr64(ov, 0x103u);
             wr64(ov + 8, 0);
-            if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
+            /* External/shared storage is FUSE-backed and this workload has
+             * almost no repeated offsets. Avoid per-read fstat/hash/mutex/copy
+             * overhead there; retain the 512 MiB RAM cache for app-private
+             * installs where repeated reads can amortize the copy. */
+            int cache_enabled = strncmp(o->path, "/storage/", 9) != 0;
+            if (async_read_submit(o->fd, AP(1), requested, off, ov, event, cache_enabled)) {
                 /* Demand is now visible to its workers before cache warming. */
                 if (prefetch_pending)
                     (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
@@ -1130,8 +1138,8 @@ static void ReadFile_(CPU *c)
     /* Shared Android storage has no speculative PAK prefetch worker activity:
      * the /storage/ path guard above disables it. Avoid taking/broadcasting the
      * global async-I/O mutex around every synchronous demand read on that path. */
-    int pak_cacheable = pak_file && off >= 0
-        && requested >= W64_PAK_CACHE_MIN_BLOCK
+    int pak_cacheable = pak_file && strncmp(o->path, "/storage/", 9) != 0
+        && off >= 0 && requested >= W64_PAK_CACHE_MIN_BLOCK
         && requested <= W64_PAK_CACHE_MAX_BLOCK;
     int sync_pak_demand = pak_cacheable
         && strncmp(o->path, "/storage/", 9) != 0;
