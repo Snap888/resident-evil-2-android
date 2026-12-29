@@ -20,12 +20,19 @@ jobs:
   build-apk:
     name: Build clean-room ARM64 Lazy JIT APK
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
+    env:
+      JOBS: 2
+      RE2_LAZY_JIT: "1"
     steps:
       - name: Checkout mod branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Validate launcher localizations (English, German, Russian)
+        run: python3 tools/check_localizations.py
 
       - name: Verify clean-room source tree
         run: python3 tools/audit_clean_tree.py
@@ -39,16 +46,17 @@ jobs:
         run: docker build --pull -t re2recomp-build:1 -f docker/Dockerfile docker
 
       - name: Build APK
-        env:
-          JOBS: 2
         run: |
           chmod +x build.sh tools/build.sh tools/build_android_so.sh tools/fetch_deps.sh
           ./build.sh --lazy
-          test -s out/ResidentEvil2-Android-Lazy-*.apk
+          APK="$(find out -maxdepth 1 -type f -name 'ResidentEvil2-Android-Lazy-*.apk' -print -quit)"
+          test -n "$APK" && test -s "$APK"
           test -s out/SHA256SUMS.txt
-          ls -lh out/*.apk out/SHA256SUMS.txt
+          echo "Built APK: $APK"
+          ls -lh "$APK" out/SHA256SUMS.txt
           cat out/SHA256SUMS.txt
-
+          unzip -t "$APK"
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libre2.so'
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
