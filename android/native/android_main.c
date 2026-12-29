@@ -140,9 +140,9 @@ static void *game_thread(void *arg)
 }
 
 static SDL_Window *g_win;
-static SDL_AudioStream *g_astream;
-static int g_ach = 2;
-static pthread_mutex_t g_audio_mu = PTHREAD_MUTEX_INITIALIZER;
+extern void w64_audio_sink_pause(void);
+extern void w64_audio_sink_clear(void);
+extern void w64_audio_sink_resume(void);
 
 static void attach_surface(void)
 {
@@ -157,10 +157,8 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
 {
     (void)userdata;
     if (e->type == SDL_EVENT_WILL_ENTER_BACKGROUND) {
-        if (g_astream) {
-            SDL_PauseAudioStreamDevice(g_astream);
-            SDL_ClearAudioStream(g_astream);
-        }
+        w64_audio_sink_pause();
+        w64_audio_sink_clear();
         w64_user32_post_input(WM_ACTIVATEAPP, 0, 0);
         /* Activity visibility transitions are not equivalent to Vulkan
          * ANativeWindow destruction. Launcher -> game Activity can emit
@@ -173,55 +171,14 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
     } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
         attach_surface();
         hp_wsi_pause(0, 0);
-        if (g_astream) SDL_ResumeAudioStreamDevice(g_astream);
+        w64_audio_sink_resume();
         w64_user32_post_input(WM_ACTIVATEAPP, 1, 0);
         w64_log("[android] foreground resumed; WSI present gate opened");
     }
     return true;
 }
 
-/* ---- audio: WASAPI -> single smooth SDL3 stereo float stream ---- */
-static int g_dev_frames = 1024;
-int w64_audio_sink_open(int rate, int channels)
-{
-    pthread_mutex_lock(&g_audio_mu);
-    if (g_astream) {
-        pthread_mutex_unlock(&g_audio_mu);
-        return 0;
-    }
-    const char *ll_env = getenv("W64_AUDIO_LL");
-    int low_latency = (ll_env && *ll_env) ? atoi(ll_env) : 1;
-    SDL_SetHint(SDL_HINT_ANDROID_LOW_LATENCY_AUDIO, low_latency ? "1" : "0");
-    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, low_latency ? "512" : "1024");
-    SDL_AudioSpec spec = { SDL_AUDIO_F32, channels, rate };
-    g_astream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
-    if (!g_astream && low_latency) {
-        low_latency = 0;
-        SDL_SetHint(SDL_HINT_ANDROID_LOW_LATENCY_AUDIO, "0");
-        SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
-        g_astream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
-    }
-    if (!g_astream) {
-        w64_log("[android] audio: %s", SDL_GetError());
-        pthread_mutex_unlock(&g_audio_mu);
-        return -1;
-    }
-    g_ach = channels;
-    SDL_AudioSpec dev_spec = { 0 };
-    int dev_frames = 0;
-    SDL_AudioDeviceID dev_id = SDL_GetAudioStreamDevice(g_astream);
-    if (dev_id && SDL_GetAudioDeviceFormat(dev_id, &dev_spec, &dev_frames) && dev_frames > 0)
-        g_dev_frames = dev_frames;
-    w64_log("[android] audio opened: driver=%s dev=%dHz %dch frames=%d (req=%dHz %dch) ll=%d",
-            SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "?",
-            dev_spec.freq, dev_spec.channels, g_dev_frames, rate, channels, low_latency);
-    SDL_ResumeAudioStreamDevice(g_astream);
-    pthread_mutex_unlock(&g_audio_mu);
-    return 0;
-}
-void w64_audio_sink_write(const float *frames, int n) { if (g_astream) SDL_PutAudioStreamData(g_astream, frames, n * g_ach * (int)sizeof(float)); }
-int w64_audio_sink_queued(void) { return g_astream ? SDL_GetAudioStreamQueued(g_astream) / (g_ach * (int)sizeof(float)) : 0; }
-int w64_audio_sink_dev_frames(void) { return g_dev_frames; }
+/* Audio output is provided by the Oboe-backed WASAPI sink in oboe_audio_sink.cpp. */
 
 /* ---- gamepads -> XInput pad 0 (SDL hardware gamepad + on-screen PadView) ---- */
 static SDL_Gamepad *g_pad;
@@ -695,7 +652,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             dxvk_req && *dxvk_req ? dxvk_req : "1.9.2");
 
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) { w64_log("[android] SDL_Init: %s", SDL_GetError()); return 1; }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD)) { w64_log("[android] SDL_Init: %s", SDL_GetError()); return 1; }
     g_win = SDL_CreateWindow("Resident Evil 2", 0, 0, SDL_WINDOW_FULLSCREEN);
     if (!g_win) { w64_log("[android] SDL_CreateWindow: %s", SDL_GetError()); return 1; }
     SDL_GetWindowSizeInPixels(g_win, &g_sw, &g_sh);
