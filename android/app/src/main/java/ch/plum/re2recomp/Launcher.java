@@ -408,8 +408,8 @@ public class Launcher extends Activity {
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
-          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
-          .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
+          .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, true))
+          .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, true)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             sb.append("Custom Vulkan Driver: ").append(cd.name).append(" (").append(cd.dirPath).append('/').append(cd.libName).append(")\n");
@@ -569,8 +569,8 @@ public class Launcher extends Activity {
          * no longer enabled for everyday gameplay; users can still opt in. */
         if (startupPrefs.getInt(PREF_DIAGNOSTIC_MIGRATION, 0) < 2) {
             startupPrefs.edit()
-                    .putBoolean(PREF_WSI_TRACE, false)
-                    .putBoolean(PREF_GPU_PROFILE, false)
+                    .putBoolean(PREF_WSI_TRACE, true)
+                    .putBoolean(PREF_GPU_PROFILE, true)
                     .putInt(PREF_DIAGNOSTIC_MIGRATION, 2)
                     .apply();
         }
