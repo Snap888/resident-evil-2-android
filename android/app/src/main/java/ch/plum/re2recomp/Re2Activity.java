@@ -174,8 +174,6 @@ public class Re2Activity extends SDLActivity {
         String g = getIntent() != null ? getIntent().getStringExtra("game_dir") : null;
         String u = getIntent() != null ? getIntent().getStringExtra("user_dir") : null;
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
-        String selectedDxvk = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE)
-                .getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
