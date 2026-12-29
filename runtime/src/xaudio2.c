@@ -4,6 +4,7 @@
  */
 #define _GNU_SOURCE
 #include "w64.h"
+#include <errno.h>
 #include <math.h>
 #include <pthread.h>
 #include <sys/resource.h>
