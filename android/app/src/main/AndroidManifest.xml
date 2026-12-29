@@ -27,6 +27,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Isolated GameActivity lifecycle test. Keep SDL3/Re2Activity as the production entry until parity is verified. -->
+        <activity
+            android:name=".NdkGameActivity"
+            android:process=":ndk-test"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="ndkhost" />
+        </activity>
         <activity
             android:name=".Re2Activity"
             android:process=":game"
