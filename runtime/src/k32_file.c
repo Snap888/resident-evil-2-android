@@ -474,7 +474,7 @@ static int g_async_prefetch_ready;
  * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
  * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
  * does not pretend to bypass the game's decompressor. */
-#define W64_PAK_CACHE_LIMIT (128u << 20)
+#define W64_PAK_CACHE_LIMIT (512u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
@@ -633,11 +633,11 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu admissions=%llu evictions=%llu invalidations=%llu resident=%zu KiB",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu admissions=%llu evictions=%llu invalidations=%llu resident=%zu KiB limit=%u MiB",
             (unsigned long long)ops, (unsigned long long)hits,
             (unsigned long long)misses, (unsigned long long)admissions,
             (unsigned long long)evictions, (unsigned long long)invalidations,
-            resident_kib);
+            resident_kib, (unsigned)(W64_PAK_CACHE_LIMIT >> 20));
     return result;
 }
 
