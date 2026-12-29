@@ -1,5 +1,6 @@
 #include <android/log.h>
 #include <android/native_window.h>
+#include <android/looper.h>
 #include <game-activity/native_app_glue/android_native_app_glue.h>
 
 #include <atomic>
@@ -62,8 +63,9 @@ void android_main(android_app* app) {
     while (!app->destroyRequested) {
         int events = 0;
         android_poll_source* source = nullptr;
-        const int timeout_ms = app->window ? 0 : -1;
-        const int ident = ALooper_pollOnce(timeout_ms, nullptr, &events,
+        // This host currently owns lifecycle only; block until Android delivers
+        // an event instead of spinning at 100% CPU while a window is attached.
+        const int ident = ALooper_pollOnce(-1, nullptr, &events,
                                            reinterpret_cast<void**>(&source));
         if (ident >= 0 && source) source->process(app, source);
         if (ident == ALOOPER_POLL_ERROR) {
