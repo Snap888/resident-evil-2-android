@@ -15,7 +15,10 @@ android {
         val isLazy = System.getenv("RE2_LAZY_JIT") != "0"
         buildConfigField("boolean", "LAZY_JIT", isLazy.toString())
     }
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        prefab = true
+    }
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -47,4 +50,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+
+dependencies {
+    // Native host migration: GameActivity owns the Android native app lifecycle/input.
+    implementation("androidx.games:games-activity:4.0.0")
+    // Oboe uses AAudio where available and falls back to OpenSL ES on older devices.
+    implementation("com.google.oboe:oboe:1.9.3")
 }
