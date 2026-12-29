@@ -41,7 +41,7 @@ def main():
     missing_refs = sorted(refs - set(base))
     if missing_refs: errors.append("Java references missing default strings: " + ", ".join(missing_refs))
     if errors:
-        print("\\n".join("ERROR: " + e for e in errors), file=sys.stderr)
+        print("\n".join("ERROR: " + e for e in errors), file=sys.stderr)
         return 1
     print(f"Localization OK: {len(base)} keys; English, German and Russian resources are complete; Java references resolve.")
     return 0
