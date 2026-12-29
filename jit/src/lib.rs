@@ -15,6 +15,7 @@ use crate::cache::{DiskCache, FLAG_EH};
 use crate::cpu::*;
 use crate::decoder::MappedPe;
 use core::ffi::{c_char, c_void, CStr};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, RwLock};
 use std::time::Instant;
@@ -141,22 +142,33 @@ impl JitProfileSlot {
     }
 }
 static JIT_PROFILE_ENABLED: OnceLock<bool> = OnceLock::new();
-static JIT_PROFILE_SLOTS: OnceLock<[JitProfileSlot; 128]> = OnceLock::new();
-static JIT_PROFILE_CALLS: AtomicU64 = AtomicU64::new(0);
+static JIT_PROFILE_SLOTS: OnceLock<[JitProfileSlot; 512]> = OnceLock::new();
+thread_local! {
+    // Per-thread sampling avoids a contended global atomic on every guest call.
+    static JIT_PROFILE_CALLS: Cell<u32> = const { Cell::new(0) };
+}
 static JIT_PROFILE_SAMPLES: AtomicU64 = AtomicU64::new(0);
 
 fn jit_profile_enabled() -> bool {
     *JIT_PROFILE_ENABLED.get_or_init(|| std::env::var_os("W64_JIT_PROFILE")
         .map(|v| v != "0").unwrap_or(false))
 }
-fn jit_profile_slots() -> &'static [JitProfileSlot; 128] {
+fn jit_profile_slots() -> &'static [JitProfileSlot; 512] {
     JIT_PROFILE_SLOTS.get_or_init(|| std::array::from_fn(|_| JitProfileSlot::new()))
 }
 fn jit_profile_begin(target: u64) -> Option<(&'static JitProfileSlot, Instant)> {
-    if !jit_profile_enabled() || (JIT_PROFILE_CALLS.fetch_add(1, Ordering::Relaxed) & 255) != 0 {
+    if !jit_profile_enabled() {
         return None;
     }
-    let slot = &jit_profile_slots()[((target >> 4) as usize) & 127];
+    let sample_due = JIT_PROFILE_CALLS.with(|calls| {
+        let n = calls.get();
+        calls.set(n.wrapping_add(1));
+        (n & 255) == 0
+    });
+    if !sample_due {
+        return None;
+    }
+    let slot = &jit_profile_slots()[((target >> 4) as usize) & 511];
     let owner = slot.target.load(Ordering::Relaxed);
     if owner != target && (owner != 0 || slot.target.compare_exchange(
         0, target, Ordering::Relaxed, Ordering::Relaxed).is_err()) {
@@ -174,8 +186,8 @@ fn jit_profile_end(sample: Option<(&'static JitProfileSlot, Instant)>) {
         old, ns, Ordering::Relaxed, Ordering::Relaxed).is_err() {
         old = slot.max_ns.load(Ordering::Relaxed);
     }
-    if JIT_PROFILE_SAMPLES.fetch_add(1, Ordering::Relaxed) + 1 == 4096 {
-        let mut top = Vec::with_capacity(128);
+    if JIT_PROFILE_SAMPLES.fetch_add(1, Ordering::Relaxed) + 1 == 1024 {
+        let mut top = Vec::with_capacity(512);
         for s in jit_profile_slots() {
             let count = s.count.swap(0, Ordering::Relaxed);
             if count == 0 { continue; }
@@ -184,7 +196,7 @@ fn jit_profile_end(sample: Option<(&'static JitProfileSlot, Instant)>) {
                 s.target.load(Ordering::Relaxed)));
         }
         top.sort_unstable_by(|a, b| b.0.cmp(&a.0));
-        eprintln!("[jit-profile] sampled_calls=4096 unique_slots={} top inclusive guest-function CPU costs:", top.len());
+        eprintln!("[jit-profile] sampled_calls=1024 unique_slots={} top inclusive guest-function CPU costs:", top.len());
         for (total, max, count, target) in top.iter().take(12) {
             eprintln!("[jit-profile] target=0x{target:x} samples={count} total_ms={:.2} avg_us={} max_us={}",
                 *total as f64 / 1_000_000.0, total / count / 1000, max / 1000);
