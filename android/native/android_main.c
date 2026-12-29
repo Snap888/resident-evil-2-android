@@ -175,6 +175,7 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
         hp_wsi_pause(0, 0);
         if (g_astream) SDL_ResumeAudioStreamDevice(g_astream);
         w64_user32_post_input(WM_ACTIVATEAPP, 1, 0);
+        w64_log("[android] foreground resumed; WSI present gate opened");
     }
     return true;
 }
