@@ -1,6 +1,6 @@
 # Android NDK host migration (SDL3 -> GameActivity + Vulkan + Oboe)
 
-Target branch: re3_ndk, forked from re3_1.0.
+Target branch: re3 (fast-forward merged from re3_ndk; based on main).
 
 ## Goal
 Replace SDL3 in the Android host layer with AndroidX GameActivity / NDK native app glue, ANativeWindow + Vulkan WSI, Oboe audio, and NDK input translation.
@@ -15,7 +15,7 @@ Do not remove the SDL3 path until the equivalent NDK path is wired and tested. K
 ## Target native modules
 
 ### 1. GameActivity host
-- Add a dedicated GameActivity subclass and native app glue entry.
+- Add a dedicated GameActivity subclass and native app glue entry (lifecycle host is present; full guest-runtime handoff remains a migration gate).
 - Preserve game directory, user directory and storage mode passed from Launcher.
 - Run guest runtime on a dedicated native worker; never block the Android main thread.
 - Handle APP_CMD_INIT_WINDOW, APP_CMD_TERM_WINDOW, APP_CMD_GAINED_FOCUS, APP_CMD_LOST_FOCUS and destruction.
@@ -29,7 +29,9 @@ Do not remove the SDL3 path until the equivalent NDK path is wired and tested. K
 - Make surface-loss/recreation safe and log dimensions, transform, acquire and present results.
 
 ### 3. Oboe audio
-- Replace SDL audio stream with an Oboe output stream using float PCM, game sample rate and channel count.
+- Oboe 1.9.3 is fetched and statically linked into libmain for the ARM64 NDK build.
+- WASAPI output now feeds a bounded lock-free SPSC ring buffer consumed by the Oboe low-latency callback using float PCM, game sample rate and channel count.
+- SDL remains enabled for window, event and gamepad handling; SDL audio initialization/output has been removed.
 - Use a bounded lock-free SPSC ring buffer between WASAPI producer and Oboe callback.
 - Callback must not allocate, lock, log, or call guest/runtime code.
 - Prefer low-latency mode where supported, with shared mode fallback; negotiate actual format and report stream properties.
@@ -44,7 +46,7 @@ Do not remove the SDL3 path until the equivalent NDK path is wired and tested. K
 1. Baseline and dependencies: build current branch; pin GameActivity and Oboe; verify Prefab/CMake integration.
 2. GameActivity + WSI: launch native host, acquire/release window, render/present Vulkan clear frame, verify rotation and lifecycle.
 3. Input parity: keyboard, mouse, touch and gamepad mapping tests.
-4. Oboe: audio start/stop, format negotiation, ring-buffer stress, underrun telemetry and lifecycle tests.
+4. Oboe: audio start/stop, format negotiation, ring-buffer stress, underrun telemetry and lifecycle tests (compile integration added; device stress verification still required).
 5. Runtime integration: move guest boot and event handling to new host; preserve launcher/import/save/JIT/cache behavior.
 6. SDL removal: remove SDL3 Java sources, CMake target, fetch and packaging only after parity tests pass.
 7. Clean build: run clean-tree audit and GitHub Actions ARM64 APK build; inspect APK for absence of SDL3 libraries/classes.
@@ -52,7 +54,7 @@ Do not remove the SDL3 path until the equivalent NDK path is wired and tested. K
 ## Acceptance criteria
 - No SDL3 dependency in final host build or APK.
 - GameActivity owns lifecycle and native input; Vulkan WSI uses the current Android native window.
-- Oboe is the only Android audio output backend.
+- Oboe is the only Android audio output backend; SDL3 is retained for window/input/gamepad.
 - Existing DXVK, custom Vulkan driver, JIT, PAK, saves and English/German/Russian localization remain functional.
 - No regression in orientation, surface recreation, audio stability or controller/touch input.
 - Build and runtime evidence is required before declaring migration complete.
