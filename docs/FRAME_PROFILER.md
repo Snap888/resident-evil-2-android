@@ -67,3 +67,10 @@ artifact. Device performance and stability still require on-device testing.
 - Lazy JIT compile log records now include `compile_us`, separating first-use compilation from steady-state function execution.
 - `W64_PAK_PREFETCH_SHARED=1` enables a tightly bounded shared-storage look-ahead only after two consecutive large reads from the same guest thread. It requests at most 128 KiB through the existing single low-priority readahead worker, never copies archives, never occupies demand-read workers, and remains disableable with `W64_PAK_PREFETCH_SHARED=0`.
 - The existing 512 MiB PAK RAM cache remains disabled for `/storage/` paths; this change does not re-enable its low-hit hash/fstat/copy overhead on FUSE storage.
+
+
+## Android WSI and pipeline capability notes
+
+- The Android DXVK 2.6.9 swapchain now uses `VkSurfaceCapabilitiesKHR.currentTransform` instead of hard-coded `IDENTITY`. On the logged Adreno 740 surface, `currentTransform=0x2` while the old swapchain requested `IDENTITY`; that mismatch explains the persistent `VK_SUBOPTIMAL_KHR` result. The new `[wsi-transform]` line records current, supported and selected transforms. This should remove the false suboptimal status, but actual present/acquire latency must still be measured after the rebuilt APK.
+- The device reports `graphicsPipelineLibrary=1`, but that alone is insufficient for DXVK GPL. DXVK also requires `graphicsPipelineLibraryIndependentInterpolationDecoration`; `[gpl-capability]` now reports that property and the config state. Do not force GPL on if the independent-interpolation property is false.
+- Android reports `minImageCount=5` for this surface. The backend already selects the minimum allowed count; the application cannot safely reduce it below the Vulkan surface requirement. FIFO remains the default present mode.
