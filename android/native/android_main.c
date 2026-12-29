@@ -549,7 +549,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
     /* Aggregate-only pacing telemetry: no per-frame logging or sleep changes. */
     if (!getenv("HP_PACER_TRACE")) setenv("HP_PACER_TRACE", "1", 0);
-    /* Sample 1/256 guest JIT calls to find CPU hotspots without tracing every call. */
+    /* Sampled guest JIT profiling is opt-in: its per-call sampling path is not part of normal gameplay. */
     if (!getenv("W64_JIT_PROFILE")) setenv("W64_JIT_PROFILE", "0", 0);
     w64_log("[perf] sampled guest JIT profiler=%s", getenv("W64_JIT_PROFILE") && atoi(getenv("W64_JIT_PROFILE")) ? "ON" : "OFF");
     /* Bounded sequential look-ahead for shared/FUSE PAK storage: 128 KiB,
