@@ -964,8 +964,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 static uint32_t spike_seq = 0;
                 uint32_t sample = spike_seq++;
                 if (sample < 64u && (sample & 3u) == 0u)
-                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
-                            n, dt, gate_ms, present_ms, pace_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
+                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
+                            n, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
             dts[dti] = dt;
             presents[dti] = present_ms;
