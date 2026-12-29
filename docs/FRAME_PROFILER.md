@@ -12,6 +12,8 @@ Fields:
 
 - `frame_ms`: CPU-side interval between completed Present calls. This includes engine work,
   driver waits and the configured frame pacer; it is not pure game-thread execution time.
+- `thread_cpu_ms`: CPU time consumed by the render/game thread between completed Present calls, measured with `CLOCK_THREAD_CPUTIME_ID`. It distinguishes a CPU-busy frame from a frame interval dominated by waits or descheduling.
+- `wait_est_avg`: `frame_ms avg - thread_cpu_ms avg`; approximate non-CPU wall time, including waits, scheduling and driver synchronization. It is not a pure GPU-wait measurement.
 - `present_ms`: time spent inside the DXGI Present call.
 - `gate_avg`: time waiting for the Android surface/pause gate.
 - `pace_avg`: time spent in the frame limiter after Present.
@@ -24,8 +26,9 @@ This is a presentation interval estimate, not a GPU execution measurement.
 
 ## Vulkan WSI diagnostics
 
-The existing optional WSI trace is controlled by the launcher setting
-**WSI timing diagnostics** (`RE2_WSI_TRACE=1`). With DXVK 2.6.9 it records sampled
+The WSI trace is controlled by the launcher setting
+**WSI timing diagnostics** (`RE2_WSI_TRACE=1`). In the `re3_1.0` branch it is enabled by default
+for a one-time diagnostics migration and can be disabled in launcher settings. With DXVK 2.6.9 it records sampled
 150-call aggregates for AcquireNextImage, fence waits and QueuePresent, including
 `VK_SUCCESS`, `VK_SUBOPTIMAL_KHR`, unexpected results, average and maximum call duration.
 The existing 2.6.9 preparation patch deliberately treats `VK_SUBOPTIMAL_KHR` as a
@@ -33,12 +36,23 @@ usable image/present result and does not request swapchain recreation for it.
 
 ## Important measurement boundary
 
-True GPU execution time is **not yet reported** by this profiler. The existing
-`RE2_GPU_PROFILE` launcher preference is not sufficient to establish GPU time by itself.
-A valid GPU measurement still needs timestamp query writes around submitted render work,
-query-result collection after completion, and a check of
-`VkPhysicalDeviceLimits.timestampComputeAndGraphics` plus queue-family timestamp support.
-Do not interpret Present duration or frame interval as GPU time.
+DXVK 2.6.9 includes a non-blocking timestamp-query ring around submitted graphics command buffers.
+The `GPU timestamp diagnostics` launcher preference (`RE2_GPU_PROFILE=1`) is enabled by default
+for a one-time migration on `re3_1.0`; it can be disabled in launcher settings. The backend checks
+`timestampComputeAndGraphics` and queue-family timestamp support and reports `[gpu-timestamp]`
+aggregates only when query results become available. If the driver does not support timestamps,
+the log states that explicitly. Do not interpret Present duration or frame interval as GPU time.
+
+## Additional CPU-side diagnosis
+
+The frame profiler now samples render-thread CPU time with `CLOCK_THREAD_CPUTIME_ID`.
+When `frame_ms` is high but `thread_cpu_ms` is low, investigate blocking waits, scheduling,
+or driver synchronization. When both are high, investigate game/JIT/driver CPU work.
+`wait_est_avg` is a coarse residual and must not be treated as GPU execution time.
+
+The Android native layer owns `dxvk.conf`; Java no longer pre-writes a competing file.
+The startup log records the authoritative config path and effective frame-latency/compiler settings.
+The precision frame pacer emits one aggregate every 150 frames (`[pacer-trace]`) without per-frame I/O.
 
 ## Build
 
