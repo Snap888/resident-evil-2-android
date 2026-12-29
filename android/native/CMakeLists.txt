@@ -16,6 +16,7 @@ set(DXVK_269_SOURCE "${ROOT}/build/dxvk-269" CACHE PATH "DXVK 2.6.9 GPLALL prepa
 set(RE2_JIT_LIB "${ROOT}/jit/target/aarch64-linux-android/release/libre2jit.a" CACHE FILEPATH "Cranelift ARM64 static library for Lazy JIT")
 
 # Ensure every shared library (SDL3, libmain, DXVK backends, adrenotools hooks) is 16-KiB ELF page aligned for Android 15+.
+# Oboe is built from its pinned source release and statically linked into libmain.
 add_link_options("-Wl,-z,max-page-size=16384")
 
 # GameActivity is built by AGP's Prefab-aware externalNativeBuild target.
