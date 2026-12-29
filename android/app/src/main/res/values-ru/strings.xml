@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Resident Evil 2</string>
+    <string name="subtitle_lazy">Версия Lazy JIT для Android (v%1$s)</string>
+    <string name="subtitle_aot">ARM64 AOT + резервный Lazy JIT для Android (v%1$s)</string>
+    <string name="btn_play">Играть</string>
+    <string name="btn_import_folder">Выбрать папку</string>
+    <string name="btn_import_pack">Выбрать архив данных (ZIP)</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_import_driver">Импортировать драйвер Vulkan (.zip / .so)</string>
+    <string name="btn_remove_driver">Удалить пользовательский драйвер</string>
+    <string name="btn_clear_jit_cache">Очистить кэш JIT (%1$s)</string>
+    <string name="btn_copy_log">Копировать журнал работы</string>
+    <string name="btn_export_log">Экспортировать журнал (GitHub)</string>
+    <string name="setting_preset">Графика: %1$s</string>
+    <string name="preset_low">Низкое (максимальная скорость · чересстрочный режим)</string>
+    <string name="preset_balanced">Сбалансированное (рекомендуется · текстуры 1–3 ГБ)</string>
+    <string name="preset_high">Высокое (качество ПК · текстуры 2–4 ГБ)</string>
+    <string name="setting_res">Разрешение: %1$s</string>
+    <string name="res_540p">540p (максимальная скорость · 960 px)</string>
+    <string name="res_720p">720p (сбалансированное · 1280 px)</string>
+    <string name="res_900p">900p (чёткое изображение · 1600 px)</string>
+    <string name="res_1080p">1080p (высокая чёткость · 1920 px)</string>
+    <string name="res_native">Исходное (полный экран)</string>
+    <string name="setting_fps">Частота кадров: %1$s</string>
+    <string name="fps_30">30 FPS (меньше нагрев и расход батареи)</string>
+    <string name="fps_60">60 FPS (плавно)</string>
+    <string name="setting_driver">Драйвер Vulkan: %1$s</string>
+    <string name="drv_auto">Авто (Turnip для Adreno 6xx / 7xx, Vulkan ниже 1.3)</string>
+    <string name="drv_turnip">Встроенный Turnip</string>
+    <string name="drv_system">Системный Vulkan</string>
+    <string name="drv_custom">Пользовательский: %1$s</string>
+    <string name="drv_imported">Импортирован пользовательский драйвер Vulkan: %1$s</string>
+    <string name="drv_removed">Пользовательский драйвер Vulkan удалён. Возврат к режиму «Авто».</string>
+    <string name="drv_import_failed">Не удалось импортировать драйвер: %1$s</string>
+    <string name="drv_import_no_so">В этом файле не найдена библиотека драйвера Vulkan .so.</string>
+    <string name="setting_touch">Сенсорное управление: %1$s</string>
+    <string name="touch_auto">Авто (скрывать при подключении геймпада)</string>
+    <string name="touch_on">Всегда включено</string>
+    <string name="touch_off">Выключено</string>
+    <string name="status_data_found">Данные игры найдены (%1$s · %2$s).</string>
+    <string name="status_source_internal">Внутренняя память</string>
+    <string name="status_source_sdcard">SD-карта</string>
+    <string name="status_source_hub">OBB / Plum Hub</string>
+    <string name="status_no_data">Данные игры ещё не добавлены. Импортируйте свою ПК-версию Resident Evil 2 (DX11 без RT) или скопируйте её через USB/SD-карту.</string>
+    <string name="status_jit_cache_cleared">Кэш машинного кода JIT очищен. При следующем запуске функции будут скомпилированы заново.</string>
+    <string name="status_jit_cache_empty">пусто</string>
+    <string name="status_log_copied">Диагностический заголовок и журнал работы скопированы в буфер обмена (%1$d КБ).</string>
+    <string name="status_log_empty">Журнал работы пока отсутствует. Диагностический заголовок скопирован в буфер обмена.</string>
+    <string name="status_log_exported">Журнал для GitHub экспортирован (%1$d КБ).</string>
+    <string name="status_log_export_failed">Не удалось экспортировать журнал: %1$s</string>
+    <string name="status_ready_to_play">%1$s Готово к запуску.</string>
+    <string name="status_pack_unreadable">Не удалось прочитать архив данных.</string>
+    <string name="status_pack_unreadable_err">Не удалось прочитать архив данных: %1$s</string>
+    <string name="progress_extracting">Распаковка архива: %1$s … %2$.2f / %3$.2f ГБ%4$s</string>
+    <string name="progress_copying">Копирование %1$s … %2$.2f / %3$.2f ГБ%4$s</string>
+    <string name="help_text">Требуется ваша собственная ПК-версия Resident Evil 2 / Biohazard RE:2 (ветка DirectX 11 без RT; файлы re2.exe и re_chunk_000.pak; около 23,5 ГБ).
+
+Место для импорта (%1$s, свободно %2$.1f ГБ):
+%3$s
+
+Также можно скопировать папку игры с ПК напрямую через USB/SD-карту в одну из указанных выше внешних папок приложения или в папку OBB:
+%4$s
+
+Доступные сохранения:
+%5$s
+
+Оверлей настроек и кэш JIT:
+%6$s</string>
+    <string name="imp_missing_files">В этой папке отсутствуют re2.exe и re_chunk_000.pak. Выберите папку установки Resident Evil 2 для ПК (ветка DX11 без RT).</string>
+    <string name="imp_low_space">Недостаточно свободного места: требуется %1$.1f ГБ, доступно %2$.1f ГБ.</string>
+    <string name="imp_low_space_extract">Недостаточно места для распаковки: требуется %1$.1f ГБ, доступно %2$.1f ГБ.</string>
+    <string name="imp_cancelled">Импорт отменён.</string>
+    <string name="imp_extract_cancelled">Распаковка отменена.</string>
+    <string name="imp_done">Импорт завершён: файлов — %1$d, объём — %2$.2f ГБ.</string>
+    <string name="imp_failed">Ошибка импорта: %1$s</string>
+    <string name="imp_extract_failed">Ошибка распаковки: %1$s</string>
+    <string name="imp_pack_no_exe">В архиве данных отсутствуют re2.exe и re_chunk_000.pak.</string>
+    <string name="imp_pack_incomplete">Архив данных неполный: отсутствует re2.exe или re_chunk_000.pak.</string>
+    <string name="imp_pack_done">Архив распакован: %1$.2f ГБ.</string>
+    <string name="imp_zip_eof">неожиданный конец ZIP-файла</string>
+    <string name="imp_zip_too_small">файл слишком мал для ZIP</string>
+    <string name="imp_zip_no_cd">не найдено центральное оглавление ZIP</string>
+    <string name="imp_zip_bad_z64">неверный заголовок ZIP64</string>
+    <string name="imp_zip_cd_too_large">слишком большой каталог ZIP: %1$d</string>
+    <string name="imp_zip_bad_entry">повреждённая запись ZIP по смещению %1$d</string>
+    <string name="imp_zip_bad_local">повреждён локальный заголовок ZIP для %1$s</string>
+    <string name="imp_zip_bad_method">неподдерживаемый метод сжатия ZIP (%1$d) для %2$s</string>
+    <string name="imp_write_failed">не удалось записать файл: %1$s</string>
+    <string name="boot_jit_title">Запуск Resident Evil 2…</string>
+    <string name="boot_jit_init">Загрузка игры и кэша JIT (первый запуск занимает 1–3 мин.)…</string>
+    <string name="boot_jit_cached">Загружено функций из кэша: %1$d — инициализация Vulkan…</string>
+    <string name="boot_jit_compiling">Компиляция JIT: новых функций — %1$d (в кэше — %2$d). Подождите…</string>
+</resources>
