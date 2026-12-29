@@ -296,14 +296,22 @@ replace(
 # 9c. Android surface transform: keep IDENTITY because DXVK's swapchain
 # coordinates are already landscape. Adreno 740 reports ROTATE_90 (0x2);
 # applying that transform again rotates the rendered frame into portrait.
-replace(
-    "src/dxvk/dxvk_presenter.cpp",
-    "    swapInfo.preTransform           = caps.surfaceCapabilities.currentTransform;",
-    """    swapInfo.preTransform           = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-    Logger::info(str::format("[wsi-transform] current=",
-      caps.surfaceCapabilities.currentTransform, " supported=",
-      caps.surfaceCapabilities.supportedTransforms, " selected=IDENTITY (DXVK landscape coordinates)"));""",
-)
+# Match the assignment independent of upstream whitespace or its current RHS.
+presenter = dst / "src/dxvk/dxvk_presenter.cpp"
+presenter_text = presenter.read_text()
+transform_pattern = re.compile(r'(?m)^([ \\t]*)swapInfo\\.preTransform\\s*=\\s*[^;]+;')
+def set_android_pretransform(match):
+    indent = match.group(1)
+    return (
+        indent + "swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;\\n"
+        + indent + 'Logger::info(str::format("[wsi-transform] current=",\\n'
+        + indent + '  caps.surfaceCapabilities.currentTransform, " supported=",\\n'
+        + indent + '  caps.surfaceCapabilities.supportedTransforms, " selected=IDENTITY (DXVK landscape coordinates)"));'
+    )
+presenter_text, transform_count = transform_pattern.subn(set_android_pretransform, presenter_text, count=1)
+if transform_count != 1:
+    sys.exit("prepare_269.py: could not locate swapInfo.preTransform assignment in src/dxvk/dxvk_presenter.cpp")
+presenter.write_text(presenter_text)
 
 # Explain why GPL is unavailable instead of forcing a feature whose interpolation
 # requirements the driver may not satisfy.
