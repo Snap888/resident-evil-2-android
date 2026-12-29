@@ -192,7 +192,7 @@ public class Re2Activity extends SDLActivity {
             // DXVK could keep reading the earlier value.
             String tuned = content.replaceAll("(?im)^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=[^\\r\\n]*$",
                     "dxgi.maxFrameLatency = 1");
-            if (!tuned.matches("(?is).*^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=.*$.*")) {
+            if (!java.util.regex.Pattern.compile("(?im)^[ \\t]*dxgi\\.maxFrameLatency[ \\t]*=").matcher(tuned).find()) {
                 if (!tuned.isEmpty() && !tuned.endsWith("\n")) tuned += "\n";
                 tuned += "dxgi.maxFrameLatency = 1\n";
             }
