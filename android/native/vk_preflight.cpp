@@ -85,7 +85,7 @@ extern "C" void re2StartMemoryWatch(void) {
 }
 
 #define LOAD_I(name) auto name = reinterpret_cast<PFN_##name>(gipa(VK_NULL_HANDLE, #name))
-#define LOAD_D(name) auto name = reinterpret_cast<PFN_##name>(gdpa(dev, #name))
+#define LOAD_D(name) reinterpret_cast<PFN_##name>(gdpa(dev, #name))
 
 extern "C" void re2RunVulkanPreflight(void *rawGipa) {
     if (!rawGipa) { vklog("[vk-preflight] no vkGetInstanceProcAddr; skipped"); return; }
