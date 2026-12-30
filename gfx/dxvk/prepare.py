@@ -135,6 +135,10 @@ replace("src/dxvk/dxvk_memory.cpp",
         "        Logger::info(str::format(\"[dxvk-memory-budget] init heap=\", i, \" driverBudget=\", liveHeapInfo.heaps[i].memoryBudget >> 20, \" MiB driverUsage=\", liveHeapInfo.heaps[i].memoryAllocated >> 20, \" MiB reserve=\", initialReserve >> 20, \" MiB effective=\", m_memHeaps[i].budget >> 20, \" MiB\"));\n"
         "      }");
 
+replace("src/dxvk/dxvk_memory.cpp",
+        '#include "dxvk_memory.h"',
+        '#include "dxvk_memory.h"\\n#include <algorithm>')
+
 # ---- UMA allocation guard: refresh the static cap from VK_EXT_memory_budget on pressure ----
 # Keep the original 80% cap as a conservative fallback. When an allocation would
 # cross it, query the adapter's already-supported live heap budget and subtract
