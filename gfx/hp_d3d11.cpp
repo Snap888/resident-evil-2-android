@@ -484,6 +484,18 @@ static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* 
     g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, ++g_texture_cache_clock});
     g_texture_cache_bytes += bytes;
 }
+static void texture_cache_clear() {
+    std::vector<ID3D11Texture2D*> release;
+    {
+        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+        release.reserve(g_texture_cache.size());
+        for (auto& item : g_texture_cache) if (item.second.texture) release.push_back(item.second.texture);
+        g_texture_cache.clear();
+        g_texture_cache_bytes = 0;
+        g_texture_cache_clock = 0;
+    }
+    for (auto* texture : release) texture->Release();
+}
 static void texture_cache_report() {
     const uint64_t hits = g_texture_cache_hits.load(std::memory_order_relaxed);
     const uint64_t misses = g_texture_cache_misses.load(std::memory_order_relaxed);
@@ -798,6 +810,8 @@ extern "C" int32_t hp_native_desc_call(int kind, void* self, uint64_t fn, void* 
 
 extern "C" int32_t hp_d3d11_create_device(void* adapter, uint32_t driver, uint32_t flags, const void* levels,
                                           uint32_t nlevels, uint32_t sdk, void** device, void* level, void** context) {
+    // Never return resources created by a previous D3D11 device after a device reset/recreate.
+    texture_cache_clear();
     if (!getenv("DXVK_STATE_CACHE_PATH") && w64_userdir[0]) setenv("DXVK_STATE_CACHE_PATH", w64_userdir, 0);
 #ifndef __ANDROID__
     // host test: present into an X window (Xvfb), sized like the runtime's screen
