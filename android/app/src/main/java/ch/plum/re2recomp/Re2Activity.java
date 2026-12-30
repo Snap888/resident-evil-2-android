@@ -176,12 +176,7 @@ public class Re2Activity extends SDLActivity {
         // Vulkan driver selection. DXVK validates the Vulkan cache header too, but the
         // profile directory prevents quality/driver experiments from sharing stale data.
         SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
-        String preset = cachePrefs.getString(Launcher.PREF_PRESET, "balanced");
-        String resolution = cachePrefs.getString(Launcher.PREF_RES, "720");
-        String driver = cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
-        String profile = "v2_" + cacheKeyPart(preset) + "_" + cacheKeyPart(resolution)
-                + "_" + cacheKeyPart(driver) + "_" + cacheKeyPart(android.os.Build.DEVICE)
-                + "_api" + android.os.Build.VERSION.SDK_INT;
+        String profile = cacheProfileKey(cachePrefs);
         File dxvkStateCache = new File(new File(userPath, "dxvk_cache"), profile);
         File dxvk269Cache = new File(new File(userPath, "dxvk269_cache"), profile);
         boolean stateCacheReady = dxvkStateCache.isDirectory()
@@ -211,6 +206,15 @@ public class Re2Activity extends SDLActivity {
         if (value == null || value.isEmpty()) return "unknown";
         String safe = value.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]+", "_");
         return safe.length() > 40 ? safe.substring(0, 40) : safe;
+    }
+
+    private static String cacheProfileKey(SharedPreferences prefs) {
+        String preset = prefs.getString(Launcher.PREF_PRESET, "balanced");
+        String resolution = prefs.getString(Launcher.PREF_RES, "720");
+        String driver = prefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
+        return "v2_" + cacheKeyPart(preset) + "_" + cacheKeyPart(resolution)
+                + "_" + cacheKeyPart(driver) + "_" + cacheKeyPart(android.os.Build.DEVICE)
+                + "_api" + android.os.Build.VERSION.SDK_INT;
     }
 
     static native void nativeSetPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry);
@@ -346,7 +350,7 @@ public class Re2Activity extends SDLActivity {
         File vkTmp = new File(getCacheDir(), "adrenotools");
         vkTmp.mkdirs();
         nativeSetenv("RE2_VK_TEMP_DIR", vkTmp.getAbsolutePath());
-        File mesaCache = new File(getCacheDir(), "mesa_cache");
+        File mesaCache = new File(new File(getCacheDir(), "mesa_cache"), cacheProfileKey(prefs));
         mesaCache.mkdirs();
         nativeSetenv("RE2_MESA_CACHE_DIR", mesaCache.getAbsolutePath());
         String vkMode = (in != null && in.hasExtra("vk_driver")) ? in.getStringExtra("vk_driver") : null;
