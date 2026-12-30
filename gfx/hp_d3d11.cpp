@@ -448,13 +448,26 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     uint64_t total = 0;
     const uint32_t count = d->MipLevels * d->ArraySize;
     for (uint32_t i = 0; i < count; ++i) {
-        if (!init[i].pSysMem || !init[i].SysMemSlicePitch) return false;
-        const uint64_t n = init[i].SysMemSlicePitch;
+        if (!init[i].pSysMem) return false;
+        const uint32_t mip = i % d->MipLevels;
+        const uint32_t width = std::max(1u, d->Width >> mip);
+        const uint32_t height = std::max(1u, d->Height >> mip);
+        bool block_compressed = false;
+        const uint32_t bits = fmt_bits(d->Format, &block_compressed);
+        const uint64_t row_bytes = block_compressed
+            ? uint64_t((width + 3) / 4) * bits * 2
+            : uint64_t(width) * bits / 8;
+        const uint64_t rows = block_compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
+        if (!row_bytes || init[i].SysMemPitch < row_bytes ||
+            rows > UINT64_MAX / init[i].SysMemPitch) return false;
+        const uint64_t n = uint64_t(init[i].SysMemPitch) * rows;
         if (UINT64_MAX - total < n) return false;
         total += n;
         h = texture_hash_add(h, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
-        h = texture_hash_add(h, &init[i].SysMemSlicePitch, sizeof(init[i].SysMemSlicePitch));
-        h = texture_hash_add(h, init[i].pSysMem, (size_t)n);
+        // Hash only valid texel/block bytes per row; SysMemSlicePitch is unused for 2D textures.
+        const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
+        for (uint64_t y = 0; y < rows; ++y)
+            h = texture_hash_add(h, row + y * init[i].SysMemPitch, (size_t)row_bytes);
     }
     *key = h; *bytes = total;
     return total && total <= kTextureCacheLimit;
