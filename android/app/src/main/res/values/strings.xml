@@ -37,7 +37,7 @@
     <string name="setting_touch">Touch Controls: %1$s</string>
     <string name="setting_dxvk_mobile_tuning">Experimental DXVK mobile optimizations: %1$s</string>
     <string name="dxvk_mobile_tuning_on">ON (experimental; restart required)</string>
-    <string name="dxvk_mobile_tuning_off">OFF (safe defaults)</string>
+    <string name="dxvk_mobile_tuning_off">OFF (extra options disabled)</string>
     <string name="setting_dxvk_async">DXVK async pipelines: %1$s</string>
     <string name="dxvk_async_on">ON (faster loading)</string>
     <string name="dxvk_async_off">OFF (driver stability test)</string>
