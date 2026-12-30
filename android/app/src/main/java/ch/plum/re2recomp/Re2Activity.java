@@ -211,6 +211,9 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("MESA_SHADER_CACHE_DIR", shaderCaches.mesa.getAbsolutePath());
         nativeSetenv("MESA_SHADER_CACHE_MAX_SIZE", "1G");
         nativeSetenv("MESA_SHADER_CACHE_DISABLE", "0");
+        // Ask Mesa/Turnip to report disk-cache hit/miss totals when its cache is finalized.
+        // Pipeline-cache blobs and DXVK state-cache files remain separate formats.
+        nativeSetenv("MESA_SHADER_CACHE_SHOW_STATS", "true");
         nativeSetenv("DXVK_STATE_CACHE_PATH", shaderCaches.activeDxvk(cacheBackend).getAbsolutePath());
         nativeSetenv("DXVK_STATE_CACHE_PATH_269", shaderCaches.dxvk269.getAbsolutePath());
         Log.i("RE3Recomp", "Shader cache manager ready: key=" + shaderCaches.key
