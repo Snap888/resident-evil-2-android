@@ -94,7 +94,8 @@ static void ci_resolve(char *p)
  * A cache file becomes visible only after complete copy + fsync + atomic rename.
  */
 #define W64_PAK_DISK_MAX_FILES 512
-#define W64_PAK_DISK_MAX_BYTES (32ull << 30)
+/* Hard cap for the persistent byte-identical PAK cache: 5 GiB. */
+#define W64_PAK_DISK_MAX_BYTES (5ull << 30)
 #define W64_PAK_DISK_RESERVE (512ull << 20)
 #define W64_PAK_DISK_CHUNK (1u << 20)
 typedef struct { char source[1024], cached[1200]; uint64_t size; int valid; } pak_disk_entry_t;
@@ -221,7 +222,7 @@ static void pak_disk_prepare(void)
     pak_disk_scan(w64_gamedir,0,&total);
     if(!g_pak_disk_count){w64_log("[pak-disk-cache] no PAK files found");return;}
     if(total>W64_PAK_DISK_MAX_BYTES){
-        w64_log("[pak-disk-cache] skipped: archive set exceeds 32 GiB");
+        w64_log("[pak-disk-cache] skipped: archive set exceeds 5 GiB");
         g_pak_disk_count=0;return;
     }
 
@@ -461,7 +462,8 @@ static int g_async_prefetch_ready;
  * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
  * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
  * does not pretend to bypass the game's decompressor. */
-#define W64_PAK_CACHE_LIMIT (128u << 20)
+/* 512 MiB in-process block cache; persistent PAK copies are separately capped at 5 GiB. */
+#define W64_PAK_CACHE_LIMIT (512u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
