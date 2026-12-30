@@ -627,7 +627,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "dxgi.maxFrameLatency = %d\n",
                 compiler_threads,
                 frame_latency);
-            w64_log("[perf] DXVK compiler threads=%d (override RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
+            w64_log("[perf] DXVK compiler threads=%d (RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
             w64_log("[perf] DXVK minSwapchainLatency=False; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
