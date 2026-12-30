@@ -1161,6 +1161,8 @@ public class Launcher extends Activity {
             GameImporter.Result result = imp.importTree(tree);
             ui.post(() -> {
                 if (importer == imp) importer = null;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .remove(PREF_PENDING_EXTERNAL_URI).apply();
                 setBusy(false);
                 refresh();
                 if (!result.ok || !GameImporter.installed(gameDir(this))) status.setText(result.message);
@@ -1177,7 +1179,13 @@ public class Launcher extends Activity {
         if (uriText == null) return;
         Uri tree = Uri.parse(uriText);
         String path = ExternalGameStorage.resolveTreePath(tree);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            /* SAF permission is still valid even when Android's broader all-files
+             * permission was denied. Fall back to a verified app-private import
+             * instead of leaving the selected USB/phone folder unusable. */
+            if (importer == null && path != null) importExternalGameTree(tree, path);
+            return;
+        }
         String gameRoot = ExternalGameStorage.findGameRoot(path);
         if (path == null || gameRoot == null || !ExternalGameStorage.canReadGame(gameRoot)) {
             status.setText(R.string.external_game_not_found);
