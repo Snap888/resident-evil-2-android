@@ -68,8 +68,8 @@ replace("src/dxgi/dxgi_main.cpp", '  Logger Logger::s_instance("dxgi.log");\n', 
 
 # ---- Android mobile WSI: honor explicit low-latency mode, otherwise prefer FIFO ----
 replace("src/vulkan/vulkan_presenter.cpp",
-        "#include <algorithm>",
-        "#include <algorithm>\n#include <cstdlib>\n#include <cstring>");
+        '#include "vulkan_presenter.h"',
+        '#include "vulkan_presenter.h"\n#include <cstdlib>\n#include <cstring>');
 replace("src/vulkan/vulkan_presenter.cpp",
         "    // Just pick the first desired and supported mode\n",
         "#ifdef __ANDROID__\n"
