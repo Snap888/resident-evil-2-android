@@ -9,6 +9,7 @@
 #include <android/native_window.h>
 #include <dlfcn.h>
 #include <jni.h>
+#include <malloc.h>
 #include <pthread.h>
 #include <signal.h>
 #include <sys/stat.h>
@@ -153,6 +154,19 @@ static void attach_surface(void)
 
 #define WM_ACTIVATEAPP 0x001C
 
+/* Android bionic can return completely free allocator pages to the system
+ * when the app is backgrounded. This is deliberately limited to lifecycle
+ * transitions; never run heap purging from the render/audio hot paths. */
+static void re2_heap_trim(void)
+{
+#ifdef M_PURGE
+    int rc = mallopt(M_PURGE, 0);
+    w64_log("[memory] bionic heap purge requested on background rc=%d", rc);
+#else
+    w64_log("[memory] bionic M_PURGE unavailable in this NDK; heap purge skipped");
+#endif
+}
+
 static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
 {
     (void)userdata;
@@ -169,7 +183,12 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
          * invalidates DXVK's WSI surface and can strand menu presents on some
          * Turnip builds. */
         hp_wsi_pause(1, 2000);
-        w64_log("[android] paused (surface retained; WSI detach deferred)");
+        /* Persist DXVK 1.9.2/2.6.9 pipeline caches after Present has drained.
+         * Keep the ANativeWindow/VkSurface attached: this app's Activity hand-off
+         * must not invalidate the live Vulkan surface. */
+        if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
+        re2_heap_trim();
+        w64_log("[android] paused (surface retained; WSI gated; caches saved; heap purge requested)");
     } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
         attach_surface();
         hp_wsi_pause(0, 0);
