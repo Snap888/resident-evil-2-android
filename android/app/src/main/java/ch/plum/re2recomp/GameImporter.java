@@ -183,12 +183,13 @@ final class GameImporter {
                 else try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, d.id))) {
                     if (in == null) throw new IOException("Cannot open source file: " + d.rel);
                     copy(in, out, d.rel);
-                    if (!out.isFile() || out.length() <= 0L
-                            || (d.size > 0L && out.length() != d.size))
+                    if (!out.isFile() || (d.size > 0L && out.length() != d.size))
                         throw new IOException("Imported file size mismatch: " + d.rel
                                 + " expected=" + d.size + " actual=" + (out.isFile() ? out.length() : -1));
                 }
             }
+            if (!installed(dest))
+                return new Result(false, ctx.getString(R.string.imp_pack_incomplete));
             return new Result(true, ctx.getString(R.string.imp_done, files.size(), total / 1e9));
         } catch (Exception e) {
             return new Result(false, ctx.getString(R.string.imp_failed, String.valueOf(e.getMessage())));
@@ -422,7 +423,7 @@ final class GameImporter {
             o.flush();
             o.getFD().sync();
         }
-        if (copied <= 0L || part.length() != copied) {
+        if (part.length() != copied) {
             long actual = part.length();
             part.delete();
             throw new IOException("Incomplete or empty game file: " + rel
