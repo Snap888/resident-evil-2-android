@@ -676,9 +676,14 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
     if (is_dxvk_269) {
         char cache269[1200];
-        snprintf(cache269, sizeof cache269, "%s/dxvk269_cache", w64_userdir);
+        const char *scoped_cache269 = getenv("DXVK_STATE_CACHE_PATH_269");
+        if (scoped_cache269 && *scoped_cache269)
+            snprintf(cache269, sizeof cache269, "%s", scoped_cache269);
+        else
+            snprintf(cache269, sizeof cache269, "%s/dxvk269_cache", w64_userdir);
         mkdirs(cache269);
         setenv("DXVK_STATE_CACHE_PATH", cache269, 1);
+        w64_log("[shader-cache] DXVK 2.6.9 pipeline cache: %s", cache269);
         const char *async = getenv("DXVK_ASYNC");
         int async_on = (!async || !*async || atoi(async) != 0);
         setenv("DXVK_GPLASYNCCACHE", async_on ? "1" : "0", 1);
