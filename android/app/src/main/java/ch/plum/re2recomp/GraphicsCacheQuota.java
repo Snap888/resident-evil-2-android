@@ -17,7 +17,7 @@ import java.util.Set;
  */
 final class GraphicsCacheQuota {
     private static final String TAG = "RE2CacheQuota";
-    static final long MAX_BYTES = 25L * 1024L * 1024L * 1024L;
+    static final long MAX_BYTES = 35L * 1024L * 1024L * 1024L;
 
     private GraphicsCacheQuota() { }
 
@@ -43,9 +43,15 @@ final class GraphicsCacheQuota {
             new File(userDir, "texture_cache"),
             new File(userDir, "vk_pipeline_cache"),
             new File(userDir, "vk_pipeline.cache"),
+            new File(userDir, "vulkan_cache"),
+            new File(userDir, "shader_cache"),
+            new File(userDir, "pipeline_cache"),
             new File(userDir, "app_process64.dxvk-cache"),
             new File(appCacheDir, "mesa_cache"),
-            new File(appCacheDir, "texture_cache")
+            new File(appCacheDir, "texture_cache"),
+            new File(appCacheDir, "vk_pipeline_cache"),
+            new File(appCacheDir, "vulkan_cache"),
+            new File(appCacheDir, "shader_cache")
         };
 
         List<Entry> entries = new ArrayList<>();
@@ -68,13 +74,13 @@ final class GraphicsCacheQuota {
                 }
             }
             Log.i(TAG, "graphics cache quota: before=" + (before >> 20)
-                    + " MiB after=" + (total >> 20) + " MiB limit=25600 MiB"
+                    + " MiB after=" + (total >> 20) + " MiB limit=35840 MiB"
                     + " removedFiles=" + removed);
             if (total > MAX_BYTES) {
                 Log.w(TAG, "graphics cache remains above quota; some cache files could not be removed");
             }
         } else {
-            Log.i(TAG, "graphics cache usage=" + (total >> 20) + " MiB / 25600 MiB");
+            Log.i(TAG, "graphics cache usage=" + (total >> 20) + " MiB / 35840 MiB");
         }
     }
 
