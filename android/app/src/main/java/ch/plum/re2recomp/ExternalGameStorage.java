@@ -28,7 +28,7 @@ final class ExternalGameStorage {
             base = "/storage/" + volume;
         }
         StringBuilder path = new StringBuilder(base);
-        for (String part : relative.replace('\\\\', '/').split("/")) {
+        for (String part : relative.replace('\\', '/').split("/")) {
             if (part.isEmpty() || ".".equals(part)) continue;
             if ("..".equals(part)) return null;
             path.append('/').append(part);
