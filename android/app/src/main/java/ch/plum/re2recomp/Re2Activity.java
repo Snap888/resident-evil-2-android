@@ -325,6 +325,11 @@ public class Re2Activity extends SDLActivity {
          * WSI/GPU profiling remains explicitly opt-in from the launcher. */
         nativeSetenv("HP_FRAME_PROFILER", "0");
         nativeSetenv("HP_GPU_TIMESTAMPS", "0");
+        boolean gpuProfile = (in != null && in.hasExtra("gpu_profile"))
+                ? in.getBooleanExtra("gpu_profile", false)
+                : prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
+        nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
+        Log.i("RE3Recomp", "DXVK GPU workload profiler requested: " + (gpuProfile ? "ON" : "OFF"));
         /* Pipeline-compilation timing hooks are diagnostic only; keep them out
          * of the default gameplay path. Enable explicitly for a profiling run. */
         nativeSetenv("HP_STUTTER", "0");
