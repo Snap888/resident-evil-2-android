@@ -65,9 +65,24 @@ def main():
         if not loaded and not saved:
             print("Pipeline cache: no load/save evidence in this log")
 
-        pak_skip = re.findall(r"pak-disk-cache skipped[^\n]*", data, re.I)
-        pak_redirect = re.findall(r"(?:pak.*(?:redirect|cache hit)|(?:redirect|cache hit).*pak)[^\n]*", data, re.I)
-        print(f"PAK disk cache: skip markers={len(pak_skip)}, redirect/hit markers={len(pak_redirect)}")
+        pak_skip = re.findall(r"pak-disk-cache skipped[^\\n]*", data, re.I)
+        pak_redirect = re.findall(r"(?:pak.*(?:redirect|cache hit)|(?:redirect|cache hit).*pak)[^\\n]*", data, re.I)
+        disk_stats = re.findall(r"\\[pak-disk-cache\\] redirect-stats lookups=(\\d+) redirects=(\\d+) misses=(\\d+)", data)
+        ram_stats = re.findall(r"\\[pak-cache\\] reads=(\\d+) hits=(\\d+) misses=(\\d+) admissions=(\\d+) evictions=(\\d+) invalidations=(\\d+) resident=(\\d+) KiB limit=(\\d+) MiB", data)
+        if disk_stats:
+            lookups, redirects, misses = map(int, disk_stats[-1])
+            rate = (100.0 * redirects / lookups) if lookups else 0.0
+            print(f"PAK disk redirects: lookups={lookups}, redirected={redirects}, misses={misses}, redirect_rate={rate:.1f}%")
+        if ram_stats:
+            reads, hits, misses, admissions, evictions, invalidations, resident, limit = map(int, ram_stats[-1])
+            rate = (100.0 * hits / reads) if reads else 0.0
+            print(f"PAK RAM cache: reads={reads}, hits={hits}, misses={misses}, hit_rate={rate:.1f}%, "
+                  f"admissions={admissions}, evictions={evictions}, invalidations={invalidations}, "
+                  f"resident={resident} KiB / {limit} MiB")
+        prefetch = values(r"\\[pak-prefetch\\] completed=(\\d+)", data, int)
+        if prefetch:
+            print(f"PAK prefetch completed: {max(prefetch)} requests (not equivalent to cache redirects)")
+        print(f"PAK disk cache: skip markers={len(pak_skip)}, redirect log lines={len(pak_redirect)}")
         for line in pak_skip[:3] + pak_redirect[:5]:
             print("PAK:", line.strip())
 
