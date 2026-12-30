@@ -635,15 +635,15 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 /* Common options supported by both pinned backends. Keep the
                  * tessellation clamp at the documented minimum (8); 4 is invalid. */
                 fprintf(cf,
-                    "d3d11.cachedDynamicResources = vi\\n"
-                    "d3d11.maxTessFactor = 8\\n"
-                    "d3d11.samplerAnisotropy = 2\\n");
+                    "d3d11.cachedDynamicResources = vi\n"
+                    "d3d11.maxTessFactor = 8\n"
+                    "d3d11.samplerAnisotropy = 2\n");
                 if (dxvk_269) {
                     /* These options were added in the DXVK 2.x line. */
                     fprintf(cf,
-                        "d3d11.relaxedGraphicsBarriers = True\\n"
-                        "dxvk.tilerMode = True\\n"
-                        "dxvk.enableGraphicsPipelineLibrary = Auto\\n");
+                        "d3d11.relaxedGraphicsBarriers = True\n"
+                        "dxvk.tilerMode = True\n"
+                        "dxvk.enableGraphicsPipelineLibrary = Auto\n");
                 }
             }
             w64_log("[perf] DXVK compiler threads=%d (RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
