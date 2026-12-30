@@ -1106,7 +1106,12 @@ static void ReadFile_(CPU *c)
             if (previous_tid == tid && previous_end == off && requested >= min_sequential) {
                 prefetch_pending = 1;
                 prefetch_offset = off + (off_t)requested;
-                prefetch_size = storage_fuse_path ? (128u << 10)
+                /* Shared/FUSE storage has high per-request latency. Once
+                 * the same guest thread proves sequential access with >=512 KiB
+                 * reads, warm up to 256 KiB ahead. The isolated prefetch worker
+                 * runs only while demand I/O is idle and never delays a demand
+                 * request or allocates a user-space data buffer. */
+                prefetch_size = storage_fuse_path ? (256u << 10)
                     : (requested > (256u << 10) ? (256u << 10) : requested);
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
