@@ -54,11 +54,41 @@ for d in shader_dirs:
             check=True,
         )
         subprocess.run(
+            ["spirv-val", "--target-env", "vulkan1.3", str(spv)],
+            check=True,
+        )
+        subprocess.run(
             ["glslangValidator", "--quiet", "--target-env", "vulkan1.3", "--vn", sh.stem, str(sh), "-o", str(hdr)],
             check=True,
         )
         n_sh += 1
-print(f"[dxvk-269] compiled {n_sh} built-in shaders for Vulkan 1.3")
+
+# Optional offline reflection: report only; never rewrite SPIR-V or generated headers.
+spirv_cross = shutil.which("spirv-cross")
+if spirv_cross:
+    import json
+    reflection_dir = gen / "spirv_reflection"
+    reflection_dir.mkdir(exist_ok=True)
+    reflected = 0
+    for spv in sorted(gen.glob("*.spv")):
+        result = subprocess.run(
+            [spirv_cross, str(spv), "--reflect"],
+            check=True, capture_output=True, text=True,
+        )
+        report = {
+            "file": spv.name,
+            "sha256": hashlib.sha256(spv.read_bytes()).hexdigest(),
+            "reflection": json.loads(result.stdout),
+        }
+        (reflection_dir / (spv.stem + ".json")).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\\n",
+            encoding="utf-8",
+        )
+        reflected += 1
+    print(f"[dxvk-269] SPIRV-Cross offline reflection: {reflected} shaders (SPIR-V unchanged)")
+else:
+    print("[dxvk-269] SPIRV-Cross not installed; offline reflection skipped")
+print(f"[dxvk-269] compiled and validated {n_sh} built-in shaders for Vulkan 1.3")
 
 # 3. Custom Vulkan driver hook (libadrenotools Turnip / custom .so) in vulkan_loader.cpp
 replace(
