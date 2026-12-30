@@ -325,7 +325,9 @@ public class Re2Activity extends SDLActivity {
          * WSI/GPU profiling remains explicitly opt-in from the launcher. */
         nativeSetenv("HP_FRAME_PROFILER", "0");
         nativeSetenv("HP_GPU_TIMESTAMPS", "0");
-        nativeSetenv("HP_STUTTER", "1");
+        /* Pipeline-compilation timing hooks are diagnostic only; keep them out
+         * of the default gameplay path. Enable explicitly for a profiling run. */
+        nativeSetenv("HP_STUTTER", "0");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
          * continuously during normal gameplay or inflate the log/CPU overhead. */
