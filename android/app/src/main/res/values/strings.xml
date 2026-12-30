@@ -35,6 +35,7 @@
     <string name="drv_import_failed">Driver import failed: %1$s</string>
     <string name="drv_import_no_so">No .so Vulkan driver library found in this file.</string>
     <string name="setting_touch">Touch Controls: %1$s</string>
+    <string name="setting_dxvk_frame_latency">DXVK maximum queued frames: %1$d (tap to cycle 1–4)</string>
     <string name="setting_dxvk_mobile_tuning">Experimental DXVK mobile optimizations: %1$s</string>
     <string name="dxvk_mobile_tuning_on">ON (experimental; restart required)</string>
     <string name="dxvk_mobile_tuning_off">OFF (extra options disabled)</string>
