@@ -107,7 +107,12 @@ static int g_rc = -1;
 static void *pak_cache_worker(void *arg)
 {
     (void)arg;
-    w64_log("[pak-disk-cache] background preparation started");
+    const char *enabled = getenv("RE2_PAK_DISK_CACHE");
+    if (!enabled || atoi(enabled) == 0) {
+        w64_log("[pak-disk-cache] disabled (direct source reads; OS page cache + bounded RAM block cache)");
+        return NULL;
+    }
+    w64_log("[pak-disk-cache] opt-in background preparation started");
     w64_pak_disk_cache_prepare();
     return NULL;
 }
@@ -118,8 +123,8 @@ static void *game_thread(void *arg)
     /* Load the executable immediately. A full PAK pre-copy can take minutes
      * on removable storage and must never delay first launch. */
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
-    /* Warm the persistent PAK cache in the background. Until the cache table
-     * is fully published, all file opens safely continue using original PAKs. */
+    /* Persistent full-file PAK duplication is opt-in only. For app-private
+     * installs it adds storage use without avoiding an external/FUSE read. */
     pthread_t cache_thread;
     if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL))
         pthread_detach(cache_thread);
