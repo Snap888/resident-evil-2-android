@@ -373,7 +373,9 @@ public class Launcher extends Activity {
                 + dirSize(new File(u, "vk_pipeline.cache"));
         String sz = bytes <= 0L
                 ? getString(R.string.status_jit_cache_empty)
-                : String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0));
+                : (bytes >= (1024L * 1024L * 1024L)
+                    ? String.format(Locale.ROOT, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+                    : String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0)));
         clearJitBtn.setText(getString(R.string.btn_clear_jit_cache, sz));
         clearJitBtn.setEnabled(bytes > 0L);
     }
