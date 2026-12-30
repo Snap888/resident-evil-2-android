@@ -9,6 +9,21 @@ This audit keeps gameplay graphics profiles unchanged. Diagnostics are opt-in an
 - The Android launcher forwards both legacy `RE2_*` and DXVK 2.6.9 `HP_*` environment names. Keep these aliases synchronized when adding settings.
 - Present mode is forwarded to both backends. DXVK 1.9.2 reads `RE2_DXVK_PRESENT_MODE`; DXVK 2.6.9 reads `HP_DXVK_PRESENT_MODE`.
 
+## Graphics-preset cache isolation
+
+Shader and pipeline caches are separated by the selected `W64_GFX_PRESET` value. The runtime normalizes the preset into a safe directory component and uses this layout:
+
+```text
+<userdir>/shader_cache/gfx_<preset>/
+  mesa/       # Mesa/Turnip shader cache
+  dxvk192/    # DXVK 1.9.2 Vulkan pipeline cache
+  dxvk269/    # DXVK 2.6.9 Vulkan pipeline cache
+```
+
+Changing Low/Balanced/High therefore selects a different cache namespace; the first launch for each preset is expected to warm its own cache. Existing shared cache files are left untouched and are not copied into the new namespaces. The optional `RE2_MESA_CACHE_DIR` is treated as a root, with the preset directory appended.
+
+PAK disk cache and immutable game-resource caches remain shared because their contents do not depend on graphics quality. Do not duplicate large PAK archives per preset.
+
 ## Analyze a runtime log
 
 From the repository root:
