@@ -379,14 +379,31 @@ static void configure_graphics_caches(const char *userdir, const char *preset, i
 {
     char root[1600], dxvk[1700], mesa[1700], xdg[1700];
     char p[48], gpu[96], driver[128], resolution[40];
+    const char *cache_base = getenv("RE2_GRAPHICS_CACHE_ROOT");
+    const char *mesa_base = getenv("RE2_MESA_CACHE_DIR");
+    const char *dxvk_base = getenv("RE2_DXVK_CACHE_DIR");
     cache_component(p, sizeof p, preset, "balanced");
     cache_component(gpu, sizeof gpu, re2GetDetectedGpu(), "unknown-gpu");
     cache_component(driver, sizeof driver, re2GetVulkanDriverSummary(), "unknown-driver");
     snprintf(resolution, sizeof resolution, "%dx%d", sw, sh);
-    snprintf(root, sizeof root, "%s/cache/graphics/v1/%s/%s/%s-%s",
-             userdir, p, resolution, gpu, driver);
+    snprintf(root, sizeof root, "%s/%s/%s/%s-%s",
+             (cache_base && *cache_base) ? cache_base : userdir,
+             (cache_base && *cache_base) ? "profiles/v1" : "cache/graphics/v1",
+             p, resolution);
+    {
+        char profile[1900];
+        snprintf(profile, sizeof profile, "%s/%s-%s", root, gpu, driver);
+        snprintf(root, sizeof root, "%s", profile);
+    }
     snprintf(dxvk, sizeof dxvk, "%s/dxvk", root);
-    snprintf(mesa, sizeof mesa, "%s/mesa", root);
+    if (mesa_base && *mesa_base)
+        snprintf(mesa, sizeof mesa, "%s/v1/%s/%s/%s-%s/mesa",
+                 mesa_base, p, resolution, gpu, driver);
+    else
+        snprintf(mesa, sizeof mesa, "%s/mesa", root);
+    if (dxvk_base && *dxvk_base)
+        snprintf(dxvk, sizeof dxvk, "%s/v1/%s/%s/%s-%s",
+                 dxvk_base, p, resolution, gpu, driver);
     snprintf(xdg, sizeof xdg, "%s/xdg", root);
     mkdirs(dxvk);
     mkdirs(mesa);
