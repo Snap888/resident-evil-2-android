@@ -536,7 +536,8 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             if (verbose && b >= (2 << 20) && k != RK_TEX)
                 w64_log("[res] %s %ux%u mips %u arr %u fmt %u ms %u bind %#x misc %#x: %lld KB", rk_name[k], d->Width, d->Height, d->MipLevels,
                         d->ArraySize, unsigned(d->Format), d->SampleDesc.Count, d->BindFlags, d->MiscFlags, (long long)(b >> 10));
-            res_track(a[3], k, b);
+            static const bool reslog = getenv("HP_TEXLOG") != nullptr || getenv("HP_RESLOG") != nullptr;
+            if (reslog) res_track(a[3], k, b);
             if (texture_key && a[3]) {
                 auto* created = *reinterpret_cast<ID3D11Texture2D**>(a[3]);
                 texture_cache_insert(texture_key, texture_bytes, created);
