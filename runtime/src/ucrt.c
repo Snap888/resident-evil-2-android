@@ -505,6 +505,29 @@ static void ucrt_fread_(CPU *c) { FILE *f = ucrt_fp(A(3)); RET(f ? fread(AP(0), 
 static void ucrt_fwrite_(CPU *c) { FILE *f = ucrt_fp(A(3)); RET(f ? fwrite(AP(0), (size_t)A(1), (size_t)A(2), f) : 0); }
 static void ucrt_fseeki64_(CPU *c) { FILE *f = ucrt_fp(A(0)); RET((uint32_t)(f ? fseeko(f, (off_t)(int64_t)A(1), AI(2)) : -1)); }
 static void ucrt_ftell_(CPU *c) { FILE *f = ucrt_fp(A(0)); RET((uint64_t)(f ? ftello(f) : -1)); }
+/* MSVC fpos_t is a signed 64-bit file offset on Win64. Do not expose glibc's
+ * larger opaque fpos_t layout to the guest process. */
+static void ucrt_fgetpos_(CPU *c)
+{
+    FILE *f = ucrt_fp(A(0)); uint64_t out = A(1);
+    if (!f || !out) RET((uint32_t)-1);
+    off_t pos = ftello(f);
+    if (pos < 0) RET((uint32_t)-1);
+    wr64(out, (uint64_t)(int64_t)pos);
+    RET(0);
+}
+static void ucrt_fsetpos_(CPU *c)
+{
+    FILE *f = ucrt_fp(A(0)); uint64_t in = A(1);
+    if (!f || !in) RET((uint32_t)-1);
+    RET((uint32_t)(fseeko(f, (off_t)(int64_t)rd64(in), SEEK_SET) == 0 ? 0 : -1));
+}
+static void ucrt_filelengthi64_(CPU *c)
+{
+    struct stat st;
+    if (fstat(AI(0), &st) != 0 || !S_ISREG(st.st_mode)) RET((uint64_t)-1);
+    RET((uint64_t)(int64_t)st.st_size);
+}
 static void ucrt_fgets_(CPU *c) { FILE *f = ucrt_fp(A(2)); RET((uint64_t)(uintptr_t)(f ? fgets(AP(0), AI(1), f) : NULL)); }
 static void ucrt_fputs_(CPU *c) { FILE *f = ucrt_fp(A(1)); RET((uint32_t)(f ? fputs(AS(0), f) : -1)); }
 static void ucrt_fputc_(CPU *c) { FILE *f = ucrt_fp(A(1)); RET((uint32_t)(f ? fputc(AI(0), f) : -1)); }
