@@ -842,7 +842,24 @@ static void pace_frame_if_capped() {
                     struct timespec ts;
                     ts.tv_sec = (time_t)(wake / 1000000000ull);
                     ts.tv_nsec = (long)(wake % 1000000000ull);
-                    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+                    int sleep_rc;
+                    /* Android may deliver signals while the render thread is waiting.
+                     * clock_nanosleep returns EINTR (not -1) and must be retried with
+                     * the same absolute deadline; otherwise we accidentally busy-spin
+                     * the entire remaining frame interval. */
+                    do {
+                        sleep_rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+                    } while (sleep_rc == EINTR);
+                    if (sleep_rc != 0) {
+                        /* Defensive fallback: wait to the actual frame deadline rather
+                         * than entering a long spin after an unexpected timer error. */
+                        struct timespec deadline;
+                        deadline.tv_sec = (time_t)(next_ns / 1000000000ull);
+                        deadline.tv_nsec = (long)(next_ns % 1000000000ull);
+                        do {
+                            sleep_rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline, nullptr);
+                        } while (sleep_rc == EINTR);
+                    }
                 }
                 while ((now = mono_ns()) < next_ns) {
 #if defined(__aarch64__)
