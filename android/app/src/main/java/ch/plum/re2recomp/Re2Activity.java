@@ -222,6 +222,9 @@ public class Re2Activity extends SDLActivity {
         Log.i("RE3Recomp", "Shader cache manager ready: key=" + shaderCaches.key
                 + " backend=" + cacheBackend + " Mesa=" + shaderCaches.mesa.getAbsolutePath()
                 + " DXVK=" + shaderCaches.activeDxvk(cacheBackend).getAbsolutePath());
+        // Prime existing device/driver-compatible cache files before native DXVK startup.
+        // This is bounded read-only I/O; missing game pipelines are still compiled by DXVK.
+        ShaderCachePrewarmer.buildAndPrewarm(shaderCaches, cacheBackend);
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
