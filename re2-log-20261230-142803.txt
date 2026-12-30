@@ -1,0 +1,1235 @@
+=== Resident Evil 3 Android Diagnostic Header ===
+App: v0.3.5 (code 15, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=720 preset=balanced fps=60 driver=custom:drv_1798491422995 touch=auto dxvk=1.9.2 present=mailbox wsi_trace=true gpu_timestamps=false
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+Render: 1280x564 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x768f894000..0x768fb79d90)
+[perf] active DXVK GPU workload profiler=OFF backend=1.9.2 implementation=disabled
+[shader-cache] DXVK 1.9.2 pipeline cache: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/shader_cache/61ed5de3e7167b65c5e2dc3d/dxvk_1.9.2
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT.EVIL 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[android] surface 0x787da2d120
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1494dc000 entry 0x14483e79c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (0 not implemented)
+[jit] Lazy JIT ready (1 PE images, 96824 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[pak-disk-cache] skipped: game loaded directly from folder/removable storage (removable-direct)
+[run] entry 0x14483e79c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a5dc269d
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x75f67fead0 (CSteamID)
+[dxvk] hp: loaded VkPipelineCache (6382 KB)
+[dxvk] hp: DXVK async pipeline compiler enabled (4 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x142acf937 0x140061159 0x14228f75c 0x146393510 0x14236171c 0x140061159 0x1445d4dd9 0x14226ee53
+[native] callback target=0x768fb3203c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x768fb40918 vtable=0x768fb8abc8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb40378 vtable=0x768fb8abc8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb659ec vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x768fb658a4 vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x768fb6c928 vtable=0x768fb8dee8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb6d6fc vtable=0x768fb8dee8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb6571c vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb66a18 vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb394a8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] c0bfa96c-e089-44fb-8eaf-26f8796190da
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb37820 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x768fb37250 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb3204c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb32cb8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x768fb333e4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb37088 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb32558 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb338c8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb32264 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb33e30 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x768fb32934 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[native] callback target=0x768fb673d4 vtable=0x768fb8d938 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[native] callback target=0x768fb67f30 vtable=0x768fb8d938 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x768fb68d34 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb57360 vtable=0x768fb8c3d0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb68d54 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x12f0
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=1 got=4848 res=1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+[native] callback target=0x768fb350d4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb28924 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2da44 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb41284 vtable=0x768fb8af88 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb35cf4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[native] callback target=0x768fb05108 vtable=0x768fb879f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ecc0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] firing CallResult id=1 kind=2 cb=0x75f2cc9998 fn=0x142b0a160
+[native] callback target=0x768fb42200 vtable=0x768fb8b2c8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb341d4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x768fb36af0 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb365dc vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb36894 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] RemoteStorage FileReadAsyncComplete(call=1, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[native] callback target=0x768fb0a278 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb096f8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb06b78 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb68d24 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=2 got=3633844 res=1
+[steam] firing CallResult id=2 kind=2 cb=0x75f2ccabf8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3633844) -> 1
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[native] callback target=0x768fb68d84 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x768fb609e4 vtable=0x768fb8d0d8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb63870 vtable=0x768fb8d390 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb36368 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x768fb43904 vtable=0x768fb8b778 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=3 got=3633828 res=1
+[steam] firing CallResult id=3 kind=2 cb=0x75f2ccaec8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=3, cap=3633828) -> 1
+[native] callback target=0x768fb35f10 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb429ac vtable=0x768fb8b468 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb3614c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb43158 vtable=0x768fb8b5f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=4 got=3763304 res=1
+[steam] firing CallResult id=4 kind=2 cb=0x75f2ccb198 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=5 got=3995320 res=1
+[steam] firing CallResult id=5 kind=2 cb=0x75f2ccb468 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=5, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=6 got=4953352 res=1
+[steam] firing CallResult id=6 kind=2 cb=0x75f2ccb738 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=6, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=7 got=5102488 res=1
+[steam] firing CallResult id=7 kind=2 cb=0x75f2ccbd98 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=7, cap=5102488) -> 1
+[native] callback target=0x768fb355c8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb41a38 vtable=0x768fb8b128 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 100 presents
+[native] callback target=0x768fb10adc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15058 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11e54 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb12f14 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb13fb0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16118 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16a44 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16ccc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0f4c4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] interface SteamNetworking005 -> fake
+[steam] SteamNetworking005#1 -> 0
+[pak-prefetch] completed=1 offset=2721312 bytes=262144 readahead=ok
+[mod] LoadLibrary iZotope.dll -> not available
+[xaudio2.9] XAudio2Create -> 0x76a6be1f20
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] mixer scheduling: setpriority rc=0 errno=0 nice=-16 (negative nice may require elevated permission)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x75d98dfd78
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 2304)
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=8 got=4848 res=1
+[steam] firing CallResult id=8 kind=2 cb=0x75f2cc8e58 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=8, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b34e3b9
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=9 got=3633844 res=1
+[steam] firing CallResult id=9 kind=2 cb=0x75f2cce028 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=9, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=10 got=3633828 res=1
+[steam] firing CallResult id=10 kind=2 cb=0x75f2ccdbb8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3633828) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=11 got=3763304 res=1
+[steam] firing CallResult id=11 kind=2 cb=0x75f2cce418 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=11, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=12 got=3995320 res=1
+[steam] firing CallResult id=12 kind=2 cb=0x75f2cce4e8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=12, cap=3995320) -> 1
+[native] callback target=0x768fb5730c vtable=0x768fb8c3d0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x768fb1598c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ee54 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x768fb1b5dc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1b74c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1a34c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1a7ec vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1aff8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0fc9c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0f8fc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb10fdc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0fee4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb10264 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0e8f4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0a5d8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0b46c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15558 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0e714 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16618 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16bc4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15b14 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11410 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=13 got=4953352 res=1
+[steam] firing CallResult id=13 kind=2 cb=0x75f2cce958 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=13, cap=4953352) -> 1
+[native] callback target=0x768fb64f40 vtable=0x768fb8d500 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=14 got=5102488 res=1
+[steam] firing CallResult id=14 kind=2 cb=0x75f2ccec88 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=14, cap=5102488) -> 1
+[native] callback target=0x768fb04070 vtable=0x768fb87728 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=15 got=4848 res=1
+[steam] firing CallResult id=15 kind=2 cb=0x75f2ccdfa8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=15, cap=4848) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=16 got=3633844 res=1
+[steam] firing CallResult id=16 kind=2 cb=0x75f2cc2568 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=16, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=17 got=3633828 res=1
+[steam] firing CallResult id=17 kind=2 cb=0x75f2cc13b8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=17, cap=3633828) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=18 got=3763304 res=1
+[steam] firing CallResult id=18 kind=2 cb=0x75f2cc1948 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=18, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=19 got=3995320 res=1
+[steam] firing CallResult id=19 kind=2 cb=0x75f2cc19d8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=19, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=20 got=4953352 res=1
+[steam] firing CallResult id=20 kind=2 cb=0x75f2cc1e08 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=20, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=21 got=5102488 res=1
+[steam] firing CallResult id=21 kind=2 cb=0x75f2cc2728 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=21, cap=5102488) -> 1
+[steam] SteamUser020#1 -> 0x1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=22 got=4848 res=1
+[steam] firing CallResult id=22 kind=2 cb=0x75f2cc1408 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=22, cap=4848) -> 1
+[steam] interface SteamFriends017 -> fake
+[steam] SteamFriends017#3 -> 0
+[steam] SteamUtils009#4 -> 0x76a5dc874b
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=23 got=3633844 res=1
+[steam] firing CallResult id=23 kind=2 cb=0x75f2cc4b88 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=23, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=24 got=3633828 res=1
+[steam] firing CallResult id=24 kind=2 cb=0x75f2cc3a58 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=24, cap=3633828) -> 1
+[xaudio2] last 10.0s: peak 0.000 frames 482304 (48.2kHz) cbs 471 q 0..2304 qlow 2 underruns 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=25 got=3763304 res=1
+[steam] firing CallResult id=25 kind=2 cb=0x75f2cc3fe8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=25, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=26 got=3995320 res=1
+[steam] firing CallResult id=26 kind=2 cb=0x75f2cc4078 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=26, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=27 got=4953352 res=1
+[steam] firing CallResult id=27 kind=2 cb=0x75f2cc44a8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=27, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=28 got=5102488 res=1
+[steam] firing CallResult id=28 kind=2 cb=0x75f2cc4de8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=28, cap=5102488) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=29 got=4848 res=1
+[steam] firing CallResult id=29 kind=2 cb=0x75f2cc92b8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=29, cap=4848) -> 1
+[native] callback target=0x768fb28e50 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb297f0 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2efb0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0ef04 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11598 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0ece8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0401c vtable=0x768fb87728 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ddcc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2e900 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 1000 presents
+[native] callback target=0x768fb61e84 vtable=0x768fb8d220 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=30 got=3633844 res=1
+[steam] firing CallResult id=30 kind=2 cb=0x75f2ccf588 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=30, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=31 got=3633844 res=1
+[steam] firing CallResult id=31 kind=2 cb=0x75f2cc2978 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=31, cap=3633844) -> 1
+[native] callback target=0x768fb412d8 vtable=0x768fb8af88 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb4803c vtable=0x768fb8b918 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb42254 vtable=0x768fb8b2c8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb41a8c vtable=0x768fb8b128 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb43958 vtable=0x768fb8b778 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb57548 vtable=0x768fb8c450 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.277 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[native] callback target=0x768fb124dc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb13594 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.021 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.290 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.172 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.188 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.199 frames 480768 (48.1kHz) cbs 470 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.222 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.485 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.455 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.146 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.202 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[memory] bionic heap purge requested on background rc=1
+[android] paused (surface retained; WSI gated; caches saved; heap purge requested)
+[export-log] filtered 71 noisy lines
+
+=== stderr.log ===
+[perf] DXVK GPU workload profiler=OFF backend=1.9.2 implementation=disabled
+[perf] DXVK compiler threads=4 (RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK mobile tuning=ON backend=1.9.2
+[perf] DXVK minSwapchainLatency=False; queue target=4 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] authoritative DXVK config=/storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf maxFrameLatency=4 compilerThreads=4
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x768f894000..0x768fb79d90)
+[perf] active DXVK GPU workload profiler=OFF backend=1.9.2 implementation=disabled
+[shader-cache] DXVK 1.9.2 pipeline cache: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/shader_cache/61ed5de3e7167b65c5e2dc3d/dxvk_1.9.2
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT.EVIL 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[android] surface 0x787da2d120
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1494dc000 entry 0x14483e79c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (0 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-50f000f99837066c.bin loaded=96824 bytes=299924696
+[jit] init base=0x140000000 size=0x94dc000 code=0x140001000..0x1448c04c7 pdata=298330 eh=7143 cached=96824 sha16=50f000f99837066c
+[jit] Lazy JIT ready (1 PE images, 96824 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[pak-disk-cache] skipped: game loaded directly from folder/removable storage (removable-direct)
+[run] entry 0x14483e79c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a5dc269d
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x75f67fead0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    d3d11.maxTessFactor = 8
+info:    d3d11.relaxedBarriers = True
+info:    dxvk.numCompilerThreads = 4
+info:    d3d11.floatControls = False
+info:    d3d11.invariantPosition = False
+info:    dxvk.minSwapchainLatency = False
+info:    dxgi.maxFrameLatency = 4
+info:    d3d11.samplerAnisotropy = 2
+info:    d3d11.cachedDynamicResources = vi
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (6382 KB)
+[dxvk] hp: loaded VkPipelineCache (6382 KB)
+info:  DXVK: Read 550 valid state cache entries
+info:  DXVK: Using 4 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (4 threads)
+[dxvk] hp: DXVK async pipeline compiler enabled (4 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x142acf937 0x140061159 0x14228f75c 0x146393510 0x14236171c 0x140061159 0x1445d4dd9 0x14226ee53
+[native] callback target=0x768fb3203c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x768fb40918 vtable=0x768fb8abc8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb40378 vtable=0x768fb8abc8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb659ec vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x768fb658a4 vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x768fb6c928 vtable=0x768fb8dee8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb6d6fc vtable=0x768fb8dee8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb6571c vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb66a18 vtable=0x768fb8d6a0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb394a8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  c0bfa96c-e089-44fb-8eaf-26f8796190da
+[dxvk] c0bfa96c-e089-44fb-8eaf-26f8796190da
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb37820 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x768fb37250 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb3204c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb32cb8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x768fb333e4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb37088 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb32558 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb338c8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb32264 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb33e30 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x768fb32934 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[native] callback target=0x768fb673d4 vtable=0x768fb8d938 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  5
+info:    Exclusive FS: 1
+[native] callback target=0x768fb67f30 vtable=0x768fb8d938 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x768fb68d34 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb57360 vtable=0x768fb8c3d0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb68d54 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x12f0
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=1 got=4848 res=1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+[native] callback target=0x768fb350d4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb28924 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2da44 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb41284 vtable=0x768fb8af88 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb35cf4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[native] callback target=0x768fb05108 vtable=0x768fb879f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ecc0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] firing CallResult id=1 kind=2 cb=0x75f2cc9998 fn=0x142b0a160
+[native] callback target=0x768fb42200 vtable=0x768fb8b2c8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb341d4 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x768fb36af0 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb365dc vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb36894 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] RemoteStorage FileReadAsyncComplete(call=1, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[native] callback target=0x768fb0a278 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb096f8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb06b78 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb68d24 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=2 got=3633844 res=1
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+[steam] firing CallResult id=2 kind=2 cb=0x75f2ccabf8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3633844) -> 1
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[native] callback target=0x768fb68d84 vtable=0x768fb8dc80 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x768fb609e4 vtable=0x768fb8d0d8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb63870 vtable=0x768fb8d390 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb36368 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x768fb43904 vtable=0x768fb8b778 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=3 got=3633828 res=1
+[steam] firing CallResult id=3 kind=2 cb=0x75f2ccaec8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=3, cap=3633828) -> 1
+[native] callback target=0x768fb35f10 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb429ac vtable=0x768fb8b468 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb3614c vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x768fb43158 vtable=0x768fb8b5f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=4 got=3763304 res=1
+[steam] firing CallResult id=4 kind=2 cb=0x75f2ccb198 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=5 got=3995320 res=1
+[steam] firing CallResult id=5 kind=2 cb=0x75f2ccb468 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=5, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=6 got=4953352 res=1
+[steam] firing CallResult id=6 kind=2 cb=0x75f2ccb738 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=6, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=7 got=5102488 res=1
+[steam] firing CallResult id=7 kind=2 cb=0x75f2ccbd98 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=7, cap=5102488) -> 1
+[native] callback target=0x768fb355c8 vtable=0x768fb8a818 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x768fb41a38 vtable=0x768fb8b128 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 100 presents
+[native] callback target=0x768fb10adc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15058 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11e54 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb12f14 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb13fb0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16118 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16a44 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16ccc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0f4c4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] interface SteamNetworking005 -> fake
+[steam] SteamNetworking005#1 -> 0
+[pak-prefetch] completed=1 offset=2721312 bytes=262144 readahead=ok
+[mod] LoadLibrary iZotope.dll -> not available
+[xaudio2.9] XAudio2Create -> 0x76a6be1f20
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] mixer scheduling: setpriority rc=0 errno=0 nice=-16 (negative nice may require elevated permission)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x75d98dfd78
+Low latency audio enabled
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 2304)
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=8 got=4848 res=1
+[steam] firing CallResult id=8 kind=2 cb=0x75f2cc8e58 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=8, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b34e3b9
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=9 got=3633844 res=1
+[steam] firing CallResult id=9 kind=2 cb=0x75f2cce028 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=9, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=10 got=3633828 res=1
+[steam] firing CallResult id=10 kind=2 cb=0x75f2ccdbb8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3633828) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=11 got=3763304 res=1
+[steam] firing CallResult id=11 kind=2 cb=0x75f2cce418 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=11, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=12 got=3995320 res=1
+[steam] firing CallResult id=12 kind=2 cb=0x75f2cce4e8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=12, cap=3995320) -> 1
+[native] callback target=0x768fb5730c vtable=0x768fb8c3d0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x768fb1598c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ee54 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x768fb1b5dc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1b74c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1a34c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1a7ec vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb1aff8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0fc9c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0f8fc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb10fdc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0fee4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb10264 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0e8f4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0a5d8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0b46c vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15558 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0e714 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16618 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb16bc4 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb15b14 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11410 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=13 got=4953352 res=1
+[steam] firing CallResult id=13 kind=2 cb=0x75f2cce958 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=13, cap=4953352) -> 1
+[native] callback target=0x768fb64f40 vtable=0x768fb8d500 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=14 got=5102488 res=1
+[steam] firing CallResult id=14 kind=2 cb=0x75f2ccec88 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=14, cap=5102488) -> 1
+[native] callback target=0x768fb04070 vtable=0x768fb87728 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=15 got=4848 res=1
+[steam] firing CallResult id=15 kind=2 cb=0x75f2ccdfa8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=15, cap=4848) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=16 got=3633844 res=1
+[steam] firing CallResult id=16 kind=2 cb=0x75f2cc2568 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=16, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=17 got=3633828 res=1
+[steam] firing CallResult id=17 kind=2 cb=0x75f2cc13b8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=17, cap=3633828) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=18 got=3763304 res=1
+[steam] firing CallResult id=18 kind=2 cb=0x75f2cc1948 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=18, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=19 got=3995320 res=1
+[steam] firing CallResult id=19 kind=2 cb=0x75f2cc19d8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=19, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=20 got=4953352 res=1
+[steam] firing CallResult id=20 kind=2 cb=0x75f2cc1e08 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=20, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=21 got=5102488 res=1
+[steam] firing CallResult id=21 kind=2 cb=0x75f2cc2728 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=21, cap=5102488) -> 1
+[steam] SteamUser020#1 -> 0x1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=22 got=4848 res=1
+[steam] firing CallResult id=22 kind=2 cb=0x75f2cc1408 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=22, cap=4848) -> 1
+[steam] interface SteamFriends017 -> fake
+[steam] SteamFriends017#3 -> 0
+[steam] SteamUtils009#4 -> 0x76a5dc874b
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=23 got=3633844 res=1
+[steam] firing CallResult id=23 kind=2 cb=0x75f2cc4b88 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=23, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3633828) -> call=24 got=3633828 res=1
+[steam] firing CallResult id=24 kind=2 cb=0x75f2cc3a58 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=24, cap=3633828) -> 1
+[xaudio2] last 10.0s: peak 0.000 frames 482304 (48.2kHz) cbs 471 q 0..2304 qlow 2 underruns 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3763304) -> call=25 got=3763304 res=1
+[steam] firing CallResult id=25 kind=2 cb=0x75f2cc3fe8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=25, cap=3763304) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3995320) -> call=26 got=3995320 res=1
+[steam] firing CallResult id=26 kind=2 cb=0x75f2cc4078 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=26, cap=3995320) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data004Slot.bin, off=0, req=4953352) -> call=27 got=4953352 res=1
+[steam] firing CallResult id=27 kind=2 cb=0x75f2cc44a8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=27, cap=4953352) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data008Slot.bin, off=0, req=5102488) -> call=28 got=5102488 res=1
+[steam] firing CallResult id=28 kind=2 cb=0x75f2cc4de8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=28, cap=5102488) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=29 got=4848 res=1
+[steam] firing CallResult id=29 kind=2 cb=0x75f2cc92b8 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=29, cap=4848) -> 1
+[native] callback target=0x768fb28e50 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb297f0 vtable=0x768fb894f0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2efb0 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0ef04 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb11598 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0ece8 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb0401c vtable=0x768fb87728 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2ddcc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb2e900 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 1000 presents
+[native] callback target=0x768fb61e84 vtable=0x768fb8d220 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=30 got=3633844 res=1
+[steam] firing CallResult id=30 kind=2 cb=0x75f2ccf588 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=30, cap=3633844) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3633844) -> call=31 got=3633844 res=1
+[steam] firing CallResult id=31 kind=2 cb=0x75f2cc2978 fn=0x142b0a160
+[steam] RemoteStorage FileReadAsyncComplete(call=31, cap=3633844) -> 1
+[native] callback target=0x768fb412d8 vtable=0x768fb8af88 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb4803c vtable=0x768fb8b918 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb42254 vtable=0x768fb8b2c8 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb41a8c vtable=0x768fb8b128 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb43958 vtable=0x768fb8b778 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb57548 vtable=0x768fb8c450 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.277 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[native] callback target=0x768fb124dc vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x768fb13594 vtable=0x768fb89dc0 image=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.021 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.290 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.172 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.188 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.199 frames 480768 (48.1kHz) cbs 470 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.222 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.485 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.455 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.146 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.202 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[memory] bionic heap purge requested on background rc=1
+[android] paused (surface retained; WSI gated; caches saved; heap purge requested)
+[export-log] filtered 142 noisy lines
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    d3d11.maxTessFactor = 8
+info:    d3d11.relaxedBarriers = True
+info:    dxvk.numCompilerThreads = 4
+info:    d3d11.floatControls = False
+info:    d3d11.invariantPosition = False
+info:    dxvk.minSwapchainLatency = False
+info:    dxgi.maxFrameLatency = 4
+info:    d3d11.samplerAnisotropy = 2
+info:    d3d11.cachedDynamicResources = vi
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (6382 KB)
+info:  DXVK: Read 550 valid state cache entries
+info:  DXVK: Using 4 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (4 threads)
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  c0bfa96c-e089-44fb-8eaf-26f8796190da
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  5
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[export-log] filtered 71 noisy lines
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+12-30 14:27:59.393 21473 21473 I libc    : SetHeapTaggingLevel: tag level set to 0
+12-30 14:27:59.398 21473 21473 I .plum.re3recomp: Using CollectorTypeCMC GC.
+12-30 14:27:59.405 21473 21473 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 14:27:59.420 21473 21473 D nativeloader: Configuring clns-7 for other apk /data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64:/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/ch.plum.re3recomp
+12-30 14:27:59.421 21473 21473 D CompatChangeReporter: Compat change id reported: 202956589; UID 11294; state: ENABLED
+12-30 14:27:59.426 21473 21473 I Perf    : Connecting to perf service.
+12-30 14:27:59.427 21473 21473 D CompatChangeReporter: Compat change id reported: 279646685; UID 11294; state: ENABLED
+12-30 14:27:59.428 21473 21473 V GraphicsEnvironment: Currently set values for:
+12-30 14:27:59.428 21473 21473 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-30 14:27:59.428 21473 21473 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-30 14:27:59.428 21473 21473 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-30 14:27:59.428 21473 21473 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-30 14:27:59.431 21473 21473 V Monotype: SetAppTypeFace- try to flip, app = ch.plum.re3recomp
+12-30 14:27:59.432 21473 21473 V Monotype:     Typeface getFontPathFlipFont - systemFont = /data/system/mt_fonts/0/rajdhanimedium#Rajdhani Medium
+12-30 14:27:59.432 21473 21473 I SystemFonts: Loading font config from /system/etc/font_fallback_ff.xml
+12-30 14:27:59.471 21473 21496 D vulkan  : searching for layers in '/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/lib/arm64'
+12-30 14:27:59.471 21473 21496 D vulkan  : searching for layers in '/data/app/~~6nci4AusEKIlDX-_ksJgkQ==/ch.plum.re3recomp-vhdj3-IJNzrdjTwVoCHI-w==/base.apk!/lib/arm64-v8a'
+12-30 14:27:59.471 21473 21473 V Monotype: SetAppTypeFace- try to flip, app = ch.plum.re3recomp
+12-30 14:27:59.471 21473 21473 V Monotype:     Typeface getFontPathFlipFont - systemFont = /data/system/mt_fonts/0/rajdhanimedium#Rajdhani Medium
+12-30 14:27:59.475 21473 21473 D CompatChangeReporter: Compat change id reported: 309578419; UID 11294; state: ENABLED
+12-30 14:27:59.482 21473 21473 D CompatChangeReporter: Compat change id reported: 312399441; UID 11294; state: ENABLED
+12-30 14:27:59.486 21473 21496 I AdrenoVK-0: ===== BEGIN DUMP OF OVERRIDDEN SETTINGS =====
+12-30 14:27:59.486 21473 21496 I AdrenoVK-0: ===== END DUMP OF OVERRIDDEN SETTINGS =====
+12-30 14:27:59.487 21473 21473 D CompatChangeReporter: Compat change id reported: 63938206; UID 11294; state: ENABLED
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: QUALCOMM build          : ac42ce8aee, I8e937e587a
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Build Date              : 11/15/24
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Shader Compiler Version : E031.41.03.57
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Local Branch            : 
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Remote Branch           : refs/tags/AU_LINUX_ANDROID_LA.VENDOR.13.2.0.11.00.00.855.856
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Remote Branch           : NONE
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Reconstruct Branch      : NOTHING
+12-30 14:27:59.488 21473 21496 I AdrenoVK-0: Build Config            : S P 14.1.4 AArch64
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Driver Version          : 0676.66
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: PFP                     : 0x01740158
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: ME                      : 0x00000000
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Application Name    : android framework
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Application Version : 0x00000000
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Engine Name         : android framework
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Engine Version      : 0x00000000
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Api Version         : 0x00401000
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.489 21473 21496 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 14:27:59.490 21473 21473 D CompatChangeReporter: Compat change id reported: 270674727; UID 11294; state: ENABLED
+12-30 14:27:59.554 21473 21473 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-30 14:27:59.554 21473 21473 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-30 14:27:59.569 21473 21496 I AdrenoUtils: <ReadGpuID:407>: Reading chip ID through GSL
+12-30 14:27:59.941 21473 21511 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=ch.plum.re3recomp
+12-30 14:28:03.549 21473 21473 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-30 14:28:08.450 21473 21473 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-30 14:28:08.450 21473 21473 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
