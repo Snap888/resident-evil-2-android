@@ -661,20 +661,30 @@ replace(
     std::string p = hpPipeCachePath();
     if (p.empty()) return;
     size_t sz = 0;
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr) != VK_SUCCESS || sz == 0)
+    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr) != VK_SUCCESS || sz == 0) {
+      Logger::info("DXVK-269: VkPipelineCache has no data to save yet");
       return;
+    }
     std::vector<char> blob(sz);
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data()) != VK_SUCCESS || sz == 0)
+    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data()) != VK_SUCCESS || sz == 0) {
+      Logger::warn("DXVK-269: VkPipelineCache data read failed; previous cache kept");
       return;
+    }
     std::string tmp = p + ".tmp";
     FILE* f = std::fopen(tmp.c_str(), "wb");
-    if (!f) return;
+    if (!f) {
+      Logger::warn(str::format("DXVK-269: cannot open pipeline-cache temp file: ", tmp));
+      return;
+    }
     bool ok = (std::fwrite(blob.data(), 1, sz, f) == sz)
            && (std::fflush(f) == 0) && (::fsync(::fileno(f)) == 0);
     if (std::fclose(f) != 0) ok = false;
-    if (ok) {
-      if (std::rename(tmp.c_str(), p.c_str()) != 0) std::remove(tmp.c_str());
-    } else std::remove(tmp.c_str());
+    if (ok && std::rename(tmp.c_str(), p.c_str()) == 0) {
+      Logger::info(str::format("DXVK-269: VkPipelineCache saved (", sz / 1024, " KiB)"));
+    } else {
+      std::remove(tmp.c_str());
+      Logger::warn("DXVK-269: pipeline-cache write/rename failed; previous cache kept");
+    }
   }""",
 )
 replace(
