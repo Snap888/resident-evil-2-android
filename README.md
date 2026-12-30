@@ -104,3 +104,9 @@ Original runtime, JIT glue, Android launcher, and tools are licensed under the [
 ## External game folders (internal storage, SD and USB OTG)
 
 Use the launch-from-folder picker to select the game folder on primary phone storage, removable SD or USB OTG. The selected folder may be the game root or a parent folder up to two directory levels above it; the launcher resolves the actual `re2.exe` + `re_chunk_000.pak` root before starting SDL3. SAF read permission is persisted. Direct external-storage launch remains read-only; the optional background PAK cache copies eligible archives into app-private storage (up to 5 GiB), while any uncached archive continues to load from its original location. For removable media, keep the USB/SD volume connected for the full game session.
+
+## Android validation for storage, cache and runtime
+
+The Android build workflow validates the clean-room tree, Rust JIT archive, both pinned DXVK preparation scripts, native ARM64 libraries, Java/resources, APK alignment and signing. On-device validation is still required for USB OTG/FUSE throughput, Vulkan driver compatibility, swapchain pacing and cold-versus-warm shader compilation.
+
+For external-folder launch, verify the selected SAF tree resolves to the same folder containing `re2.exe` and `re_chunk_000.pak`; keep removable media mounted while playing. For cache validation, compare cold and warm launches with the same DXVK version, graphics preset, resolution and Vulkan driver. The PAK cache log reports source count, cached count, cache budget and redirect statistics; uncached archives intentionally fall back to the original storage path.
