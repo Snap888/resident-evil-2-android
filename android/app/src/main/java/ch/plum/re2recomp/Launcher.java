@@ -332,7 +332,7 @@ public class Launcher extends Activity {
     private void applyPerformanceProfile() {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         p.edit()
-                .putString(PREF_RES, "720")
+                .putString(PREF_RES, "540")
                 .putString(PREF_PRESET, "balanced")
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
