@@ -605,6 +605,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             int requested = atoi(ct_env);
             if (requested >= 1 && requested <= 4) compiler_threads = requested;
         }
+        const char *mobile_tuning_env = getenv("RE2_DXVK_MOBILE_TUNING");
+        int mobile_tuning = mobile_tuning_env && *mobile_tuning_env && atoi(mobile_tuning_env) != 0;
+        const char *dxvk_backend = getenv("RE2_DXVK_BACKEND");
+        int dxvk_269 = dxvk_backend && !strcmp(dxvk_backend, "2.6.9");
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
         int gpu_profile = gpu_prof && *gpu_prof && atoi(gpu_prof) != 0;
         if (gpu_profile)
