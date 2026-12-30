@@ -16,6 +16,13 @@ Eine Clean-Room-Rekompilierung (x86-64 → ARM64) von **Resident Evil 2 / Biohaz
 
 > **Rechtlicher Hinweis:** Es wird deine eigene, legal erworbene PC-Version von *Resident Evil 2 / Biohazard RE:2* (Steam-Beta-Branch `dx11_non-rt`) benötigt. Die APK enthält ausschließlich Open-Source-Runtime-/JIT-Code und kompiliert Funktionen direkt auf dem Gerät aus deiner eigenen `re2.exe` in einen lokalen Cache.
 
+
+## Spielordner, USB-OTG und PAK-Cache
+
+Der Launcher akzeptiert Spielordner im internen Telefonspeicher, auf SD-Karten und USB-OTG. Wenn Android einen nativen Dateisystempfad und den Zugriff auf alle Dateien bereitstellt, wird der Ordner direkt und schreibgeschützt gestartet. Andernfalls — auch bei anderen SAF-Dokumentanbietern — importiert die App den ausgewählten Ordner in ihren privaten Speicher. Die Importprüfung kontrolliert nicht-leere Startdateien, kopiert `re2.exe` und `re_chunk_000.pak` erneut statt alte Dateien nur anhand ihrer Größe zu übernehmen, synchronisiert fertige Dateien und prüft die kopierte Länge.
+
+Der PAK-RAM-Blockcache ist auf **128 MiB** begrenzt. Das vollständige Duplizieren großer PAK-Dateien auf dem Datenträger ist standardmäßig deaktiviert: Bei bereits intern gespeicherten Spieldaten würde es mehrere GiB belegen, ohne einen zusätzlichen FUSE-Lesezugriff zu vermeiden. Das frühere Disk-Caching bleibt nur für kontrollierte Tests über `RE2_PAK_DISK_CACHE=1` verfügbar.
+
 ## Android-ARM64-Hardware-Screenshots (AYN Odin3 · Adreno 830 & Galaxy Tab S8 Ultra · Adreno 730)
 
 | Spielbare 3D-Tankstelle (`59,8 fps` · Odin3 720p Ausgewogen) | MIZOIL-Innenraum & Taschenlampe (`59,8 fps` · Odin3 720p Ausgewogen) |
