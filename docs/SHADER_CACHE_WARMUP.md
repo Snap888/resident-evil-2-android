@@ -9,7 +9,7 @@ The runtime maintains three independent persistent stores under the app's user d
 - `shader_cache/<device-driver-key>/dxvk_2.6.9/`: DXVK 2.6.9 state/GPL pipeline cache.
 
 The device/driver key includes Android build fingerprint, hardware/SOC identity, API level,
-selected Vulkan driver, and imported driver library identity (size and modification time).
+selected Vulkan driver, and imported driver library identity (path, size and modification time), plus the app build version to avoid reusing cache after a bundled driver/runtime update.
 Changing the driver creates a separate cache namespace; it does not delete the previous
 driver's cache. DXVK versions never share their state-cache directory.
 
@@ -39,9 +39,9 @@ namespace. The cache is persistent app data, not Android's evictable `getCacheDi
 
 Search the RE3 log for:
 
-- `RE3ShaderCache`: cache key, warmup state, session count, and cache byte totals.
+- `RE3ShaderCache`: cache key, whether the namespace is new or reused, and launch-session count.
 - `[shader-cache] DXVK 2.6.9 pipeline cache`: selected 2.6.9 cache directory.
 - `MESA_SHADER_CACHE_DIR`: Mesa cache directory (native startup environment).
 
-A larger cache does not inherently increase peak FPS. Its benefit is reduced shader/pipeline
+The runtime deliberately does not enumerate cache files at startup or during gameplay; scanning large caches could itself cause storage I/O and frame-time spikes. A larger cache does not inherently increase peak FPS. Its benefit is reduced shader/pipeline
 compilation work and fewer frame-time spikes after the relevant scenes have been warmed.
