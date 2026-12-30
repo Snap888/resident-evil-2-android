@@ -22,7 +22,9 @@ struct JitEngine {
     images: RwLock<Vec<MappedPe>>,
     nt_table: CodeTable,
     arena: WxArena,
-    compile_lock: Mutex<()>,
+    // Stripe compilation locks by guest address: duplicate requests for one
+    // function stay serialized, while unrelated functions can compile in parallel.
+    compile_locks: [Mutex<()>; 64],
     cache: RwLock<Option<DiskCache>>,
     compiled_count: AtomicU64,
     cache_loaded_count: AtomicU64,
@@ -34,7 +36,7 @@ impl JitEngine {
             images: RwLock::new(Vec::new()),
             nt_table: CodeTable::new(),
             arena: WxArena::new(),
-            compile_lock: Mutex::new(()),
+            compile_locks: std::array::from_fn(|_| Mutex::new(())),
             cache: RwLock::new(None),
             compiled_count: AtomicU64::new(0),
             cache_loaded_count: AtomicU64::new(0),
@@ -54,7 +56,8 @@ impl JitEngine {
             return Some(hit);
         }
 
-        let _guard = self.compile_lock.lock().unwrap();
+        let stripe = (target.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 58) as usize;
+        let _guard = self.compile_locks[stripe].lock().unwrap();
         if let Some(hit) = self.nt_table.get_tagged(target) {
             return Some(hit);
         }
