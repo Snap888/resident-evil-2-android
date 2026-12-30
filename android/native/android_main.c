@@ -729,6 +729,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         char cache269[1200];
         snprintf(cache269, sizeof cache269, "%s/shader_cache/%s/dxvk269", w64_userdir, cache_profile);
         mkdirs(cache269);
+        /* DXVK 2.6.9's VkPipelineCache implementation reads the suffixed
+         * variable. Keep the generic alias too, but never rely on it: the
+         * dedicated path prevents fallback into the legacy shared directory. */
+        setenv("DXVK_STATE_CACHE_PATH_269", cache269, 1);
         setenv("DXVK_STATE_CACHE_PATH", cache269, 1);
         w64_log("[shader-cache] profile=%s DXVK 2.6.9 pipeline cache: %s", cache_profile, cache269);
         const char *async = getenv("DXVK_ASYNC");
