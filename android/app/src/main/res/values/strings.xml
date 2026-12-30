@@ -124,4 +124,13 @@
     <string name="gpu_profile_off">OFF (recommended)</string>
     <string name="ui_gpu_profile_note">Experimental DXVK GPU profiling. DXVK 1.9.2 reports detailed render-pass/draw/dispatch counters with periodic timestamp snapshots; DXVK 2.6.9 reports asynchronous command-list GPU timestamp aggregates. Device support is checked at runtime. Profiling adds overhead; keep it OFF for normal play.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
+    <string name="setting_pak_disk_cache">External PAK disk cache: %1$s</string>
+    <string name="pak_disk_cache_on">ON (copy archives to app storage in background)</string>
+    <string name="pak_disk_cache_off">OFF (read selected game folder directly)</string>
+    <string name="btn_export_shader_cache">Export Mesa + DXVK shader cache bundle</string>
+    <string name="btn_import_shader_cache">Import compatible shader cache bundle</string>
+    <string name="status_shader_cache_exported">Shader cache bundle exported: %1$d files, %2$s.</string>
+    <string name="status_shader_cache_imported">Shader cache bundle installed: %1$d files, %2$s. Restart the game.</string>
+    <string name="status_shader_cache_export_failed">Shader cache export failed: %1$s</string>
+    <string name="status_shader_cache_import_failed">Shader cache import failed: %1$s</string>
 </resources>
