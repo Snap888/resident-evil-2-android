@@ -13,6 +13,7 @@ JAVA = (ROOT / "android/app/src/main/java/ch/plum/re2recomp/Re2Activity.java").r
 DXVK269 = (ROOT / "gfx/dxvk/prepare_269.py").read_text()
 DXVK192 = (ROOT / "gfx/dxvk/prepare.py").read_text()
 RUNTIME = (ROOT / "runtime/src/k32_file.c").read_text()
+ANDROID = (ROOT / "android/native/android_main.c").read_text()
 
 checks = {
     "DXVK 2.6.9 present mode is consumed": 'std::getenv("HP_DXVK_PRESENT_MODE")' in DXVK269,
@@ -29,6 +30,11 @@ checks = {
     "DXVK 1.9.2 keeps a bounded reserve": "64ull << 20" in DXVK192 and "256ull << 20" in DXVK192,
     "DXVK 1.9.2 keeps its conservative 80 percent fallback": "(8 * m_memProps.memoryHeaps[i].size) / 10" in DXVK192,
     "PAK disk redirect counters are emitted": "redirect-stats lookups=" in RUNTIME,
+    "Shader cache profile is derived from W64_GFX_PRESET": "re2_shader_cache_profile" in ANDROID and 'getenv("W64_GFX_PRESET")' in ANDROID,
+    "DXVK 1.9.2 cache is profile-isolated": '"/shader_cache/%s"' in ANDROID and '"/dxvk192"' in ANDROID,
+    "DXVK 2.6.9 cache is profile-isolated": '"/shader_cache/%s/dxvk269"' in ANDROID,
+    "Mesa/Turnip cache is profile-isolated": '"/mesa"' in ANDROID and 'MESA_SHADER_CACHE_DIR' in ANDROID,
+    "PAK cache is not tied to graphics preset": "w64_pak_disk_cache_prepare();" in ANDROID,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
