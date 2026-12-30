@@ -19,6 +19,17 @@ When experimental tuning is enabled, the generated `dxvk.conf` adds:
 
 The existing baseline config already sets `d3d11.disableMsaa=True`, `d3d11.relaxedBarriers=True`, `d3d11.floatControls=False`, compiler thread count, and `dxgi.maxFrameLatency`. The new toggle does not silently change those existing settings.
 
+
+## Cache layers and isolation
+
+The runtime cache manager now reports these files independently for each backend namespace:
+
+- `vk_pipeline.cache`: persisted Vulkan `VkPipelineCache` data created by the Android DXVK pipeline-cache patch. It is driver/device-specific and must not be shared across incompatible Vulkan drivers.
+- `app_process64.dxvk-cache`: DXVK state cache. It is a different cache format and must not be treated as a Vulkan pipeline-cache blob.
+- `nvp_spv/*.nvsp`: game/engine shader blobs. The uploaded sample begins with the `NVSP` signature and contains an embedded SPIR-V 1.6 module (a structurally parseable vertex-stage module). This is not a DXVK state cache or a Vulkan pipeline cache. Its full container layout and compatibility rules are not yet established, so the runtime does not import, rewrite, or merge these files.
+
+DXVK 1.9.2 and 2.6.9 keep separate directories. The manager logs file existence, byte size, and modification time for both DXVK cache files without reading or modifying their contents. A cache file being present is not proof that the next run reuses every entry; verify this with backend load logs and repeat-launch measurements.
+
 ## Deliberately not enabled
 
 - `d3d11.maxTessFactor=4`: invalid; the supported range begins at 8.
