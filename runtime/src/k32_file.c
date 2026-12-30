@@ -233,7 +233,7 @@ static void pak_disk_prepare(void)
         snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
         snprintf(meta,sizeof meta,"%s.meta",dst);
         snprintf(e->cached,sizeof e->cached,"%s",dst);
-        snprintf(want,sizeof want,"v1\\n%s\\n%llu\\n%lld\\n%lld.%ld\\n%lld.%ld\\n",
+        snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
             e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
             (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
             (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
@@ -300,7 +300,7 @@ static void pak_disk_prepare(void)
             char dst[1400],meta[1440],want[1400];
             snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
             snprintf(meta,sizeof meta,"%s.meta",dst);
-            snprintf(want,sizeof want,"v1\\n%s\\n%llu\\n%lld\\n%lld.%ld\\n%lld.%ld\\n",
+            snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
                 e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
                 (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
                 (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
