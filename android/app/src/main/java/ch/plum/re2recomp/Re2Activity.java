@@ -343,7 +343,13 @@ public class Re2Activity extends SDLActivity {
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
         nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
-        Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
+        int dxvkCompilerThreads = (in != null && in.hasExtra("dxvk_compiler_threads"))
+                ? in.getIntExtra("dxvk_compiler_threads", 2)
+                : prefs.getInt(Launcher.PREF_DXVK_COMPILER_THREADS, 2);
+        dxvkCompilerThreads = Math.max(1, Math.min(4, dxvkCompilerThreads));
+        nativeSetenv("RE2_DXVK_COMPILER_THREADS", Integer.toString(dxvkCompilerThreads));
+        Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF")
+                + "; compiler threads=" + dxvkCompilerThreads);
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
         boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
