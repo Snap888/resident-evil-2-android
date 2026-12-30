@@ -9,7 +9,7 @@
     <string name="btn_cancel">Abbrechen</string>
     <string name="btn_import_driver">Vulkan-Treiber importieren (.zip / .so)</string>
     <string name="btn_remove_driver">Eigenen Treiber entfernen</string>
-    <string name="btn_clear_jit_cache">JIT-Cache leeren (%1$s)</string>
+    <string name="btn_clear_jit_cache">JIT- und Shader-Caches leeren (%1$s)</string>
     <string name="btn_copy_log">Runtime-Log kopieren</string>
     <string name="btn_export_log">Log für GitHub exportieren</string>
     <string name="setting_preset">Grafik: %1$s</string>
