@@ -996,7 +996,8 @@ public class Launcher extends Activity {
         String externalPath = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_EXTERNAL_GAME, null);
         boolean externalSelected = externalPath != null;
         boolean externalOk = externalSelected && ExternalGameStorage.canReadGame(externalPath);
-        File found = externalSelected && externalOk ? new File(externalPath) : gameDir(this);
+        File found = externalSelected && externalOk
+                ? new File(ExternalGameStorage.findGameRoot(externalPath)) : gameDir(this);
         boolean ok = externalSelected ? externalOk : GameImporter.installed(found);
         List<File> packSearch = new ArrayList<>(allObbDirs(this));
         packSearch.add(GameImporter.HUB_FALLBACK);
@@ -1064,7 +1065,8 @@ public class Launcher extends Activity {
         Intent i = new Intent(this, Re2Activity.class);
         String externalPath = p.getString(PREF_EXTERNAL_GAME, null);
         boolean useExternal = externalPath != null && ExternalGameStorage.canReadGame(externalPath);
-        File selectedGame = useExternal ? new File(externalPath) : gameDir(this);
+        File selectedGame = useExternal
+                ? new File(ExternalGameStorage.findGameRoot(externalPath)) : gameDir(this);
         i.putExtra("game_dir", selectedGame.getAbsolutePath());
         i.putExtra("game_storage", useExternal ? "removable-direct" : "app-storage");
         i.putExtra("user_dir", userDir(this).getAbsolutePath());
@@ -1172,13 +1174,14 @@ public class Launcher extends Activity {
         Uri tree = Uri.parse(uriText);
         String path = ExternalGameStorage.resolveTreePath(tree);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) return;
-        if (path == null || !ExternalGameStorage.canReadGame(path)) {
+        String gameRoot = ExternalGameStorage.findGameRoot(path);
+        if (path == null || gameRoot == null || !ExternalGameStorage.canReadGame(gameRoot)) {
             status.setText(R.string.external_game_not_found);
             return;
         }
-        p.edit().putString(PREF_EXTERNAL_GAME, path).putString(PREF_EXTERNAL_URI, uriText)
+        p.edit().putString(PREF_EXTERNAL_GAME, gameRoot).putString(PREF_EXTERNAL_URI, uriText)
                 .remove(PREF_PENDING_EXTERNAL_URI).apply();
-        status.setText(getString(R.string.external_game_selected, path));
+        status.setText(getString(R.string.external_game_selected, gameRoot));
         refresh();
     }
 
