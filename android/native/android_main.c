@@ -78,6 +78,11 @@ static void on_fault(int sig, siginfo_t *si, void *uc)
 
 void w64_shutdown(int code)
 {
+    /* Flush the active DXVK pipeline cache on normal game exit as well as backgrounding. */
+    if (hp_dxvk_save_pipeline_cache) {
+        hp_dxvk_save_pipeline_cache();
+        w64_log("[cache] DXVK pipeline cache flushed on exit");
+    }
     w64_log("[android] exit %d", code);
     _exit(code);
 }
