@@ -221,14 +221,9 @@ static void pak_disk_prepare(void)
     uint64_t total=0;
     pak_disk_scan(w64_gamedir,0,&total);
     if(!g_pak_disk_count){w64_log("[pak-disk-cache] no PAK files found");return;}
-    if(total>W64_PAK_DISK_MAX_BYTES){
-        w64_log("[pak-disk-cache] skipped: archive set exceeds 5 GiB");
-        g_pak_disk_count=0;return;
-    }
-
-    /* Validate existing entries first. Only missing/stale archives consume
-     * additional space; an already populated cache must work with low free space. */
-    uint64_t missing=0;
+    /* A game can contain more than 5 GiB of PAKs. Keep the largest
+     * useful archives that fit instead of disabling the entire cache. */
+    uint64_t missing=0, cached_bytes=0;
     for(size_t i=0;i<g_pak_disk_count;i++){
         pak_disk_entry_t *e=&g_pak_disk_entries[i];
         struct stat st,cs;
@@ -238,33 +233,51 @@ static void pak_disk_prepare(void)
         snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
         snprintf(meta,sizeof meta,"%s.meta",dst);
         snprintf(e->cached,sizeof e->cached,"%s",dst);
-        snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
+        snprintf(want,sizeof want,"v1\\n%s\\n%llu\\n%lld\\n%lld.%ld\\n%lld.%ld\\n",
             e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
             (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
             (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
         if(!stat(dst,&cs)&&S_ISREG(cs.st_mode)&&cs.st_size==st.st_size&&pak_disk_meta_ok(meta,want)){
-            snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
+            e->valid=1;
+            cached_bytes+=(uint64_t)st.st_size;
         }else{
-            /* A stale/corrupt generation must not consume the new copy budget. */
             unlink(dst);
             unlink(meta);
-            if((uint64_t)st.st_size>W64_PAK_DISK_MAX_BYTES-missing){missing=W64_PAK_DISK_MAX_BYTES+1;break;}
-            missing+=(uint64_t)st.st_size;
+            e->valid=0;
+            if(UINT64_MAX-missing<(uint64_t)st.st_size)missing=UINT64_MAX;
+            else missing+=(uint64_t)st.st_size;
         }
     }
+
+    /* Enforce the new cap on pre-existing caches as well. Largest validated
+     * archives win; entries beyond 5 GiB are removed before publishing lookup. */
+    qsort(g_pak_disk_entries,g_pak_disk_count,sizeof(g_pak_disk_entries[0]),pak_disk_largest_first);
+    cached_bytes=0;
+    for(size_t i=0;i<g_pak_disk_count;i++){
+        pak_disk_entry_t *e=&g_pak_disk_entries[i];
+        if(!e->valid)continue;
+        if(e->size>W64_PAK_DISK_MAX_BYTES-cached_bytes){
+            char meta[1400];
+            snprintf(meta,sizeof meta,"%s.meta",e->cached);
+            unlink(e->cached);
+            unlink(meta);
+            e->valid=0;
+            continue;
+        }
+        cached_bytes+=e->size;
+    }
     pak_disk_prune(root);
+
     struct statvfs sv;
-    if(missing>W64_PAK_DISK_MAX_BYTES||statvfs(w64_userdir,&sv)){
-        w64_log("[pak-disk-cache] reuse-only: missing=%llu MiB; free-space query failed",
-            (unsigned long long)(missing>>20));
+    if(statvfs(w64_userdir,&sv)){
+        w64_log("[pak-disk-cache] reuse-only: free-space query failed");
     }else{
         uint64_t freeb=(uint64_t)sv.f_bavail*(uint64_t)sv.f_frsize;
-        uint64_t budget=freeb>W64_PAK_DISK_RESERVE?freeb-W64_PAK_DISK_RESERVE:0;
-        /* Cache the largest archives that fit, then continue with smaller
-         * patch archives. Never reject every archive just because the whole
-         * game is larger than available internal storage. */
-        qsort(g_pak_disk_entries,g_pak_disk_count,sizeof(g_pak_disk_entries[0]),pak_disk_largest_first);
-        w64_log("[pak-disk-cache] partial mode: missing=%llu MiB budget=%llu MiB reserve=512 MiB",
+        uint64_t free_budget=freeb>W64_PAK_DISK_RESERVE?freeb-W64_PAK_DISK_RESERVE:0;
+        uint64_t cap_budget=W64_PAK_DISK_MAX_BYTES-cached_bytes;
+        uint64_t budget=free_budget<cap_budget?free_budget:cap_budget;
+        w64_log("[pak-disk-cache] partial mode: source=%llu MiB cached=%llu MiB missing=%llu MiB budget=%llu MiB cap=5120 MiB reserve=512 MiB",
+            (unsigned long long)(total>>20),(unsigned long long)(cached_bytes>>20),
             (unsigned long long)(missing>>20),(unsigned long long)(budget>>20));
         for(size_t i=0;i<g_pak_disk_count;i++){
             pak_disk_entry_t *e=&g_pak_disk_entries[i];
@@ -273,21 +286,21 @@ static void pak_disk_prepare(void)
             if(stat(e->source,&st)||!S_ISREG(st.st_mode))continue;
             uint64_t size=(uint64_t)st.st_size;
             if(size>budget){
-                w64_log("[pak-disk-cache] skip no-space %s (%llu MiB, budget %llu MiB)",
+                w64_log("[pak-disk-cache] skip no-space/cap %s (%llu MiB, budget %llu MiB)",
                     e->source,(unsigned long long)(size>>20),(unsigned long long)(budget>>20));
                 continue;
             }
-            /* Recheck the live filesystem before each archive to respect
-             * concurrent writes and Android's dynamically changing free space. */
+            /* Recheck live free space before each copy; the 5 GiB cap is also
+             * decremented so concurrent storage changes cannot exceed either budget. */
             if(statvfs(w64_userdir,&sv))break;
             freeb=(uint64_t)sv.f_bavail*(uint64_t)sv.f_frsize;
             uint64_t live_budget=freeb>W64_PAK_DISK_RESERVE?freeb-W64_PAK_DISK_RESERVE:0;
-            if(size>live_budget){budget=live_budget;continue;}
+            if(size>live_budget){budget=live_budget<budget?live_budget:budget;continue;}
             uint64_t key=pak_disk_hash(e->source,&st);
             char dst[1400],meta[1440],want[1400];
             snprintf(dst,sizeof dst,"%s/%016llx.pak",root,(unsigned long long)key);
             snprintf(meta,sizeof meta,"%s.meta",dst);
-            snprintf(want,sizeof want,"v1\n%s\n%llu\n%lld\n%lld.%ld\n%lld.%ld\n",
+            snprintf(want,sizeof want,"v1\\n%s\\n%llu\\n%lld\\n%lld.%ld\\n%lld.%ld\\n",
                 e->source,(unsigned long long)st.st_size,(long long)st.st_ino,
                 (long long)st.st_mtim.tv_sec,st.st_mtim.tv_nsec,
                 (long long)st.st_ctim.tv_sec,st.st_ctim.tv_nsec);
@@ -295,8 +308,9 @@ static void pak_disk_prepare(void)
                 w64_log("[pak-disk-cache] copy failed; using original: %s",e->source);
                 continue;
             }
-            snprintf(e->cached,sizeof e->cached,"%s",dst);e->valid=1;
-            budget=live_budget-size;
+            snprintf(e->cached,sizeof e->cached,"%s",dst);
+            e->valid=1;
+            budget-=size;
             w64_log("[pak-disk-cache] ready %s (%llu MiB remaining budget)",
                 e->source,(unsigned long long)(budget>>20));
         }
