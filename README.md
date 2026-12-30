@@ -103,7 +103,7 @@ Original runtime, JIT glue, Android launcher, and tools are licensed under the [
 
 ## External game folders (internal storage, SD and USB OTG)
 
-Use the launch-from-folder picker to select the game folder on primary phone storage, removable SD or USB OTG. The selected folder may be the game root or a parent folder up to two directory levels above it; the launcher resolves the actual `re2.exe` + `re_chunk_000.pak` root before starting SDL3. SAF read permission is persisted. Direct external-storage launch remains read-only; the optional background PAK cache copies eligible archives into app-private storage (up to 5 GiB), while any uncached archive continues to load from its original location. For removable media, keep the USB/SD volume connected for the full game session.
+Use the launch-from-folder picker to select the game folder on primary phone storage, removable SD or USB OTG. The selected folder may be the game root or a parent folder up to two directory levels above it; the launcher resolves the actual `re2.exe` + `re_chunk_000.pak` root before starting SDL3. SAF read permission is persisted. Direct external-storage launch remains read-only when Android all-files access is granted; if it is denied, the launcher falls back to a verified SAF import into app-private storage. The optional background PAK cache copies eligible archives into app-private storage (up to 5 GiB), while any uncached archive continues to load from its original location. For removable media, keep the USB/SD volume connected for the full game session.
 
 ## Android validation for storage, cache and runtime
 
