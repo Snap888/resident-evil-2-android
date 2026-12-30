@@ -348,6 +348,10 @@ public class Re2Activity extends SDLActivity {
                 : prefs.getInt(Launcher.PREF_DXVK_COMPILER_THREADS, 2);
         dxvkCompilerThreads = Math.max(1, Math.min(4, dxvkCompilerThreads));
         nativeSetenv("RE2_DXVK_COMPILER_THREADS", Integer.toString(dxvkCompilerThreads));
+        boolean dxvkMobileTuning = (in != null && in.hasExtra("dxvk_mobile_tuning"))
+                ? in.getBooleanExtra("dxvk_mobile_tuning", false)
+                : prefs.getBoolean(Launcher.PREF_DXVK_MOBILE_TUNING, false);
+        nativeSetenv("RE2_DXVK_MOBILE_TUNING", dxvkMobileTuning ? "1" : "0");
         Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF")
                 + "; compiler threads=" + dxvkCompilerThreads);
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
