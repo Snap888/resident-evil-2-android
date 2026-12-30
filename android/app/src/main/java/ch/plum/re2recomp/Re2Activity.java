@@ -162,6 +162,25 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
+        android.content.SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
+        String cachePreset = getIntent() != null && getIntent().hasExtra("gfx_preset")
+                ? getIntent().getStringExtra("gfx_preset")
+                : cachePrefs.getString(Launcher.PREF_PRESET, "balanced");
+        String cacheDriver = getIntent() != null ? getIntent().getStringExtra("vk_driver") : null;
+        if ("custom".equals(cacheDriver) && getIntent() != null) {
+            cacheDriver = "custom:" + getIntent().getStringExtra("vk_name");
+        }
+        if (cacheDriver == null) cacheDriver = cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
+        ShaderCacheManager.Paths cachePaths = ShaderCacheManager.active(this, cachePreset, cacheDriver);
+        cachePaths.ensure();
+        nativeSetenv("RE2_SHADER_CACHE_ROOT", cachePaths.root.getAbsolutePath());
+        nativeSetenv("RE2_MESA_CACHE_DIR", cachePaths.mesa.getAbsolutePath());
+        nativeSetenv("DXVK_STATE_CACHE_PATH", cachePaths.dxvk192.getAbsolutePath());
+        nativeSetenv("DXVK_STATE_CACHE_PATH_269", cachePaths.dxvk269.getAbsolutePath());
+        nativeSetenv("RE2_VK_PIPELINE_CACHE_PATH", new File(cachePaths.vulkan, "vk_pipeline.cache").getAbsolutePath());
+        Log.i("RE2Recomp", "Shader cache profile=" + cachePreset + " driver=" + cacheDriver
+                + " mesa=" + cachePaths.mesa + " dxvk192=" + cachePaths.dxvk192
+                + " dxvk269=" + cachePaths.dxvk269);
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
@@ -288,9 +307,7 @@ public class Re2Activity extends SDLActivity {
         File vkTmp = new File(getCacheDir(), "adrenotools");
         vkTmp.mkdirs();
         nativeSetenv("RE2_VK_TEMP_DIR", vkTmp.getAbsolutePath());
-        File mesaCache = new File(getCacheDir(), "mesa_cache");
-        mesaCache.mkdirs();
-        nativeSetenv("RE2_MESA_CACHE_DIR", mesaCache.getAbsolutePath());
+        // Mesa cache path is selected before native bootstrap in getArguments().
         String vkMode = (in != null && in.hasExtra("vk_driver")) ? in.getStringExtra("vk_driver") : null;
         if ("custom".equals(vkMode)) {
             nativeSetenv("RE2_VK_DRIVER", "custom");
