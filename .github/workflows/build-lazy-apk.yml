@@ -28,8 +28,8 @@ on:
 
 concurrency:
   group: dxvk-269-apk-${{ github.ref }}
-  # Do not cancel a long native APK build when another commit (for example a log upload) lands.
-  cancel-in-progress: false
+  # During active development, only build the newest branch commit; avoid wasting runners on superseded APKs.
+  cancel-in-progress: true
 
 permissions:
   contents: write
