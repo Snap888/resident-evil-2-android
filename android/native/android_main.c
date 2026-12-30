@@ -631,7 +631,23 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "dxgi.maxFrameLatency = %d\n",
                 compiler_threads,
                 frame_latency);
+            if (mobile_tuning) {
+                /* Common options supported by both pinned backends. Keep the
+                 * tessellation clamp at the documented minimum (8); 4 is invalid. */
+                fprintf(cf,
+                    "d3d11.cachedDynamicResources = vi\\n"
+                    "d3d11.maxTessFactor = 8\\n"
+                    "d3d11.samplerAnisotropy = 2\\n");
+                if (dxvk_269) {
+                    /* These options were added in the DXVK 2.x line. */
+                    fprintf(cf,
+                        "d3d11.relaxedGraphicsBarriers = True\\n"
+                        "dxvk.tilerMode = True\\n"
+                        "dxvk.enableGraphicsPipelineLibrary = Auto\\n");
+                }
+            }
             w64_log("[perf] DXVK compiler threads=%d (RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
+            w64_log("[perf] DXVK mobile tuning=%s backend=%s", mobile_tuning ? "ON" : "OFF", dxvk_269 ? "2.6.9" : "1.9.2");
             w64_log("[perf] DXVK minSwapchainLatency=False; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
