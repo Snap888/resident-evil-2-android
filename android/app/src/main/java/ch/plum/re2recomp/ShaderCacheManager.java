@@ -43,6 +43,16 @@ final class ShaderCacheManager {
 
     private ShaderCacheManager() { }
 
+    static String cacheKey(String driverMode, String driverName, String driverLibrary) {
+        String identity = Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.DEVICE
+                + "|" + Build.HARDWARE + "|" + Build.BOARD
+                + "|api=" + Build.VERSION.SDK_INT
+                + "|os=" + safe(Build.FINGERPRINT)
+                + "|driver=" + safe(driverMode)
+                + "|" + safe(driverName) + "|" + safe(driverLibrary);
+        return digest(identity).substring(0, 24);
+    }
+
     static Paths prepare(Context context, File userRoot, String driverMode,
                          String driverName, String driverLibrary) {
         String app = appVersion(context);
@@ -62,7 +72,7 @@ final class ShaderCacheManager {
                 + "|app=" + app
                 + "|driver=" + safe(driverMode)
                 + "|" + safe(driverName) + "|" + safe(driverLibrary);
-        String key = digest(identity).substring(0, 24);
+        String key = cacheKey(driverMode, driverName, driverLibrary);
         String legacyKey = digest(legacyIdentity).substring(0, 24);
 
         File cacheRoot = new File(userRoot, "shader_cache");
