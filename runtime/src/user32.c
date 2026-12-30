@@ -1111,6 +1111,7 @@ static const w64_export_t user32_exports[] = {
     { "USER32.dll", "GetParent", GetParent_ }, { "USER32.dll", "GetDesktopWindow", GetDesktopWindow_ },
     { "USER32.dll", "GetFocus", GetFocus_ }, { "USER32.dll", "SetFocus", SetFocus_ },
     { "USER32.dll", "GetActiveWindow", GetActiveWindow_ }, { "USER32.dll", "GetForegroundWindow", GetForegroundWindow_ },
+    { "USER32.dll", "GetLastActivePopup", GetLastActivePopup_ },
     { "USER32.dll", "SetForegroundWindow", SetForegroundWindow_ }, { "USER32.dll", "AllowSetForegroundWindow", ret1 },
     { "USER32.dll", "SetCapture", SetCapture_ }, { "USER32.dll", "ReleaseCapture", ReleaseCapture_ },
     { "USER32.dll", "EnumWindows", EnumWindows_ },
