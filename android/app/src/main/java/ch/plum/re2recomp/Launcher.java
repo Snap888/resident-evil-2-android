@@ -1139,15 +1139,15 @@ public class Launcher extends Activity {
     }
 
     private void acceptExternalGameUri(Uri tree) {
-        String path = ExternalGameStorage.resolveTreePath(tree);
-        if (path == null) { status.setText(R.string.external_unsupported_volume); return; }
+        if (tree == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(
+                    tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) { }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                 .putString(PREF_PENDING_EXTERNAL_URI, tree.toString()).apply();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            status.setText(R.string.external_permission_required);
-            requestAllFilesAccess();
-            return;
-        }
+        // Direct POSIX launch is used only when Android exposes a filesystem path
+        // and grants all-files access. Otherwise the selected SAF tree is imported.
         activatePendingExternalGame();
     }
 
@@ -1185,16 +1185,16 @@ public class Launcher extends Activity {
         if (uriText == null) return;
         Uri tree = Uri.parse(uriText);
         String path = ExternalGameStorage.resolveTreePath(tree);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            /* SAF permission is still valid even when Android's broader all-files
-             * permission was denied. Fall back to a verified app-private import
-             * instead of leaving the selected USB/phone folder unusable. */
-            if (importer == null && path != null) importExternalGameTree(tree, path);
-            return;
-        }
-        String gameRoot = ExternalGameStorage.findGameRoot(path);
-        if (path == null || gameRoot == null || !ExternalGameStorage.canReadGame(gameRoot)) {
-            status.setText(R.string.external_game_not_found);
+        boolean directPathAllowed = path != null
+                && (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager());
+        String gameRoot = directPathAllowed ? ExternalGameStorage.findGameRoot(path) : null;
+        if (gameRoot == null || !ExternalGameStorage.canReadGame(gameRoot)) {
+            // SAF supports user-selected folders even when native POSIX access is
+            // unavailable (USB providers, document providers and scoped storage).
+            if (importer == null) {
+                String sourceLabel = path != null ? path : tree.getAuthority();
+                importExternalGameTree(tree, sourceLabel);
+            }
             return;
         }
         p.edit().putString(PREF_EXTERNAL_GAME, gameRoot).putString(PREF_EXTERNAL_URI, uriText)
