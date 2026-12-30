@@ -854,6 +854,12 @@ public class Launcher extends Activity {
             p.edit().putInt(PREF_DXVK_COMPILER_THREADS, current >= 4 ? 1 : current + 1).apply();
             updateSettingButtons();
         });
+        dxvkMobileTuningBtn = new Button(this);
+        dxvkMobileTuningBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_DXVK_MOBILE_TUNING, !p.getBoolean(PREF_DXVK_MOBILE_TUNING, false)).apply();
+            updateSettingButtons();
+        });
         fpsHudBtn = new Button(this);
         fpsHudBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
