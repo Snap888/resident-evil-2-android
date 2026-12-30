@@ -1,0 +1,43 @@
+name: Android ARM64 cache and SPIR-V validation
+
+on:
+  pull_request:
+    branches: [re3_02]
+  push:
+    branches: [re3_shader_cache_audit]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-arm64-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-lazy-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Android ARM64 toolchain image
+        run: docker build --pull -t re2recomp-build:cache-audit -f docker/Dockerfile docker
+
+      - name: Build and verify Lazy-JIT APK
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/w" -w /w \
+            -e JOBS=2 -e FORCE=1 \
+            re2recomp-build:cache-audit sh tools/build.sh --lazy
+
+      - name: Upload APK and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResidentEvil3-Android-ARM64-cache-audit
+          path: |
+            out/ResidentEvil3-Android-Lazy-*.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
