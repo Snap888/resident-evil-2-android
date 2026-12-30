@@ -185,16 +185,24 @@ public class Re2Activity extends SDLActivity {
                 : cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
         String cacheDriverName = null;
         String cacheDriverLibrary = null;
+        String cacheDriverDirectory = null;
         if (getIntent() != null && "custom".equals(cacheDriverMode)) {
             cacheDriverName = getIntent().getStringExtra("vk_name");
             cacheDriverLibrary = getIntent().getStringExtra("vk_lib");
+            cacheDriverDirectory = getIntent().getStringExtra("vk_dir");
         } else {
             VulkanDriverManager.CustomDriver selectedDriver = VulkanDriverManager.findSelected(this, cachePrefs);
             if (selectedDriver != null) {
                 cacheDriverMode = "custom";
                 cacheDriverName = selectedDriver.name;
                 cacheDriverLibrary = selectedDriver.libName;
+                cacheDriverDirectory = selectedDriver.dirPath;
             }
+        }
+        if (cacheDriverDirectory != null && cacheDriverLibrary != null) {
+            File driverBinary = new File(cacheDriverDirectory, cacheDriverLibrary);
+            cacheDriverLibrary += "|size=" + driverBinary.length()
+                    + "|mtime=" + driverBinary.lastModified();
         }
         ShaderCacheManager.Paths shaderCaches = ShaderCacheManager.prepare(
                 this, new File(userPath), cacheDriverMode, cacheDriverName, cacheDriverLibrary);
