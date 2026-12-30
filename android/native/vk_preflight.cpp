@@ -4,6 +4,7 @@
 #include <android/log.h>
 #include <cstdio>
 #include <cstdarg>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 
@@ -54,7 +55,7 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
     if (!enumPhys || !getProps || !getQueues || !getMem || !destroyInstance || !createDevice || !gdpa) {
         vklog("[vk-preflight] required instance entry points missing (enumerate=%d props=%d queues=%d memory=%d createDevice=%d gdpa=%d)",
               !!enumPhys, !!getProps, !!getQueues, !!getMem, !!createDevice, !!gdpa);
-        destroyInstance(instance, nullptr);
+        if (destroyInstance) destroyInstance(instance, nullptr);
         return;
     }
 
@@ -121,6 +122,15 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
               hasExt(VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME) ? "yes" : "no");
+
+        /* The reference checker isolates its submit probe in a child process.
+         * Do not issue GPU work in the game process by default: broken drivers
+         * can stall in vkQueueSubmit before a fence timeout is observable. */
+        const char *submitEnv = std::getenv("RE2_VK_PREFLIGHT_SUBMIT");
+        if (!submitEnv || !*submitEnv || std::strcmp(submitEnv, "1") != 0) {
+            vklog("[vk-preflight] queue-submit/readback smoke test skipped (set RE2_VK_PREFLIGHT_SUBMIT=1 for explicit diagnostics)");
+            continue;
+        }
 
         if (chosenQ == UINT32_MAX) {
             vklog("[vk-preflight] device[%u] no graphics/compute queue; submit test skipped", pi);
