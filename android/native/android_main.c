@@ -546,6 +546,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         setenv("XDG_CACHE_HOME", mcache, 0);
         /* Large RE Engine pipelines benefit from a persistent Mesa/Turnip disk cache. */
         if (!getenv("MESA_SHADER_CACHE_MAX_SIZE")) setenv("MESA_SHADER_CACHE_MAX_SIZE", "1G", 0);
+        if (!getenv("MESA_SHADER_CACHE_DISABLE")) setenv("MESA_SHADER_CACHE_DISABLE", "0", 0);
+        w64_log("[shader-cache] Mesa disk cache: %s (max=%s, enabled=%s)",
+                mcache, getenv("MESA_SHADER_CACHE_MAX_SIZE"),
+                getenv("MESA_SHADER_CACHE_DISABLE") && atoi(getenv("MESA_SHADER_CACHE_DISABLE")) ? "no" : "yes");
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
@@ -674,6 +678,11 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
+    if (!is_dxvk_269) {
+        const char *cache192 = getenv("DXVK_STATE_CACHE_PATH");
+        w64_log("[shader-cache] DXVK 1.9.2 pipeline cache: %s",
+                cache192 && *cache192 ? cache192 : w64_userdir);
+    }
     if (is_dxvk_269) {
         char cache269[1200];
         const char *scoped_cache269 = getenv("DXVK_STATE_CACHE_PATH_269");
