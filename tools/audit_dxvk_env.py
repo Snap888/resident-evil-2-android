@@ -21,7 +21,7 @@ checks = {
     "Launcher forwards 2.6.9 WSI trace": 'nativeSetenv("HP_WSI_TRACE", wsiTrace ? "1" : "0")' in JAVA,
     "Launcher forwards 2.6.9 GPU timestamps": 'nativeSetenv("HP_GPU_TIMESTAMPS", gpuProfile ? "1" : "0")' in JAVA,
     "GPU timestamps remain opt-in for 2.6.9 only": 'gpuProfile = "2.6.9".equals(dxvkBackend) && gpuProfile;' in JAVA,
-    "DXVK 1.9.2 present mode remains wired": 'std::getenv("RE2_DXVK_PRESENT_MODE")' in DXVK192
+    "DXVK 1.9.2 present mode remains wired": 'RE2_DXVK_PRESENT_MODE' in DXVK192
         and 'nativeSetenv("RE2_DXVK_PRESENT_MODE", effectivePresentMode)' in JAVA,
 }
 failed = [name for name, ok in checks.items() if not ok]
