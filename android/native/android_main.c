@@ -386,7 +386,7 @@ static void configure_graphics_caches(const char *userdir, const char *preset, i
     cache_component(gpu, sizeof gpu, re2GetDetectedGpu(), "unknown-gpu");
     cache_component(driver, sizeof driver, re2GetVulkanDriverSummary(), "unknown-driver");
     snprintf(resolution, sizeof resolution, "%dx%d", sw, sh);
-    snprintf(root, sizeof root, "%s/%s/%s/%s-%s",
+    snprintf(root, sizeof root, "%s/%s/%s/%s",
              (cache_base && *cache_base) ? cache_base : userdir,
              (cache_base && *cache_base) ? "profiles/v1" : "cache/graphics/v1",
              p, resolution);
