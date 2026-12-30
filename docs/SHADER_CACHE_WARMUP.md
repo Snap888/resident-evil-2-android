@@ -1,4 +1,4 @@
-# RE3 Android shader-cache warmup
+# RE3 Android shader-cache warmup and bundles
 
 ## What is cached
 
@@ -8,41 +8,52 @@ The runtime maintains three independent persistent stores under the app's user d
 - `shader_cache/<device-driver-key>/dxvk_1.9.2/`: DXVK 1.9.2 state/pipeline cache.
 - `shader_cache/<device-driver-key>/dxvk_2.6.9/`: DXVK 2.6.9 state/GPL pipeline cache.
 
-The device/driver key includes Android build fingerprint, hardware/SOC identity, API level,
-selected Vulkan driver, and imported driver library identity (path, size and modification time), plus the app build version to avoid reusing cache after a bundled driver/runtime update.
-Changing the driver creates a separate cache namespace; it does not delete the previous
-driver's cache. DXVK versions never share their state-cache directory.
+The launcher can export these directories as a ZIP bundle or import a bundle previously
+created on a compatible device. The bundle contains a manifest with the cache namespace,
+file sizes, and SHA-256 checksums. Import is rejected unless the current device/driver cache
+key matches the bundle key; extraction is staged, verified, and installed by directory rename.
+No cache is merged across different GPU/driver identities. Keep DXVK 1.9.2 and 2.6.9 files
+separate; the bundle preserves both layouts.
 
-## How warmup works
+## Warmup and precompilation limits
 
 Mesa's disk cache is populated by the actual Mesa driver when the game creates and compiles
 graphics pipelines. There is no safe generic offline compiler that can turn a game executable
-or its PAK files into a valid Adreno/Turnip Mesa cache: the cache format and compiled output
-are driver-, GPU-, and version-specific. This implementation therefore performs real runtime
-warmup, not synthetic precompilation.
+or its PAK files into a valid Adreno/Turnip Mesa cache. The cache bundle therefore packages
+real runtime-generated data; it does not synthesize missing shader variants.
 
 1. Launch RE3 with the Vulkan driver and DXVK backend you intend to use.
-2. Let the game reach gameplay; do not force-stop it during initial shader compilation.
-3. Visit representative scenes that exercise different materials and effects: outdoor and
-   indoor environments, combat, particles, lighting/shadows, water/reflections, and menus.
-4. Exit the game normally. DXVK's pipeline cache save hook runs during shutdown; Mesa manages
-   its disk cache as pipelines are compiled.
-5. Launch again with the same driver. The cache manager reports the namespace and warmup
-   session count in logcat. Familiar scenes should need fewer shader compilations and exhibit
-   fewer shader-compilation stalls. The app deliberately does not scan cache directories to
-   calculate their size during startup or gameplay.
+2. Reach gameplay and visit representative scenes: indoor/outdoor environments, combat,
+   particles, lighting/shadows, water/reflections, and menus.
+3. Exit normally so DXVK can save its pipeline cache.
+4. Export the shader-cache bundle from the launcher.
+5. Import it on a device with the exact same cache identity. Restart before launching.
 
-Warmup is incremental: scenes not visited before can still compile new pipelines later.
-A driver, Android GPU-driver build, or hardware change naturally selects another cache
-namespace. The cache is persistent app data, not Android's evictable `getCacheDir()`.
+Warmup remains incremental: unvisited scenes can still compile pipelines later. A driver,
+Android GPU-driver build, or hardware change selects a different cache namespace.
+
+## Game PAK resource cache
+
+The optional **External PAK disk cache** copies original `.pak` archives byte-for-byte from
+a SAF-selected folder, USB drive, or SD card into app-private storage. It runs on a background
+worker after the executable loads, respects the existing 32 GiB cap and 512 MiB free-space
+reserve, validates source metadata, and redirects newly opened PAK files only after a complete
+copy is published. Files that do not fit continue to load from the original location.
+
+This is not loose-file extraction: the game still reads its normal PAK format and performs its
+own resource decompression. It avoids slow external-storage reads after a PAK has been copied,
+but does not remove the game's decompression cost or guarantee higher peak FPS. Keep the option
+OFF if internal storage is limited. Imported app-storage games retain the existing automatic
+PAK-cache behavior.
 
 ## Diagnostics
 
 Search the RE3 log for:
 
-- `RE3ShaderCache`: cache key, whether the namespace is new or reused, and launch-session count.
-- `[shader-cache] DXVK 2.6.9 pipeline cache`: selected 2.6.9 cache directory.
-- `MESA_SHADER_CACHE_DIR`: Mesa cache directory (native startup environment).
+- `RE3ShaderCache`: cache key, namespace reuse, and launch-session count.
+- `DXVK-269: pipeline cache file read` / `VkPipelineCache saved`.
+- `pak-disk-cache`: copy progress, ready entries, and partial no-space decisions.
+- `pak-prefetch`: low-priority readahead activity.
 
-The runtime deliberately does not enumerate cache files at startup or during gameplay; scanning large caches could itself cause storage I/O and frame-time spikes. A larger cache does not inherently increase peak FPS. Its benefit is reduced shader/pipeline
-compilation work and fewer frame-time spikes after the relevant scenes have been warmed.
+A larger cache does not inherently increase peak FPS. Its benefit is reduced shader/pipeline
+compilation work and fewer repeated reads from slow storage after the relevant data is warm.
