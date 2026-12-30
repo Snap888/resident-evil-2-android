@@ -1286,8 +1286,14 @@ public class Launcher extends Activity {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         String mode = cd != null ? "custom" : p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
-        return ShaderCacheManager.cacheKey(mode, cd != null ? cd.name : null,
-                cd != null ? cd.libName : null);
+        String library = cd != null ? cd.libName : null;
+        if (cd != null && cd.dirPath != null && library != null) {
+            File binary = new File(cd.dirPath, library);
+            library += "|path=" + binary.getAbsolutePath()
+                    + "|size=" + binary.length()
+                    + "|mtime=" + binary.lastModified();
+        }
+        return ShaderCacheManager.cacheKey(mode, cd != null ? cd.name : null, library);
     }
 
     private void transferShaderCacheBundle(Uri uri, boolean export) {
