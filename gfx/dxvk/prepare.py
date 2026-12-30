@@ -68,24 +68,24 @@ replace("src/dxgi/dxgi_main.cpp", '  Logger Logger::s_instance("dxgi.log");\n', 
 
 # ---- Android mobile WSI: honor explicit MAILBOX, otherwise prefer FIFO ------------
 replace("src/vulkan/vulkan_presenter.cpp",
-        '#include "vulkan_presenter.h"\\n',
-        '#include "vulkan_presenter.h"\\n#include <cstdlib>\\n#include <cstring>\\n');
+        '#include "vulkan_presenter.h"\n',
+        '#include "vulkan_presenter.h"\n#include <cstdlib>\n#include <cstring>');
 replace("src/vulkan/vulkan_presenter.cpp",
-        "    // Just pick the first desired and supported mode\\n",
-        "#ifdef __ANDROID__\\n"
-        "    // Honor the launcher MAILBOX A/B option only when the surface supports it.\\n"
-        "    // Auto/FIFO stays conservative to avoid queue replacement and UI starvation.\\n"
-        "    const char* hpPresentMode = std::getenv(\\"RE2_DXVK_PRESENT_MODE\\");\\n"
-        "    if (hpPresentMode && std::strcmp(hpPresentMode, \\"mailbox\\") == 0) {\\n"
-        "      for (uint32_t j = 0; j < numSupported; j++)\\n"
-        "        if (pSupported[j] == VK_PRESENT_MODE_MAILBOX_KHR)\\n"
-        "          return VK_PRESENT_MODE_MAILBOX_KHR;\\n"
-        "    }\\n"
-        "    for (uint32_t j = 0; j < numSupported; j++)\\n"
-        "      if (pSupported[j] == VK_PRESENT_MODE_FIFO_KHR)\\n"
-        "        return VK_PRESENT_MODE_FIFO_KHR;\\n"
-        "#endif\\n"
-        "    // Just pick the first desired and supported mode\\n")
+        "    // Just pick the first desired and supported mode\n",
+        "#ifdef __ANDROID__\n"
+        "    // Honor the launcher MAILBOX A/B option only when the surface supports it.\n"
+        "    // Auto/FIFO stays conservative to avoid queue replacement and UI starvation.\n"
+        "    const char* hpPresentMode = std::getenv(\"RE2_DXVK_PRESENT_MODE\");\n"
+        "    if (hpPresentMode && std::strcmp(hpPresentMode, \"mailbox\") == 0) {\n"
+        "      for (uint32_t j = 0; j < numSupported; j++)\n"
+        "        if (pSupported[j] == VK_PRESENT_MODE_MAILBOX_KHR)\n"
+        "          return VK_PRESENT_MODE_MAILBOX_KHR;\n"
+        "    }\n"
+        "    for (uint32_t j = 0; j < numSupported; j++)\n"
+        "      if (pSupported[j] == VK_PRESENT_MODE_FIFO_KHR)\n"
+        "        return VK_PRESENT_MODE_FIFO_KHR;\n"
+        "#endif\n"
+        "    // Just pick the first desired and supported mode\n")
 replace("src/vulkan/vulkan_presenter.cpp",
         "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n      count = caps.minImageCount + 1;\n",
         "#ifdef __ANDROID__\n"
