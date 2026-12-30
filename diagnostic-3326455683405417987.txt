@@ -1,0 +1,1076 @@
+=== Resident Evil 3 (Project Nemesis) Diagnostic Header ===
+App: v0.1.6 (code 7, ARM64 Static)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=1632 × 720 aspect=full interlaced=off gpuprof=true fq=2 tbdrSafe=false dxvk=3.2.1 async=gpl_async fp16=off fg=2x fgMode=zero fgBack=auto binsem=auto descBuf=auto sharpen=0.35 thermGuard=true pacer=0 vram=auto rumble=3 preset=low fps=30 driver=custom:drv_1798541880766 touch=auto hud=true turbo=false perf=true cpu=auto shaders=4
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/com.xhynph.nemesis/files/drivers/drv_1798541880766/libvulkan_freedreno.so)
+GPU: Adreno740v2 (profile=adreno_turnip, BC=1)
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/com.xhynph.nemesis/files/drivers/drv_1798541880766/libvulkan_freedreno.so, gpu='Adreno740v2')
+VkDevice: Turnip Adreno (TM) 740 (vendor=0x5143 device=0x43050a01 type=integrated)
+VkAPI: 1.4.363 | Driver: turnip Mesa driver / Mesa 26.3.0-devel (git-a995eaeda4) (raw=0x6802063) | Exts: 175
+VkExt: GPL=1 dynRender=1 localRead=1 maint5=1 descBuf=1 shaderObj=0 sync2=1 storeNone=1(qcom=0,ext=1) memBudget=1 robust2=1(null=1) fp16Ext=1 storage16=1 swapCS=1 hdrMeta=1
+VkFeat: BC=1(bc1srgb=0x1f401) ASTC=1 ETC2=1 shaderFP16=1 mdi=1 maxTex2D=16384 csShm=64KB tsPeriod=52.1ns
+VkHeaps: [0:8395MB DEV]
+Render: 1632x720 | Preset: low | FPS: 30 | DXVK: 3.2.1 | Async: gpl_async | FrameQ: 1 | TbdrSafe: off | FP16: off | Sharpen: 0.35 | ThermGuard: on | Pacer: monotonic | JIT: none (pure-static LLVM ARM64)
+GameDir: /data/user/0/com.xhynph.nemesis/files/source-ui/open51420052506997350
+=================================================
+
+=== GPU preflight ===
+{"ok":true,"customDriver":true,"gpuName":"Turnip Adreno (TM) 740","vendorId":"0x5143","deviceId":"0x43050A01","apiVersion":"1.4.363","vulkan13":true,"driverName":"turnip Mesa driver","driverInfo":"Mesa 26.3.0-devel (git-a995eaeda4)","missing321":"","vramMb":8395,"textureCompressionBC":true,"bcCpuFallback":false,"graphicsPipelineLibrary":true,"gplFastLink":true,"samplerAnisotropy":true,"independentBlend":true,"depthClamp":true,"robustBufferAccess":true,"robustness2":true,"dualSrcBlend":true,"geometryShader":true,"dynamicRendering":true,"depthClipEnable":true,"depthD16":true,"depthD24S8":true,"depthD32F":true,"gpuSubmit":true,"smokeError":"","swapchain":true,"maxTexture2D":16384,"cpuFp16":true,"cpuDotprod":true,"shaderStorageImageWriteWithoutFormat":true,"fillModeNonSolid":true,"sampleRateShading":true,"depthD32S8":true,"requestedDriver":"Turnip Gen8 V37","driverSummary":"Vulkan driver: Custom 'Turnip Gen8 V37' (\/data\/user\/0\/com.xhynph.nemesis\/files\/drivers\/drv_1798541880766\/libvulkan_freedreno.so, gpu='Adreno740v2')","backendFlags":3,"driverMismatch":false,"effectiveBackend":"3.2.1","checks":[{"id":"driver","passed":true,"detail":"Selected Turnip Gen8 V37\nActive turnip Mesa driver Mesa 26.3.0-devel (git-a995eaeda4)"},{"id":"cpu","passed":true,"detail":"arm64-v8a"},{"id":"api","passed":true,"detail":"1.4.363 · DXVK 3.2.1"},{"id":"backend","passed":true,"detail":"DXVK 3.2.1"},{"id":"shaders","passed":true,"detail":"geometry \/ depth clamp \/ image writes \/ sample shading"},{"id":"blend","passed":true,"detail":"independent blend \/ dual source \/ anisotropy"},{"id":"textures","passed":true,"detail":"Hardware BCn"},{"id":"depth","passed":true,"detail":"D16 + D24S8 \/ D32S8 sampled depth-stencil"},{"id":"gpl","passed":true,"detail":"GPL + Async"},{"id":"presentation","passed":true,"detail":"VK_KHR_swapchain"},{"id":"submit","passed":true,"detail":""}],"passed":true,"fingerprint":"2c4958ad582bc64908ba07b178af32d39bf023f18d69bfc64006d7c360196bc6","checkedAt":139139087,"ticket":"ae093f26-1ce8-4203-a349-8ab7dec49df5"}
+
+=== runtime.log ===
+[+00:00.000] [startup] package view=direct pakBytes=23311288952 paks=4
+[+00:00.099] [fg] ZeroFG v1.3.0 configured: enabled=1 mult=2x mode=Zero backend=Auto
+[+00:00.099] [fg] ZeroFG active: forcing monotonic base pacer (HP_PACER_MODE=0) + FrameQ=1
+[+00:00.106] [dxvk-loader] loaded DXVK backend: 3.2.1 (code=0x768b360000..0x768b97c3f0)
+[+00:00.106] [dxvk] adreno_turnip + 3.2.1: auto-enabled BinSem (DXVK_DISABLE_TIMELINE_SEMAPHORES=1)
+[+00:00.121] [diag] GPU: Adreno740v2 | Profile: adreno_turnip | BC: 1 | DXVK: 3.2.1 | Async: gpl_async | VRAM: auto | Rumble: 3 | GameMode: standard | FG: zerofg(2x)
+[+00:00.121] [diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/com.xhynph.nemesis/files/drivers/drv_1798541880766/libvulkan_freedreno.so, gpu='Adreno740v2')
+[+00:00.121] [diag] VkDevice: Turnip Adreno (TM) 740 (vendor=0x5143 device=0x43050a01 type=integrated)
+[+00:00.121] [diag] VkAPI: 1.4.363 | Driver: turnip Mesa driver / Mesa 26.3.0-devel (git-a995eaeda4) (raw=0x6802063) | Exts: 175
+[+00:00.121] [diag] VkExt: GPL=1 dynRender=1 localRead=1 maint5=1 descBuf=1 shaderObj=0 sync2=1 storeNone=1(qcom=0,ext=1) memBudget=1 robust2=1(null=1) fp16Ext=1 storage16=1 swapCS=1 hdrMeta=1
+[+00:00.121] [diag] VkFeat: BC=1(bc1srgb=0x1f401) ASTC=1 ETC2=1 shaderFP16=1 mdi=1 maxTex2D=16384 csShm=64KB tsPeriod=52.1ns
+[+00:00.121] [diag] VkHeaps: [0:8395MB DEV]
+[+00:00.121] [diag] Render: 1632x720 | Preset: low | FPS cap: 30 | FrameQ: 1 | HDR: SDR | TbdrSafe: off | FP16: off | Upscaler: RCAS(0.35) | ThermGuard: on | Pacer: monotonic | CPU: auto | Shaders: 4 | Interlaced: off | Telemetry: on | GpuProf: on | HUD: 0 | Turbo: off | JIT: none (pure-static LLVM ARM64)
+[+00:00.121] [diag] Game: /data/user/0/com.xhynph.nemesis/files/source-game/open1164564224904236401 | User: /storage/emulated/0/Android/data/com.xhynph.nemesis/files/user | Saves: /storage/emulated/0/Android/media/com.xhynph.nemesis/saves
+[+00:00.122] [android] ANativeWindow_setFrameRateWithChangeStrategy(120.0 Hz, compat=1, change=1) -> 0
+[+00:00.122] [android] surface 0x787da39d80
+[+00:00.122] [android] gamepad[0] attached: GameSir-X4A for Xbox (id=2)
+[+00:00.249] [mod] re3                      0x140000000-0x1494dc000 entry 0x14483e79c tls 0 imports 453
+[+00:00.249] [mod] 1 modules, 0 imports bound between modules, 453 to host functions (0 not implemented)
+[+00:00.249] [cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024)
+[+00:00.341] [static] Loaded extension module libre3_static_patch.so (+204 functions, 0 upgraded)
+[+00:00.341] [static] Pure-static LLVM ARM64 module ready: libre3_static.so (407827 functions, 0 JIT, 1M O(1) table)
+[+00:00.341] [warmup] madvise(MADV_WILLNEED) static code segment (96 MiB / 1646 MiB)
+[+00:00.341] [run] entry 0x14483e79c
+[+00:00.347] [d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[+00:00.742] [warmup] background static code prefetch done (256 MiB / 1646 MiB, MemAvail=5670 MB)
+[+00:01.341] [user32] CreateWindowExW via 1632x720 (req 1920x1080) style 0xca0000 -> 0x10010
+[+00:01.341] [user32] ShowWindow(0x10010, 1)
+[+00:01.341] [user32] activate 0x10010 (1632x720)
+[+00:01.935] [steam] SteamAPI_Init -> 1
+[+00:01.935] [steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[+00:01.935] [steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a1478ad4
+[+00:01.935] [steam] interface SteamUtils009 -> fake
+[+00:01.935] [steam] SteamUtils009#23 -> 0
+[+00:01.935] [steam] interface SteamUser020 -> fake
+[+00:01.935] [steam] SteamUser020#2 -> 0x76830e1ad0 (CSteamID)
+[+00:02.121] [mod] LoadLibrary d3d12.dll -> not available
+[+00:02.128] [dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+[+00:02.205] [dxvk] D3D11DeviceFeatures: External memory features not supported
+[+00:02.207] [affinity] big.LITTLE perf-core pinning active (5/8 cores, mask=0xf8, >2016 MHz)
+[+00:02.207] [d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[+00:02.207] [d3d11] device created from 0x142acf937 0x14006113b 0x14228f720 0x146393510 0x14236171c 0x14006113b 0x1445d4dd9 0x14226ee53
+[+00:02.207] [d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[+00:02.207] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[+00:02.208] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:02.208] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.208] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+[+00:02.208] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.208] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.208] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[+00:02.262] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:02.263] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.263] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+[+00:02.263] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.263] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.386] [d3d11-rt] #1 768x768 fmt=39 bind=0x48 mips=1 arr=32
+[+00:02.400] [res] big depth 72 MB
+[+00:02.400] [res] live 75 MB (peak 75): rt 3 MB/2 depth 72 MB/1
+[+00:02.422] [res] big depth 72 MB
+[+00:02.422] [res] live 147 MB (peak 147): rt 3 MB/2 depth 144 MB/2
+[+00:02.422] [dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[+00:02.422] [dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[+00:02.459] [res] big uav-tex 170 MB
+[+00:02.459] [res] live 336 MB (peak 336): rt 3 MB/2 depth 162 MB/3 uav-tex 170 MB/1
+[+00:02.497] [dinput8] DirectInput8Create -> 0x791da2eb90 (wide=0, Keyboard+Mouse active, XInput gamepads)
+[+00:02.497] [com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[+00:02.513] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.513] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+[+00:02.513] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.513] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.513] [dxgi] CreateSwapChain 1632x720 (req 1632x720) fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[+00:02.513] [dxvk] 0ec870a6-5d7e-4c22-8cfc-5baae07616ed
+[+00:02.514] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.515] [dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[+00:02.515] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.515] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.540] [d3d11-rt] #2 1024x1024 fmt=65 bind=0x28 mips=1 arr=1
+[+00:02.557] [steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[+00:02.558] [steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[+00:02.558] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[+00:02.559] [dinput8] CreateDevice(GUID_SysKeyboard) -> 0x794da1abd0
+[+00:02.559] [dinput8] CreateDevice(GUID_SysMouse) -> 0x794da60210
+[+00:02.559] [xinput] pad 0 polled (connected=1)
+[+00:02.559] [user32] RegisterRawInputDevices page 1 usage 2 flags 0x2100 hwnd 0x10010
+[+00:02.561] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+[+00:02.562] [dxvk] [dxgi-swap] created 720x1632 imgs=5 fmt=VK_FORMAT_R8G8B8A8_UNORM cs=VK_COLOR_SPACE_SRGB_NONLINEAR_KHR mode=VK_PRESENT_MODE_MAILBOX_KHR preTransform=0x2 curTransform=0x2 rotMismatch=0 count=1
+[+00:02.596] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x13d8
+[+00:02.597] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=1 got=5080 res=1
+[+00:02.597] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+[+00:02.598] [steam] firing CallResult id=1 kind=2 cb=0x7592a19998 fn=0x142b0a160
+[+00:02.599] [steam] RemoteStorage FileReadAsyncComplete(call=1, cap=5080) -> 1
+[+00:02.599] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[+00:02.602] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=2 got=3509036 res=1
+[+00:02.603] [steam] firing CallResult id=2 kind=2 cb=0x7592a1abf8 fn=0x142b0a160
+[+00:02.605] [steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3509036) -> 1
+[+00:04.620] [fg] ZeroFG v1.3.0 ACTIVE: 720x1632 fmt=37 hist=37 copy=1 imgs=9(min=5,max=64) mult=2x mode=Zero backend=Auto timing=1 panel=121.4Hz fp16=1 sg=128
+[+00:04.622] [dxgi] frame pacer active: 30 fps (33.33 ms)
+[+00:04.622] [dxgi] 1 presents
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.622] [dxgi] SetFullscreenState(1, target=0x0) -> S_OK (Android fullscreen surface)
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.630] [wasapi] MMDeviceEnumerator created
+[+00:04.632] [mod] LoadLibrary iZotope.dll -> not available
+[+00:04.635] [xaudio2.9] XAudio2Create -> 0x76a1df6140
+[+00:04.635] [xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[+00:04.635] [xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x7579633cf8
+[+00:04.648] [adpf] createSession returned NULL (device/ROM unsupported)
+[+00:04.675] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:04.675] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:04.675] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:04.747] [d3d11-rt] #3 2048x2048 fmt=39 bind=0x48 mips=1 arr=32
+[+00:04.779] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=3 got=5080 res=1
+[+00:04.781] [steam] firing CallResult id=3 kind=2 cb=0x7592a18608 fn=0x142b0a160
+[+00:04.781] [steam] RemoteStorage FileReadAsyncComplete(call=3, cap=5080) -> 1
+[+00:04.783] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b339338
+[+00:04.788] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=4 got=3509036 res=1
+[+00:04.790] [steam] firing CallResult id=4 kind=2 cb=0x7592a1cf18 fn=0x142b0a160
+[+00:04.791] [steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3509036) -> 1
+[+00:04.840] [android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[+00:04.840] [xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 5120)
+[+00:04.878] [res] big depth 512 MB
+[+00:04.878] [res] live 773 MB (peak 773): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 552 MB/4 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.216] [res] big depth 512 MB
+[+00:05.216] [res] live 1285 MB (peak 1285): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 1064 MB/5 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.269] [res] big depth 128 MB
+[+00:05.269] [res] live 1377 MB (peak 1377): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 1156 MB/4 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.309] [steam] interface SteamNetworking005 -> fake
+[+00:05.309] [steam] SteamNetworking005#1 -> 0
+[+00:05.336] [d3d11-rt] #4 1142x504 fmt=26 bind=0xa8 mips=1 arr=1
+[+00:05.336] [d3d11-rt] #5 1142x504 fmt=19 bind=0x48 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #6 1142x504 fmt=29 bind=0x28 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #7 1142x504 fmt=24 bind=0x28 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #8 1142x504 fmt=13 bind=0xa8 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #9 1632x720 fmt=26 bind=0xa8 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #10 1632x720 fmt=39 bind=0x48 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #11 1632x720 fmt=61 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #12 1632x720 fmt=26 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #13 1142x504 fmt=26 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #14 1142x504 fmt=28 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #15 1142x504 fmt=61 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #16 1142x252 fmt=10 bind=0x28 mips=1 arr=1
+[+00:05.394] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+[+00:05.394] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[+00:05.394] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:05.395] [dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[+00:05.395] [dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[+00:05.397] [spike] f4 dt=708.0ms work=706.0ms (cpu=705.9 pres=0.0 pace=2.0 gpu=-) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=158+31(6.3ms) io=29(69.9ms/14098KB) susp=0(0.0ms) inflate=3.9ms
+[+00:05.419] [steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[+00:05.420] [steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[+00:05.564] [spike] f5 dt=166.6ms work=164.8ms (cpu=16.4 pres=148.3 pace=1.9 gpu=0.2) hitches=[present] | jit=0(0.0ms) shd=10+0(0.6ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:05.631] [steam] DLC detected: 1348140 (dlc/re_dlc_stm_1348140.pak)
+[+00:05.631] [steam] DLC detected: 1158730 (dlc/re_dlc_stm_1158730.pak)
+[+00:05.631] [steam] total DLCs detected: 2
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0x2
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#11 -> 0x1
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#7 -> 0x1
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#6 -> 0x1
+[+00:06.160] [spike] f11 dt=429.3ms work=429.3ms (cpu=0.3 pres=429.0 pace=0.0 gpu=1.5) hitches=[io,present] | jit=0(0.0ms) shd=0+0(0.0ms) io=102(421.0ms/46KB) susp=0(0.0ms) inflate=0.8ms
+[+00:08.356] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=5 got=5080 res=1
+[+00:08.357] [steam] firing CallResult id=5 kind=2 cb=0x7592a1b468 fn=0x142b0a160
+[+00:08.357] [steam] RemoteStorage FileReadAsyncComplete(call=5, cap=5080) -> 1
+[+00:08.364] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=6 got=3509036 res=1
+[+00:08.366] [steam] firing CallResult id=6 kind=2 cb=0x7592a1fad8 fn=0x142b0a160
+[+00:08.366] [steam] RemoteStorage FileReadAsyncComplete(call=6, cap=3509036) -> 1
+[+00:08.594] [steam] SteamUser020#1 -> 0x1
+[+00:08.597] [steam] interface SteamFriends017 -> fake
+[+00:08.597] [steam] SteamFriends017#3 -> 0
+[+00:08.597] [steam] SteamUtils009#4 -> 0x76a147f534
+[+00:08.610] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=7 got=5080 res=1
+[+00:08.611] [steam] firing CallResult id=7 kind=2 cb=0x7592a1d998 fn=0x142b0a160
+[+00:08.611] [steam] RemoteStorage FileReadAsyncComplete(call=7, cap=5080) -> 1
+[+00:08.613] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=8 got=3509036 res=1
+[+00:08.615] [steam] firing CallResult id=8 kind=2 cb=0x7592a11458 fn=0x142b0a160
+[+00:08.615] [steam] RemoteStorage FileReadAsyncComplete(call=8, cap=3509036) -> 1
+[+00:08.781] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=9 got=5080 res=1
+[+00:08.782] [steam] firing CallResult id=9 kind=2 cb=0x7592a14c18 fn=0x142b0a160
+[+00:08.782] [steam] RemoteStorage FileReadAsyncComplete(call=9, cap=5080) -> 1
+[+00:09.126] [dxgi] 100 presents
+[+00:10.761] [fg] 150f real=150 gen=144 out=294 (24.5->48.1 fps) mult=2x skip=0 lat=36.2ms panel=120.0Hz
+[+00:10.796] [thermal] AThermalManager active (headroom=1)
+[+00:10.801] [dxvk] [gpu-prof-321] avg/f (150f): rps=9 loadC=3 clrC=0 dcC=5 optLc=5 loadD=1 roD=1 draws=16 disp=1 sub=2 | whyLoad(nFs=0 vb=0 bld=0 dep=0 dsc=0 vp=0 msk=0)
+[+00:10.802] [sync-prof] (150f): map=3(0.0ms,rd=0) copy=149(0.3ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:10.826] [stutter] 150f sync=0 dt=33.3/33.3/429.3/708.0 work=0.4/6.2ms(cpu=0.4+pres=0.0[acq=0.0+q=3.4 swp=1]) gpu=1.5/1.6ms therm=S0/H0.70 | <20:0 20-30:0 30-45:147 45-80:0 80-150:0 >150:3 | hitches(>=50ms)=3 [jit:0 shd:1 gpu:0 io:2 cpu:1 susp:0 present:2 pacing:0 inflate:1 unknown:0] | jit=0(0ms) shd=1429+579(127ms) io=628(854ms/111872KB) susp=0(0ms) l1=100.0% inflate=160.1ms
+[+00:14.841] [xaudio2] last 10.0s: peak 0.252 frames 485120 (48.5kHz) cbs 473 q 0..5120 qlow 2 underruns 0
+[+00:15.746] [dxvk] [gpu-prof-321] avg/f (150f): rps=18 loadC=11 clrC=1 dcC=6 optLc=6 loadD=5 roD=4 draws=35 disp=19 sub=2 | whyLoad(nFs=7 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:15.746] [sync-prof] (150f): map=92(0.1ms,rd=90) copy=430(4.3ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:15.770] [stutter] 150f sync=0 dt=33.3/33.4/33.7/35.4 work=2.4/4.3ms(cpu=2.4+pres=0.0[acq=0.0+q=0.7 swp=0]) gpu=9.9/11.2ms therm=S0/H0.70 | <20:1 20-30:3 30-45:146 45-80:0 80-150:0 >150:0 | hitches(>=38ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=57+0(2ms) io=55(22ms/8429KB) susp=0(0ms) l1=100.0% inflate=41.3ms
+[+00:15.770] [dxgi] 26.9 fps
+[+00:18.631] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=15 clrC=2 dcC=6 optLc=6 loadD=7 roD=6 draws=40 disp=30 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:18.637] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=600(3.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:18.647] [stutter] 150f sync=0 dt=16.7/25.0/25.0/25.0 work=5.2/9.5ms(cpu=5.2+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=10.0/11.3ms therm=S0/H0.70 | <20:77 20-30:73 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:21.131] [dxvk] [gpu-prof-321] avg/f (150f): rps=22 loadC=14 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=39 disp=31 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:21.134] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=600(3.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:21.147] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.9 work=6.9/10.1ms(cpu=6.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/10.2ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=1(1ms/16KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:21.147] [dxgi] 55.8 fps
+[+00:23.631] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=24 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=57 disp=30 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=2 dsc=0 vp=10 msk=0)
+[+00:23.636] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=600(2.6ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:23.647] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.7 work=6.9/10.2ms(cpu=6.9+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/11.2ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=2+0(0ms) io=5(3ms/49KB) susp=0(0ms) l1=100.0% inflate=0.1ms
+[+00:24.843] [xaudio2] last 10.0s: peak 0.276 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:25.082] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=10 got=3509036 res=1
+[+00:25.083] [steam] firing CallResult id=10 kind=2 cb=0x7592a1a9d8 fn=0x142b0a160
+[+00:25.084] [steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3509036) -> 1
+[+00:25.232] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=11 got=3509036 res=1
+[+00:25.233] [steam] firing CallResult id=11 kind=2 cb=0x7592a1ba18 fn=0x142b0a160
+[+00:25.234] [steam] RemoteStorage FileReadAsyncComplete(call=11, cap=3509036) -> 1
+[+00:26.093] [spike] f892 dt=106.6ms work=106.6ms (cpu=106.6 pres=0.0 pace=0.0 gpu=1.7) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=63(15.8ms/11021KB) susp=0(0.0ms) inflate=56.7ms
+[+00:26.227] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=21 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=64 disp=24 sub=2 | whyLoad(nFs=9 vb=0 bld=1 dep=1 dsc=0 vp=9 msk=0)
+[+00:26.233] [sync-prof] (150f): map=128(0.1ms,rd=125) copy=525(2.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:26.243] [stutter] 150f sync=0 dt=16.7/16.7/23.0/106.6 work=6.7/10.7ms(cpu=6.7+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/11.1ms therm=S0/H0.69 | <20:148 20-30:1 30-45:0 45-80:0 80-150:1 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:1 cpu:1 susp:0 present:0 pacing:0 inflate:1 unknown:0] | jit=0(0ms) shd=66+4(4ms) io=493(137ms/55714KB) susp=0(0ms) l1=100.0% inflate=211.9ms
+[+00:26.243] [dxgi] 58.9 fps
+[+00:27.910] [dxgi] 1000 presents
+[+00:28.744] [dxvk] [gpu-prof-321] avg/f (150f): rps=11 loadC=4 clrC=1 dcC=6 optLc=6 loadD=2 roD=2 draws=33 disp=2 sub=2 | whyLoad(nFs=2 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:28.748] [sync-prof] (150f): map=8(0.0ms,rd=8) copy=159(0.4ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:28.760] [stutter] 150f sync=0 dt=16.7/16.7/16.7/33.4 work=6.5/9.1ms(cpu=6.5+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=1.8/1.9ms therm=S0/H0.69 | <20:149 20-30:0 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=699+8(29ms) io=2744(592ms/308288KB) susp=0(0ms) l1=100.0% inflate=894.6ms
+[+00:29.919] [spike] f1118 dt=36.5ms work=36.5ms (cpu=36.5 pres=0.0 pace=0.0 gpu=15.9) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=21+0(1.5ms) io=4(5.6ms/1354KB) susp=0(0.0ms) inflate=3.1ms
+[+00:30.158] [spike] f1128 dt=56.8ms work=56.8ms (cpu=56.7 pres=0.0 pace=0.0 gpu=6.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=49+4(2.8ms) io=12(12.0ms/2334KB) susp=0(0.0ms) inflate=4.9ms
+[+00:30.201] [spike] f1129 dt=43.4ms work=43.4ms (cpu=43.4 pres=0.0 pace=0.0 gpu=13.5) hitches=[io,cpu-side] | jit=0(0.0ms) shd=34+0(1.8ms) io=29(4.7ms/644KB) susp=0(0.0ms) inflate=1.9ms
+[+00:30.342] [sys] rss=2286MB (anon=1055 file=1229 shm=2 arena=0 vmem=1443) swap=28MB threads=69 | jit=0/407827 com=2464883 | cpu_mhz=1670/1670/2227 | temp=58.5C
+[+00:30.342] [prof-cv] waits=253824 wakes=253655 timeouts=0 spurious=0 avg_wait=0.40ms
+[+00:30.342] [prof-com] filt=3492081/4246552(82%) miss=0 |  reg4=1255904(51%) reg8=296035(12%) ps_srv=163634(7%) generic=143626(6%) cs_uav=61190(2%) ps_cb=59296(2%)
+[+00:30.342] [prof-zlib] calls=7362 finish=0 oneshot=1137 ld=1074 in=332.1MB out=829.3MB miss(stream=3015 small=2656 out=369 wb=0 fail=248)
+[+00:30.342] [prof] 14945 active / 187918 total samples (28 live threads)
+[+00:30.342] [prof-thr] idx=3 tid=0x100c active=5376/6910 (78%)
+[+00:30.342] [prof-thr] idx=9 tid=0x1024 active=958/6771 (14%)
+[+00:30.342] [prof-thr] idx=17 tid=0x1044 active=4111/6771 (61%)
+[+00:30.342] [prof-thr] idx=18 tid=0x1048 active=1880/6771 (28%)
+[+00:30.342] [prof]  30.2% 0xe5e31d88 DXGI Present + pacing
+[+00:30.342] [prof]  22.5% 0x142276b94 
+[+00:30.342] [prof]  11.3% 0x1422761da 
+[+00:30.342] [prof]   5.0% 0xe5e31d80 COM method
+[+00:30.342] [prof]   3.8% 0xe5e301f0 ReadFile
+[+00:30.342] [prof]   3.5% 0x14230cede 
+[+00:30.342] [prof]   1.7% 0x14235c983 
+[+00:30.342] [prof]   1.6% 0x14226de39 
+[+00:30.343] [prof]   1.4% 0x14471582c 
+[+00:30.343] [prof]   1.3% 0x142adc920 
+[+00:30.343] [prof]   1.1% 0x1429110f2 
+[+00:30.343] [prof]   1.1% 0x142b0a23f 
+[+00:30.343] [prof]   0.9% 0x14235ca24 
+[+00:30.343] [prof]   0.6% 0x142acbdff 
+[+00:30.343] [prof]   0.5% 0x142411dec 
+[+00:30.343] [prof-main]  43.9% 0x14226de39 
+[+00:30.343] [prof-main]  14.4% 0x142360f9d 
+[+00:30.343] [prof-main]  10.6% 0x14226d14a 
+[+00:30.343] [prof-main]   8.3% 0x142953092 
+[+00:30.343] [prof-main]   4.2% 0xe5e31d80 COM method
+[+00:30.343] [prof-main]   3.8% 0xe5e30428 D3D11CreateDevice
+[+00:30.343] [prof-main]   2.3% 0x142ad0def 
+[+00:30.343] [prof-main]   2.1% 0x142ace29f 
+[+00:30.343] [prof-main]   1.9% 0x1422af404 
+[+00:30.343] [prof-main]   1.7% 0x142acb4ff 
+[+00:30.343] [prof-main]   1.1% 0x14226dc1a 
+[+00:30.343] [prof-main]   1.1% 0x14227f944 
+[+00:30.343] [prof-main]   0.9% 0x142acc4e0 
+[+00:30.343] [prof-main]   0.4% 0x142dd14df 
+[+00:30.343] [prof-main]   0.4% 0x142451daf 
+[+00:30.556] [res] live 891 MB (peak 1377): tex 521 MB/1732 cube 15 MB/34 rt 96 MB/50 depth 63 MB/11 uav-tex 192 MB/29 dynamic 1 MB/1
+[+00:31.070] [spike] f1173 dt=86.9ms work=86.9ms (cpu=86.8 pres=0.0 pace=0.0 gpu=2.1) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=141+4(6.7ms) io=47(9.1ms/2894KB) susp=0(0.0ms) inflate=8.2ms
+[+00:31.113] [spike] f1174 dt=42.3ms work=42.3ms (cpu=24.7 pres=17.5 pace=0.0 gpu=1.9) hitches=[shader,io,cpu-side,present,inflate] | jit=0(0.0ms) shd=29+0(5.9ms) io=27(4.5ms/6209KB) susp=0(0.0ms) inflate=36.1ms
+[+00:31.570] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=13 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=77 disp=118 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:31.581] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=421(1.4ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:31.587] [stutter] 150f sync=0 dt=16.7/30.7/56.8/86.9 work=13.1/30.7ms(cpu=12.7+pres=0.0[acq=0.0+q=0.9 swp=0]) gpu=6.6/28.8ms therm=S0/H0.69 | <20:129 20-30:12 30-45:7 45-80:1 80-150:1 >150:0 | hitches(>=25ms)=12 [jit:0 shd:5 gpu:2 io:9 cpu:10 susp:0 present:3 pacing:0 inflate:9 unknown:0] | jit=0(0ms) shd=665+24(53ms) io=2728(748ms/397093KB) susp=0(0ms) l1=100.0% inflate=1029.4ms
+[+00:31.587] [dxgi] 56.1 fps
+[+00:32.019] [spike] f1224 dt=67.1ms work=67.1ms (cpu=67.1 pres=0.0 pace=0.0 gpu=11.1) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=13+0(1.2ms) io=21(4.3ms/3666KB) susp=0(0.0ms) inflate=29.0ms
+[+00:32.073] [spike] f1225 dt=54.3ms work=54.3ms (cpu=54.3 pres=0.0 pace=0.0 gpu=10.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=43+4(8.6ms) io=21(4.4ms/1328KB) susp=0(0.0ms) inflate=3.7ms
+[+00:32.356] [spike] f1236 dt=50.3ms work=50.3ms (cpu=50.3 pres=0.0 pace=0.0 gpu=10.9) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=2(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.393] [spike] f1237 dt=37.2ms work=37.2ms (cpu=37.2 pres=0.0 pace=0.0 gpu=17.4) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=4(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.816] [spike] f1255 dt=73.6ms work=73.6ms (cpu=73.6 pres=0.0 pace=0.0 gpu=15.6) hitches=[cpu-side] | jit=0(0.0ms) shd=4+0(0.1ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.895] [spike] f1257 dt=56.1ms work=56.1ms (cpu=56.1 pres=0.0 pace=0.0 gpu=16.0) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:34.598] [thermal] auto-turbo -> ON (status=S0 headroom=0.69 avgGpu=16.1ms/budget=16.7ms)
+[+00:34.598] [dxvk] [gpu-prof-321] avg/f (150f): rps=35 loadC=19 clrC=2 dcC=13 optLc=13 loadD=8 roD=6 draws=180 disp=192 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:34.607] [sync-prof] (150f): map=153(0.2ms,rd=150) copy=535(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:34.615] [stutter] 150f sync=0 dt=17.8/29.2/67.1/73.6 work=17.8/29.2ms(cpu=15.9+pres=0.0[acq=0.0+q=1.9 swp=0]) gpu=16.8/21.0ms therm=S0/H0.69 | <20:115 20-30:29 30-45:1 45-80:5 80-150:0 >150:0 | hitches(>=25ms)=16 [jit:0 shd:5 gpu:0 io:5 cpu:16 susp:0 present:0 pacing:0 inflate:3 unknown:0] | jit=0(0ms) shd=271+12(29ms) io=660(176ms/78799KB) susp=0(0ms) l1=100.0% inflate=210.2ms
+[+00:34.843] [xaudio2] last 10.0s: peak 0.235 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:36.925] [spike] f1471 dt=40.6ms work=40.6ms (cpu=40.6 pres=0.0 pace=0.0 gpu=28.5) hitches=[gpu,io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=44(17.5ms/3148KB) susp=0(0.0ms) inflate=17.9ms
+[+00:37.532] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=19 clrC=1 dcC=7 optLc=7 loadD=9 roD=7 draws=158 disp=221 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:37.534] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=756(1.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:37.553] [stutter] 150f sync=0 dt=17.8/27.4/34.8/40.6 work=17.8/27.4ms(cpu=17.4+pres=0.0[acq=0.0+q=1.4 swp=0]) gpu=17.0/25.9ms therm=S0/H0.69 | <20:103 20-30:42 30-45:5 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=15 [jit:0 shd:0 gpu:3 io:4 cpu:14 susp:0 present:1 pacing:0 inflate:2 unknown:0] | jit=0(0ms) shd=20+0(2ms) io=129(66ms/15768KB) susp=0(0ms) l1=100.0% inflate=32.1ms
+[+00:37.553] [dxgi] 50.3 fps
+[+00:40.164] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=107 disp=148 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:40.171] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=497(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:40.180] [stutter] 150f sync=0 dt=16.7/22.2/25.5/26.5 work=16.5/22.2ms(cpu=15.5+pres=0.0[acq=0.0+q=1.3 swp=0]) gpu=15.7/21.9ms therm=S0/H0.70 | <20:134 20-30:16 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=2 [jit:0 shd:0 gpu:1 io:0 cpu:1 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:42.705] [d3d11-filter] elided 14133597 / 17726557 state calls (79.7%, def=0)
+[+00:42.711] [dxvk] [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=88 disp=111 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:42.717] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=457(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:42.727] [stutter] 150f sync=0 dt=16.7/19.0/21.9/27.2 work=16.2/19.0ms(cpu=16.1+pres=0.0[acq=0.0+q=0.5 swp=0]) gpu=12.9/16.4ms therm=S0/H0.69 | <20:146 20-30:4 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=2+0(0ms) io=2(1ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:42.727] [dxgi] 58.0 fps
+[+00:44.264] [spike] f1890 dt=69.9ms work=69.9ms (cpu=69.8 pres=0.0 pace=0.0 gpu=2.6) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:44.843] [xaudio2] last 10.0s: peak 0.279 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:45.268] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=11 clrC=0 dcC=11 optLc=11 loadD=5 roD=3 draws=74 disp=46 sub=3 | whyLoad(nFs=8 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:45.282] [sync-prof] (150f): map=154(0.2ms,rd=150) copy=370(2.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:45.288] [stutter] 150f sync=0 dt=16.7/19.6/24.6/69.9 work=15.2/19.6ms(cpu=15.1+pres=0.0[acq=0.0+q=0.6 swp=0]) gpu=3.1/12.8ms therm=S0/H0.70 | <20:143 20-30:6 30-45:0 45-80:1 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=11+0(1ms) io=2(0ms/6KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:47.946] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=115 disp=169 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:47.954] [sync-prof] (150f): map=148(0.1ms,rd=148) copy=455(1.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:47.962] [stutter] 150f sync=0 dt=17.1/21.1/28.6/31.2 work=17.1/21.1ms(cpu=14.4+pres=2.9[acq=0.0+q=3.0 swp=0]) gpu=16.6/19.1ms therm=S0/H0.70 | <20:137 20-30:12 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=3 [jit:0 shd:0 gpu:0 io:0 cpu:2 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=18+0(359ms) io=23(6ms/297KB) susp=0(0ms) l1=100.0% inflate=0.2ms
+[+00:47.962] [dxgi] 57.3 fps
+[+00:50.581] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=119 disp=150 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:50.581] [sync-prof] (150f): map=156(0.2ms,rd=150) copy=457(1.5ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:50.597] [stutter] 150f sync=0 dt=17.1/20.0/21.8/26.6 work=17.1/20.0ms(cpu=13.3+pres=2.5[acq=0.0+q=2.9 swp=0]) gpu=16.7/19.3ms therm=S0/H0.70 | <20:142 20-30:8 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=1(1ms/10KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:53.081] [dxvk] [gpu-prof-321] avg/f (150f): rps=25 loadC=15 clrC=1 dcC=14 optLc=14 loadD=8 roD=6 draws=112 disp=47 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:53.081] [sync-prof] (150f): map=153(0.1ms,rd=150) copy=450(0.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:53.097] [stutter] 150f sync=0 dt=16.7/16.7/16.8/17.5 work=2.8/3.9ms(cpu=2.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.5/7.7ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:53.097] [dxgi] 58.4 fps
+[+00:54.844] [xaudio2] last 10.0s: peak 0.240 frames 480000 (48.0kHz) cbs 468 q 4352..5120 qlow 0 underruns 0
+[+00:55.581] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=14 clrC=1 dcC=11 optLc=11 loadD=8 roD=6 draws=94 disp=50 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:55.586] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=450(0.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:55.597] [stutter] 150f sync=0 dt=16.7/16.7/16.8/16.9 work=3.1/7.4ms(cpu=3.1+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.5/7.9ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:58.081] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=14 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=43 disp=47 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:58.084] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=450(0.6ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:58.097] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.7 work=6.2/7.2ms(cpu=6.2+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.3/7.4ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:58.097] [dxgi] 60.0 fps
+[+01:00.252] [spike] f2822 dt=57.5ms work=57.5ms (cpu=57.5 pres=0.0 pace=0.0 gpu=20.1) hitches=[io,cpu-side] | jit=0(0.0ms) shd=19+0(0.7ms) io=5(2.9ms/80KB) susp=0(0.0ms) inflate=0.0ms
+[+01:00.347] [sys] rss=2414MB (anon=1218 file=1194 shm=2 arena=0 vmem=1438) swap=29MB threads=70 | jit=0/407827 com=14419445 | cpu_mhz=1228/1228/1708 | temp=62.2C
+[+01:00.347] [prof-cv] waits=532958 wakes=532600 timeouts=0 spurious=0 avg_wait=0.15ms
+[+01:00.347] [prof-com] filt=20525969/26037035(79%) miss=0 |  reg4=7177563(50%) reg8=1709901(12%) ps_srv=1298750(9%) ps_cb=638948(4%) cs_uav=411853(3%) vs_cb=411663(3%)
+[+01:00.347] [prof-zlib] calls=2547 finish=0 oneshot=275 ld=265 in=133.5MB out=276.5MB miss(stream=1040 small=1062 out=108 wb=0 fail=72)
+[+01:00.347] [prof] 20086 active / 203532 total samples (28 live threads)
+[+01:00.347] [prof-thr] idx=3 tid=0x100c active=4169/7269 (57%)
+[+01:00.347] [prof-thr] idx=9 tid=0x1024 active=2840/7269 (39%)
+[+01:00.347] [prof-thr] idx=10 tid=0x1028 active=2566/7269 (35%)
+[+01:00.347] [prof-thr] idx=11 tid=0x102c active=2151/7269 (30%)
+[+01:00.348] [prof-thr] idx=12 tid=0x1030 active=1950/7269 (27%)
+[+01:00.348] [prof-thr] idx=17 tid=0x1044 active=4815/7269 (66%)
+[+01:00.348] [prof]  38.1% 0x1422761da 
+[+01:00.348] [prof]  13.7% 0x142276b94 
+[+01:00.348] [prof]  11.3% 0xe5e31d88 DXGI Present + pacing
+[+01:00.348] [prof]   5.0% 0x142a69c95 
+[+01:00.348] [prof]   2.7% 0x14235ca24 
+[+01:00.348] [prof]   2.2% 0x142356898 
+[+01:00.348] [prof]   2.1% 0x14471533c 
+[+01:00.348] [prof]   1.9% 0x14235c983 
+[+01:00.348] [prof]   1.7% 0x142ad2511 
+[+01:00.348] [prof]   1.5% 0x1429110f2 
+[+01:00.348] [prof]   1.3% 0x142acf27f 
+[+01:00.348] [prof]   1.1% 0x1422c855e 
+[+01:00.348] [prof]   1.0% 0x14230cede 
+[+01:00.348] [prof]   0.9% 0x14235f4f8 
+[+01:00.348] [prof]   0.9% 0x144714b9d 
+[+01:00.768] [dxvk] [gpu-prof-321] avg/f (150f): rps=30 loadC=16 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=87 disp=139 sub=3 | whyLoad(nFs=13 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:00.774] [sync-prof] (150f): map=150(0.1ms,rd=148) copy=456(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:00.784] [stutter] 150f sync=0 dt=17.0/23.0/31.1/57.5 work=17.0/22.9ms(cpu=7.4+pres=1.6[acq=0.0+q=3.6 swp=0]) gpu=16.7/19.9ms therm=S0/H0.70 | <20:139 20-30:8 30-45:2 45-80:1 80-150:0 >150:0 | hitches(>=25ms)=6 [jit:0 shd:1 gpu:1 io:1 cpu:5 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=26+0(14ms) io=7(6ms/112KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:03.290] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=73 disp=107 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:03.295] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=456(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:03.306] [stutter] 150f sync=0 dt=16.7/18.2/23.8/24.9 work=10.9/18.2ms(cpu=9.7+pres=0.0[acq=0.0+q=0.8 swp=0]) gpu=15.0/16.5ms therm=S0/H0.70 | <20:147 20-30:3 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=6+0(8ms) io=16(14ms/256KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:03.306] [dxgi] 57.6 fps
+[+01:04.845] [xaudio2] last 10.0s: peak 0.653 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:05.534] [spike] f3120 dt=37.1ms work=37.1ms (cpu=37.1 pres=0.0 pace=0.0 gpu=15.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=8+1(83.7ms) io=44(8.6ms/2874KB) susp=0(0.0ms) inflate=20.4ms
+[+01:06.189] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=188 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:06.197] [sync-prof] (150f): map=149(0.1ms,rd=148) copy=460(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:06.205] [stutter] 150f sync=0 dt=17.6/28.6/33.5/37.1 work=17.6/28.6ms(cpu=15.5+pres=0.0[acq=0.0+q=2.1 swp=0]) gpu=15.4/23.4ms therm=S0/H0.70 | <20:100 20-30:43 30-45:7 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=15 [jit:0 shd:9 gpu:2 io:5 cpu:14 susp:0 present:1 pacing:0 inflate:5 unknown:0] | jit=0(0ms) shd=91+4(1108ms) io=536(343ms/66618KB) susp=0(0ms) l1=100.0% inflate=232.6ms
+[+01:08.701] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=122 disp=185 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:08.707] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=459(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:08.717] [stutter] 150f sync=0 dt=16.7/19.0/19.8/20.1 work=16.1/19.0ms(cpu=15.6+pres=0.0[acq=0.0+q=0.7 swp=0]) gpu=15.3/17.3ms therm=S0/H0.70 | <20:149 20-30:1 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(3ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:08.717] [dxgi] 55.4 fps
+[+01:11.480] [dxvk] [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=113 disp=210 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:11.489] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=459(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:11.496] [stutter] 150f sync=0 dt=17.4/28.8/34.1/34.6 work=17.4/28.8ms(cpu=15.6+pres=0.0[acq=0.0+q=1.9 swp=0]) gpu=12.8/22.2ms therm=S0/H0.70 | <20:126 20-30:18 30-45:6 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=10 [jit:0 shd:4 gpu:1 io:3 cpu:10 susp:0 present:0 pacing:0 inflate:2 unknown:0] | jit=0(0ms) shd=43+0(246ms) io=473(151ms/54138KB) susp=0(0ms) l1=100.0% inflate=150.5ms
+[+01:14.004] [d3d11-filter] elided 20000577 / 25253514 state calls (79.2%, def=0)
+[+01:14.004] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=145 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:14.015] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=462(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:14.021] [stutter] 150f sync=0 dt=16.7/17.9/21.4/24.1 work=16.6/17.9ms(cpu=16.5+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=12.4/13.7ms therm=S0/H0.70 | <20:146 20-30:4 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=4(3ms/64KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:14.021] [dxgi] 56.6 fps
+[+01:14.845] [xaudio2] last 10.0s: peak 0.193 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:16.675] [dxvk] [gpu-prof-321] avg/f (150f): rps=25 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=147 disp=147 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:16.681] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=459(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:16.692] [stutter] 150f sync=0 dt=17.3/23.0/25.2/26.0 work=17.3/23.0ms(cpu=17.2+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=11.5/18.5ms therm=S0/H0.71 | <20:130 20-30:20 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=3 [jit:0 shd:0 gpu:0 io:0 cpu:3 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=6+0(48ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:19.526] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=8 optLc=8 loadD=8 roD=6 draws=293 disp=225 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:19.535] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=462(1.1ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:19.545] [stutter] 150f sync=0 dt=18.4/24.5/27.9/27.9 work=18.4/24.5ms(cpu=18.4+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=17.8/20.7ms therm=S0/H0.71 | <20:126 20-30:24 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=3(0ms/48KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:19.545] [dxgi] 54.3 fps
+[+01:22.419] [dxvk] [gpu-prof-321] avg/f (150f): rps=34 loadC=17 clrC=1 dcC=16 optLc=16 loadD=8 roD=6 draws=251 disp=180 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:22.427] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=462(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:22.439] [stutter] 150f sync=0 dt=18.8/23.8/28.0/29.1 work=18.8/23.8ms(cpu=18.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.3/20.7ms therm=S0/H0.71 | <20:120 20-30:30 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=7 [jit:0 shd:1 gpu:0 io:0 cpu:7 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=10+0(59ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:24.846] [xaudio2] last 10.0s: peak 0.250 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:25.364] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=9 optLc=9 loadD=8 roD=6 draws=265 disp=200 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:25.380] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:25.390] [stutter] 150f sync=0 dt=18.6/28.1/32.0/33.0 work=18.6/28.1ms(cpu=18.6+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.1/21.0ms therm=S0/H0.71 | <20:116 20-30:31 30-45:3 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=12 [jit:0 shd:0 gpu:1 io:0 cpu:12 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=8+0(1ms) io=2(1ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:25.390] [dxgi] 51.3 fps
+[+01:27.424] [spike] f4299 dt=37.9ms work=37.9ms (cpu=37.9 pres=0.0 pace=0.0 gpu=21.4) hitches=[gpu,io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=29(5.6ms/2194KB) susp=0(0.0ms) inflate=12.3ms
+[+01:28.488] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=269 disp=235 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:28.502] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:28.514] [stutter] 150f sync=0 dt=19.6/28.0/33.7/37.9 work=19.6/28.0ms(cpu=19.5+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=19.2/24.3ms therm=S0/H0.71 | <20:90 20-30:56 30-45:4 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=19 [jit:0 shd:2 gpu:12 io:9 cpu:19 susp:0 present:0 pacing:0 inflate:8 unknown:0] | jit=0(0ms) shd=14+0(55ms) io=257(94ms/22175KB) susp=0(0ms) l1=100.0% inflate=100.0ms
+[+01:30.347] [sys] rss=2409MB (anon=1220 file=1186 shm=2 arena=0 vmem=1438) swap=36MB threads=70 | jit=0/407827 com=16944388 | cpu_mhz=1900/1900/864 | temp=62.2C
+[+01:30.347] [prof-cv] waits=557692 wakes=557229 timeouts=0 spurious=0 avg_wait=0.13ms
+[+01:30.347] [prof-com] filt=25315350/32249573(78%) miss=0 |  reg4=7790187(46%) reg8=2194645(13%) ps_srv=1705673(10%) ps_cb=812527(5%) cs_uav=610318(4%) vs_cb=481038(3%)
+[+01:30.347] [prof-zlib] calls=1604 finish=0 oneshot=210 ld=198 in=72.6MB out=176.6MB miss(stream=786 small=481 out=98 wb=0 fail=41)
+[+01:30.347] [prof] 21469 active / 203560 total samples (28 live threads)
+[+01:30.347] [prof-thr] idx=3 tid=0x100c active=3153/7270 (43%)
+[+01:30.347] [prof-thr] idx=9 tid=0x1024 active=3253/7270 (45%)
+[+01:30.347] [prof-thr] idx=10 tid=0x1028 active=2863/7270 (39%)
+[+01:30.347] [prof-thr] idx=11 tid=0x102c active=2559/7270 (35%)
+[+01:30.347] [prof-thr] idx=12 tid=0x1030 active=2315/7270 (32%)
+[+01:30.347] [prof-thr] idx=17 tid=0x1044 active=5326/7270 (73%)
+[+01:30.347] [prof-thr] idx=25 tid=0x1068 active=1134/7270 (16%)
+[+01:30.347] [prof]  38.7% 0x1422761da 
+[+01:30.347] [prof]  13.4% 0x142276b94 
+[+01:30.347] [prof]   4.9% 0x142a69c95 
+[+01:30.347] [prof]   3.1% 0xe5e31d88 DXGI Present + pacing
+[+01:30.347] [prof]   3.0% 0x14471533c 
+[+01:30.347] [prof]   2.8% 0x1422c855e 
+[+01:30.347] [prof]   2.4% 0x1424a60c4 
+[+01:30.347] [prof]   2.3% 0x14235ca24 
+[+01:30.347] [prof]   2.1% 0x1429110f2 
+[+01:30.347] [prof]   1.9% 0x142ad2511 
+[+01:30.347] [prof]   1.8% 0x142356898 
+[+01:30.347] [prof]   1.8% 0x142acf27f 
+[+01:30.347] [prof]   1.6% 0x144714b9d 
+[+01:30.347] [prof]   1.2% 0x142681591 
+[+01:30.347] [prof]   1.1% 0x142412991 
+[+01:31.460] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=142 disp=268 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:31.468] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:31.478] [stutter] 150f sync=0 dt=19.1/24.2/27.5/28.8 work=19.1/24.2ms(cpu=19.1+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.2/19.8ms therm=S0/H0.71 | <20:95 20-30:55 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=5(10ms/73KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:31.478] [dxgi] 49.3 fps
+[+01:34.307] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=98 disp=188 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:34.319] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:34.327] [stutter] 150f sync=0 dt=18.5/22.3/30.3/30.6 work=18.5/22.3ms(cpu=18.5+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=14.9/18.9ms therm=S0/H0.71 | <20:113 20-30:35 30-45:2 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=2 [jit:0 shd:0 gpu:0 io:0 cpu:2 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=3(0ms/48KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:34.847] [xaudio2] last 10.0s: peak 0.314 frames 480000 (48.0kHz) cbs 468 q 4352..5120 qlow 0 underruns 0
+[+01:36.991] [spike] f4794 dt=38.1ms work=38.1ms (cpu=38.1 pres=0.0 pace=0.0 gpu=15.2) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:37.107] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=93 disp=172 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:37.117] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=462(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:37.126] [stutter] 150f sync=0 dt=18.0/23.1/28.6/38.1 work=18.0/23.1ms(cpu=18.0+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=14.9/16.7ms therm=S0/H0.71 | <20:123 20-30:26 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:37.126] [dxgi] 53.1 fps
+[+01:39.164] [spike] f4908 dt=37.8ms work=37.8ms (cpu=37.8 pres=0.0 pace=0.0 gpu=13.3) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.255] [spike] f4911 dt=39.5ms work=39.5ms (cpu=39.5 pres=0.0 pace=0.0 gpu=14.0) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.590] [sync-stall] Map took 21.74 ms (mapType=1 flags=0 total_stalls=1)
+[+01:39.718] [spike] f4925 dt=199.7ms work=199.7ms (cpu=199.6 pres=0.0 pace=0.0 gpu=15.2) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.992] [android] paused (surface detached, heap purged)
+[+01:40.034] [android] exit 0
+[export-log] filtered 34 noisy lines
+
+=== stderr.log ===
+[+00:00.000] [startup] package view=direct pakBytes=23311288952 paks=4
+[+00:00.099] [fg] ZeroFG v1.3.0 configured: enabled=1 mult=2x mode=Zero backend=Auto
+[+00:00.099] [fg] ZeroFG active: forcing monotonic base pacer (HP_PACER_MODE=0) + FrameQ=1
+[+00:00.106] [dxvk-loader] loaded DXVK backend: 3.2.1 (code=0x768b360000..0x768b97c3f0)
+[+00:00.106] [dxvk] adreno_turnip + 3.2.1: auto-enabled BinSem (DXVK_DISABLE_TIMELINE_SEMAPHORES=1)
+[+00:00.121] [diag] GPU: Adreno740v2 | Profile: adreno_turnip | BC: 1 | DXVK: 3.2.1 | Async: gpl_async | VRAM: auto | Rumble: 3 | GameMode: standard | FG: zerofg(2x)
+[+00:00.121] [diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/com.xhynph.nemesis/files/drivers/drv_1798541880766/libvulkan_freedreno.so, gpu='Adreno740v2')
+[+00:00.121] [diag] VkDevice: Turnip Adreno (TM) 740 (vendor=0x5143 device=0x43050a01 type=integrated)
+[+00:00.121] [diag] VkAPI: 1.4.363 | Driver: turnip Mesa driver / Mesa 26.3.0-devel (git-a995eaeda4) (raw=0x6802063) | Exts: 175
+[+00:00.121] [diag] VkExt: GPL=1 dynRender=1 localRead=1 maint5=1 descBuf=1 shaderObj=0 sync2=1 storeNone=1(qcom=0,ext=1) memBudget=1 robust2=1(null=1) fp16Ext=1 storage16=1 swapCS=1 hdrMeta=1
+[+00:00.121] [diag] VkFeat: BC=1(bc1srgb=0x1f401) ASTC=1 ETC2=1 shaderFP16=1 mdi=1 maxTex2D=16384 csShm=64KB tsPeriod=52.1ns
+[+00:00.121] [diag] VkHeaps: [0:8395MB DEV]
+[+00:00.121] [diag] Render: 1632x720 | Preset: low | FPS cap: 30 | FrameQ: 1 | HDR: SDR | TbdrSafe: off | FP16: off | Upscaler: RCAS(0.35) | ThermGuard: on | Pacer: monotonic | CPU: auto | Shaders: 4 | Interlaced: off | Telemetry: on | GpuProf: on | HUD: 0 | Turbo: off | JIT: none (pure-static LLVM ARM64)
+[+00:00.121] [diag] Game: /data/user/0/com.xhynph.nemesis/files/source-game/open1164564224904236401 | User: /storage/emulated/0/Android/data/com.xhynph.nemesis/files/user | Saves: /storage/emulated/0/Android/media/com.xhynph.nemesis/saves
+[+00:00.122] [android] ANativeWindow_setFrameRateWithChangeStrategy(120.0 Hz, compat=1, change=1) -> 0
+[+00:00.122] [android] surface 0x787da39d80
+[+00:00.122] [android] gamepad[0] attached: GameSir-X4A for Xbox (id=2)
+[+00:00.249] [mod] re3                      0x140000000-0x1494dc000 entry 0x14483e79c tls 0 imports 453
+[+00:00.249] [mod] 1 modules, 0 imports bound between modules, 453 to host functions (0 not implemented)
+[+00:00.249] [cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024)
+[+00:00.341] [static] Loaded extension module libre3_static_patch.so (+204 functions, 0 upgraded)
+[+00:00.341] [static] Pure-static LLVM ARM64 module ready: libre3_static.so (407827 functions, 0 JIT, 1M O(1) table)
+[+00:00.341] [warmup] madvise(MADV_WILLNEED) static code segment (96 MiB / 1646 MiB)
+[+00:00.341] [run] entry 0x14483e79c
+[+00:00.347] [d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[+00:00.742] [warmup] background static code prefetch done (256 MiB / 1646 MiB, MemAvail=5670 MB)
+[+00:01.341] [user32] CreateWindowExW via 1632x720 (req 1920x1080) style 0xca0000 -> 0x10010
+[+00:01.341] [user32] ShowWindow(0x10010, 1)
+[+00:01.341] [user32] activate 0x10010 (1632x720)
+[+00:01.935] [steam] SteamAPI_Init -> 1
+[+00:01.935] [steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[+00:01.935] [steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a1478ad4
+[+00:01.935] [steam] interface SteamUtils009 -> fake
+[+00:01.935] [steam] SteamUtils009#23 -> 0
+[+00:01.935] [steam] interface SteamUser020 -> fake
+[+00:01.935] [steam] SteamUser020#2 -> 0x76830e1ad0 (CSteamID)
+[+00:02.121] [mod] LoadLibrary d3d12.dll -> not available
+[+00:02.128] [dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+[+00:02.205] [dxvk] D3D11DeviceFeatures: External memory features not supported
+warn:  D3D11DeviceFeatures: External memory features not supported
+[+00:02.207] [affinity] big.LITTLE perf-core pinning active (5/8 cores, mask=0xf8, >2016 MHz)
+[+00:02.207] [d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[+00:02.207] [d3d11] device created from 0x142acf937 0x14006113b 0x14228f720 0x146393510 0x14236171c 0x14006113b 0x1445d4dd9 0x14226ee53
+[+00:02.207] [d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[+00:02.207] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[+00:02.208] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:02.208] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.208] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[+00:02.208] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.208] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.208] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.208] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[+00:02.262] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:02.263] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.263] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[+00:02.263] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.263] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.386] [d3d11-rt] #1 768x768 fmt=39 bind=0x48 mips=1 arr=32
+[+00:02.400] [res] big depth 72 MB
+[+00:02.400] [res] live 75 MB (peak 75): rt 3 MB/2 depth 72 MB/1
+[+00:02.422] [res] big depth 72 MB
+[+00:02.422] [res] live 147 MB (peak 147): rt 3 MB/2 depth 144 MB/2
+[+00:02.422] [dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[+00:02.422] [dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[+00:02.459] [res] big uav-tex 170 MB
+[+00:02.459] [res] live 336 MB (peak 336): rt 3 MB/2 depth 162 MB/3 uav-tex 170 MB/1
+[+00:02.497] [dinput8] DirectInput8Create -> 0x791da2eb90 (wide=0, Keyboard+Mouse active, XInput gamepads)
+[+00:02.497] [com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[+00:02.513] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.513] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[+00:02.513] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:02.513] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:02.513] [dxgi] CreateSwapChain 1632x720 (req 1632x720) fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[+00:02.513] [dxvk] 0ec870a6-5d7e-4c22-8cfc-5baae07616ed
+warn:  0ec870a6-5d7e-4c22-8cfc-5baae07616ed
+[+00:02.514] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.515] [dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+[+00:02.515] [dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[+00:02.515] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:02.540] [d3d11-rt] #2 1024x1024 fmt=65 bind=0x28 mips=1 arr=1
+[+00:02.557] [steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[+00:02.558] [steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[+00:02.558] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[+00:02.559] [dinput8] CreateDevice(GUID_SysKeyboard) -> 0x794da1abd0
+[+00:02.559] [dinput8] CreateDevice(GUID_SysMouse) -> 0x794da60210
+[+00:02.559] [xinput] pad 0 polled (connected=1)
+[+00:02.559] [user32] RegisterRawInputDevices page 1 usage 2 flags 0x2100 hwnd 0x10010
+[+00:02.561] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[+00:02.562] [dxvk] [dxgi-swap] created 720x1632 imgs=5 fmt=VK_FORMAT_R8G8B8A8_UNORM cs=VK_COLOR_SPACE_SRGB_NONLINEAR_KHR mode=VK_PRESENT_MODE_MAILBOX_KHR preTransform=0x2 curTransform=0x2 rotMismatch=0 count=1
+warn:  [dxgi-swap] created 720x1632 imgs=5 fmt=VK_FORMAT_R8G8B8A8_UNORM cs=VK_COLOR_SPACE_SRGB_NONLINEAR_KHR mode=VK_PRESENT_MODE_MAILBOX_KHR preTransform=0x2 curTransform=0x2 rotMismatch=0 count=1
+[+00:02.596] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x13d8
+[+00:02.597] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=1 got=5080 res=1
+[+00:02.597] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+[+00:02.598] [steam] firing CallResult id=1 kind=2 cb=0x7592a19998 fn=0x142b0a160
+[+00:02.599] [steam] RemoteStorage FileReadAsyncComplete(call=1, cap=5080) -> 1
+[+00:02.599] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[+00:02.602] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=2 got=3509036 res=1
+[+00:02.603] [steam] firing CallResult id=2 kind=2 cb=0x7592a1abf8 fn=0x142b0a160
+[+00:02.605] [steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3509036) -> 1
+[+00:04.620] [fg] ZeroFG v1.3.0 ACTIVE: 720x1632 fmt=37 hist=37 copy=1 imgs=9(min=5,max=64) mult=2x mode=Zero backend=Auto timing=1 panel=121.4Hz fp16=1 sg=128
+[+00:04.622] [dxgi] frame pacer active: 30 fps (33.33 ms)
+[+00:04.622] [dxgi] 1 presents
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.622] [dxgi] SetFullscreenState(1, target=0x0) -> S_OK (Android fullscreen surface)
+[+00:04.622] [dxgi] ResizeTarget(1632x720 [req 1632x720]) -> S_OK + WM_SIZE
+[+00:04.630] [wasapi] MMDeviceEnumerator created
+[+00:04.632] [mod] LoadLibrary iZotope.dll -> not available
+[+00:04.635] [xaudio2.9] XAudio2Create -> 0x76a1df6140
+[+00:04.635] [xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[+00:04.635] [xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x7579633cf8
+Low latency audio enabled
+[+00:04.648] [adpf] createSession returned NULL (device/ROM unsupported)
+[+00:04.675] [dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[+00:04.675] [dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[+00:04.675] [dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[+00:04.747] [d3d11-rt] #3 2048x2048 fmt=39 bind=0x48 mips=1 arr=32
+[+00:04.779] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=3 got=5080 res=1
+[+00:04.781] [steam] firing CallResult id=3 kind=2 cb=0x7592a18608 fn=0x142b0a160
+[+00:04.781] [steam] RemoteStorage FileReadAsyncComplete(call=3, cap=5080) -> 1
+[+00:04.783] [steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b339338
+[+00:04.788] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=4 got=3509036 res=1
+[+00:04.790] [steam] firing CallResult id=4 kind=2 cb=0x7592a1cf18 fn=0x142b0a160
+[+00:04.791] [steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3509036) -> 1
+[+00:04.840] [android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[+00:04.840] [xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 5120)
+[+00:04.878] [res] big depth 512 MB
+[+00:04.878] [res] live 773 MB (peak 773): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 552 MB/4 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.216] [res] big depth 512 MB
+[+00:05.216] [res] live 1285 MB (peak 1285): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 1064 MB/5 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.269] [res] big depth 128 MB
+[+00:05.269] [res] live 1377 MB (peak 1377): tex 43 MB/159 cube 0 MB/1 rt 6 MB/7 depth 1156 MB/4 uav-tex 170 MB/1 dynamic 1 MB/1
+[+00:05.309] [steam] interface SteamNetworking005 -> fake
+[+00:05.309] [steam] SteamNetworking005#1 -> 0
+[+00:05.336] [d3d11-rt] #4 1142x504 fmt=26 bind=0xa8 mips=1 arr=1
+[+00:05.336] [d3d11-rt] #5 1142x504 fmt=19 bind=0x48 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #6 1142x504 fmt=29 bind=0x28 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #7 1142x504 fmt=24 bind=0x28 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #8 1142x504 fmt=13 bind=0xa8 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #9 1632x720 fmt=26 bind=0xa8 mips=1 arr=1
+[+00:05.337] [d3d11-rt] #10 1632x720 fmt=39 bind=0x48 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #11 1632x720 fmt=61 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #12 1632x720 fmt=26 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #13 1142x504 fmt=26 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #14 1142x504 fmt=28 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #15 1142x504 fmt=61 bind=0x28 mips=1 arr=1
+[+00:05.343] [d3d11-rt] #16 1142x252 fmt=10 bind=0x28 mips=1 arr=1
+[+00:05.394] [dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[+00:05.394] [dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[+00:05.394] [dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[+00:05.395] [dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[+00:05.395] [dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[+00:05.397] [spike] f4 dt=708.0ms work=706.0ms (cpu=705.9 pres=0.0 pace=2.0 gpu=-) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=158+31(6.3ms) io=29(69.9ms/14098KB) susp=0(0.0ms) inflate=3.9ms
+[+00:05.419] [steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[+00:05.420] [steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[+00:05.564] [spike] f5 dt=166.6ms work=164.8ms (cpu=16.4 pres=148.3 pace=1.9 gpu=0.2) hitches=[present] | jit=0(0.0ms) shd=10+0(0.6ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:05.631] [steam] DLC detected: 1348140 (dlc/re_dlc_stm_1348140.pak)
+[+00:05.631] [steam] DLC detected: 1158730 (dlc/re_dlc_stm_1158730.pak)
+[+00:05.631] [steam] total DLCs detected: 2
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0x2
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#11 -> 0x1
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#7 -> 0x1
+[+00:05.631] [steam] STEAMAPPS_INTERFACE_VERSION008#6 -> 0x1
+[+00:06.160] [spike] f11 dt=429.3ms work=429.3ms (cpu=0.3 pres=429.0 pace=0.0 gpu=1.5) hitches=[io,present] | jit=0(0.0ms) shd=0+0(0.0ms) io=102(421.0ms/46KB) susp=0(0.0ms) inflate=0.8ms
+[+00:08.356] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=5 got=5080 res=1
+[+00:08.357] [steam] firing CallResult id=5 kind=2 cb=0x7592a1b468 fn=0x142b0a160
+[+00:08.357] [steam] RemoteStorage FileReadAsyncComplete(call=5, cap=5080) -> 1
+[+00:08.364] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=6 got=3509036 res=1
+[+00:08.366] [steam] firing CallResult id=6 kind=2 cb=0x7592a1fad8 fn=0x142b0a160
+[+00:08.366] [steam] RemoteStorage FileReadAsyncComplete(call=6, cap=3509036) -> 1
+[+00:08.594] [steam] SteamUser020#1 -> 0x1
+[+00:08.597] [steam] interface SteamFriends017 -> fake
+[+00:08.597] [steam] SteamFriends017#3 -> 0
+[+00:08.597] [steam] SteamUtils009#4 -> 0x76a147f534
+[+00:08.610] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=7 got=5080 res=1
+[+00:08.611] [steam] firing CallResult id=7 kind=2 cb=0x7592a1d998 fn=0x142b0a160
+[+00:08.611] [steam] RemoteStorage FileReadAsyncComplete(call=7, cap=5080) -> 1
+[+00:08.613] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=8 got=3509036 res=1
+[+00:08.615] [steam] firing CallResult id=8 kind=2 cb=0x7592a11458 fn=0x142b0a160
+[+00:08.615] [steam] RemoteStorage FileReadAsyncComplete(call=8, cap=3509036) -> 1
+[+00:08.781] [steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=5080) -> call=9 got=5080 res=1
+[+00:08.782] [steam] firing CallResult id=9 kind=2 cb=0x7592a14c18 fn=0x142b0a160
+[+00:08.782] [steam] RemoteStorage FileReadAsyncComplete(call=9, cap=5080) -> 1
+[+00:09.126] [dxgi] 100 presents
+[+00:10.761] [fg] 150f real=150 gen=144 out=294 (24.5->48.1 fps) mult=2x skip=0 lat=36.2ms panel=120.0Hz
+[+00:10.796] [thermal] AThermalManager active (headroom=1)
+[+00:10.801] [dxvk] [gpu-prof-321] avg/f (150f): rps=9 loadC=3 clrC=0 dcC=5 optLc=5 loadD=1 roD=1 draws=16 disp=1 sub=2 | whyLoad(nFs=0 vb=0 bld=0 dep=0 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=9 loadC=3 clrC=0 dcC=5 optLc=5 loadD=1 roD=1 draws=16 disp=1 sub=2 | whyLoad(nFs=0 vb=0 bld=0 dep=0 dsc=0 vp=0 msk=0)
+[+00:10.802] [sync-prof] (150f): map=3(0.0ms,rd=0) copy=149(0.3ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:10.826] [stutter] 150f sync=0 dt=33.3/33.3/429.3/708.0 work=0.4/6.2ms(cpu=0.4+pres=0.0[acq=0.0+q=3.4 swp=1]) gpu=1.5/1.6ms therm=S0/H0.70 | <20:0 20-30:0 30-45:147 45-80:0 80-150:0 >150:3 | hitches(>=50ms)=3 [jit:0 shd:1 gpu:0 io:2 cpu:1 susp:0 present:2 pacing:0 inflate:1 unknown:0] | jit=0(0ms) shd=1429+579(127ms) io=628(854ms/111872KB) susp=0(0ms) l1=100.0% inflate=160.1ms
+[+00:14.841] [xaudio2] last 10.0s: peak 0.252 frames 485120 (48.5kHz) cbs 473 q 0..5120 qlow 2 underruns 0
+[+00:15.746] [dxvk] [gpu-prof-321] avg/f (150f): rps=18 loadC=11 clrC=1 dcC=6 optLc=6 loadD=5 roD=4 draws=35 disp=19 sub=2 | whyLoad(nFs=7 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=18 loadC=11 clrC=1 dcC=6 optLc=6 loadD=5 roD=4 draws=35 disp=19 sub=2 | whyLoad(nFs=7 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:15.746] [sync-prof] (150f): map=92(0.1ms,rd=90) copy=430(4.3ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:15.770] [stutter] 150f sync=0 dt=33.3/33.4/33.7/35.4 work=2.4/4.3ms(cpu=2.4+pres=0.0[acq=0.0+q=0.7 swp=0]) gpu=9.9/11.2ms therm=S0/H0.70 | <20:1 20-30:3 30-45:146 45-80:0 80-150:0 >150:0 | hitches(>=38ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=57+0(2ms) io=55(22ms/8429KB) susp=0(0ms) l1=100.0% inflate=41.3ms
+[+00:15.770] [dxgi] 26.9 fps
+[+00:18.631] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=15 clrC=2 dcC=6 optLc=6 loadD=7 roD=6 draws=40 disp=30 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=15 clrC=2 dcC=6 optLc=6 loadD=7 roD=6 draws=40 disp=30 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:18.637] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=600(3.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:18.647] [stutter] 150f sync=0 dt=16.7/25.0/25.0/25.0 work=5.2/9.5ms(cpu=5.2+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=10.0/11.3ms therm=S0/H0.70 | <20:77 20-30:73 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:21.131] [dxvk] [gpu-prof-321] avg/f (150f): rps=22 loadC=14 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=39 disp=31 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=22 loadC=14 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=39 disp=31 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:21.134] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=600(3.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:21.147] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.9 work=6.9/10.1ms(cpu=6.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/10.2ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=1(1ms/16KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:21.147] [dxgi] 55.8 fps
+[+00:23.631] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=24 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=57 disp=30 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=2 dsc=0 vp=10 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=24 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=57 disp=30 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=2 dsc=0 vp=10 msk=0)
+[+00:23.636] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=600(2.6ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:23.647] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.7 work=6.9/10.2ms(cpu=6.9+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/11.2ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=2+0(0ms) io=5(3ms/49KB) susp=0(0ms) l1=100.0% inflate=0.1ms
+[+00:24.843] [xaudio2] last 10.0s: peak 0.276 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:25.082] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=10 got=3509036 res=1
+[+00:25.083] [steam] firing CallResult id=10 kind=2 cb=0x7592a1a9d8 fn=0x142b0a160
+[+00:25.084] [steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3509036) -> 1
+[+00:25.232] [steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3509036) -> call=11 got=3509036 res=1
+[+00:25.233] [steam] firing CallResult id=11 kind=2 cb=0x7592a1ba18 fn=0x142b0a160
+[+00:25.234] [steam] RemoteStorage FileReadAsyncComplete(call=11, cap=3509036) -> 1
+[+00:26.093] [spike] f892 dt=106.6ms work=106.6ms (cpu=106.6 pres=0.0 pace=0.0 gpu=1.7) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=63(15.8ms/11021KB) susp=0(0.0ms) inflate=56.7ms
+[+00:26.227] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=21 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=64 disp=24 sub=2 | whyLoad(nFs=9 vb=0 bld=1 dep=1 dsc=0 vp=9 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=21 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=64 disp=24 sub=2 | whyLoad(nFs=9 vb=0 bld=1 dep=1 dsc=0 vp=9 msk=0)
+[+00:26.233] [sync-prof] (150f): map=128(0.1ms,rd=125) copy=525(2.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:26.243] [stutter] 150f sync=0 dt=16.7/16.7/23.0/106.6 work=6.7/10.7ms(cpu=6.7+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=9.8/11.1ms therm=S0/H0.69 | <20:148 20-30:1 30-45:0 45-80:0 80-150:1 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:1 cpu:1 susp:0 present:0 pacing:0 inflate:1 unknown:0] | jit=0(0ms) shd=66+4(4ms) io=493(137ms/55714KB) susp=0(0ms) l1=100.0% inflate=211.9ms
+[+00:26.243] [dxgi] 58.9 fps
+[+00:27.910] [dxgi] 1000 presents
+[+00:28.744] [dxvk] [gpu-prof-321] avg/f (150f): rps=11 loadC=4 clrC=1 dcC=6 optLc=6 loadD=2 roD=2 draws=33 disp=2 sub=2 | whyLoad(nFs=2 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=11 loadC=4 clrC=1 dcC=6 optLc=6 loadD=2 roD=2 draws=33 disp=2 sub=2 | whyLoad(nFs=2 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:28.748] [sync-prof] (150f): map=8(0.0ms,rd=8) copy=159(0.4ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:28.760] [stutter] 150f sync=0 dt=16.7/16.7/16.7/33.4 work=6.5/9.1ms(cpu=6.5+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=1.8/1.9ms therm=S0/H0.69 | <20:149 20-30:0 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=699+8(29ms) io=2744(592ms/308288KB) susp=0(0ms) l1=100.0% inflate=894.6ms
+[+00:29.919] [spike] f1118 dt=36.5ms work=36.5ms (cpu=36.5 pres=0.0 pace=0.0 gpu=15.9) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=21+0(1.5ms) io=4(5.6ms/1354KB) susp=0(0.0ms) inflate=3.1ms
+[+00:30.158] [spike] f1128 dt=56.8ms work=56.8ms (cpu=56.7 pres=0.0 pace=0.0 gpu=6.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=49+4(2.8ms) io=12(12.0ms/2334KB) susp=0(0.0ms) inflate=4.9ms
+[+00:30.201] [spike] f1129 dt=43.4ms work=43.4ms (cpu=43.4 pres=0.0 pace=0.0 gpu=13.5) hitches=[io,cpu-side] | jit=0(0.0ms) shd=34+0(1.8ms) io=29(4.7ms/644KB) susp=0(0.0ms) inflate=1.9ms
+[+00:30.342] [sys] rss=2286MB (anon=1055 file=1229 shm=2 arena=0 vmem=1443) swap=28MB threads=69 | jit=0/407827 com=2464883 | cpu_mhz=1670/1670/2227 | temp=58.5C
+[+00:30.342] [prof-cv] waits=253824 wakes=253655 timeouts=0 spurious=0 avg_wait=0.40ms
+[+00:30.342] [prof-com] filt=3492081/4246552(82%) miss=0 |  reg4=1255904(51%) reg8=296035(12%) ps_srv=163634(7%) generic=143626(6%) cs_uav=61190(2%) ps_cb=59296(2%)
+[+00:30.342] [prof-zlib] calls=7362 finish=0 oneshot=1137 ld=1074 in=332.1MB out=829.3MB miss(stream=3015 small=2656 out=369 wb=0 fail=248)
+[+00:30.342] [prof] 14945 active / 187918 total samples (28 live threads)
+[+00:30.342] [prof-thr] idx=3 tid=0x100c active=5376/6910 (78%)
+[+00:30.342] [prof-thr] idx=9 tid=0x1024 active=958/6771 (14%)
+[+00:30.342] [prof-thr] idx=17 tid=0x1044 active=4111/6771 (61%)
+[+00:30.342] [prof-thr] idx=18 tid=0x1048 active=1880/6771 (28%)
+[+00:30.342] [prof]  30.2% 0xe5e31d88 DXGI Present + pacing
+[+00:30.342] [prof]  22.5% 0x142276b94 
+[+00:30.342] [prof]  11.3% 0x1422761da 
+[+00:30.342] [prof]   5.0% 0xe5e31d80 COM method
+[+00:30.342] [prof]   3.8% 0xe5e301f0 ReadFile
+[+00:30.342] [prof]   3.5% 0x14230cede 
+[+00:30.342] [prof]   1.7% 0x14235c983 
+[+00:30.342] [prof]   1.6% 0x14226de39 
+[+00:30.343] [prof]   1.4% 0x14471582c 
+[+00:30.343] [prof]   1.3% 0x142adc920 
+[+00:30.343] [prof]   1.1% 0x1429110f2 
+[+00:30.343] [prof]   1.1% 0x142b0a23f 
+[+00:30.343] [prof]   0.9% 0x14235ca24 
+[+00:30.343] [prof]   0.6% 0x142acbdff 
+[+00:30.343] [prof]   0.5% 0x142411dec 
+[+00:30.343] [prof-main]  43.9% 0x14226de39 
+[+00:30.343] [prof-main]  14.4% 0x142360f9d 
+[+00:30.343] [prof-main]  10.6% 0x14226d14a 
+[+00:30.343] [prof-main]   8.3% 0x142953092 
+[+00:30.343] [prof-main]   4.2% 0xe5e31d80 COM method
+[+00:30.343] [prof-main]   3.8% 0xe5e30428 D3D11CreateDevice
+[+00:30.343] [prof-main]   2.3% 0x142ad0def 
+[+00:30.343] [prof-main]   2.1% 0x142ace29f 
+[+00:30.343] [prof-main]   1.9% 0x1422af404 
+[+00:30.343] [prof-main]   1.7% 0x142acb4ff 
+[+00:30.343] [prof-main]   1.1% 0x14226dc1a 
+[+00:30.343] [prof-main]   1.1% 0x14227f944 
+[+00:30.343] [prof-main]   0.9% 0x142acc4e0 
+[+00:30.343] [prof-main]   0.4% 0x142dd14df 
+[+00:30.343] [prof-main]   0.4% 0x142451daf 
+[+00:30.556] [res] live 891 MB (peak 1377): tex 521 MB/1732 cube 15 MB/34 rt 96 MB/50 depth 63 MB/11 uav-tex 192 MB/29 dynamic 1 MB/1
+[+00:31.070] [spike] f1173 dt=86.9ms work=86.9ms (cpu=86.8 pres=0.0 pace=0.0 gpu=2.1) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=141+4(6.7ms) io=47(9.1ms/2894KB) susp=0(0.0ms) inflate=8.2ms
+[+00:31.113] [spike] f1174 dt=42.3ms work=42.3ms (cpu=24.7 pres=17.5 pace=0.0 gpu=1.9) hitches=[shader,io,cpu-side,present,inflate] | jit=0(0.0ms) shd=29+0(5.9ms) io=27(4.5ms/6209KB) susp=0(0.0ms) inflate=36.1ms
+[+00:31.570] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=13 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=77 disp=118 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=13 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=77 disp=118 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:31.581] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=421(1.4ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:31.587] [stutter] 150f sync=0 dt=16.7/30.7/56.8/86.9 work=13.1/30.7ms(cpu=12.7+pres=0.0[acq=0.0+q=0.9 swp=0]) gpu=6.6/28.8ms therm=S0/H0.69 | <20:129 20-30:12 30-45:7 45-80:1 80-150:1 >150:0 | hitches(>=25ms)=12 [jit:0 shd:5 gpu:2 io:9 cpu:10 susp:0 present:3 pacing:0 inflate:9 unknown:0] | jit=0(0ms) shd=665+24(53ms) io=2728(748ms/397093KB) susp=0(0ms) l1=100.0% inflate=1029.4ms
+[+00:31.587] [dxgi] 56.1 fps
+[+00:32.019] [spike] f1224 dt=67.1ms work=67.1ms (cpu=67.1 pres=0.0 pace=0.0 gpu=11.1) hitches=[io,cpu-side,inflate] | jit=0(0.0ms) shd=13+0(1.2ms) io=21(4.3ms/3666KB) susp=0(0.0ms) inflate=29.0ms
+[+00:32.073] [spike] f1225 dt=54.3ms work=54.3ms (cpu=54.3 pres=0.0 pace=0.0 gpu=10.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=43+4(8.6ms) io=21(4.4ms/1328KB) susp=0(0.0ms) inflate=3.7ms
+[+00:32.356] [spike] f1236 dt=50.3ms work=50.3ms (cpu=50.3 pres=0.0 pace=0.0 gpu=10.9) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=2(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.393] [spike] f1237 dt=37.2ms work=37.2ms (cpu=37.2 pres=0.0 pace=0.0 gpu=17.4) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=4(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.816] [spike] f1255 dt=73.6ms work=73.6ms (cpu=73.6 pres=0.0 pace=0.0 gpu=15.6) hitches=[cpu-side] | jit=0(0.0ms) shd=4+0(0.1ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:32.895] [spike] f1257 dt=56.1ms work=56.1ms (cpu=56.1 pres=0.0 pace=0.0 gpu=16.0) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:34.598] [thermal] auto-turbo -> ON (status=S0 headroom=0.69 avgGpu=16.1ms/budget=16.7ms)
+[+00:34.598] [dxvk] [gpu-prof-321] avg/f (150f): rps=35 loadC=19 clrC=2 dcC=13 optLc=13 loadD=8 roD=6 draws=180 disp=192 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=35 loadC=19 clrC=2 dcC=13 optLc=13 loadD=8 roD=6 draws=180 disp=192 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:34.607] [sync-prof] (150f): map=153(0.2ms,rd=150) copy=535(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:34.615] [stutter] 150f sync=0 dt=17.8/29.2/67.1/73.6 work=17.8/29.2ms(cpu=15.9+pres=0.0[acq=0.0+q=1.9 swp=0]) gpu=16.8/21.0ms therm=S0/H0.69 | <20:115 20-30:29 30-45:1 45-80:5 80-150:0 >150:0 | hitches(>=25ms)=16 [jit:0 shd:5 gpu:0 io:5 cpu:16 susp:0 present:0 pacing:0 inflate:3 unknown:0] | jit=0(0ms) shd=271+12(29ms) io=660(176ms/78799KB) susp=0(0ms) l1=100.0% inflate=210.2ms
+[+00:34.843] [xaudio2] last 10.0s: peak 0.235 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:36.925] [spike] f1471 dt=40.6ms work=40.6ms (cpu=40.6 pres=0.0 pace=0.0 gpu=28.5) hitches=[gpu,io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=44(17.5ms/3148KB) susp=0(0.0ms) inflate=17.9ms
+[+00:37.532] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=19 clrC=1 dcC=7 optLc=7 loadD=9 roD=7 draws=158 disp=221 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=19 clrC=1 dcC=7 optLc=7 loadD=9 roD=7 draws=158 disp=221 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:37.534] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=756(1.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:37.553] [stutter] 150f sync=0 dt=17.8/27.4/34.8/40.6 work=17.8/27.4ms(cpu=17.4+pres=0.0[acq=0.0+q=1.4 swp=0]) gpu=17.0/25.9ms therm=S0/H0.69 | <20:103 20-30:42 30-45:5 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=15 [jit:0 shd:0 gpu:3 io:4 cpu:14 susp:0 present:1 pacing:0 inflate:2 unknown:0] | jit=0(0ms) shd=20+0(2ms) io=129(66ms/15768KB) susp=0(0ms) l1=100.0% inflate=32.1ms
+[+00:37.553] [dxgi] 50.3 fps
+[+00:40.164] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=107 disp=148 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=107 disp=148 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:40.171] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=497(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:40.180] [stutter] 150f sync=0 dt=16.7/22.2/25.5/26.5 work=16.5/22.2ms(cpu=15.5+pres=0.0[acq=0.0+q=1.3 swp=0]) gpu=15.7/21.9ms therm=S0/H0.70 | <20:134 20-30:16 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=2 [jit:0 shd:0 gpu:1 io:0 cpu:1 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:42.705] [d3d11-filter] elided 14133597 / 17726557 state calls (79.7%, def=0)
+[+00:42.711] [dxvk] [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=88 disp=111 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=88 disp=111 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:42.717] [sync-prof] (150f): map=152(0.1ms,rd=150) copy=457(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:42.727] [stutter] 150f sync=0 dt=16.7/19.0/21.9/27.2 work=16.2/19.0ms(cpu=16.1+pres=0.0[acq=0.0+q=0.5 swp=0]) gpu=12.9/16.4ms therm=S0/H0.69 | <20:146 20-30:4 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=2+0(0ms) io=2(1ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:42.727] [dxgi] 58.0 fps
+[+00:44.264] [spike] f1890 dt=69.9ms work=69.9ms (cpu=69.8 pres=0.0 pace=0.0 gpu=2.6) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+00:44.843] [xaudio2] last 10.0s: peak 0.279 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+00:45.268] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=11 clrC=0 dcC=11 optLc=11 loadD=5 roD=3 draws=74 disp=46 sub=3 | whyLoad(nFs=8 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=11 clrC=0 dcC=11 optLc=11 loadD=5 roD=3 draws=74 disp=46 sub=3 | whyLoad(nFs=8 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+[+00:45.282] [sync-prof] (150f): map=154(0.2ms,rd=150) copy=370(2.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:45.288] [stutter] 150f sync=0 dt=16.7/19.6/24.6/69.9 work=15.2/19.6ms(cpu=15.1+pres=0.0[acq=0.0+q=0.6 swp=0]) gpu=3.1/12.8ms therm=S0/H0.70 | <20:143 20-30:6 30-45:0 45-80:1 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=11+0(1ms) io=2(0ms/6KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:47.946] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=115 disp=169 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=115 disp=169 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:47.954] [sync-prof] (150f): map=148(0.1ms,rd=148) copy=455(1.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:47.962] [stutter] 150f sync=0 dt=17.1/21.1/28.6/31.2 work=17.1/21.1ms(cpu=14.4+pres=2.9[acq=0.0+q=3.0 swp=0]) gpu=16.6/19.1ms therm=S0/H0.70 | <20:137 20-30:12 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=3 [jit:0 shd:0 gpu:0 io:0 cpu:2 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=18+0(359ms) io=23(6ms/297KB) susp=0(0ms) l1=100.0% inflate=0.2ms
+[+00:47.962] [dxgi] 57.3 fps
+[+00:50.581] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=119 disp=150 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=119 disp=150 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:50.581] [sync-prof] (150f): map=156(0.2ms,rd=150) copy=457(1.5ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:50.597] [stutter] 150f sync=0 dt=17.1/20.0/21.8/26.6 work=17.1/20.0ms(cpu=13.3+pres=2.5[acq=0.0+q=2.9 swp=0]) gpu=16.7/19.3ms therm=S0/H0.70 | <20:142 20-30:8 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=1 [jit:0 shd:0 gpu:0 io:0 cpu:1 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=1(1ms/10KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:53.081] [dxvk] [gpu-prof-321] avg/f (150f): rps=25 loadC=15 clrC=1 dcC=14 optLc=14 loadD=8 roD=6 draws=112 disp=47 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=25 loadC=15 clrC=1 dcC=14 optLc=14 loadD=8 roD=6 draws=112 disp=47 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:53.081] [sync-prof] (150f): map=153(0.1ms,rd=150) copy=450(0.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:53.097] [stutter] 150f sync=0 dt=16.7/16.7/16.8/17.5 work=2.8/3.9ms(cpu=2.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.5/7.7ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:53.097] [dxgi] 58.4 fps
+[+00:54.844] [xaudio2] last 10.0s: peak 0.240 frames 480000 (48.0kHz) cbs 468 q 4352..5120 qlow 0 underruns 0
+[+00:55.581] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=14 clrC=1 dcC=11 optLc=11 loadD=8 roD=6 draws=94 disp=50 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=14 clrC=1 dcC=11 optLc=11 loadD=8 roD=6 draws=94 disp=50 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:55.586] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=450(0.7ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:55.597] [stutter] 150f sync=0 dt=16.7/16.7/16.8/16.9 work=3.1/7.4ms(cpu=3.1+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.5/7.9ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:58.081] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=14 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=43 disp=47 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=14 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=43 disp=47 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+00:58.084] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=450(0.6ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+00:58.097] [stutter] 150f sync=0 dt=16.7/16.7/16.7/16.7 work=6.2/7.2ms(cpu=6.2+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=7.3/7.4ms therm=S0/H0.70 | <20:150 20-30:0 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=0(0ms/0KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+00:58.097] [dxgi] 60.0 fps
+[+01:00.252] [spike] f2822 dt=57.5ms work=57.5ms (cpu=57.5 pres=0.0 pace=0.0 gpu=20.1) hitches=[io,cpu-side] | jit=0(0.0ms) shd=19+0(0.7ms) io=5(2.9ms/80KB) susp=0(0.0ms) inflate=0.0ms
+[+01:00.347] [sys] rss=2414MB (anon=1218 file=1194 shm=2 arena=0 vmem=1438) swap=29MB threads=70 | jit=0/407827 com=14419445 | cpu_mhz=1228/1228/1708 | temp=62.2C
+[+01:00.347] [prof-cv] waits=532958 wakes=532600 timeouts=0 spurious=0 avg_wait=0.15ms
+[+01:00.347] [prof-com] filt=20525969/26037035(79%) miss=0 |  reg4=7177563(50%) reg8=1709901(12%) ps_srv=1298750(9%) ps_cb=638948(4%) cs_uav=411853(3%) vs_cb=411663(3%)
+[+01:00.347] [prof-zlib] calls=2547 finish=0 oneshot=275 ld=265 in=133.5MB out=276.5MB miss(stream=1040 small=1062 out=108 wb=0 fail=72)
+[+01:00.347] [prof] 20086 active / 203532 total samples (28 live threads)
+[+01:00.347] [prof-thr] idx=3 tid=0x100c active=4169/7269 (57%)
+[+01:00.347] [prof-thr] idx=9 tid=0x1024 active=2840/7269 (39%)
+[+01:00.347] [prof-thr] idx=10 tid=0x1028 active=2566/7269 (35%)
+[+01:00.347] [prof-thr] idx=11 tid=0x102c active=2151/7269 (30%)
+[+01:00.348] [prof-thr] idx=12 tid=0x1030 active=1950/7269 (27%)
+[+01:00.348] [prof-thr] idx=17 tid=0x1044 active=4815/7269 (66%)
+[+01:00.348] [prof]  38.1% 0x1422761da 
+[+01:00.348] [prof]  13.7% 0x142276b94 
+[+01:00.348] [prof]  11.3% 0xe5e31d88 DXGI Present + pacing
+[+01:00.348] [prof]   5.0% 0x142a69c95 
+[+01:00.348] [prof]   2.7% 0x14235ca24 
+[+01:00.348] [prof]   2.2% 0x142356898 
+[+01:00.348] [prof]   2.1% 0x14471533c 
+[+01:00.348] [prof]   1.9% 0x14235c983 
+[+01:00.348] [prof]   1.7% 0x142ad2511 
+[+01:00.348] [prof]   1.5% 0x1429110f2 
+[+01:00.348] [prof]   1.3% 0x142acf27f 
+[+01:00.348] [prof]   1.1% 0x1422c855e 
+[+01:00.348] [prof]   1.0% 0x14230cede 
+[+01:00.348] [prof]   0.9% 0x14235f4f8 
+[+01:00.348] [prof]   0.9% 0x144714b9d 
+[+01:00.768] [dxvk] [gpu-prof-321] avg/f (150f): rps=30 loadC=16 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=87 disp=139 sub=3 | whyLoad(nFs=13 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=30 loadC=16 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=87 disp=139 sub=3 | whyLoad(nFs=13 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:00.774] [sync-prof] (150f): map=150(0.1ms,rd=148) copy=456(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:00.784] [stutter] 150f sync=0 dt=17.0/23.0/31.1/57.5 work=17.0/22.9ms(cpu=7.4+pres=1.6[acq=0.0+q=3.6 swp=0]) gpu=16.7/19.9ms therm=S0/H0.70 | <20:139 20-30:8 30-45:2 45-80:1 80-150:0 >150:0 | hitches(>=25ms)=6 [jit:0 shd:1 gpu:1 io:1 cpu:5 susp:0 present:1 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=26+0(14ms) io=7(6ms/112KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:03.290] [dxvk] [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=73 disp=107 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=73 disp=107 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:03.295] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=456(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:03.306] [stutter] 150f sync=0 dt=16.7/18.2/23.8/24.9 work=10.9/18.2ms(cpu=9.7+pres=0.0[acq=0.0+q=0.8 swp=0]) gpu=15.0/16.5ms therm=S0/H0.70 | <20:147 20-30:3 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=6+0(8ms) io=16(14ms/256KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:03.306] [dxgi] 57.6 fps
+[+01:04.845] [xaudio2] last 10.0s: peak 0.653 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:05.534] [spike] f3120 dt=37.1ms work=37.1ms (cpu=37.1 pres=0.0 pace=0.0 gpu=15.4) hitches=[shader,io,cpu-side,inflate] | jit=0(0.0ms) shd=8+1(83.7ms) io=44(8.6ms/2874KB) susp=0(0.0ms) inflate=20.4ms
+[+01:06.189] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=188 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=188 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:06.197] [sync-prof] (150f): map=149(0.1ms,rd=148) copy=460(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:06.205] [stutter] 150f sync=0 dt=17.6/28.6/33.5/37.1 work=17.6/28.6ms(cpu=15.5+pres=0.0[acq=0.0+q=2.1 swp=0]) gpu=15.4/23.4ms therm=S0/H0.70 | <20:100 20-30:43 30-45:7 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=15 [jit:0 shd:9 gpu:2 io:5 cpu:14 susp:0 present:1 pacing:0 inflate:5 unknown:0] | jit=0(0ms) shd=91+4(1108ms) io=536(343ms/66618KB) susp=0(0ms) l1=100.0% inflate=232.6ms
+[+01:08.701] [dxvk] [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=122 disp=185 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=122 disp=185 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:08.707] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=459(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:08.717] [stutter] 150f sync=0 dt=16.7/19.0/19.8/20.1 work=16.1/19.0ms(cpu=15.6+pres=0.0[acq=0.0+q=0.7 swp=0]) gpu=15.3/17.3ms therm=S0/H0.70 | <20:149 20-30:1 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(3ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:08.717] [dxgi] 55.4 fps
+[+01:11.480] [dxvk] [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=113 disp=210 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=113 disp=210 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:11.489] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=459(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:11.496] [stutter] 150f sync=0 dt=17.4/28.8/34.1/34.6 work=17.4/28.8ms(cpu=15.6+pres=0.0[acq=0.0+q=1.9 swp=0]) gpu=12.8/22.2ms therm=S0/H0.70 | <20:126 20-30:18 30-45:6 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=10 [jit:0 shd:4 gpu:1 io:3 cpu:10 susp:0 present:0 pacing:0 inflate:2 unknown:0] | jit=0(0ms) shd=43+0(246ms) io=473(151ms/54138KB) susp=0(0ms) l1=100.0% inflate=150.5ms
+[+01:14.004] [d3d11-filter] elided 20000577 / 25253514 state calls (79.2%, def=0)
+[+01:14.004] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=145 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=145 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:14.015] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=462(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:14.021] [stutter] 150f sync=0 dt=16.7/17.9/21.4/24.1 work=16.6/17.9ms(cpu=16.5+pres=0.0[acq=0.0+q=0.4 swp=0]) gpu=12.4/13.7ms therm=S0/H0.70 | <20:146 20-30:4 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=0 [jit:0 shd:0 gpu:0 io:0 cpu:0 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=4(3ms/64KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:14.021] [dxgi] 56.6 fps
+[+01:14.845] [xaudio2] last 10.0s: peak 0.193 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:16.675] [dxvk] [gpu-prof-321] avg/f (150f): rps=25 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=147 disp=147 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=25 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=147 disp=147 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:16.681] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=459(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:16.692] [stutter] 150f sync=0 dt=17.3/23.0/25.2/26.0 work=17.3/23.0ms(cpu=17.2+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=11.5/18.5ms therm=S0/H0.71 | <20:130 20-30:20 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=3 [jit:0 shd:0 gpu:0 io:0 cpu:3 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=6+0(48ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:19.526] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=8 optLc=8 loadD=8 roD=6 draws=293 disp=225 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=8 optLc=8 loadD=8 roD=6 draws=293 disp=225 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:19.535] [sync-prof] (150f): map=151(0.1ms,rd=150) copy=462(1.1ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:19.545] [stutter] 150f sync=0 dt=18.4/24.5/27.9/27.9 work=18.4/24.5ms(cpu=18.4+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=17.8/20.7ms therm=S0/H0.71 | <20:126 20-30:24 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=3(0ms/48KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:19.545] [dxgi] 54.3 fps
+[+01:22.419] [dxvk] [gpu-prof-321] avg/f (150f): rps=34 loadC=17 clrC=1 dcC=16 optLc=16 loadD=8 roD=6 draws=251 disp=180 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=34 loadC=17 clrC=1 dcC=16 optLc=16 loadD=8 roD=6 draws=251 disp=180 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:22.427] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=462(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:22.439] [stutter] 150f sync=0 dt=18.8/23.8/28.0/29.1 work=18.8/23.8ms(cpu=18.8+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.3/20.7ms therm=S0/H0.71 | <20:120 20-30:30 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=7 [jit:0 shd:1 gpu:0 io:0 cpu:7 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=10+0(59ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:24.846] [xaudio2] last 10.0s: peak 0.250 frames 480000 (48.0kHz) cbs 469 q 4352..5120 qlow 0 underruns 0
+[+01:25.364] [dxvk] [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=9 optLc=9 loadD=8 roD=6 draws=265 disp=200 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=9 optLc=9 loadD=8 roD=6 draws=265 disp=200 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:25.380] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:25.390] [stutter] 150f sync=0 dt=18.6/28.1/32.0/33.0 work=18.6/28.1ms(cpu=18.6+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.1/21.0ms therm=S0/H0.71 | <20:116 20-30:31 30-45:3 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=12 [jit:0 shd:0 gpu:1 io:0 cpu:12 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=8+0(1ms) io=2(1ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:25.390] [dxgi] 51.3 fps
+[+01:27.424] [spike] f4299 dt=37.9ms work=37.9ms (cpu=37.9 pres=0.0 pace=0.0 gpu=21.4) hitches=[gpu,io,cpu-side,inflate] | jit=0(0.0ms) shd=0+0(0.0ms) io=29(5.6ms/2194KB) susp=0(0.0ms) inflate=12.3ms
+[+01:28.488] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=269 disp=235 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=269 disp=235 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:28.502] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:28.514] [stutter] 150f sync=0 dt=19.6/28.0/33.7/37.9 work=19.6/28.0ms(cpu=19.5+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=19.2/24.3ms therm=S0/H0.71 | <20:90 20-30:56 30-45:4 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=19 [jit:0 shd:2 gpu:12 io:9 cpu:19 susp:0 present:0 pacing:0 inflate:8 unknown:0] | jit=0(0ms) shd=14+0(55ms) io=257(94ms/22175KB) susp=0(0ms) l1=100.0% inflate=100.0ms
+[+01:30.347] [sys] rss=2409MB (anon=1220 file=1186 shm=2 arena=0 vmem=1438) swap=36MB threads=70 | jit=0/407827 com=16944388 | cpu_mhz=1900/1900/864 | temp=62.2C
+[+01:30.347] [prof-cv] waits=557692 wakes=557229 timeouts=0 spurious=0 avg_wait=0.13ms
+[+01:30.347] [prof-com] filt=25315350/32249573(78%) miss=0 |  reg4=7790187(46%) reg8=2194645(13%) ps_srv=1705673(10%) ps_cb=812527(5%) cs_uav=610318(4%) vs_cb=481038(3%)
+[+01:30.347] [prof-zlib] calls=1604 finish=0 oneshot=210 ld=198 in=72.6MB out=176.6MB miss(stream=786 small=481 out=98 wb=0 fail=41)
+[+01:30.347] [prof] 21469 active / 203560 total samples (28 live threads)
+[+01:30.347] [prof-thr] idx=3 tid=0x100c active=3153/7270 (43%)
+[+01:30.347] [prof-thr] idx=9 tid=0x1024 active=3253/7270 (45%)
+[+01:30.347] [prof-thr] idx=10 tid=0x1028 active=2863/7270 (39%)
+[+01:30.347] [prof-thr] idx=11 tid=0x102c active=2559/7270 (35%)
+[+01:30.347] [prof-thr] idx=12 tid=0x1030 active=2315/7270 (32%)
+[+01:30.347] [prof-thr] idx=17 tid=0x1044 active=5326/7270 (73%)
+[+01:30.347] [prof-thr] idx=25 tid=0x1068 active=1134/7270 (16%)
+[+01:30.347] [prof]  38.7% 0x1422761da 
+[+01:30.347] [prof]  13.4% 0x142276b94 
+[+01:30.347] [prof]   4.9% 0x142a69c95 
+[+01:30.347] [prof]   3.1% 0xe5e31d88 DXGI Present + pacing
+[+01:30.347] [prof]   3.0% 0x14471533c 
+[+01:30.347] [prof]   2.8% 0x1422c855e 
+[+01:30.347] [prof]   2.4% 0x1424a60c4 
+[+01:30.347] [prof]   2.3% 0x14235ca24 
+[+01:30.347] [prof]   2.1% 0x1429110f2 
+[+01:30.347] [prof]   1.9% 0x142ad2511 
+[+01:30.347] [prof]   1.8% 0x142356898 
+[+01:30.347] [prof]   1.8% 0x142acf27f 
+[+01:30.347] [prof]   1.6% 0x144714b9d 
+[+01:30.347] [prof]   1.2% 0x142681591 
+[+01:30.347] [prof]   1.1% 0x142412991 
+[+01:31.460] [dxvk] [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=142 disp=268 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=142 disp=268 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:31.468] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.2ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:31.478] [stutter] 150f sync=0 dt=19.1/24.2/27.5/28.8 work=19.1/24.2ms(cpu=19.1+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=18.2/19.8ms therm=S0/H0.71 | <20:95 20-30:55 30-45:0 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=5(10ms/73KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:31.478] [dxgi] 49.3 fps
+[+01:34.307] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=98 disp=188 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=98 disp=188 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:34.319] [sync-prof] (150f): map=150(0.1ms,rd=150) copy=468(1.0ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:34.327] [stutter] 150f sync=0 dt=18.5/22.3/30.3/30.6 work=18.5/22.3ms(cpu=18.5+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=14.9/18.9ms therm=S0/H0.71 | <20:113 20-30:35 30-45:2 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=2 [jit:0 shd:0 gpu:0 io:0 cpu:2 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=3(0ms/48KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:34.847] [xaudio2] last 10.0s: peak 0.314 frames 480000 (48.0kHz) cbs 468 q 4352..5120 qlow 0 underruns 0
+[+01:36.991] [spike] f4794 dt=38.1ms work=38.1ms (cpu=38.1 pres=0.0 pace=0.0 gpu=15.2) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:37.107] [dxvk] [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=93 disp=172 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=93 disp=172 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[+01:37.117] [sync-prof] (150f): map=150(0.2ms,rd=150) copy=462(0.9ms) getdata=0(0.0ms) stalls>=1.5ms=0(tot=0)
+[+01:37.126] [stutter] 150f sync=0 dt=18.0/23.1/28.6/38.1 work=18.0/23.1ms(cpu=18.0+pres=0.0[acq=0.0+q=0.3 swp=0]) gpu=14.9/16.7ms therm=S0/H0.71 | <20:123 20-30:26 30-45:1 45-80:0 80-150:0 >150:0 | hitches(>=25ms)=5 [jit:0 shd:0 gpu:0 io:0 cpu:5 susp:0 present:0 pacing:0 inflate:0 unknown:0] | jit=0(0ms) shd=0+0(0ms) io=2(0ms/32KB) susp=0(0ms) l1=100.0% inflate=0.0ms
+[+01:37.126] [dxgi] 53.1 fps
+[+01:39.164] [spike] f4908 dt=37.8ms work=37.8ms (cpu=37.8 pres=0.0 pace=0.0 gpu=13.3) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.255] [spike] f4911 dt=39.5ms work=39.5ms (cpu=39.5 pres=0.0 pace=0.0 gpu=14.0) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.590] [sync-stall] Map took 21.74 ms (mapType=1 flags=0 total_stalls=1)
+[+01:39.718] [spike] f4925 dt=199.7ms work=199.7ms (cpu=199.6 pres=0.0 pace=0.0 gpu=15.2) hitches=[cpu-side] | jit=0(0.0ms) shd=0+0(0.0ms) io=0(0.0ms/0KB) susp=0(0.0ms) inflate=0.0ms
+[+01:39.992] [android] paused (surface detached, heap purged)
+[+01:40.034] [android] exit 0
+[export-log] filtered 68 noisy lines
+
+=== app_process64_d3d11.log ===
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+warn:  D3D11DeviceFeatures: External memory features not supported
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  0ec870a6-5d7e-4c22-8cfc-5baae07616ed
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  [dxgi-swap] created 720x1632 imgs=5 fmt=VK_FORMAT_R8G8B8A8_UNORM cs=VK_COLOR_SPACE_SRGB_NONLINEAR_KHR mode=VK_PRESENT_MODE_MAILBOX_KHR preTransform=0x2 curTransform=0x2 rotMismatch=0 count=1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  [gpu-prof-321] avg/f (150f): rps=9 loadC=3 clrC=0 dcC=5 optLc=5 loadD=1 roD=1 draws=16 disp=1 sub=2 | whyLoad(nFs=0 vb=0 bld=0 dep=0 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=18 loadC=11 clrC=1 dcC=6 optLc=6 loadD=5 roD=4 draws=35 disp=19 sub=2 | whyLoad(nFs=7 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=15 clrC=2 dcC=6 optLc=6 loadD=7 roD=6 draws=40 disp=30 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=22 loadC=14 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=39 disp=31 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=24 clrC=1 dcC=6 optLc=6 loadD=7 roD=6 draws=57 disp=30 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=2 dsc=0 vp=10 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=21 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=64 disp=24 sub=2 | whyLoad(nFs=9 vb=0 bld=1 dep=1 dsc=0 vp=9 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=11 loadC=4 clrC=1 dcC=6 optLc=6 loadD=2 roD=2 draws=33 disp=2 sub=2 | whyLoad(nFs=2 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=13 clrC=1 dcC=6 optLc=6 loadD=6 roD=5 draws=77 disp=118 sub=3 | whyLoad(nFs=10 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=35 loadC=19 clrC=2 dcC=13 optLc=13 loadD=8 roD=6 draws=180 disp=192 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=19 clrC=1 dcC=7 optLc=7 loadD=9 roD=7 draws=158 disp=221 sub=3 | whyLoad(nFs=16 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=107 disp=148 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=88 disp=111 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=11 clrC=0 dcC=11 optLc=11 loadD=5 roD=3 draws=74 disp=46 sub=3 | whyLoad(nFs=8 vb=0 bld=1 dep=1 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=115 disp=169 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=119 disp=150 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=25 loadC=15 clrC=1 dcC=14 optLc=14 loadD=8 roD=6 draws=112 disp=47 sub=3 | whyLoad(nFs=12 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=14 clrC=1 dcC=11 optLc=11 loadD=8 roD=6 draws=94 disp=50 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=14 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=43 disp=47 sub=3 | whyLoad(nFs=11 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=30 loadC=16 clrC=1 dcC=6 optLc=6 loadD=8 roD=6 draws=87 disp=139 sub=3 | whyLoad(nFs=13 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=31 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=73 disp=107 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=188 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=29 loadC=18 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=122 disp=185 sub=3 | whyLoad(nFs=15 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=27 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=113 disp=210 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=104 disp=145 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=25 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=147 disp=147 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=8 optLc=8 loadD=8 roD=6 draws=293 disp=225 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=34 loadC=17 clrC=1 dcC=16 optLc=16 loadD=8 roD=6 draws=251 disp=180 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=26 loadC=17 clrC=1 dcC=9 optLc=9 loadD=8 roD=6 draws=265 disp=200 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=269 disp=235 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=24 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=142 disp=268 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=98 disp=188 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+warn:  [gpu-prof-321] avg/f (150f): rps=23 loadC=17 clrC=1 dcC=7 optLc=7 loadD=8 roD=6 draws=93 disp=172 sub=3 | whyLoad(nFs=14 vb=0 bld=1 dep=2 dsc=0 vp=0 msk=0)
+[export-log] filtered 34 noisy lines
+
+=== logcat (recent process lines) ===
+--------- beginning of system
+12-30 11:36:51.170 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.174 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.176 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.179 24671 24671 D ADPFLog : addThermalStatusListener(executor, listener), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.180 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.180 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.182 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:51.262 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:54.059 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:56.884 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:56.887 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:57.130 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:57.132 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:36:57.175 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.323 24671 24671 D ADPFLog : addThermalStatusListener(executor, listener), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.325 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.325 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.405 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.867 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.871 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:42:39.896 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:27.333 24671 24671 D ADPFLog : addThermalStatusListener(executor, listener), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:27.334 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:32.403 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:36.100 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:36.104 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:36.510 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:36.514 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:43:36.571 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+--------- beginning of main
+12-30 11:45:16.599 24671 24671 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-30 11:45:16.599 24671 24671 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-30 11:45:16.600 24671 24671 D ADPFLog : addThermalStatusListener(executor, listener), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:16.601 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:16.601 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:16.701 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:17.020 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:17.024 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
+12-30 11:45:17.036 24671 24671 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-30 11:45:17.036 24671 24671 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-30 11:45:17.044 24671 24671 D ADPFLog : getCurrentThermalStatus(), caller:11295,[com.xhynph.nemesis]
