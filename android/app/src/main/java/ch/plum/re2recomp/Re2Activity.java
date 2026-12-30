@@ -178,6 +178,7 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
         SharedPreferences resourceCachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
         nativeSetenv("RE2_PAK_DISK_CACHE", resourceCachePrefs.getBoolean(Launcher.PREF_PAK_DISK_CACHE, true) ? "1" : "0");
+        nativeSetenv("RE2_PAK_DISK_CACHE_WAIT", resourceCachePrefs.getBoolean(Launcher.PREF_PAK_DISK_CACHE_WAIT, false) ? "1" : "0");
         SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
         String cacheBackend = (getIntent() != null && getIntent().hasExtra("dxvk_backend"))
                 ? getIntent().getStringExtra("dxvk_backend")
