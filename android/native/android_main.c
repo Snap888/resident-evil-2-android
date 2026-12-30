@@ -636,6 +636,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                  * tessellation clamp at the documented minimum (8); 4 is invalid. */
                 fprintf(cf,
                     "d3d11.cachedDynamicResources = vi\n"
+                    "d3d11.invariantPosition = False\n"
                     "d3d11.maxTessFactor = 8\n"
                     "d3d11.samplerAnisotropy = 2\n");
                 if (dxvk_269) {
