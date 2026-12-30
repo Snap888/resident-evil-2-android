@@ -116,8 +116,8 @@ static void *pak_cache_worker(void *arg)
 static void *game_thread(void *arg)
 {
     (void)arg;
-    /* Load the executable immediately. A full PAK pre-copy can take minutes
-     * on removable storage and must never delay first launch. */
+    /* Load the executable first. PAK copying is asynchronous by default; the
+     * launcher can explicitly request a pre-gameplay wait for external sources. */
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
     /* Imported app-storage always uses the PAK disk cache. Direct/SAF game
      * folders use it only when explicitly enabled in the launcher. The worker
@@ -126,7 +126,14 @@ static void *game_thread(void *arg)
     const char *pak_cache_opt_in = getenv("RE2_PAK_DISK_CACHE");
     int use_pak_cache = !game_storage || !strcmp(game_storage, "app-storage")
         || (pak_cache_opt_in && atoi(pak_cache_opt_in) != 0);
-    if (use_pak_cache) {
+    const char *pak_cache_wait = getenv("RE2_PAK_DISK_CACHE_WAIT");
+    int wait_for_external_cache = game_storage && strcmp(game_storage, "app-storage") != 0
+        && pak_cache_wait && atoi(pak_cache_wait) != 0;
+    if (use_pak_cache && wait_for_external_cache) {
+        w64_log("[pak-disk-cache] prelaunch wait enabled; preparing external PAK copies before gameplay");
+        w64_pak_disk_cache_prepare();
+        w64_log("[pak-disk-cache] prelaunch preparation finished; entering game");
+    } else if (use_pak_cache) {
         pthread_t cache_thread;
         if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL)) {
             pthread_detach(cache_thread);
