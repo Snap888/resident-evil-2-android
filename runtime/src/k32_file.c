@@ -325,6 +325,9 @@ static void pak_disk_prepare(void)
 void w64_pak_disk_cache_prepare(void){pak_disk_prepare();}
 static int pak_disk_lookup(const char *src,char *out,size_t cap)
 {
+    /* w64_host_path is used for every filesystem operation. Do not take the
+     * PAK-cache mutex or scan the archive table for ordinary files. */
+    if (!pak_disk_ext(src)) return 0;
     int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
     if(g_pak_disk_ready) for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
         snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;}
