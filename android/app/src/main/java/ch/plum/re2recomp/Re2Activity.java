@@ -357,7 +357,9 @@ public class Re2Activity extends SDLActivity {
         // Mesa's own shader cache limit matches the shared persistent graphics-cache quota.
         nativeSetenv("MESA_SHADER_CACHE_MAX_SIZE", "25G");
         // Enforce one 25 GiB budget across DXVK 1.9.2/2.6.9 and Mesa/Vulkan cache files.
-        GraphicsCacheQuota.enforce(new File(userPath), getCacheDir());
+        String cacheUserPath = (in != null && in.hasExtra("user_dir"))
+                ? in.getStringExtra("user_dir") : Launcher.userDir(this).getAbsolutePath();
+        GraphicsCacheQuota.enforce(new File(cacheUserPath), getCacheDir());
         String vkMode = (in != null && in.hasExtra("vk_driver")) ? in.getStringExtra("vk_driver") : null;
         if ("custom".equals(vkMode)) {
             nativeSetenv("RE2_VK_DRIVER", "custom");
