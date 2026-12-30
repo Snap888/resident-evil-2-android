@@ -300,12 +300,16 @@ public:
                             w64_log("[wsi-capabilities] device=%u result=%d", i, int(cr));
                             continue;
                         }
-                        w64_log("[wsi-capabilities] device=%u minImages=%u maxImages=%u currentExtent=%ux%u minExtent=%ux%u maxExtent=%ux%u transform=%#x supportedTransforms=%#x compositeAlpha=%#x usage=%#x nativeWindow=%dx%d screen=%ux%u trackedBuffer=%ux%u",
+                        int transformHint = 0;
+                        const int transformHintResult = ANativeWindow_query(
+                            g_window, NATIVE_WINDOW_TRANSFORM_HINT, &transformHint);
+                        w64_log("[wsi-capabilities] device=%u minImages=%u maxImages=%u currentExtent=%ux%u minExtent=%ux%u maxExtent=%ux%u currentTransform=%#x supportedTransforms=%#x windowTransformHint=%#x hintResult=%d preTransformPolicy=IDENTITY compositeAlpha=%#x usage=%#x nativeWindow=%dx%d screen=%ux%u trackedBuffer=%ux%u",
                             i, caps.minImageCount, caps.maxImageCount,
                             caps.currentExtent.width, caps.currentExtent.height,
                             caps.minImageExtent.width, caps.minImageExtent.height,
                             caps.maxImageExtent.width, caps.maxImageExtent.height,
                             caps.currentTransform, caps.supportedTransforms,
+                            transformHint, transformHintResult,
                             caps.supportedCompositeAlpha, caps.supportedUsageFlags,
                             ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window),
                             g_screen_w, g_screen_h, g_buf_w, g_buf_h);
