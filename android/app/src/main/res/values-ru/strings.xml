@@ -2,7 +2,7 @@
 <resources>
     <string name="setting_dxvk_mobile_tuning">Экспериментальные оптимизации DXVK для мобильных GPU: %1$s</string>
     <string name="dxvk_mobile_tuning_on">ВКЛ (экспериментально; нужен перезапуск)</string>
-    <string name="dxvk_mobile_tuning_off">ВЫКЛ (безопасные значения)</string>
+    <string name="dxvk_mobile_tuning_off">ВЫКЛ (дополнительные опции отключены)</string>
     <string name="setting_dxvk_async">Асинхронная компиляция DXVK: %1$s</string>
     <string name="dxvk_async_on">ВКЛ (быстрее загрузка)</string>
     <string name="dxvk_async_off">ВЫКЛ (проверка стабильности)</string>
