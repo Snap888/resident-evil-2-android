@@ -190,7 +190,7 @@ public class Re2Activity extends SDLActivity {
             cacheDriverName = getIntent().getStringExtra("vk_name");
             cacheDriverLibrary = getIntent().getStringExtra("vk_lib");
             cacheDriverDirectory = getIntent().getStringExtra("vk_dir");
-        } else {
+        } else if (getIntent() == null || !getIntent().hasExtra("vk_driver")) {
             VulkanDriverManager.CustomDriver selectedDriver = VulkanDriverManager.findSelected(this, cachePrefs);
             if (selectedDriver != null) {
                 cacheDriverMode = "custom";
