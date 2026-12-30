@@ -850,6 +850,13 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_DXVK_ASYNC, !p.getBoolean(PREF_DXVK_ASYNC, true)).apply();
             updateSettingButtons();
         });
+        dxvkFrameLatencyBtn = new Button(this);
+        dxvkFrameLatencyBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)));
+            p.edit().putInt(PREF_DXVK_FRAME_LATENCY, current >= 4 ? 1 : current + 1).apply();
+            updateSettingButtons();
+        });
         dxvkThreadsBtn = new Button(this);
         dxvkThreadsBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
