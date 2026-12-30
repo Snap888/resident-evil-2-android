@@ -119,6 +119,20 @@ replace("src/d3d11/d3d11_swapchain.cpp",
 replace("src/dxvk/dxvk_memory.cpp",
         "        m_memHeaps[i].budget = (8 * m_memProps.memoryHeaps[i].size) / 10;",
         "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;")
+replace("src/dxvk/dxvk_memory.cpp",
+        "    for (uint32_t i = 0; i < m_memProps.memoryHeapCount; i++) {",
+        "    const DxvkAdapterMemoryInfo liveHeapInfo = m_device->adapter()->getMemoryHeapInfo();\\n"
+        "    for (uint32_t i = 0; i < m_memProps.memoryHeapCount; i++) {")
+replace("src/dxvk/dxvk_memory.cpp",
+        "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;",
+        "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;\\n"
+        "      if (m_memHeaps[i].budget && m_device->extensions().extMemoryBudget && liveHeapInfo.heaps[i].memoryBudget) {\\n"
+        "        VkDeviceSize initialBudget = std::min(liveHeapInfo.heaps[i].memoryBudget, m_memHeaps[i].properties.size);\\n"
+        "        VkDeviceSize initialReserve = m_memHeaps[i].properties.size / 100u;\\n"
+        "        initialReserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(initialReserve, 256ull << 20));\\n"
+        "        m_memHeaps[i].budget = initialBudget > initialReserve ? initialBudget - initialReserve : 1u;\\n"
+        "        Logger::info(str::format(\\"[dxvk-memory-budget] init heap=\\", i, \\" driverBudget=\\", liveHeapInfo.heaps[i].memoryBudget >> 20, \\" MiB driverUsage=\\", liveHeapInfo.heaps[i].memoryAllocated >> 20, \\" MiB reserve=\\", initialReserve >> 20, \\" MiB effective=\\", m_memHeaps[i].budget >> 20, \\" MiB\\"));\\n"
+        "      }");
 
 # ---- UMA allocation guard: refresh the static cap from VK_EXT_memory_budget on pressure ----
 # Keep the original 80% cap as a conservative fallback. When an allocation would
@@ -142,7 +156,7 @@ replace("src/dxvk/dxvk_memory.cpp",
         "          VkDeviceSize refreshed = std::min(driverHeap.memoryBudget - internal, type->heap->properties.size);\\n"
         "          VkDeviceSize reserve = type->heap->properties.size / 100u;\\n"
         "          reserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(reserve, 256ull << 20));\\n"
-        "          refreshed -= std::min(refreshed, reserve);\\n"
+        "          refreshed = refreshed > reserve ? refreshed - reserve : 1u;\\n"
         "          const VkDeviceSize previous = type->heap->budget;\\n"
         "          type->heap->budget = refreshed;\\n"
         "          if (previous != refreshed)\\n"
