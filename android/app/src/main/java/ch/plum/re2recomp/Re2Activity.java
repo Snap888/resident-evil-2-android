@@ -176,27 +176,37 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
-        // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
-        // Create it before the native device is initialized; otherwise the first cache
-        // write silently fails because the app-private directory does not exist.
-        File dxvkStateCache = new File(userPath, "dxvk_cache");
-        File dxvk269Cache = new File(userPath, "dxvk269_cache");
-        boolean stateCacheReady = dxvkStateCache.isDirectory()
-                || (dxvkStateCache.mkdirs() && dxvkStateCache.isDirectory());
-        boolean dxvk269CacheReady = dxvk269Cache.isDirectory()
-                || (dxvk269Cache.mkdirs() && dxvk269Cache.isDirectory());
-        if (stateCacheReady) {
-            nativeSetenv("DXVK_STATE_CACHE_PATH", dxvkStateCache.getAbsolutePath());
-            Log.i("RE3Recomp", "DXVK 1.9.2 pipeline cache path: " + dxvkStateCache.getAbsolutePath());
+        SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
+        String cacheBackend = (getIntent() != null && getIntent().hasExtra("dxvk_backend"))
+                ? getIntent().getStringExtra("dxvk_backend")
+                : cachePrefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
+        String cacheDriverMode = (getIntent() != null && getIntent().hasExtra("vk_driver"))
+                ? getIntent().getStringExtra("vk_driver")
+                : cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
+        String cacheDriverName = null;
+        String cacheDriverLibrary = null;
+        if (getIntent() != null && "custom".equals(cacheDriverMode)) {
+            cacheDriverName = getIntent().getStringExtra("vk_name");
+            cacheDriverLibrary = getIntent().getStringExtra("vk_lib");
         } else {
-            Log.w("RE3Recomp", "Unable to create DXVK 1.9.2 cache directory: " + dxvkStateCache);
+            VulkanDriverManager.CustomDriver selectedDriver = VulkanDriverManager.findSelected(this, cachePrefs);
+            if (selectedDriver != null) {
+                cacheDriverMode = "custom";
+                cacheDriverName = selectedDriver.name;
+                cacheDriverLibrary = selectedDriver.libName;
+            }
         }
-        if (!dxvk269CacheReady) {
-            Log.w("RE3Recomp", "Unable to create DXVK 2.6.9 cache directory: " + dxvk269Cache);
-        } else {
-            nativeSetenv("DXVK_STATE_CACHE_PATH_269", dxvk269Cache.getAbsolutePath());
-            Log.i("RE3Recomp", "DXVK 2.6.9 pipeline cache path: " + dxvk269Cache.getAbsolutePath());
-        }
+        ShaderCacheManager.Paths shaderCaches = ShaderCacheManager.prepare(
+                this, new File(userPath), cacheDriverMode, cacheDriverName, cacheDriverLibrary);
+        nativeSetenv("RE2_MESA_CACHE_DIR", shaderCaches.mesa.getAbsolutePath());
+        nativeSetenv("MESA_SHADER_CACHE_DIR", shaderCaches.mesa.getAbsolutePath());
+        nativeSetenv("MESA_SHADER_CACHE_MAX_SIZE", "1G");
+        nativeSetenv("MESA_SHADER_CACHE_DISABLE", "0");
+        nativeSetenv("DXVK_STATE_CACHE_PATH", shaderCaches.activeDxvk(cacheBackend).getAbsolutePath());
+        nativeSetenv("DXVK_STATE_CACHE_PATH_269", shaderCaches.dxvk269.getAbsolutePath());
+        Log.i("RE3Recomp", "Shader cache manager ready: key=" + shaderCaches.key
+                + " backend=" + cacheBackend + " Mesa=" + shaderCaches.mesa.getAbsolutePath()
+                + " DXVK=" + shaderCaches.activeDxvk(cacheBackend).getAbsolutePath());
         seedBundledAotCache(this, new File(userPath, "jit_cache"));
         return new String[] {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
@@ -337,10 +347,7 @@ public class Re2Activity extends SDLActivity {
         File vkTmp = new File(getCacheDir(), "adrenotools");
         vkTmp.mkdirs();
         nativeSetenv("RE2_VK_TEMP_DIR", vkTmp.getAbsolutePath());
-        // Keep Mesa/Turnip shader binaries across Android cache eviction and app restarts.
-        File mesaCache = new File(userPath, "mesa_cache");
-        mesaCache.mkdirs();
-        nativeSetenv("RE2_MESA_CACHE_DIR", mesaCache.getAbsolutePath());
+        // ShaderCacheManager configured a persistent, device/driver-scoped Mesa cache in getArguments().
         String vkMode = (in != null && in.hasExtra("vk_driver")) ? in.getStringExtra("vk_driver") : null;
         if ("custom".equals(vkMode)) {
             nativeSetenv("RE2_VK_DRIVER", "custom");
