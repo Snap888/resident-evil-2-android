@@ -27,8 +27,9 @@ static long proc_kib(const char *path, const char *key) {
     long value = -1;
     while (std::fgets(line, sizeof(line), fp)) {
         if (std::strncmp(line, key, std::strlen(key)) == 0) {
+            const char *colon = std::strchr(line, ':');
             long parsed = -1;
-            if (std::sscanf(line + std::strlen(key), ": %ld kB", &parsed) == 1)
+            if (colon && std::sscanf(colon + 1, "%ld", &parsed) == 1)
                 value = parsed;
             break;
         }
