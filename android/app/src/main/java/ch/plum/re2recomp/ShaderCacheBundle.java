@@ -155,8 +155,9 @@ final class ShaderCacheBundle {
         if (path == null || path.isEmpty() || path.startsWith("/") || path.indexOf('\\') >= 0
                 || path.indexOf(':') >= 0 || path.contains("../") || path.equals("..") || path.contains("//"))
             throw new IOException("Unsafe shader bundle path");
-        if (!("cache.properties".equals(path) || path.startsWith("mesa/")
-                || path.startsWith("dxvk_1.9.2/") || path.startsWith("dxvk_2.6.9/")))
+        if (!("cache.properties".equals(path) || "warmup_catalog.properties".equals(path)
+                || path.startsWith("mesa/") || path.startsWith("dxvk_1.9.2/")
+                || path.startsWith("dxvk_2.6.9/")))
             throw new IOException("Unsupported cache entry: " + path);
         for (String part : path.split("/")) if (part.isEmpty() || ".".equals(part) || "..".equals(part))
             throw new IOException("Unsafe shader bundle path");
