@@ -55,8 +55,8 @@ def main():
         oom = len(re.findall(r"Memory allocation failed|VK_ERROR_OUT_OF_DEVICE_MEMORY|FatalAppExitW", data, re.I))
         print(f"Memory/OOM fatal markers: {oom}")
         budgets = re.findall(
-            r"\\[dxvk-memory-budget\\] heap=(\\d+) static=(\\d+) MiB driverBudget=(\\d+) MiB "
-            r"driverUsage=(\\d+) MiB internal=(\\d+) MiB reserve=(\\d+) MiB effective=(\\d+) MiB", data)
+            r"\[dxvk-memory-budget\] heap=(\d+) static=(\d+) MiB driverBudget=(\d+) MiB "
+            r"driverUsage=(\d+) MiB internal=(\d+) MiB reserve=(\d+) MiB effective=(\d+) MiB", data)
         for heap, static, driver, usage, internal, reserve, effective in budgets:
             print(f"DXVK 1.9.2 live budget heap={heap}: previous={static} MiB driver_budget={driver} MiB "
                   f"driver_usage={usage} MiB internal={internal} MiB reserve={reserve} MiB effective={effective} MiB")
@@ -71,10 +71,10 @@ def main():
         if not loaded and not saved:
             print("Pipeline cache: no load/save evidence in this log")
 
-        pak_skip = re.findall(r"pak-disk-cache skipped[^\\n]*", data, re.I)
-        pak_redirect = re.findall(r"(?:pak.*(?:redirect|cache hit)|(?:redirect|cache hit).*pak)[^\\n]*", data, re.I)
-        disk_stats = re.findall(r"\\[pak-disk-cache\\] redirect-stats lookups=(\\d+) redirects=(\\d+) misses=(\\d+)", data)
-        ram_stats = re.findall(r"\\[pak-cache\\] reads=(\\d+) hits=(\\d+) misses=(\\d+) admissions=(\\d+) evictions=(\\d+) invalidations=(\\d+) resident=(\\d+) KiB limit=(\\d+) MiB", data)
+        pak_skip = re.findall(r"pak-disk-cache skipped[^\n]*", data, re.I)
+        pak_redirect = re.findall(r"(?:pak.*(?:redirect|cache hit)|(?:redirect|cache hit).*pak)[^\n]*", data, re.I)
+        disk_stats = re.findall(r"\[pak-disk-cache\] redirect-stats lookups=(\d+) redirects=(\d+) misses=(\d+)", data)
+        ram_stats = re.findall(r"\[pak-cache\] reads=(\d+) hits=(\d+) misses=(\d+) admissions=(\d+) evictions=(\d+) invalidations=(\d+) resident=(\d+) KiB limit=(\d+) MiB", data)
         if disk_stats:
             lookups, redirects, misses = map(int, disk_stats[-1])
             rate = (100.0 * redirects / lookups) if lookups else 0.0
@@ -85,7 +85,7 @@ def main():
             print(f"PAK RAM cache: reads={reads}, hits={hits}, misses={misses}, hit_rate={rate:.1f}%, "
                   f"admissions={admissions}, evictions={evictions}, invalidations={invalidations}, "
                   f"resident={resident} KiB / {limit} MiB")
-        prefetch = values(r"\\[pak-prefetch\\] completed=(\\d+)", data, int)
+        prefetch = values(r"\[pak-prefetch\] completed=(\d+)", data, int)
         if prefetch:
             print(f"PAK prefetch completed: {max(prefetch)} requests (not equivalent to cache redirects)")
         print(f"PAK disk cache: skip markers={len(pak_skip)}, redirect log lines={len(pak_redirect)}")
