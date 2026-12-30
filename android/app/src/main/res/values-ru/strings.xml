@@ -24,4 +24,6 @@
     <string name="ui_legal_footer">Требуется собственная копия Resident Evil 2 для ПК.</string>
 
     <string name="drv_turnip">Turnip Gen8 V37</string>
+    <string name="btn_clear_jit_cache">Очистить кеш JIT и графики (%1$s)</string>
+    <string name="status_jit_cache_cleared">Кеш JIT и графики очищен. Шейдеры и конвейеры будут созданы заново при следующем запуске.</string>
 </resources>
