@@ -1118,6 +1118,7 @@ public class Launcher extends Activity {
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
         i.putExtra("dxvk_compiler_threads", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2))));
         i.putExtra("dxvk_mobile_tuning", p.getBoolean(PREF_DXVK_MOBILE_TUNING, false));
+        i.putExtra("dxvk_frame_latency", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2))));
         i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "2.6.9"));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
