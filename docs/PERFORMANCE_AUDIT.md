@@ -20,6 +20,13 @@ Shader and pipeline caches are separated by the selected `W64_GFX_PRESET` value.
   dxvk269/    # DXVK 2.6.9 Vulkan pipeline cache
 ```
 
+DXVK 2.6.9 consumes the dedicated `DXVK_STATE_CACHE_PATH_269` variable. The
+launcher also sets the generic `DXVK_STATE_CACHE_PATH` alias for compatibility,
+but the dedicated variable is authoritative. This avoids silently falling back
+to the old shared `<userdir>/dxvk269_cache` location. Both DXVK backends use
+Vulkan's pipeline-cache header validation; incompatible/corrupt cache data is
+rejected and rebuilt empty rather than disabling the backend.
+
 Changing Low/Balanced/High therefore selects a different cache namespace; the first launch for each preset is expected to warm its own cache. Existing shared cache files are left untouched and are not copied into the new namespaces. The optional `RE2_MESA_CACHE_DIR` is treated as a root, with the preset directory appended.
 
 PAK disk cache and immutable game-resource caches remain shared because their contents do not depend on graphics quality. Do not duplicate large PAK archives per preset.
