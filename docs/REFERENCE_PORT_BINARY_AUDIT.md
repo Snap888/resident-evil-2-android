@@ -6,12 +6,14 @@ RE3 adopts the safe, source-level subset in `android/native/vk_preflight.cpp`:
 
 - Runs once after the selected Vulkan loader is resolved and before DXVK initialization.
 - Enumerates physical devices, Vulkan/driver versions, queue families, memory type capabilities, and selected extension availability.
-- Creates a temporary logical device and performs a small 64-byte `vkCmdFillBuffer` -> queue submit -> fence wait -> mapped-memory readback verification.
-- Logs the failing stage and VkResult when the smoke test cannot complete.
+- By default, performs capability enumeration only; no logical device or GPU work is created.
+- The optional 64-byte `vkCmdFillBuffer` -> queue submit -> fence wait -> mapped-memory readback smoke test is available only when `RE2_VK_PREFLIGHT_SUBMIT=1` is explicitly supplied.
+- The reference checker uses a forked probe path to contain driver faults. RE3 does not run the submit probe in-process by default because a broken driver can stall inside `vkQueueSubmit` before a fence timeout is observable.
+- Logs the failing stage and VkResult when the opt-in smoke test cannot complete.
 - Cleans up all temporary Vulkan objects before DXVK creates its own device.
 - Is diagnostic only. Missing optional extensions or a failed smoke test are logged but do not reject a driver or prevent game launch.
 
-Set `RE2_VK_PREFLIGHT=0` to disable the one-shot probe. If the driver has no host-visible buffer memory, the readback test is reported as not passed rather than treating that as a fatal driver failure.
+Set `RE2_VK_PREFLIGHT=0` to disable capability enumeration. Set `RE2_VK_PREFLIGHT_SUBMIT=1` only for an explicit diagnostic run; if the driver has no host-visible buffer memory, the readback test is reported as not passed rather than treating that as a fatal driver failure.
 
 ## What is not copied
 
