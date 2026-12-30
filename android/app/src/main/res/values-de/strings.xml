@@ -85,7 +85,7 @@
     <string name="btn_run_external">Aus Ordner / SD / USB starten</string>
     <string name="btn_change_external">Spielordner / SD / USB ändern (zum Löschen halten)</string>
     <string name="status_source_external">Ausgewählter Speicherordner</string>
-    <string name="external_permission_required">Der direkte Start aus Telefonspeicher, SD oder USB kann unter Android 11+ den Zugriff auf alle Dateien erfordern. Wird er verweigert, importiert die App das Spiel über den Android-Dateiauswahldialog.</string>
+    <string name="external_permission_required">Der direkte Start aus Telefonspeicher, SD oder USB kann unter Android 11+ den Zugriff auf alle Dateien erfordern. Ohne diese Berechtigung kann das Spiel über den Android-Dateiauswahldialog importiert werden.</string>
     <string name="external_permission_failed">Speicherberechtigungen konnten nicht geöffnet werden: %1$s</string>
     <string name="external_unsupported_volume">Wähle einen Spielordner im Telefonspeicher, auf einer SD-Karte oder auf einem USB-Laufwerk.</string>
     <string name="external_game_not_found">Spieldateien auf diesem Laufwerk sind nicht lesbar. Prüfe re2.exe und re_chunk_000.pak und erlaube den Zugriff auf alle Dateien.</string>
