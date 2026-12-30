@@ -24,7 +24,9 @@ struct JitEngine {
     images: RwLock<Vec<MappedPe>>,
     nt_table: CodeTable,
     arena: WxArena,
-    compile_lock: Mutex<()>,
+    // Serialize only compilations of the same guest function. Independent JIT misses
+    // can decode/lower concurrently instead of blocking behind one global compiler lock.
+    compile_locks: [Mutex<()>; 64],
     cache: RwLock<Option<DiskCache>>,
     compiled_count: AtomicU64,
     cache_loaded_count: AtomicU64,
@@ -36,7 +38,7 @@ impl JitEngine {
             images: RwLock::new(Vec::new()),
             nt_table: CodeTable::new(),
             arena: WxArena::new(),
-            compile_lock: Mutex::new(()),
+            compile_locks: std::array::from_fn(|_| Mutex::new(())),
             cache: RwLock::new(None),
             compiled_count: AtomicU64::new(0),
             cache_loaded_count: AtomicU64::new(0),
@@ -56,7 +58,11 @@ impl JitEngine {
             return Some(hit);
         }
 
-        let _guard = self.compile_lock.lock().unwrap();
+        // A stable address hash keeps duplicate requests for one function serialized,
+        // while allowing unrelated guest functions to compile in parallel. Code emission
+        // remains protected by WxArena and cache writes by DiskCache's own mutex.
+        let stripe = (target.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 58) as usize;
+        let _guard = self.compile_locks[stripe].lock().unwrap();
         if let Some(hit) = self.nt_table.get_tagged(target) {
             return Some(hit);
         }
