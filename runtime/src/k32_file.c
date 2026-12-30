@@ -476,8 +476,8 @@ static int g_async_prefetch_ready;
  * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
  * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
  * does not pretend to bypass the game's decompressor. */
-/* 512 MiB in-process block cache; persistent PAK copies are separately capped at 5 GiB. */
-#define W64_PAK_CACHE_LIMIT (512u << 20)
+/* Keep RAM bounded on Android; the persistent byte-identical PAK cache has a separate 5 GiB cap. */
+#define W64_PAK_CACHE_LIMIT (128u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
