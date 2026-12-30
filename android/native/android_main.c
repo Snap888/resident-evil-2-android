@@ -723,6 +723,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         w64_log("[android] FATAL: failed to load any DXVK backend");
         return 1;
     }
+    /* Optional process memory watcher, sampled off the render thread. */
+    extern void re2StartMemoryWatch(void);
+    re2StartMemoryWatch();
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
     /* Re-select the profiler after backend loading: a failed requested 2.6.9 load
      * may fall back to 1.9.2, and profiling hooks must match the backend actually active. */
