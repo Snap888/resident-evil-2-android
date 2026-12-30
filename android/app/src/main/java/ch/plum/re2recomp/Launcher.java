@@ -53,7 +53,8 @@ public class Launcher extends Activity {
     static final String PREF_DXVK_MOBILE_TUNING = "dxvk_mobile_tuning"; // opt-in experimental DXVK mobile profile
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // DXGI queue depth 1..4
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
-    static final String PREF_PAK_DISK_CACHE = "pak_disk_cache_external"; // opt-in copy of external PAKs to app-private storage
+    static final String PREF_PAK_DISK_CACHE = "pak_disk_cache_external"; // copy external PAKs to app-private storage
+    static final String PREF_PAK_DISK_CACHE_WAIT = "pak_disk_cache_wait"; // wait for external PAK cache before gameplay
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
@@ -68,7 +69,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkThreadsBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn, dxvkMobileTuningBtn, dxvkFrameLatencyBtn, pakDiskCacheBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkThreadsBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn, dxvkMobileTuningBtn, dxvkFrameLatencyBtn, pakDiskCacheBtn, pakDiskCacheWaitBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -324,6 +325,12 @@ public class Launcher extends Activity {
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
         if (pakDiskCacheBtn != null) pakDiskCacheBtn.setText(getString(R.string.setting_pak_disk_cache,
                 getString(p.getBoolean(PREF_PAK_DISK_CACHE, true) ? R.string.pak_disk_cache_on : R.string.pak_disk_cache_off)));
+        if (pakDiskCacheWaitBtn != null) {
+            pakDiskCacheWaitBtn.setText(getString(R.string.setting_pak_disk_cache_wait,
+                    getString(p.getBoolean(PREF_PAK_DISK_CACHE_WAIT, false)
+                            ? R.string.pak_disk_cache_wait_on : R.string.pak_disk_cache_wait_off)));
+            pakDiskCacheWaitBtn.setEnabled(p.getBoolean(PREF_PAK_DISK_CACHE, true));
+        }
         String presentMode = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
         int presentModeLabel = "fifo".equals(presentMode) ? R.string.present_mode_fifo
                 : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
@@ -915,6 +922,18 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         pakCacheLp.topMargin = dp(6);
         extra.addView(pakDiskCacheBtn, pakCacheLp);
+        pakDiskCacheWaitBtn = new Button(this);
+        pakDiskCacheWaitBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_PAK_DISK_CACHE_WAIT,
+                    !p.getBoolean(PREF_PAK_DISK_CACHE_WAIT, false)).apply();
+            updateSettingButtons();
+        });
+        styleButton(pakDiskCacheWaitBtn, false);
+        LinearLayout.LayoutParams pakWaitLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        pakWaitLp.topMargin = dp(6);
+        extra.addView(pakDiskCacheWaitBtn, pakWaitLp);
         Button exportShaderCacheBtn = new Button(this);
         exportShaderCacheBtn.setText(R.string.btn_export_shader_cache);
         exportShaderCacheBtn.setOnClickListener(v -> pickShaderCacheBundle(true));
