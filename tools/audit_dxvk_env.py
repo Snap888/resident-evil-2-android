@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Guard the Java -> native DXVK diagnostic environment contract.
+
+DXVK 1.9.2 and 2.6.9 intentionally use different environment-variable
+prefixes. This check prevents launcher toggles from silently becoming no-ops.
+"""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+JAVA = (ROOT / "android/app/src/main/java/ch/plum/re2recomp/Re2Activity.java").read_text()
+DXVK269 = (ROOT / "gfx/dxvk/prepare_269.py").read_text()
+DXVK192 = (ROOT / "gfx/dxvk/prepare.py").read_text()
+
+checks = {
+    "DXVK 2.6.9 present mode is consumed": 'std::getenv("HP_DXVK_PRESENT_MODE")' in DXVK269,
+    "DXVK 2.6.9 WSI trace is consumed": 'std::getenv("HP_WSI_TRACE")' in DXVK269,
+    "DXVK 2.6.9 GPU timestamps are consumed": 'std::getenv("HP_GPU_TIMESTAMPS")' in DXVK269,
+    "Launcher forwards 2.6.9 present mode": 'nativeSetenv("HP_DXVK_PRESENT_MODE", effectivePresentMode)' in JAVA,
+    "Launcher forwards 2.6.9 WSI trace": 'nativeSetenv("HP_WSI_TRACE", wsiTrace ? "1" : "0")' in JAVA,
+    "Launcher forwards 2.6.9 GPU timestamps": 'nativeSetenv("HP_GPU_TIMESTAMPS", gpuProfile ? "1" : "0")' in JAVA,
+    "GPU timestamps remain opt-in for 2.6.9 only": 'gpuProfile = "2.6.9".equals(dxvkBackend) && gpuProfile;' in JAVA,
+    "DXVK 1.9.2 present mode remains wired": 'std::getenv("RE2_DXVK_PRESENT_MODE")' in DXVK192
+        and 'nativeSetenv("RE2_DXVK_PRESENT_MODE", effectivePresentMode)' in JAVA,
+}
+failed = [name for name, ok in checks.items() if not ok]
+for name, ok in checks.items():
+    print(("PASS" if ok else "FAIL") + ": " + name)
+if failed:
+    sys.exit("DXVK environment contract audit failed: " + ", ".join(failed))
+print(f"DXVK environment contract audit passed ({len(checks)} checks)")
