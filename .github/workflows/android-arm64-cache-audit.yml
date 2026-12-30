@@ -25,7 +25,8 @@ jobs:
       - name: Audit DXVK launcher environment contract and diagnostic tools
         run: |
           python3 tools/audit_dxvk_env.py
-          python3 -m py_compile tools/audit_dxvk_env.py tools/analyze_performance_log.py
+          python3 -m py_compile tools/audit_dxvk_env.py tools/analyze_performance_log.py tools/shader_warmup_catalog.py tools/test_shader_warmup_catalog.py
+          python3 tools/test_shader_warmup_catalog.py
 
       - name: Build Android ARM64 toolchain image
         run: docker build --pull -t re2recomp-build:cache-audit -f docker/Dockerfile docker
