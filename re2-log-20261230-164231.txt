@@ -1,0 +1,1860 @@
+=== Resident Evil 3 Android Diagnostic Header ===
+App: v0.3.5 (code 15, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=720 preset=balanced fps=60 driver=custom:drv_1798491422995 touch=auto dxvk=2.6.9 present=mailbox wsi_trace=true gpu_timestamps=true
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+Render: 1280x564 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x768c10f000..0x768c51b7d0)
+[perf] active DXVK GPU workload profiler=ON backend=2.6.9-gplall implementation=async-command-list-timestamps
+[shader-cache] DXVK 2.6.9 pipeline cache: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/shader_cache/61ed5de3e7167b65c5e2dc3d/dxvk_2.6.9
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x564 fixed=1 native=0x0 (geometry owned by SurfaceView)
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da3bf90
+[android] gamepad GameSir-X4A for Xbox
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1493e6000 entry 0x14477a08c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (0 not implemented)
+[jit] Lazy JIT ready (1 PE images, 97293 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[pak-disk-cache] skipped: game loaded directly from folder/removable storage (removable-direct)
+[run] entry 0x14477a08c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a37d869d
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x75f37fead0 (CSteamID)
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+[dxvk] D3D11DeviceFeatures: External memory features not supported
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x142ab6267 0x1400608b9 0x142278a9c 0x14629ee00 0x14234ab7c 0x1400608b9 0x144514ff9 0x1422581b3
+[native] callback target=0x768c4c0c5c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x768c4d17d4 vtable=0x768c52f688 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d1378 vtable=0x768c52f688 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c505280 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c504cf4 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c50d028 vtable=0x768c5338b0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c50d964 vtable=0x768c5338b0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c504a94 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c505e20 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c9e18 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7d70 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c78d8 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c0c6c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c177c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c1f14 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7638 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c1118 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c2484 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c0ee8 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c29fc vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c13dc vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[native] callback target=0x768c50785c vtable=0x768c5332a8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=5 maxImages=64 currentExtent=1280x564 minExtent=1x1 maxExtent=4096x4096 currentTransform=0x2 supportedTransforms=0x1ff identitySupported=1 preTransformPolicy=IDENTITY compositeAlpha=0x8 usage=0x9f nativeWindow=1280x564 screen=1280x564 trackedBuffer=0x0
+[native] callback target=0x768c5086bc vtable=0x768c5332a8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508bfc vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4f3d58 vtable=0x768c531a20 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508c24 vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[native] callback target=0x768c4b0364 vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b7534 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c456a24 vtable=0x768c529dc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47c188 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4790bc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4788e8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c475f8c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508bec vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x12f0
+[wsi-capabilities] device=0 minImages=5 maxImages=64 currentExtent=1280x564 minExtent=1x1 maxExtent=4096x4096 currentTransform=0x2 supportedTransforms=0x1ff identitySupported=1 preTransformPolicy=IDENTITY compositeAlpha=0x8 usage=0x9f nativeWindow=1280x564 screen=1280x564 trackedBuffer=0x0
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=1 got=4848 res=1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+[steam] firing CallResult id=1 kind=2 cb=0x75ef809998 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=1, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[native] callback target=0x768c508c70 vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c3960 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d2150 vtable=0x768c52fa88 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6230 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3500 vtable=0x768c52fe08 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c2e24 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7140 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6b68 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6e30 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=2 got=3650372 res=1
+[steam] firing CallResult id=2 kind=2 cb=0x75ef80abf8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3650372) -> 1
+[adpf] createSession returned NULL (device/ROM unsupported)
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=3 got=3197552 res=1
+[steam] firing CallResult id=3 kind=2 cb=0x75ef80aec8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=3, cap=3197552) -> 1
+[native] callback target=0x768c4ff248 vtable=0x768c5328f8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c502188 vtable=0x768c532bf0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=4 got=3558872 res=1
+[steam] firing CallResult id=4 kind=2 cb=0x75ef80b198 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3558872) -> 1
+[native] callback target=0x768c4c68c4 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d5270 vtable=0x768c530318 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=5 got=3663900 res=1
+[steam] firing CallResult id=5 kind=2 cb=0x75ef80b468 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=5, cap=3663900) -> 1
+[native] callback target=0x768c4c6458 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3ed0 vtable=0x768c52ffc8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c669c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d48a0 vtable=0x768c530170 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c5c88 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d2b28 vtable=0x768c52fc48 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] 100 presents
+[native] callback target=0x768c47fb58 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c485b24 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48133c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c482b34 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48432c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4872ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c487e7c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4882f0 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47e4d4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface SteamNetworking005 -> fake
+[steam] SteamNetworking005#1 -> 0
+[mod] LoadLibrary iZotope.dll -> not available
+[xaudio2.9] XAudio2Create -> 0x76a45f7f20
+[xaudio2] mixer scheduling: setpriority rc=0 errno=0 nice=-16 (negative nice may require elevated permission)
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x75d651e3d8
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 2304)
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=6 got=4848 res=1
+[steam] firing CallResult id=6 kind=2 cb=0x75ef808ac8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=6, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b3507c9
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=7 got=3650372 res=1
+[steam] firing CallResult id=7 kind=2 cb=0x75ef80e028 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=7, cap=3650372) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=8 got=3197552 res=1
+[steam] firing CallResult id=8 kind=2 cb=0x75ef80d928 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=8, cap=3197552) -> 1
+[native] callback target=0x768c4f3ce8 vtable=0x768c531a20 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c486738 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4898fc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48bd8c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48bf60 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b0c8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b304 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b870 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47ee24 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47ebc8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c480230 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47efd0 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47f320 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47d9ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c479410 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47a2b8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4861f4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47d8ac vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48792c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4880fc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48699c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48077c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508c0c vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=9 got=3558872 res=1
+[steam] firing CallResult id=9 kind=2 cb=0x75ef80e028 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=9, cap=3558872) -> 1
+[native] callback target=0x768c5039b4 vtable=0x768c532e00 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=10 got=3663900 res=1
+[steam] firing CallResult id=10 kind=2 cb=0x75ef80e0b8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3663900) -> 1
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x768c454a3c vtable=0x768c5299e8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[pak-prefetch] completed=1 offset=18832517568 bytes=262144 readahead=ok
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=11 got=4848 res=1
+[steam] firing CallResult id=11 kind=2 cb=0x75ef80d558 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=11, cap=4848) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=12 got=3650372 res=1
+[steam] firing CallResult id=12 kind=2 cb=0x75ef802568 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=12, cap=3650372) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=13 got=3197552 res=1
+[steam] firing CallResult id=13 kind=2 cb=0x75ef801218 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=13, cap=3197552) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=14 got=3558872 res=1
+[steam] firing CallResult id=14 kind=2 cb=0x75ef801798 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=14, cap=3558872) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=15 got=3663900 res=1
+[steam] firing CallResult id=15 kind=2 cb=0x75ef801828 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=15, cap=3663900) -> 1
+[steam] SteamUser020#1 -> 0x1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=16 got=4848 res=1
+[steam] firing CallResult id=16 kind=2 cb=0x75ef800ee8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=16, cap=4848) -> 1
+[steam] interface SteamFriends017 -> fake
+[steam] SteamFriends017#3 -> 0
+[steam] SteamUtils009#4 -> 0x76a37de74b
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=17 got=3650372 res=1
+[steam] firing CallResult id=17 kind=2 cb=0x75ef804668 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=17, cap=3650372) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=18 got=3197552 res=1
+[steam] firing CallResult id=18 kind=2 cb=0x75ef8034f8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=18, cap=3197552) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=19 got=3558872 res=1
+[steam] firing CallResult id=19 kind=2 cb=0x75ef803a78 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=19, cap=3558872) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=20 got=3663900 res=1
+[steam] firing CallResult id=20 kind=2 cb=0x75ef803b08 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=20, cap=3663900) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=21 got=4848 res=1
+[steam] firing CallResult id=21 kind=2 cb=0x75ef808b38 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=21, cap=4848) -> 1
+[native] callback target=0x768c4b087c vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b11bc vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48afe4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47de0c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4809ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47dc9c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4549e8 vtable=0x768c5299e8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b78ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b8c44 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[xaudio2] last 10.0s: peak 0.252 frames 482304 (48.2kHz) cbs 471 q 0..2304 qlow 2 underruns 0
+[native] callback target=0x768c500684 vtable=0x768c532a60 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=22 got=3663900 res=1
+[steam] firing CallResult id=22 kind=2 cb=0x75ef80fc98 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=22, cap=3663900) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=23 got=3663900 res=1
+[steam] firing CallResult id=23 kind=2 cb=0x75ef803e18 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=23, cap=3663900) -> 1
+[native] callback target=0x768c4d21a4 vtable=0x768c52fa88 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4dd998 vtable=0x768c530ad0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3554 vtable=0x768c52fe08 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d2b7c vtable=0x768c52fc48 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d52c4 vtable=0x768c530318 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4f4d54 vtable=0x768c531ab0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] 1000 presents
+[xaudio2] last 10.0s: peak 0.295 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+[native] callback target=0x768c481a14 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48320c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[xaudio2] last 10.0s: peak 0.156 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.273 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.195 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.338 frames 480768 (48.1kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+[memory] bionic heap purge requested on background rc=1
+[android] paused (surface retained; WSI gated; caches saved; heap purge requested)
+[android] exit 0
+
+=== stderr.log ===
+[perf] DXVK GPU workload profiler=ON backend=2.6.9 implementation=async-command-list-timestamps
+[perf] DXVK compiler threads=4 (RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK mobile tuning=ON backend=2.6.9
+[perf] DXVK minSwapchainLatency=False; queue target=4 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] authoritative DXVK config=/storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf maxFrameLatency=4 compilerThreads=4
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 2.6.9-gplall (code=0x768c10f000..0x768c51b7d0)
+[perf] active DXVK GPU workload profiler=ON backend=2.6.9-gplall implementation=async-command-list-timestamps
+[shader-cache] DXVK 2.6.9 pipeline cache: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/shader_cache/61ed5de3e7167b65c5e2dc3d/dxvk_2.6.9
+[perf] DXVK 2.6.9 frame pace=max-frame-latency (Android Present pacer remains authoritative)
+[dxvk-loader] selected backend=2.6.9-gplall requested=2.6.9
+[wsi-surface] screen request=1280x564 fixed=1 native=0x0 (geometry owned by SurfaceView)
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re3recomp/files/drivers/drv_1798491422995/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] Render: 1280x564 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/Resident Evil 3 Remake (2020)/Resident Evil 3 | User: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user | Saves: /data/user/0/ch.plum.re3recomp/files/saves
+[wsi-surface] attach gen=1 native=1280x564 screen=1280x564 buffer=0x0
+[android] surface 0x787da3bf90
+[android] gamepad GameSir-X4A for Xbox
+[mod] re3                      delay-import steam_api64.dll      bound 12
+[mod] re3                      delay-import d3d12.dll            bound 2
+[mod] re3                      0x140000000-0x1493e6000 entry 0x14477a08c tls 0 imports 467
+[mod] 1 modules, 0 imports bound between modules, 467 to host functions (0 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-ab1000ea0df88047.bin loaded=97293 bytes=297803508
+[jit] init base=0x140000000 size=0x93e6000 code=0x140001000..0x1493e6000 pdata=296774 eh=7067 cached=97293 sha16=ab1000ea0df88047
+[jit] Lazy JIT ready (1 PE images, 97293 cached functions from /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/jit_cache)
+[pak-disk-cache] skipped: game loaded directly from folder/removable storage (removable-direct)
+[run] entry 0x14477a08c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x76a37d869d
+[steam] interface SteamUtils009 -> fake
+[steam] SteamUtils009#23 -> 0
+[steam] interface SteamUser020 -> fake
+[steam] SteamUser020#2 -> 0x75f37fead0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.relaxedBarriers = True
+info:    dxvk.numCompilerThreads = 4
+info:    d3d11.floatControls = False
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.maxTessFactor = 8
+info:    dxgi.maxFrameLatency = 4
+info:    d3d11.cachedDynamicResources = vi
+info:    d3d11.relaxedGraphicsBarriers = True
+info:    d3d11.samplerAnisotropy = 2
+info:    dxvk.tilerMode = True
+info:    d3d11.invariantPosition = False
+info:    d3d11.disableMsaa = True
+info:    dxvk.enableGraphicsPipelineLibrary = Auto
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Turnip Adreno (TM) 740 (turnip Mesa driver 26.2.99)
+[dxvk] DXGI: Found monitors not associated with any adapter, using fallback
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+info:  Adapter LUID 0: 0:1
+info:  Creating device:
+info:  Turnip Adreno (TM) 740:
+info:    Driver   : turnip Mesa driver 26.2.99
+info:  Queues:
+info:    Graphics : (0, 0)
+info:    Transfer : (0, 0)
+info:    Sparse   : (0, 0)
+info:  Memory:
+info:    Heap 0: 8.19 GiB (DEVICE_LOCAL)
+info:    Budget: 4.88 GiB
+info:      Type  0: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT
+info:      Type  1: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT | HOST_CACHED
+info:      Type  2: DEVICE_LOCAL | HOST_VISIBLE | HOST_CACHED
+info:      Type  3: DEVICE_LOCAL | LAZILY_ALLOCATED
+info:  Enabled extensions:
+info:    VK_EXT_attachment_feedback_loop_layout
+info:    VK_EXT_border_color_swizzle
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_dynamic_rendering_unused_attachments
+info:    VK_EXT_extended_dynamic_state3
+info:    VK_EXT_graphics_pipeline_library
+info:    VK_EXT_hdr_metadata
+info:    VK_EXT_line_rasterization
+info:    VK_EXT_multi_draw
+info:    VK_EXT_non_seamless_cube_map
+info:    VK_EXT_robustness2
+info:    VK_EXT_sample_locations
+info:    VK_EXT_shader_module_identifier
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_swapchain_maintenance1
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_dynamic_rendering_local_read
+info:    VK_KHR_incremental_present
+info:    VK_EXT_load_store_op_none
+info:    VK_KHR_maintenance5
+info:    VK_KHR_maintenance6
+info:    VK_KHR_maintenance7
+info:    VK_KHR_pipeline_library
+info:    VK_KHR_shader_float_controls2
+info:    VK_KHR_shader_subgroup_uniform_control_flow
+info:    VK_KHR_swapchain
+info:  Enabled features:
+info:    depthBiasClamp                 : 1
+info:    depthBounds                    : 1
+info:    depthClamp                     : 1
+info:    drawIndirectFirstInstance      : 1
+info:    dualSrcBlend                   : 1
+info:    fillModeNonSolid               : 1
+info:    fragmentStoresAndAtomics       : 1
+info:    fullDrawIndexUint32            : 1
+info:    geometryShader                 : 1
+info:    imageCubeArray                 : 1
+info:    independentBlend               : 1
+info:    largePoints                    : 1
+info:    logicOp                        : 1
+info:    multiDrawIndirect              : 1
+info:    multiViewport                  : 1
+info:    occlusionQueryPrecise          : 1
+info:    pipelineStatisticsQuery        : 1
+info:    robustBufferAccess             : 1
+info:    sampleRateShading              : 1
+info:    samplerAnisotropy              : 1
+info:    shaderClipDistance             : 1
+info:    shaderCullDistance             : 1
+info:    shaderFloat64                  : 0
+info:    shaderImageGatherExtended      : 1
+info:    shaderInt16                    : 1
+info:    shaderInt64                    : 1
+info:    shaderUniformBufferArrayDynamicIndexing : 1
+info:    shaderSampledImageArrayDynamicIndexing : 1
+info:    shaderStorageBufferArrayDynamicIndexing : 1
+info:    shaderStorageImageArrayDynamicIndexing : 1
+info:    sparseBinding                  : 0
+info:    sparseResidencyBuffer          : 0
+info:    sparseResidencyImage2D         : 0
+info:    sparseResidencyImage3D         : 0
+info:    sparseResidency2Samples        : 0
+info:    sparseResidency4Samples        : 0
+info:    sparseResidency8Samples        : 0
+info:    sparseResidency16Samples       : 0
+info:    sparseResidencyAliased         : 0
+info:    shaderResourceResidency        : 1
+info:    shaderResourceMinLod           : 1
+info:    tessellationShader             : 1
+info:    textureCompressionBC           : 1
+info:    variableMultisampleRate        : 1
+info:    vertexPipelineStoresAndAtomics : 1
+info:    wideLines                      : 1
+info:    shaderDrawParameters           : 1
+info:    storageBuffer16BitAccess       : 1
+info:    storagePushConstant16          : 0
+info:    bufferDeviceAddress            : 1
+info:    descriptorIndexing             : 1
+info:    storageBuffer8BitAccess        : 1
+info:    storagePushConstant8           : 0
+info:    shaderUniformTexelBufferArrayDynamicIndexing : 1
+info:    shaderStorageTexelBufferArrayDynamicIndexing : 1
+info:    shaderUniformBufferArrayNonUniformIndexing : 1
+info:    shaderSampledImageArrayNonUniformIndexing : 1
+info:    shaderStorageBufferArrayNonUniformIndexing : 1
+info:    shaderStorageImageArrayNonUniformIndexing : 1
+info:    shaderUniformTexelBufferArrayNonUniformIndexing : 1
+info:    shaderStorageTexelBufferArrayNonUniformIndexing : 1
+info:    descriptorBindingSampledImageUpdateAfterBind : 1
+info:    descriptorBindingUpdateUnusedWhilePending : 1
+info:    descriptorBindingPartiallyBound : 1
+info:    drawIndirectCount              : 1
+info:    hostQueryReset                 : 1
+info:    runtimeDescriptorArray         : 1
+info:    samplerFilterMinmax            : 1
+info:    samplerMirrorClampToEdge       : 1
+info:    scalarBlockLayout              : 1
+info:    shaderFloat16                  : 1
+info:    shaderInt8                     : 1
+info:    shaderOutputViewportIndex      : 1
+info:    shaderOutputLayer              : 1
+info:    timelineSemaphore              : 1
+info:    uniformBufferStandardLayout    : 1
+info:    vulkanMemoryModel              : 1
+info:    inlineUniformBlock             : 1
+info:    computeFullSubgroups           : 1
+info:    dynamicRendering               : 1
+info:    maintenance4                   : 1
+info:    robustImageAccess              : 0
+info:    pipelineCreationCacheControl   : 1
+info:    shaderDemoteToHelperInvocation : 1
+info:    shaderZeroInitializeWorkgroupMemory : 1
+info:    subgroupSizeControl            : 1
+info:    synchronization2               : 1
+info:  VK_EXT_attachment_feedback_loop_layout:
+info:    attachmentFeedbackLoopLayout   : 1
+info:  VK_EXT_border_color_swizzle:
+info:    borderColorSwizzle             : 1
+info:    borderColorSwizzleFromImage    : 1
+info:  VK_EXT_calibrated_timestamps:
+info:    extCalibratedTimestamps        : 0
+info:  VK_EXT_conservative_rasterization:
+info:    extConservativeRasterization   : 1
+info:  VK_EXT_custom_border_color:
+info:    customBorderColors             : 1
+info:    customBorderColorWithoutFormat : 1
+info:  VK_EXT_depth_clip_enable:
+info:    depthClipEnable                : 1
+info:  VK_EXT_depth_bias_control:
+info:    depthBiasControl               : 0
+info:    leastRepresentableValueForceUnormRepresentation : 0
+info:    floatRepresentation            : 0
+info:    depthBiasExact                 : 0
+info:  VK_EXT_dynamic_rendering_unused_attachments:
+info:    dynamicRenderingUnusedAttachments : 1
+info:  VK_EXT_extended_dynamic_state3:
+info:    extendedDynamicState3AlphaToCoverageEnable : 1
+info:    extendedDynamicState3DepthClipEnable : 1
+info:    extendedDynamicState3RasterizationSamples : 1
+info:    extendedDynamicState3SampleMask : 1
+info:    extendedDynamicState3LineRasterizationMode : 1
+info:    extendedDynamicState3SampleLocationsEnable : 1
+info:  VK_EXT_fragment_shader_interlock:
+info:    fragmentShaderSampleInterlock  : 0
+info:    fragmentShaderPixelInterlock   : 0
+info:  VK_EXT_full_screen_exclusive:
+info:    extFullScreenExclusive         : 0
+info:  VK_EXT_graphics_pipeline_library:
+info:    graphicsPipelineLibrary        : 1
+info:  VK_EXT_hdr_metadata:
+info:    extHdrMetadata                 : 1
+info:  VK_EXT_line_rasterization:
+info:    rectangularLines               : 1
+info:    smoothLines                    : 0
+info:  VK_EXT_memory_budget:
+info:    extMemoryBudget                : 1
+info:  VK_EXT_memory_priority:
+info:    memoryPriority                 : 0
+info:  VK_EXT_multi_draw:
+info:    multiDraw                      : 1
+info:  VK_EXT_non_seamless_cube_map:
+info:    nonSeamlessCubeMap             : 1
+info:  VK_EXT_pageable_device_local_memory:
+info:    pageableDeviceLocalMemory      : 0
+info:  VK_EXT_robustness2:
+info:    robustBufferAccess2            : 1
+info:    robustImageAccess2             : 1
+info:    nullDescriptor                 : 1
+info:  VK_EXT_sample_locations:
+info:    extSampleLocations             : 1
+info:  VK_EXT_shader_module_identifier:
+info:    shaderModuleIdentifier         : 1
+info:  VK_EXT_shader_stencil_export:
+info:    extShaderStencilExport         : 1
+info:  VK_EXT_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 1
+info:  VK_EXT_transform_feedback:
+info:    transformFeedback              : 1
+info:    geometryStreams                : 1
+info:  VK_EXT_vertex_attribute_divisor:
+info:    vertexAttributeInstanceRateDivisor : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_dynamic_rendering_local_read:
+info:    dynamicRenderingLocalRead      : 1
+info:  VK_KHR_external_memory_win32:
+info:    khrExternalMemoryWin32         : 0
+info:  VK_KHR_external_semaphore_win32:
+info:    khrExternalSemaphoreWin32      : 0
+info:  VK_KHR_incremental_present:
+info:    khrIncrementalPresent          : 1
+info:  VK_EXT_load_store_op_none:
+info:    extLoadStoreOpNone             : 1
+info:  VK_KHR_maintenance5:
+info:    maintenance5                   : 1
+info:  VK_KHR_maintenance6:
+info:    maintenance6                   : 1
+info:  VK_KHR_maintenance7:
+info:    maintenance7                   : 1
+info:  VK_KHR_maintenance8:
+info:    maintenance8                   : 0
+info:  VK_KHR_maintenance9:
+info:    maintenance9                   : 0
+info:  VK_KHR_maintenance10:
+info:    maintenance10                  : 0
+info:  VK_KHR_pipeline_library:
+info:    khrPipelineLibrary             : 1
+info:  VK_KHR_present_id:
+info:    presentId                      : 0
+info:  VK_KHR_present_id2:
+info:    presentId2                     : 0
+info:  VK_KHR_present_wait:
+info:    presentWait                    : 0
+info:  VK_KHR_present_wait2:
+info:    presentWait2                   : 0
+info:  VK_KHR_shader_float_controls2:
+info:    shaderFloatControls2           : 1
+info:  VK_KHR_shader_subgroup_uniform_control_flow:
+info:    shaderSubgroupUniformControlFlow : 1
+info:  VK_KHR_shader_untyped_pointers:
+info:    shaderUntypedPointers          : 0
+info:  VK_KHR_swapchain:
+info:    khrSwapchain                   : 1
+info:  VK_KHR_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 0
+info:  VK_KHR_swapchain_mutable_format:
+info:    khrSwapchainMutableFormat      : 0
+info:  VK_KHR_unified_image_layouts:
+info:    unifiedImageLayouts            : 0
+info:  VK_KHR_win32_keyed_mutex:
+info:    khrWin32KeyedMutex             : 0
+info:  VK_AMD_memory_overallocation_behavior:
+info:    amdMemoryOverallocationBehaviour : 0
+info:  VK_AMD_shader_fragment_mask:
+info:    amdShaderFragmentMask          : 0
+info:  VK_NV_low_latency2:
+info:    nvLowLatency2                  : 0
+info:  VK_NV_raw_access_chains:
+info:    shaderRawAccessChains          : 0
+info:  VK_NV_descriptor_pool_overallocation:
+info:    descriptorPoolOverallocation   : 0
+info:  VK_NVX_binary_import:
+info:    nvxBinaryImport                : 0
+info:  VK_NVX_image_view_handle:
+info:    nvxImageViewHandle             : 0
+info:  DXVK-269: VkPipelineCache loaded (22957 KiB)
+info:  DXVK: Read 274 valid state cache entries
+info:  [gpl-capability] feature=1 independentInterpolation=1 configEnabled=1 option=-1
+info:  DXVK: Graphics pipeline libraries supported
+[dxvk] D3D11DeviceFeatures: External memory features not supported
+warn:  D3D11DeviceFeatures: External memory features not supported
+info:  D3D11InternalCreateDevice: Maximum supported feature level: D3D_FEATURE_LEVEL_11_1
+info:  D3D11InternalCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  [gpu-timestamp] enabled validBits=48 period_ns=52.0833
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x142ab6267 0x1400608b9 0x142278a9c 0x14629ee00 0x14234ab7c 0x1400608b9 0x144514ff9 0x1422581b3
+[native] callback target=0x768c4c0c5c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x768c4d17d4 vtable=0x768c52f688 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d1378 vtable=0x768c52f688 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c505280 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c504cf4 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  DXGI: Using default display metadata on Android WSI.
+[native] callback target=0x768c50d028 vtable=0x768c5338b0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c50d964 vtable=0x768c5338b0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c504a94 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c505e20 vtable=0x768c532fc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c9e18 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7d70 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c78d8 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c0c6c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c177c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c1f14 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7638 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c1118 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c2484 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c0ee8 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c29fc vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c13dc vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[native] callback target=0x768c50785c vtable=0x768c5332a8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[wsi-capabilities] device=0 minImages=5 maxImages=64 currentExtent=1280x564 minExtent=1x1 maxExtent=4096x4096 currentTransform=0x2 supportedTransforms=0x1ff identitySupported=1 preTransformPolicy=IDENTITY compositeAlpha=0x8 usage=0x9f nativeWindow=1280x564 screen=1280x564 trackedBuffer=0x0
+info:  Latency control enabled, using built-in algorithm
+[native] callback target=0x768c5086bc vtable=0x768c5332a8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508bfc vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4f3d58 vtable=0x768c531a20 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508c24 vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION014 -> fake
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#13 -> 0
+[xinput] pad 0 polled (connected=1)
+[native] callback target=0x768c4b0364 vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b7534 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c456a24 vtable=0x768c529dc0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47c188 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4790bc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4788e8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c475f8c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508bec vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [wsi-swapchain] recreate begin dirtySurface=0 dirtySwapchain=1 surfaceGen=1
+[wsi-extensions] device=0 GOOGLE_display_timing=1 KHR_present_id=0 KHR_present_wait=0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#15 -> 0x12f0
+[wsi-capabilities] device=0 minImages=5 maxImages=64 currentExtent=1280x564 minExtent=1x1 maxExtent=4096x4096 currentTransform=0x2 supportedTransforms=0x1ff identitySupported=1 preTransformPolicy=IDENTITY compositeAlpha=0x8 usage=0x9f nativeWindow=1280x564 screen=1280x564 trackedBuffer=0x0
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=1 got=4848 res=1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#3 -> 0x1
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  [wsi-transform] current=2 supported=511 selected=IDENTITY (DXVK landscape coordinates)
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x564
+info:    Image count:  5
+[steam] firing CallResult id=1 kind=2 cb=0x75ef809998 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=1, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#4 -> 0x1
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[native] callback target=0x768c508c70 vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c3960 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  DXVK: Using 4 compiler threads
+[native] callback target=0x768c4d2150 vtable=0x768c52fa88 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6230 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3500 vtable=0x768c52fe08 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c2e24 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c7140 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6b68 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c6e30 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=2 got=3650372 res=1
+[steam] firing CallResult id=2 kind=2 cb=0x75ef80abf8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=2, cap=3650372) -> 1
+[adpf] createSession returned NULL (device/ROM unsupported)
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=3 got=3197552 res=1
+[steam] firing CallResult id=3 kind=2 cb=0x75ef80aec8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=3, cap=3197552) -> 1
+[native] callback target=0x768c4ff248 vtable=0x768c5328f8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c502188 vtable=0x768c532bf0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=4 got=3558872 res=1
+[steam] firing CallResult id=4 kind=2 cb=0x75ef80b198 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=4, cap=3558872) -> 1
+[native] callback target=0x768c4c68c4 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d5270 vtable=0x768c530318 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=5 got=3663900 res=1
+[steam] firing CallResult id=5 kind=2 cb=0x75ef80b468 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=5, cap=3663900) -> 1
+[native] callback target=0x768c4c6458 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3ed0 vtable=0x768c52ffc8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4c669c vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d48a0 vtable=0x768c530170 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000224687 max_ms=0.00052 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.133035 max=0.234062
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0737851 max_ms=0.527344 ge1ms=0 ge4ms=0 ge16ms=0
+[native] callback target=0x768c4c5c88 vtable=0x768c52f288 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d2b28 vtable=0x768c52fc48 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[dxgi] 100 presents
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00026044 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.136417 max=0.520364
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0554121 max_ms=0.375677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.387483ms max=1.47521ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0320076ms max=0.980521ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0175059ms max=0.522396ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+[native] callback target=0x768c47fb58 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c485b24 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48133c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c482b34 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48432c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4872ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c487e7c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4882f0 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47e4d4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface SteamNetworking005 -> fake
+[steam] SteamNetworking005#1 -> 0
+[mod] LoadLibrary iZotope.dll -> not available
+[xaudio2.9] XAudio2Create -> 0x76a45f7f20
+[xaudio2] mixer scheduling: setpriority rc=0 errno=0 nice=-16 (negative nice may require elevated permission)
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+Low latency audio enabled
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x75d651e3d8
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 2304)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0002357 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.137141 max=0.223541
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0608892 max_ms=1.24198 ge1ms=1 ge4ms=0 ge16ms=0
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=6 got=4848 res=1
+[steam] firing CallResult id=6 kind=2 cb=0x75ef808ac8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=6, cap=4848) -> 1
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION014#16 -> 0x6b3507c9
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=7 got=3650372 res=1
+[steam] firing CallResult id=7 kind=2 cb=0x75ef80e028 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=7, cap=3650372) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=8 got=3197552 res=1
+[steam] firing CallResult id=8 kind=2 cb=0x75ef80d928 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=8, cap=3197552) -> 1
+[native] callback target=0x768c4f3ce8 vtable=0x768c531a20 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c486738 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4898fc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48bd8c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48bf60 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b0c8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b304 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48b870 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47ee24 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47ebc8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c480230 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47efd0 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47f320 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47d9ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c479410 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47a2b8 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4861f4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47d8ac vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48792c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4880fc vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48699c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48077c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c508c0c vtable=0x768c533648 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=9 got=3558872 res=1
+[steam] firing CallResult id=9 kind=2 cb=0x75ef80e028 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=9, cap=3558872) -> 1
+[native] callback target=0x768c5039b4 vtable=0x768c532e00 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=10 got=3663900 res=1
+[steam] firing CallResult id=10 kind=2 cb=0x75ef80e0b8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=10, cap=3663900) -> 1
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x768c454a3c vtable=0x768c5299e8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000202133 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.770591 max=3.77026
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0713812 max_ms=1.82042 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.213944ms max=2.25828ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0173725ms max=0.162083ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+[pak-prefetch] completed=1 offset=18832517568 bytes=262144 readahead=ok
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0145719ms max=0.443177ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00016006 max_ms=0.000521 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.78235 max=5.58713
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0711323 max_ms=1.17979 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000253873 max_ms=0.001719 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.75945 max=4.78906
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11979 max_ms=1.09031 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.319866ms max=1.64536ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=147,3,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0292219ms max=0.345937ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0164917ms max=0.201875ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=11 got=4848 res=1
+[steam] firing CallResult id=11 kind=2 cb=0x75ef80d558 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=11, cap=4848) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=12 got=3650372 res=1
+[steam] firing CallResult id=12 kind=2 cb=0x75ef802568 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=12, cap=3650372) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=13 got=3197552 res=1
+[steam] firing CallResult id=13 kind=2 cb=0x75ef801218 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=13, cap=3197552) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=14 got=3558872 res=1
+[steam] firing CallResult id=14 kind=2 cb=0x75ef801798 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=14, cap=3558872) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=15 got=3663900 res=1
+[steam] firing CallResult id=15 kind=2 cb=0x75ef801828 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=15, cap=3663900) -> 1
+[steam] SteamUser020#1 -> 0x1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=16 got=4848 res=1
+[steam] firing CallResult id=16 kind=2 cb=0x75ef800ee8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=16, cap=4848) -> 1
+[steam] interface SteamFriends017 -> fake
+[steam] SteamFriends017#3 -> 0
+[steam] SteamUtils009#4 -> 0x76a37de74b
+[steam] RemoteStorage FileReadAsync(./win64_save/data000.bin, off=0, req=3650372) -> call=17 got=3650372 res=1
+[steam] firing CallResult id=17 kind=2 cb=0x75ef804668 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=17, cap=3650372) -> 1
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00024028 max_ms=0.001198 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.74259 max=5.43161
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11344 max_ms=1.97448 ge1ms=1 ge4ms=0 ge16ms=0
+[steam] RemoteStorage FileReadAsync(./win64_save/data001Slot.bin, off=0, req=3197552) -> call=18 got=3197552 res=1
+[steam] firing CallResult id=18 kind=2 cb=0x75ef8034f8 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=18, cap=3197552) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data002Slot.bin, off=0, req=3558872) -> call=19 got=3558872 res=1
+[steam] firing CallResult id=19 kind=2 cb=0x75ef803a78 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=19, cap=3558872) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=20 got=3663900 res=1
+[steam] firing CallResult id=20 kind=2 cb=0x75ef803b08 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=20, cap=3663900) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data00-1.bin, off=0, req=4848) -> call=21 got=4848 res=1
+[steam] firing CallResult id=21 kind=2 cb=0x75ef808b38 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=21, cap=4848) -> 1
+[native] callback target=0x768c4b087c vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b11bc vtable=0x768c52daa8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0002205 max_ms=0.000781 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.71624 max=3.92068
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107261 max_ms=1.09089 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.30121ms max=1.49781ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=147,3,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.038592ms max=0.99151ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0168427ms max=0.254427ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+[native] callback target=0x768c48afe4 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c47de0c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4809ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [wsi-slow] stage=present seq=648 elapsed_ms=42.5705 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+[native] callback target=0x768c47dc9c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4549e8 vtable=0x768c5299e8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b78ec vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4b8c44 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [wsi-slow] stage=present seq=652 elapsed_ms=17.0617 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00021672 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=3.53394 max=60.7989
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.148329 max_ms=2.03661 ge1ms=5 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000258973 max_ms=0.001666 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.7892 max=24.3145
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.136016 max_ms=4.61135 ge1ms=1 ge4ms=1 ge16ms=0
+[xaudio2] last 10.0s: peak 0.252 frames 482304 (48.2kHz) cbs 471 q 0..2304 qlow 2 underruns 0
+[native] callback target=0x768c500684 vtable=0x768c532a60 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=3.67208 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=1.625ms max=42.5705ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=112,22,11,3,1,1 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0758684ms max=3.67208ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0254854ms max=0.393907ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000215233 max_ms=0.002344 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.72319 max=23.769
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125147 max_ms=0.732292 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=2.36578 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00023156 max_ms=0.001041 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.88771 max=25.054
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.153326 max_ms=2.3737 ge1ms=4 ge4ms=0 ge16ms=0
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=22 got=3663900 res=1
+[steam] firing CallResult id=22 kind=2 cb=0x75ef80fc98 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=22, cap=3663900) -> 1
+[steam] RemoteStorage FileReadAsync(./win64_save/data003Slot.bin, off=0, req=3663900) -> call=23 got=3663900 res=1
+[steam] firing CallResult id=23 kind=2 cb=0x75ef803e18 fn=0x142af0a90
+[steam] RemoteStorage FileReadAsyncComplete(call=23, cap=3663900) -> 1
+[native] callback target=0x768c4d21a4 vtable=0x768c52fa88 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4dd998 vtable=0x768c530ad0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d3554 vtable=0x768c52fe08 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d2b7c vtable=0x768c52fc48 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4d52c4 vtable=0x768c530318 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c4f4d54 vtable=0x768c531ab0 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00034998 max_ms=0.020053 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.121065 max_ms=1.70786 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=6.65306 max=24.4565
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=1.54506ms max=10.5578ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=106,21,18,5,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0896233ms max=2.36578ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=146,4,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0233517ms max=0.352083ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000215273 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.96631 max=5.57396
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.102061 max_ms=0.660364 ge1ms=0 ge4ms=0 ge16ms=0
+[dxgi] 1000 presents
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00022186 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.97928 max=5.04615
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.150507 max_ms=1.48292 ge1ms=4 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.425309ms max=5.9175ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=141,8,1,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0452194ms max=1.23078ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0255768ms max=0.448698ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000190587 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.05675 max=7.2413
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.104553 max_ms=0.776615 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000235127 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.25381 max=6.72161
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.129449 max_ms=3.78651 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.401249ms max=2.48344ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=142,8,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0403514ms max=0.296302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0245789ms max=0.433646ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000243307 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.123131 max_ms=1.95344 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.28854 max=6.13453
+[xaudio2] last 10.0s: peak 0.295 frames 480000 (48.0kHz) cbs 468 q 1536..2304 qlow 0 underruns 0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000170847 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.29356 max=5.26224
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.108835 max_ms=1.75745 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=fence seq=0 elapsed_ms=7.66745 pending_before=0 pending_after=0 result=VK_SUCCESS
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.413586ms max=5.0099ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=142,7,1,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0380395ms max=0.369531ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0708642ms max=7.66745ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,0,1,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000171913 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.20389 max=6.90484
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107135 max_ms=1.16281 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1418 elapsed_ms=18.5752 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000167687 max_ms=0.000833 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=3.55982 max=31.1869
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.111915 max_ms=1.4975 ge1ms=3 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0001684 max_ms=0.000885 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=6.55292 max=28.4099
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0953236 max_ms=0.850937 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.996876ms max=18.5752ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=128,14,2,5,1,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0352114ms max=0.202292ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0219601ms max=0.517292ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000168767 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.30288 max=68.5769
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.145031 max_ms=1.4488 ge1ms=1 ge4ms=0 ge16ms=0
+[native] callback target=0x768c481a14 vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+[native] callback target=0x768c48320c vtable=0x768c52e5b8 image=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64/libhp_dxvk_269.so symbol=?
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000200067 max_ms=0.001614 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.33227 max=31.4997
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.142625 max_ms=2.52328 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019124 max_ms=0.001041 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.91487 max=28.4432
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.1065 max_ms=1.95578 ge1ms=1 ge4ms=0 ge16ms=0
+[xaudio2] last 10.0s: peak 0.156 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=3.18986ms max=15.6655ms p50_bucket=0 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=88,14,20,28,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0360052ms max=0.430052ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0186632ms max=0.135365ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1660 elapsed_ms=17.8314 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000176087 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.89055 max=28.9034
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.104567 max_ms=0.698177 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1699 elapsed_ms=20.4608 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1707 elapsed_ms=16.8443 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1709 elapsed_ms=16.4391 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1713 elapsed_ms=17.6097 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1714 elapsed_ms=17.9344 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1725 elapsed_ms=20.0624 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1729 elapsed_ms=17.6255 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000182987 max_ms=0.00125 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.89257 max=28.7692
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.109719 max_ms=0.682865 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1745 elapsed_ms=17.5747 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1746 elapsed_ms=18.9841 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1751 elapsed_ms=22.4891 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1765 elapsed_ms=16.5741 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1767 elapsed_ms=17.0456 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1777 elapsed_ms=16.3223 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1778 elapsed_ms=16.4175 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1779 elapsed_ms=16.6641 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1780 elapsed_ms=16.197 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1781 elapsed_ms=16.8497 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1782 elapsed_ms=17.6246 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000197927 max_ms=0.001042 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.54098 max=28.8206
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.106133 max_ms=0.370208 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1783 elapsed_ms=17.3809 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1784 elapsed_ms=17.6152 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1785 elapsed_ms=17.967 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1786 elapsed_ms=16.3062 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1788 elapsed_ms=17.2645 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1789 elapsed_ms=17.8389 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1790 elapsed_ms=16.9382 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1791 elapsed_ms=16.7398 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1792 elapsed_ms=17.5704 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1793 elapsed_ms=16.5669 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1795 elapsed_ms=17.232 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1797 elapsed_ms=18.0146 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1798 elapsed_ms=16.9819 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1799 elapsed_ms=18.3345 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1800 elapsed_ms=18.456 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=11.1809ms max=22.4891ms p50_bucket=3 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=21,4,15,76,34,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0513278ms max=0.735729ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1802 elapsed_ms=17.7552 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1803 elapsed_ms=16.4785 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1805 elapsed_ms=17.2743 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0525341ms max=1.77651ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1816 elapsed_ms=16.1609 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1818 elapsed_ms=16.302 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1820 elapsed_ms=16.3485 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1828 elapsed_ms=16.8566 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019198 max_ms=0.001146 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.07929 max=27.9167
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.111607 max_ms=1.54906 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1848 elapsed_ms=17.2539 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1862 elapsed_ms=16.3079 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000446533 max_ms=0.035313 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.51505 max=26.694
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.150417 max_ms=2.67396 ge1ms=2 ge4ms=0 ge16ms=0
+[xaudio2] last 10.0s: peak 0.273 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000192713 max_ms=0.001718 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=10.1142 max=42.6943
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.128699 max_ms=1.26547 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=5.86821ms max=17.7552ms p50_bucket=1 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=74,10,9,48,9,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0409569ms max=0.371302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0261378ms max=0.391927ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0001635 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.74342 max=29.0026
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.108799 max_ms=0.560938 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000179913 max_ms=0.000938 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.57015 max=27.0128
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125009 max_ms=0.727605 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00017434 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.96721 max=23.6633
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107732 max_ms=0.621875 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=6.41725ms max=15.5274ms p50_bucket=2 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=39,9,34,68,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0531784ms max=0.886562ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0248586ms max=0.146302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000183293 max_ms=0.000729 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.92158 max=23.2264
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.119421 max_ms=0.43151 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2151 elapsed_ms=17.8796 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019342 max_ms=0.000729 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.49607 max=37.3752
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11323 max_ms=1.81828 ge1ms=1 ge4ms=0 ge16ms=0
+[xaudio2] last 10.0s: peak 0.195 frames 480000 (48.0kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00020972 max_ms=0.001302 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=10.2212 max=34.6786
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.142345 max_ms=1.47823 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=4.95894ms max=17.8796ms p50_bucket=1 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=71,17,13,48,1,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0430191ms max=0.419479ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0252246ms max=0.692031ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000165347 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.06985 max=31.3801
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.145247 max_ms=1.63838 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00048296 max_ms=0.045312 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.4356 max=28.9539
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125261 max_ms=0.590365 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2349 elapsed_ms=16.0597 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2372 elapsed_ms=18.4065 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000193027 max_ms=0.00073 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.8236 max=34.5753
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.170349 max_ms=6.19979 ge1ms=1 ge4ms=1 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=4.32837ms max=18.4065ms p50_bucket=1 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=67,15,33,33,2,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0442149ms max=0.247969ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0228965ms max=0.300052ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2417 elapsed_ms=16.0385 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000167013 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.05085 max=31.5475
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.130827 max_ms=1.7688 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2435 elapsed_ms=16.5768 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2475 elapsed_ms=17.4655 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2482 elapsed_ms=17.6995 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000168773 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.00104 max=24.2652
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.114604 max_ms=2.03625 ge1ms=1 ge4ms=0 ge16ms=0
+[xaudio2] last 10.0s: peak 0.338 frames 480768 (48.1kHz) cbs 469 q 1536..2304 qlow 0 underruns 0
+info:  [wsi-slow] stage=present seq=2522 elapsed_ms=17.5271 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2528 elapsed_ms=17.335 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2530 elapsed_ms=17.4543 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2531 elapsed_ms=18.6308 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00018678 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.9746 max=26.6035
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.134928 max_ms=2.24214 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2533 elapsed_ms=18.0749 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2534 elapsed_ms=17.4094 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2548 elapsed_ms=16.9979 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2550 elapsed_ms=19.853 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=9.49755ms max=19.853ms p50_bucket=3 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=11,7,41,79,12,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0559552ms max=1.48011ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2551 elapsed_ms=16.6632 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2552 elapsed_ms=17.6752 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2553 elapsed_ms=16.8665 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2554 elapsed_ms=16.9183 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2555 elapsed_ms=19.1972 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0270032ms max=0.245729ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2575 elapsed_ms=16.1563 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000184773 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.96975 max=24.257
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.114113 max_ms=0.966771 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2587 elapsed_ms=17.1244 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=2.00807 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+[memory] bionic heap purge requested on background rc=1
+[android] paused (surface retained; WSI gated; caches saved; heap purge requested)
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+[android] exit 0
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK-GPLALL: 2.6.9-gplall-android
+info:  Build: android-arm64 clang ndk
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re3recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.relaxedBarriers = True
+info:    dxvk.numCompilerThreads = 4
+info:    d3d11.floatControls = False
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.maxTessFactor = 8
+info:    dxgi.maxFrameLatency = 4
+info:    d3d11.cachedDynamicResources = vi
+info:    d3d11.relaxedGraphicsBarriers = True
+info:    d3d11.samplerAnisotropy = 2
+info:    dxvk.tilerMode = True
+info:    d3d11.invariantPosition = False
+info:    d3d11.disableMsaa = True
+info:    dxvk.enableGraphicsPipelineLibrary = Auto
+info:  Extension providers:
+info:    Platform WSI
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_EXT_swapchain_colorspace
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Found device: Turnip Adreno (TM) 740 (turnip Mesa driver 26.2.99)
+warn:  DXGI: Found monitors not associated with any adapter, using fallback
+info:  Adapter LUID 0: 0:1
+info:  Creating device:
+info:  Turnip Adreno (TM) 740:
+info:    Driver   : turnip Mesa driver 26.2.99
+info:  Queues:
+info:    Graphics : (0, 0)
+info:    Transfer : (0, 0)
+info:    Sparse   : (0, 0)
+info:  Memory:
+info:    Heap 0: 8.19 GiB (DEVICE_LOCAL)
+info:    Budget: 4.88 GiB
+info:      Type  0: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT
+info:      Type  1: DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT | HOST_CACHED
+info:      Type  2: DEVICE_LOCAL | HOST_VISIBLE | HOST_CACHED
+info:      Type  3: DEVICE_LOCAL | LAZILY_ALLOCATED
+info:  Enabled extensions:
+info:    VK_EXT_attachment_feedback_loop_layout
+info:    VK_EXT_border_color_swizzle
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_dynamic_rendering_unused_attachments
+info:    VK_EXT_extended_dynamic_state3
+info:    VK_EXT_graphics_pipeline_library
+info:    VK_EXT_hdr_metadata
+info:    VK_EXT_line_rasterization
+info:    VK_EXT_multi_draw
+info:    VK_EXT_non_seamless_cube_map
+info:    VK_EXT_robustness2
+info:    VK_EXT_sample_locations
+info:    VK_EXT_shader_module_identifier
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_swapchain_maintenance1
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_dynamic_rendering_local_read
+info:    VK_KHR_incremental_present
+info:    VK_EXT_load_store_op_none
+info:    VK_KHR_maintenance5
+info:    VK_KHR_maintenance6
+info:    VK_KHR_maintenance7
+info:    VK_KHR_pipeline_library
+info:    VK_KHR_shader_float_controls2
+info:    VK_KHR_shader_subgroup_uniform_control_flow
+info:    VK_KHR_swapchain
+info:  Enabled features:
+info:    depthBiasClamp                 : 1
+info:    depthBounds                    : 1
+info:    depthClamp                     : 1
+info:    drawIndirectFirstInstance      : 1
+info:    dualSrcBlend                   : 1
+info:    fillModeNonSolid               : 1
+info:    fragmentStoresAndAtomics       : 1
+info:    fullDrawIndexUint32            : 1
+info:    geometryShader                 : 1
+info:    imageCubeArray                 : 1
+info:    independentBlend               : 1
+info:    largePoints                    : 1
+info:    logicOp                        : 1
+info:    multiDrawIndirect              : 1
+info:    multiViewport                  : 1
+info:    occlusionQueryPrecise          : 1
+info:    pipelineStatisticsQuery        : 1
+info:    robustBufferAccess             : 1
+info:    sampleRateShading              : 1
+info:    samplerAnisotropy              : 1
+info:    shaderClipDistance             : 1
+info:    shaderCullDistance             : 1
+info:    shaderFloat64                  : 0
+info:    shaderImageGatherExtended      : 1
+info:    shaderInt16                    : 1
+info:    shaderInt64                    : 1
+info:    shaderUniformBufferArrayDynamicIndexing : 1
+info:    shaderSampledImageArrayDynamicIndexing : 1
+info:    shaderStorageBufferArrayDynamicIndexing : 1
+info:    shaderStorageImageArrayDynamicIndexing : 1
+info:    sparseBinding                  : 0
+info:    sparseResidencyBuffer          : 0
+info:    sparseResidencyImage2D         : 0
+info:    sparseResidencyImage3D         : 0
+info:    sparseResidency2Samples        : 0
+info:    sparseResidency4Samples        : 0
+info:    sparseResidency8Samples        : 0
+info:    sparseResidency16Samples       : 0
+info:    sparseResidencyAliased         : 0
+info:    shaderResourceResidency        : 1
+info:    shaderResourceMinLod           : 1
+info:    tessellationShader             : 1
+info:    textureCompressionBC           : 1
+info:    variableMultisampleRate        : 1
+info:    vertexPipelineStoresAndAtomics : 1
+info:    wideLines                      : 1
+info:    shaderDrawParameters           : 1
+info:    storageBuffer16BitAccess       : 1
+info:    storagePushConstant16          : 0
+info:    bufferDeviceAddress            : 1
+info:    descriptorIndexing             : 1
+info:    storageBuffer8BitAccess        : 1
+info:    storagePushConstant8           : 0
+info:    shaderUniformTexelBufferArrayDynamicIndexing : 1
+info:    shaderStorageTexelBufferArrayDynamicIndexing : 1
+info:    shaderUniformBufferArrayNonUniformIndexing : 1
+info:    shaderSampledImageArrayNonUniformIndexing : 1
+info:    shaderStorageBufferArrayNonUniformIndexing : 1
+info:    shaderStorageImageArrayNonUniformIndexing : 1
+info:    shaderUniformTexelBufferArrayNonUniformIndexing : 1
+info:    shaderStorageTexelBufferArrayNonUniformIndexing : 1
+info:    descriptorBindingSampledImageUpdateAfterBind : 1
+info:    descriptorBindingUpdateUnusedWhilePending : 1
+info:    descriptorBindingPartiallyBound : 1
+info:    drawIndirectCount              : 1
+info:    hostQueryReset                 : 1
+info:    runtimeDescriptorArray         : 1
+info:    samplerFilterMinmax            : 1
+info:    samplerMirrorClampToEdge       : 1
+info:    scalarBlockLayout              : 1
+info:    shaderFloat16                  : 1
+info:    shaderInt8                     : 1
+info:    shaderOutputViewportIndex      : 1
+info:    shaderOutputLayer              : 1
+info:    timelineSemaphore              : 1
+info:    uniformBufferStandardLayout    : 1
+info:    vulkanMemoryModel              : 1
+info:    inlineUniformBlock             : 1
+info:    computeFullSubgroups           : 1
+info:    dynamicRendering               : 1
+info:    maintenance4                   : 1
+info:    robustImageAccess              : 0
+info:    pipelineCreationCacheControl   : 1
+info:    shaderDemoteToHelperInvocation : 1
+info:    shaderZeroInitializeWorkgroupMemory : 1
+info:    subgroupSizeControl            : 1
+info:    synchronization2               : 1
+info:  VK_EXT_attachment_feedback_loop_layout:
+info:    attachmentFeedbackLoopLayout   : 1
+info:  VK_EXT_border_color_swizzle:
+info:    borderColorSwizzle             : 1
+info:    borderColorSwizzleFromImage    : 1
+info:  VK_EXT_calibrated_timestamps:
+info:    extCalibratedTimestamps        : 0
+info:  VK_EXT_conservative_rasterization:
+info:    extConservativeRasterization   : 1
+info:  VK_EXT_custom_border_color:
+info:    customBorderColors             : 1
+info:    customBorderColorWithoutFormat : 1
+info:  VK_EXT_depth_clip_enable:
+info:    depthClipEnable                : 1
+info:  VK_EXT_depth_bias_control:
+info:    depthBiasControl               : 0
+info:    leastRepresentableValueForceUnormRepresentation : 0
+info:    floatRepresentation            : 0
+info:    depthBiasExact                 : 0
+info:  VK_EXT_dynamic_rendering_unused_attachments:
+info:    dynamicRenderingUnusedAttachments : 1
+info:  VK_EXT_extended_dynamic_state3:
+info:    extendedDynamicState3AlphaToCoverageEnable : 1
+info:    extendedDynamicState3DepthClipEnable : 1
+info:    extendedDynamicState3RasterizationSamples : 1
+info:    extendedDynamicState3SampleMask : 1
+info:    extendedDynamicState3LineRasterizationMode : 1
+info:    extendedDynamicState3SampleLocationsEnable : 1
+info:  VK_EXT_fragment_shader_interlock:
+info:    fragmentShaderSampleInterlock  : 0
+info:    fragmentShaderPixelInterlock   : 0
+info:  VK_EXT_full_screen_exclusive:
+info:    extFullScreenExclusive         : 0
+info:  VK_EXT_graphics_pipeline_library:
+info:    graphicsPipelineLibrary        : 1
+info:  VK_EXT_hdr_metadata:
+info:    extHdrMetadata                 : 1
+info:  VK_EXT_line_rasterization:
+info:    rectangularLines               : 1
+info:    smoothLines                    : 0
+info:  VK_EXT_memory_budget:
+info:    extMemoryBudget                : 1
+info:  VK_EXT_memory_priority:
+info:    memoryPriority                 : 0
+info:  VK_EXT_multi_draw:
+info:    multiDraw                      : 1
+info:  VK_EXT_non_seamless_cube_map:
+info:    nonSeamlessCubeMap             : 1
+info:  VK_EXT_pageable_device_local_memory:
+info:    pageableDeviceLocalMemory      : 0
+info:  VK_EXT_robustness2:
+info:    robustBufferAccess2            : 1
+info:    robustImageAccess2             : 1
+info:    nullDescriptor                 : 1
+info:  VK_EXT_sample_locations:
+info:    extSampleLocations             : 1
+info:  VK_EXT_shader_module_identifier:
+info:    shaderModuleIdentifier         : 1
+info:  VK_EXT_shader_stencil_export:
+info:    extShaderStencilExport         : 1
+info:  VK_EXT_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 1
+info:  VK_EXT_transform_feedback:
+info:    transformFeedback              : 1
+info:    geometryStreams                : 1
+info:  VK_EXT_vertex_attribute_divisor:
+info:    vertexAttributeInstanceRateDivisor : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_dynamic_rendering_local_read:
+info:    dynamicRenderingLocalRead      : 1
+info:  VK_KHR_external_memory_win32:
+info:    khrExternalMemoryWin32         : 0
+info:  VK_KHR_external_semaphore_win32:
+info:    khrExternalSemaphoreWin32      : 0
+info:  VK_KHR_incremental_present:
+info:    khrIncrementalPresent          : 1
+info:  VK_EXT_load_store_op_none:
+info:    extLoadStoreOpNone             : 1
+info:  VK_KHR_maintenance5:
+info:    maintenance5                   : 1
+info:  VK_KHR_maintenance6:
+info:    maintenance6                   : 1
+info:  VK_KHR_maintenance7:
+info:    maintenance7                   : 1
+info:  VK_KHR_maintenance8:
+info:    maintenance8                   : 0
+info:  VK_KHR_maintenance9:
+info:    maintenance9                   : 0
+info:  VK_KHR_maintenance10:
+info:    maintenance10                  : 0
+info:  VK_KHR_pipeline_library:
+info:    khrPipelineLibrary             : 1
+info:  VK_KHR_present_id:
+info:    presentId                      : 0
+info:  VK_KHR_present_id2:
+info:    presentId2                     : 0
+info:  VK_KHR_present_wait:
+info:    presentWait                    : 0
+info:  VK_KHR_present_wait2:
+info:    presentWait2                   : 0
+info:  VK_KHR_shader_float_controls2:
+info:    shaderFloatControls2           : 1
+info:  VK_KHR_shader_subgroup_uniform_control_flow:
+info:    shaderSubgroupUniformControlFlow : 1
+info:  VK_KHR_shader_untyped_pointers:
+info:    shaderUntypedPointers          : 0
+info:  VK_KHR_swapchain:
+info:    khrSwapchain                   : 1
+info:  VK_KHR_swapchain_maintenance1:
+info:    swapchainMaintenance1          : 0
+info:  VK_KHR_swapchain_mutable_format:
+info:    khrSwapchainMutableFormat      : 0
+info:  VK_KHR_unified_image_layouts:
+info:    unifiedImageLayouts            : 0
+info:  VK_KHR_win32_keyed_mutex:
+info:    khrWin32KeyedMutex             : 0
+info:  VK_AMD_memory_overallocation_behavior:
+info:    amdMemoryOverallocationBehaviour : 0
+info:  VK_AMD_shader_fragment_mask:
+info:    amdShaderFragmentMask          : 0
+info:  VK_NV_low_latency2:
+info:    nvLowLatency2                  : 0
+info:  VK_NV_raw_access_chains:
+info:    shaderRawAccessChains          : 0
+info:  VK_NV_descriptor_pool_overallocation:
+info:    descriptorPoolOverallocation   : 0
+info:  VK_NVX_binary_import:
+info:    nvxBinaryImport                : 0
+info:  VK_NVX_image_view_handle:
+info:    nvxImageViewHandle             : 0
+info:  DXVK-269: VkPipelineCache loaded (22957 KiB)
+info:  DXVK: Read 274 valid state cache entries
+info:  [gpl-capability] feature=1 independentInterpolation=1 configEnabled=1 option=-1
+info:  DXVK: Graphics pipeline libraries supported
+warn:  D3D11DeviceFeatures: External memory features not supported
+info:  D3D11InternalCreateDevice: Maximum supported feature level: D3D_FEATURE_LEVEL_11_1
+info:  D3D11InternalCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  [gpu-timestamp] enabled validBits=48 period_ns=52.0833
+info:  DXGI: Using default display metadata on Android WSI.
+info:  Latency control enabled, using built-in algorithm
+info:  [wsi-swapchain] recreate begin dirtySurface=0 dirtySwapchain=1 surfaceGen=1
+info:  Presenter: Surface image limits min=5 max=64 selected=5
+info:  [wsi-transform] current=2 supported=511 selected=IDENTITY (DXVK landscape coordinates)
+info:  Presenter: Actual swapchain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Color space:  VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR (dynamic: yes)
+info:    Buffer size:  1280x564
+info:    Image count:  5
+info:  DXVK: Using 4 compiler threads
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000224687 max_ms=0.00052 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.133035 max=0.234062
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0737851 max_ms=0.527344 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00026044 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.136417 max=0.520364
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0554121 max_ms=0.375677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.387483ms max=1.47521ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0320076ms max=0.980521ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0175059ms max=0.522396ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0002357 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.137141 max=0.223541
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0608892 max_ms=1.24198 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000202133 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=0.770591 max=3.77026
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0713812 max_ms=1.82042 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.213944ms max=2.25828ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0173725ms max=0.162083ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0145719ms max=0.443177ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00016006 max_ms=0.000521 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.78235 max=5.58713
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0711323 max_ms=1.17979 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000253873 max_ms=0.001719 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.75945 max=4.78906
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11979 max_ms=1.09031 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.319866ms max=1.64536ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=147,3,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0292219ms max=0.345937ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0164917ms max=0.201875ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00024028 max_ms=0.001198 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.74259 max=5.43161
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11344 max_ms=1.97448 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0002205 max_ms=0.000781 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.71624 max=3.92068
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107261 max_ms=1.09089 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.30121ms max=1.49781ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=147,3,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.038592ms max=0.99151ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0168427ms max=0.254427ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=648 elapsed_ms=42.5705 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=652 elapsed_ms=17.0617 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00021672 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=3.53394 max=60.7989
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.148329 max_ms=2.03661 ge1ms=5 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000258973 max_ms=0.001666 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.7892 max=24.3145
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.136016 max_ms=4.61135 ge1ms=1 ge4ms=1 ge16ms=0
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=3.67208 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=1.625ms max=42.5705ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=112,22,11,3,1,1 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0758684ms max=3.67208ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0254854ms max=0.393907ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000215233 max_ms=0.002344 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.72319 max=23.769
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125147 max_ms=0.732292 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=2.36578 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00023156 max_ms=0.001041 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.88771 max=25.054
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.153326 max_ms=2.3737 ge1ms=4 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00034998 max_ms=0.020053 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.121065 max_ms=1.70786 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=6.65306 max=24.4565
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=1.54506ms max=10.5578ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=106,21,18,5,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0896233ms max=2.36578ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=146,4,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0233517ms max=0.352083ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000215273 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.96631 max=5.57396
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.102061 max_ms=0.660364 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00022186 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=1.97928 max=5.04615
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.150507 max_ms=1.48292 ge1ms=4 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.425309ms max=5.9175ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=141,8,1,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0452194ms max=1.23078ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0255768ms max=0.448698ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000190587 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.05675 max=7.2413
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.104553 max_ms=0.776615 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000235127 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.25381 max=6.72161
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.129449 max_ms=3.78651 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.401249ms max=2.48344ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=142,8,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0403514ms max=0.296302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0245789ms max=0.433646ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000243307 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.123131 max_ms=1.95344 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.28854 max=6.13453
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000170847 max_ms=0.000573 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.29356 max=5.26224
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.108835 max_ms=1.75745 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=fence seq=0 elapsed_ms=7.66745 pending_before=0 pending_after=0 result=VK_SUCCESS
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.413586ms max=5.0099ms p50_bucket=0 p95_bucket=1 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=142,7,1,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0380395ms max=0.369531ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0708642ms max=7.66745ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,0,1,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000171913 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=2.20389 max=6.90484
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107135 max_ms=1.16281 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1418 elapsed_ms=18.5752 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000167687 max_ms=0.000833 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=3.55982 max=31.1869
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.111915 max_ms=1.4975 ge1ms=3 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0001684 max_ms=0.000885 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=6.55292 max=28.4099
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.0953236 max_ms=0.850937 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=0.996876ms max=18.5752ms p50_bucket=0 p95_bucket=2 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=128,14,2,5,1,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0352114ms max=0.202292ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0219601ms max=0.517292ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000168767 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.30288 max=68.5769
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.145031 max_ms=1.4488 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000200067 max_ms=0.001614 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.33227 max=31.4997
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.142625 max_ms=2.52328 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019124 max_ms=0.001041 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.91487 max=28.4432
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.1065 max_ms=1.95578 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=3.18986ms max=15.6655ms p50_bucket=0 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=88,14,20,28,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0360052ms max=0.430052ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0186632ms max=0.135365ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1660 elapsed_ms=17.8314 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000176087 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.89055 max=28.9034
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.104567 max_ms=0.698177 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1699 elapsed_ms=20.4608 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1707 elapsed_ms=16.8443 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1709 elapsed_ms=16.4391 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1713 elapsed_ms=17.6097 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1714 elapsed_ms=17.9344 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1725 elapsed_ms=20.0624 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1729 elapsed_ms=17.6255 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000182987 max_ms=0.00125 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.89257 max=28.7692
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.109719 max_ms=0.682865 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1745 elapsed_ms=17.5747 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1746 elapsed_ms=18.9841 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1751 elapsed_ms=22.4891 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1765 elapsed_ms=16.5741 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1767 elapsed_ms=17.0456 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1777 elapsed_ms=16.3223 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1778 elapsed_ms=16.4175 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1779 elapsed_ms=16.6641 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1780 elapsed_ms=16.197 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1781 elapsed_ms=16.8497 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1782 elapsed_ms=17.6246 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000197927 max_ms=0.001042 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.54098 max=28.8206
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.106133 max_ms=0.370208 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1783 elapsed_ms=17.3809 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1784 elapsed_ms=17.6152 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1785 elapsed_ms=17.967 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1786 elapsed_ms=16.3062 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1788 elapsed_ms=17.2645 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1789 elapsed_ms=17.8389 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1790 elapsed_ms=16.9382 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1791 elapsed_ms=16.7398 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1792 elapsed_ms=17.5704 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1793 elapsed_ms=16.5669 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1795 elapsed_ms=17.232 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1797 elapsed_ms=18.0146 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1798 elapsed_ms=16.9819 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1799 elapsed_ms=18.3345 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1800 elapsed_ms=18.456 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=11.1809ms max=22.4891ms p50_bucket=3 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=21,4,15,76,34,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0513278ms max=0.735729ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1802 elapsed_ms=17.7552 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1803 elapsed_ms=16.4785 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1805 elapsed_ms=17.2743 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0525341ms max=1.77651ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=148,2,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=1816 elapsed_ms=16.1609 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1818 elapsed_ms=16.302 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1820 elapsed_ms=16.3485 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1828 elapsed_ms=16.8566 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019198 max_ms=0.001146 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.07929 max=27.9167
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.111607 max_ms=1.54906 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=1848 elapsed_ms=17.2539 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=1862 elapsed_ms=16.3079 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000446533 max_ms=0.035313 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.51505 max=26.694
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.150417 max_ms=2.67396 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000192713 max_ms=0.001718 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=10.1142 max=42.6943
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.128699 max_ms=1.26547 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=5.86821ms max=17.7552ms p50_bucket=1 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=74,10,9,48,9,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0409569ms max=0.371302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0261378ms max=0.391927ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.0001635 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.74342 max=29.0026
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.108799 max_ms=0.560938 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000179913 max_ms=0.000938 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.57015 max=27.0128
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125009 max_ms=0.727605 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00017434 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.96721 max=23.6633
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.107732 max_ms=0.621875 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=6.41725ms max=15.5274ms p50_bucket=2 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=39,9,34,68,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0531784ms max=0.886562ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0248586ms max=0.146302ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000183293 max_ms=0.000729 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.92158 max=23.2264
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.119421 max_ms=0.43151 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2151 elapsed_ms=17.8796 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00019342 max_ms=0.000729 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.49607 max=37.3752
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.11323 max_ms=1.81828 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00020972 max_ms=0.001302 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=10.2212 max=34.6786
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.142345 max_ms=1.47823 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=4.95894ms max=17.8796ms p50_bucket=1 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=71,17,13,48,1,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0430191ms max=0.419479ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0252246ms max=0.692031ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000165347 max_ms=0.000677 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.06985 max=31.3801
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.145247 max_ms=1.63838 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00048296 max_ms=0.045312 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.4356 max=28.9539
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.125261 max_ms=0.590365 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2349 elapsed_ms=16.0597 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2372 elapsed_ms=18.4065 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000193027 max_ms=0.00073 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.8236 max=34.5753
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.170349 max_ms=6.19979 ge1ms=1 ge4ms=1 ge16ms=0
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=4.32837ms max=18.4065ms p50_bucket=1 p95_bucket=3 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=67,15,33,33,2,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0442149ms max=0.247969ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0228965ms max=0.300052ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2417 elapsed_ms=16.0385 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000167013 max_ms=0.000469 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=9.05085 max=31.5475
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.130827 max_ms=1.7688 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2435 elapsed_ms=16.5768 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2475 elapsed_ms=17.4655 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2482 elapsed_ms=17.6995 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000168773 max_ms=0.000625 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=8.00104 max=24.2652
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.114604 max_ms=2.03625 ge1ms=1 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2522 elapsed_ms=17.5271 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2528 elapsed_ms=17.335 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2530 elapsed_ms=17.4543 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2531 elapsed_ms=18.6308 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.00018678 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.9746 max=26.6035
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.134928 max_ms=2.24214 ge1ms=2 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2533 elapsed_ms=18.0749 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2534 elapsed_ms=17.4094 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2548 elapsed_ms=16.9979 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2550 elapsed_ms=19.853 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=present calls=150 success=0 suboptimal=150 other=0 last=VK_SUBOPTIMAL_KHR
+info:  [wsi-trace] present 150 calls avg=9.49755ms max=19.853ms p50_bucket=3 p95_bucket=4 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=11,7,41,79,12,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-result] stage=acquire calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] acquire 150 calls avg=0.0559552ms max=1.48011ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=149,1,0,0,0,0 acquired_not_presented_avg=1 acquired_not_presented_max=1 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2551 elapsed_ms=16.6632 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2552 elapsed_ms=17.6752 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2553 elapsed_ms=16.8665 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2554 elapsed_ms=16.9183 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=present seq=2555 elapsed_ms=19.1972 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-result] stage=fence calls=150 success=150 suboptimal=0 other=0 last=VK_SUCCESS
+info:  [wsi-trace] fence 150 calls avg=0.0270032ms max=0.245729ms p50_bucket=0 p95_bucket=0 bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=150,0,0,0,0,0 acquired_not_presented_avg=0 acquired_not_presented_max=0 (CPU-side acquire-to-present depth; not GPU in-flight count)
+info:  [wsi-slow] stage=present seq=2575 elapsed_ms=16.1563 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [queue-timing] stage=queue-backpressure calls=150 avg_ms=0.000184773 max_ms=0.00099 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [gpu-timestamp] samples=150 execution_ms avg=7.96975 max=24.257
+info:  [queue-timing] stage=vk-queue-submit calls=150 avg_ms=0.114113 max_ms=0.966771 ge1ms=0 ge4ms=0 ge16ms=0
+info:  [wsi-slow] stage=present seq=2587 elapsed_ms=17.1244 pending_before=1 pending_after=1 result=VK_SUBOPTIMAL_KHR
+info:  [wsi-slow] stage=acquire seq=0 elapsed_ms=2.00807 pending_before=1 pending_after=1 result=VK_SUCCESS
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+info:  DXVK-269: VkPipelineCache saved (22957 KiB)
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+12-30 16:42:30.016 26253 26253 I libc    : SetHeapTaggingLevel: tag level set to 0
+12-30 16:42:30.021 26253 26253 I .plum.re3recomp: Using CollectorTypeCMC GC.
+12-30 16:42:30.029 26253 26253 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-30 16:42:30.044 26253 26253 D nativeloader: Configuring clns-7 for other apk /data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64:/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/ch.plum.re3recomp
+12-30 16:42:30.045 26253 26253 D CompatChangeReporter: Compat change id reported: 202956589; UID 11294; state: ENABLED
+12-30 16:42:30.049 26253 26253 I Perf    : Connecting to perf service.
+12-30 16:42:30.050 26253 26253 D CompatChangeReporter: Compat change id reported: 279646685; UID 11294; state: ENABLED
+12-30 16:42:30.051 26253 26253 V GraphicsEnvironment: Currently set values for:
+12-30 16:42:30.051 26253 26253 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-30 16:42:30.051 26253 26253 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-30 16:42:30.051 26253 26253 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-30 16:42:30.051 26253 26253 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-30 16:42:30.055 26253 26253 V Monotype: SetAppTypeFace- try to flip, app = ch.plum.re3recomp
+12-30 16:42:30.057 26253 26253 V Monotype:     Typeface getFontPathFlipFont - systemFont = /data/system/mt_fonts/0/rajdhanimedium#Rajdhani Medium
+12-30 16:42:30.057 26253 26253 I SystemFonts: Loading font config from /system/etc/font_fallback_ff.xml
+12-30 16:42:30.110 26253 26278 D vulkan  : searching for layers in '/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/lib/arm64'
+12-30 16:42:30.110 26253 26278 D vulkan  : searching for layers in '/data/app/~~FSau_TSKtsAZTwMucxVfHg==/ch.plum.re3recomp-MPkFrgKkvWQa664XeTjepQ==/base.apk!/lib/arm64-v8a'
+12-30 16:42:30.118 26253 26253 V Monotype: SetAppTypeFace- try to flip, app = ch.plum.re3recomp
+12-30 16:42:30.118 26253 26253 V Monotype:     Typeface getFontPathFlipFont - systemFont = /data/system/mt_fonts/0/rajdhanimedium#Rajdhani Medium
+12-30 16:42:30.124 26253 26253 D CompatChangeReporter: Compat change id reported: 309578419; UID 11294; state: ENABLED
+12-30 16:42:30.129 26253 26253 D CompatChangeReporter: Compat change id reported: 312399441; UID 11294; state: ENABLED
+12-30 16:42:30.131 26253 26278 I AdrenoVK-0: ===== BEGIN DUMP OF OVERRIDDEN SETTINGS =====
+12-30 16:42:30.131 26253 26278 I AdrenoVK-0: ===== END DUMP OF OVERRIDDEN SETTINGS =====
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: QUALCOMM build          : ac42ce8aee, I8e937e587a
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Build Date              : 11/15/24
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Shader Compiler Version : E031.41.03.57
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Local Branch            : 
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Remote Branch           : refs/tags/AU_LINUX_ANDROID_LA.VENDOR.13.2.0.11.00.00.855.856
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Remote Branch           : NONE
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Reconstruct Branch      : NOTHING
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Build Config            : S P 14.1.4 AArch64
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Driver Version          : 0676.66
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: PFP                     : 0x01740158
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: ME                      : 0x00000000
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Application Name    : android framework
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Application Version : 0x00000000
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Engine Name         : android framework
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Engine Version      : 0x00000000
+12-30 16:42:30.132 26253 26278 I AdrenoVK-0: Api Version         : 0x00401000
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3b9ff250 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.133 26253 26278 I AdrenoVK-0: Unknown struct with type 0x3ba17508 provided to vkGetPhysicalDeviceFeatures2
+12-30 16:42:30.134 26253 26253 D CompatChangeReporter: Compat change id reported: 63938206; UID 11294; state: ENABLED
+12-30 16:42:30.137 26253 26253 D CompatChangeReporter: Compat change id reported: 270674727; UID 11294; state: ENABLED
+12-30 16:42:30.198 26253 26253 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-30 16:42:30.198 26253 26253 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+12-30 16:42:30.210 26253 26278 I AdrenoUtils: <ReadGpuID:407>: Reading chip ID through GSL
+12-30 16:42:30.577 26253 26298 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=ch.plum.re3recomp
+12-30 16:42:31.850 26253 26253 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+12-30 16:42:32.907 26253 26253 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+12-30 16:42:32.907 26253 26253 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
