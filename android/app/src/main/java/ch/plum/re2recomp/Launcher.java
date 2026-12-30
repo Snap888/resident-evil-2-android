@@ -49,6 +49,7 @@ public class Launcher extends Activity {
     static final String PREF_FPS = "fps_cap";      // 30 | 60
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
+    static final String PREF_DXVK_COMPILER_THREADS = "dxvk_compiler_threads"; // 1..4 async workers
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
@@ -64,7 +65,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkThreadsBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -313,6 +314,8 @@ public class Launcher extends Activity {
                 getString(p.getBoolean(PREF_FPS_HUD, false) ? R.string.fps_hud_on : R.string.fps_hud_off)));
         dxvkAsyncBtn.setText(getString(R.string.setting_dxvk_async,
                 getString(p.getBoolean(PREF_DXVK_ASYNC, true) ? R.string.dxvk_async_on : R.string.dxvk_async_off)));
+        int compilerThreads = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2)));
+        dxvkThreadsBtn.setText(getString(R.string.setting_dxvk_threads, compilerThreads));
         String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "2.6.9");
         dxvkBackendBtn.setText(getString(R.string.setting_dxvk_backend,
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
@@ -840,6 +843,13 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_DXVK_ASYNC, !p.getBoolean(PREF_DXVK_ASYNC, true)).apply();
             updateSettingButtons();
         });
+        dxvkThreadsBtn = new Button(this);
+        dxvkThreadsBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2)));
+            p.edit().putInt(PREF_DXVK_COMPILER_THREADS, current >= 4 ? 1 : current + 1).apply();
+            updateSettingButtons();
+        });
         fpsHudBtn = new Button(this);
         fpsHudBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -866,7 +876,7 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_GPU_PROFILE, !p.getBoolean(PREF_GPU_PROFILE, false)).apply();
             updateSettingButtons();
         });
-        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
+        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false); styleButton(dxvkThreadsBtn, false);
         styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
@@ -874,6 +884,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         dxvkAsyncLp.topMargin = dp(6);
         extra.addView(dxvkAsyncBtn, dxvkAsyncLp);
+        LinearLayout.LayoutParams dxvkThreadsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkThreadsLp.topMargin = dp(6);
+        extra.addView(dxvkThreadsBtn, dxvkThreadsLp);
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
@@ -1074,6 +1088,7 @@ public class Launcher extends Activity {
         i.putExtra("fps_cap", p.getInt(PREF_FPS, defaultFps()));
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
+        i.putExtra("dxvk_compiler_threads", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2))));
         i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "2.6.9"));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
