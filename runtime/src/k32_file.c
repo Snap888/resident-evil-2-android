@@ -169,14 +169,14 @@ static void pak_disk_scan(const char *dir,unsigned depth,uint64_t *sum)
 {
     if(depth>16||g_pak_disk_count>=W64_PAK_DISK_MAX_FILES)return;
     DIR *d=opendir(dir);if(!d)return;struct dirent *de;
-    while((de=readdir(d))&&g_pak_disk_count<W64_PAK_DISK_MAX_FILES&&*sum<=W64_PAK_DISK_MAX_BYTES){
+    while((de=readdir(d))&&g_pak_disk_count<W64_PAK_DISK_MAX_FILES){
         if(!strcmp(de->d_name,".")||!strcmp(de->d_name,".."))continue;
         char p[1200];int n=snprintf(p,sizeof p,"%s/%s",dir,de->d_name);if(n<=0||(size_t)n>=sizeof p)continue;
         struct stat st;if(lstat(p,&st))continue;
         if(S_ISDIR(st.st_mode)){pak_disk_scan(p,depth+1,sum);continue;}
         if(!S_ISREG(st.st_mode)||!pak_disk_ext(de->d_name)||st.st_size<0)continue;
-        if((uint64_t)st.st_size>W64_PAK_DISK_MAX_BYTES-*sum){*sum=W64_PAK_DISK_MAX_BYTES+1;break;}
-        *sum+=(uint64_t)st.st_size;
+        if(UINT64_MAX-*sum<(uint64_t)st.st_size)*sum=UINT64_MAX;
+        else *sum+=(uint64_t)st.st_size;
         pak_disk_entry_t *entry=&g_pak_disk_entries[g_pak_disk_count++];
         snprintf(entry->source,sizeof entry->source,"%s",p);
         entry->size=(uint64_t)st.st_size;
