@@ -337,7 +337,8 @@ public class Re2Activity extends SDLActivity {
         File vkTmp = new File(getCacheDir(), "adrenotools");
         vkTmp.mkdirs();
         nativeSetenv("RE2_VK_TEMP_DIR", vkTmp.getAbsolutePath());
-        File mesaCache = new File(getCacheDir(), "mesa_cache");
+        // Keep Mesa/Turnip shader binaries across Android cache eviction and app restarts.
+        File mesaCache = new File(userPath, "mesa_cache");
         mesaCache.mkdirs();
         nativeSetenv("RE2_MESA_CACHE_DIR", mesaCache.getAbsolutePath());
         String vkMode = (in != null && in.hasExtra("vk_driver")) ? in.getStringExtra("vk_driver") : null;
