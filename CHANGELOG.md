@@ -6,6 +6,12 @@
 
 # Changelog
 
+## 0.3.10 (Storage Import & PAK Cache Update)
+- SAF game-folder selection now falls back to app-private import for arbitrary document providers and folders where Android does not expose a usable native path.
+- Import validation rejects empty/unreadable boot-critical files, refreshes the executable and main PAK even when an old file has the same size, fsyncs completed copies and verifies resulting lengths.
+- Reduced the PAK RAM block-cache ceiling from 512 MiB to 128 MiB and disabled redundant full-file PAK disk copies by default; disk duplication is opt-in for controlled tests only.
+- Bumped Android APK version to 0.3.10 (versionCode 20).
+
 ## [Unreleased]
 
 - Performance: reduce Android DXGI frame-pacer CPU burn for both DXVK backends. The 30 FPS path now uses an absolute monotonic sleep with no busy-spin tail; 48/60 FPS keeps a short 150 µs wake-up guard (tunable with `HP_PACER_SPIN_US=0..500`) to balance CPU residency and deadline jitter.
