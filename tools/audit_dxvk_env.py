@@ -33,6 +33,7 @@ checks = {
     "Shader cache profile is derived from W64_GFX_PRESET": "re2_shader_cache_profile" in ANDROID and 'getenv("W64_GFX_PRESET")' in ANDROID,
     "DXVK 1.9.2 cache is profile-isolated": '"%s/shader_cache/%s"' in ANDROID and '"%s/dxvk192"' in ANDROID,
     "DXVK 2.6.9 cache is profile-isolated": '"%s/shader_cache/%s/dxvk269"' in ANDROID,
+    "DXVK 2.6.9 receives its dedicated persistent-cache path": 'setenv("DXVK_STATE_CACHE_PATH_269", cache269, 1)' in ANDROID,
     "Mesa/Turnip cache is profile-isolated": '"%s/mesa"' in ANDROID and 'MESA_SHADER_CACHE_DIR' in ANDROID,
     "PAK cache is not tied to graphics preset": "w64_pak_disk_cache_prepare();" in ANDROID,
 }
