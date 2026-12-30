@@ -794,7 +794,14 @@ static void pace_frame_if_capped() {
     static int spin_us = -1;
     if (spin_us < 0) {
         const char* e = getenv("HP_PACER_SPIN_US");
+#ifdef __ANDROID__
+        /* Android render work is already CPU-heavy. Prefer an absolute kernel
+         * sleep over a 50 us busy-spin tail; keep the precision spin available
+         * as an explicit A/B override for devices where it measurably helps. */
+        spin_us = (e && *e) ? atoi(e) : 0;
+#else
         spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 50);
+#endif
         if (spin_us < 0) spin_us = 0;
         if (spin_us > 500) spin_us = 500;
         w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
