@@ -337,7 +337,7 @@ public class Re2Activity extends SDLActivity {
         String dxvkBackend = (in != null && in.hasExtra("dxvk_backend"))
                 ? in.getStringExtra("dxvk_backend")
                 : prefs.getString(Launcher.PREF_DXVK_BACKEND, "2.6.9");
-        nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "1.9.2");
+        nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "2.6.9");
         Log.i("RE3Recomp", "DXVK backend requested: " + dxvkBackend);
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
