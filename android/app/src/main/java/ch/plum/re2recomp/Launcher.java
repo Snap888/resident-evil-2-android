@@ -912,6 +912,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         dxvkMobileTuningLp.topMargin = dp(6);
         extra.addView(dxvkMobileTuningBtn, dxvkMobileTuningLp);
+        LinearLayout.LayoutParams dxvkFrameLatencyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkFrameLatencyLp.topMargin = dp(6);
+        extra.addView(dxvkFrameLatencyBtn, dxvkFrameLatencyLp);
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
