@@ -82,12 +82,12 @@
     <string name="setting_dxvk_async">DXVK Async-Pipelines: %1$s</string>
     <string name="dxvk_async_on">EIN (schnelleres Laden)</string>
     <string name="dxvk_async_off">AUS (Stabilitätstest)</string>
-    <string name="btn_run_external">Von SD / USB starten</string>
-    <string name="btn_change_external">SD-/USB-Ordner ändern (zum Löschen halten)</string>
-    <string name="status_source_external">Externe SD / USB</string>
-    <string name="external_permission_required">Der ausgewählte Spielordner wird direkt von SD/USB gestartet. Unter Android 11+ ist der Zugriff auf alle Dateien erforderlich.</string>
+    <string name="btn_run_external">Aus Ordner / SD / USB starten</string>
+    <string name="btn_change_external">Spielordner / SD / USB ändern (zum Löschen halten)</string>
+    <string name="status_source_external">Ausgewählter Speicherordner</string>
+    <string name="external_permission_required">Das Spiel wird direkt aus dem ausgewählten Ordner im Telefonspeicher, auf SD oder USB gestartet. Unter Android 11+ kann der Zugriff auf alle Dateien erforderlich sein.</string>
     <string name="external_permission_failed">Speicherberechtigungen konnten nicht geöffnet werden: %1$s</string>
-    <string name="external_unsupported_volume">Wähle eine Wechselspeicher-SD-Karte oder ein USB-Laufwerk im Android-Dateiauswahldialog.</string>
+    <string name="external_unsupported_volume">Wähle einen Spielordner im Telefonspeicher, auf einer SD-Karte oder auf einem USB-Laufwerk.</string>
     <string name="external_game_not_found">Spieldateien auf diesem Laufwerk sind nicht lesbar. Prüfe re2.exe und re_chunk_000.pak und erlaube den Zugriff auf alle Dateien.</string>
     <string name="external_game_selected">Spielordner ausgewählt: %1$s</string>
     <string name="external_import_complete">Von Wechselspeicher importiert: %1$s</string>
