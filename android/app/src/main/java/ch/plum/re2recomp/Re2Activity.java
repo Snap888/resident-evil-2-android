@@ -172,11 +172,18 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
-        // DXVK 1.9.2 reads its persistent Vulkan pipeline cache from this directory.
-        // Create it before the native device is initialized; otherwise the first cache
-        // write silently fails because the app-private directory does not exist.
-        File dxvkStateCache = new File(userPath, "dxvk_cache");
-        File dxvk269Cache = new File(userPath, "dxvk269_cache");
+        // Keep pipeline caches isolated by backend, graphics preset, resolution and
+        // Vulkan driver selection. DXVK validates the Vulkan cache header too, but the
+        // profile directory prevents quality/driver experiments from sharing stale data.
+        SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
+        String preset = cachePrefs.getString(Launcher.PREF_PRESET, "balanced");
+        String resolution = cachePrefs.getString(Launcher.PREF_RES, "720");
+        String driver = cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
+        String profile = "v2_" + cacheKeyPart(preset) + "_" + cacheKeyPart(resolution)
+                + "_" + cacheKeyPart(driver) + "_" + cacheKeyPart(android.os.Build.DEVICE)
+                + "_api" + android.os.Build.VERSION.SDK_INT;
+        File dxvkStateCache = new File(new File(userPath, "dxvk_cache"), profile);
+        File dxvk269Cache = new File(new File(userPath, "dxvk269_cache"), profile);
         boolean stateCacheReady = dxvkStateCache.isDirectory()
                 || (dxvkStateCache.mkdirs() && dxvkStateCache.isDirectory());
         boolean dxvk269CacheReady = dxvk269Cache.isDirectory()
@@ -198,6 +205,12 @@ public class Re2Activity extends SDLActivity {
             g != null ? g : Launcher.gameDir(this).getAbsolutePath(),
             userPath
         };
+    }
+
+    private static String cacheKeyPart(String value) {
+        if (value == null || value.isEmpty()) return "unknown";
+        String safe = value.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]+", "_");
+        return safe.length() > 40 ? safe.substring(0, 40) : safe;
     }
 
     static native void nativeSetPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry);
