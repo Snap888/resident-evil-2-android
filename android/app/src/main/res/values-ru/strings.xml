@@ -3,6 +3,7 @@
     <string name="setting_dxvk_async">Асинхронная компиляция DXVK: %1$s</string>
     <string name="dxvk_async_on">ВКЛ (быстрее загрузка)</string>
     <string name="dxvk_async_off">ВЫКЛ (проверка стабильности)</string>
+    <string name="setting_dxvk_threads">Потоки компиляции DXVK: %1$d (нажмите для выбора 1–4)</string>
     <string name="btn_run_external">Запуск с SD / USB</string>
     <string name="btn_change_external">Выбрать другую папку SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Внешний накопитель SD / USB</string>
