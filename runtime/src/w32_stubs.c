@@ -94,6 +94,22 @@ static void CommandLineToArgvW_(CPU *c)
 static void CoInitializeEx_(CPU *c) { RET(0); }
 static void GetFileVersionInfoSizeA_(CPU *c) { RET(0); }
 
+/* DbgHelp is used only for optional symbol diagnostics. The Android runtime
+ * has no Windows PDB provider, but successful initialization/cleanup is safe
+ * because the game does not import symbol-query APIs. */
+static void SymInitializeW_(CPU *c) { (void)c; RET(1); }
+static void SymCleanup_(CPU *c) { (void)c; RET(1); }
+
+/* AMD AGS is an optional AMD-only extension. Report NO_AMD_GPU on Adreno so
+ * the game takes its normal DXGI/D3D11 path instead of receiving fake AMD caps. */
+static void agsInit_(CPU *c)
+{
+    if (A(0)) wr64(A(0), 0);
+    w64_log("[ags] agsInit: no AMD GPU on this Vulkan device (AGS_NO_AMD_GPU)");
+    RET(6);
+}
+static void agsDeInit_(CPU *c) { (void)c; RET(0); }
+
 static const w64_export_t named[] = {
     { "USER32.dll", "MessageBoxA", MessageBoxA_ },
     { "SHELL32.dll", "SHGetFolderPathW", SHGetFolderPathW_ },
