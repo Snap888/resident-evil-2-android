@@ -42,6 +42,8 @@ final class GraphicsCacheQuota {
             new File(userDir, "mesa_cache"),
             new File(userDir, "texture_cache"),
             new File(userDir, "vk_pipeline_cache"),
+            new File(userDir, "vk_pipeline.cache"),
+            new File(userDir, "app_process64.dxvk-cache"),
             new File(appCacheDir, "mesa_cache"),
             new File(appCacheDir, "texture_cache")
         };
