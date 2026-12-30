@@ -358,7 +358,8 @@ public class Re2Activity extends SDLActivity {
         dxvkFrameLatency = Math.max(1, Math.min(4, dxvkFrameLatency));
         nativeSetenv("RE2_DXVK_FRAME_LATENCY", Integer.toString(dxvkFrameLatency));
         Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF")
-                + "; compiler threads=" + dxvkCompilerThreads + "; mobile tuning=" + (dxvkMobileTuning ? "ON" : "OFF"));
+                + "; compiler threads=" + dxvkCompilerThreads + "; mobile tuning=" + (dxvkMobileTuning ? "ON" : "OFF")
+                + "; max frame latency=" + dxvkFrameLatency);
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
         boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
