@@ -544,6 +544,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         mkdirs(mcache);
         setenv("MESA_SHADER_CACHE_DIR", mcache, 0);
         setenv("XDG_CACHE_HOME", mcache, 0);
+        /* Large RE Engine pipelines benefit from a persistent Mesa/Turnip disk cache. */
+        if (!getenv("MESA_SHADER_CACHE_MAX_SIZE")) setenv("MESA_SHADER_CACHE_MAX_SIZE", "1G", 0);
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
