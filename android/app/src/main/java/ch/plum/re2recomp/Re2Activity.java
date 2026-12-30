@@ -179,7 +179,7 @@ public class Re2Activity extends SDLActivity {
         SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
         String cacheBackend = (getIntent() != null && getIntent().hasExtra("dxvk_backend"))
                 ? getIntent().getStringExtra("dxvk_backend")
-                : cachePrefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
+                : cachePrefs.getString(Launcher.PREF_DXVK_BACKEND, "2.6.9");
         String cacheDriverMode = (getIntent() != null && getIntent().hasExtra("vk_driver"))
                 ? getIntent().getStringExtra("vk_driver")
                 : cachePrefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
@@ -336,7 +336,7 @@ public class Re2Activity extends SDLActivity {
          * continuously during normal gameplay or inflate the log/CPU overhead. */
         String dxvkBackend = (in != null && in.hasExtra("dxvk_backend"))
                 ? in.getStringExtra("dxvk_backend")
-                : prefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
+                : prefs.getString(Launcher.PREF_DXVK_BACKEND, "2.6.9");
         nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "1.9.2");
         Log.i("RE3Recomp", "DXVK backend requested: " + dxvkBackend);
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
