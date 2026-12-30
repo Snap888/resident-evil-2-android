@@ -546,7 +546,7 @@ static unsigned pak_cache_file_bucket(dev_t dev, ino_t ino)
     uint64_t h = (uint64_t)dev * 0x9e3779b185ebca87ull;
     h ^= (uint64_t)ino + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2);
     h ^= h >> 33;
-    return (unsigned)(h & (W64_PAK_CACHE_BUCKETS - 1u));
+    return (unsigned)(h & (W64_PAK_CACHE_FILE_BUCKETS - 1u));
 }
 
 /* The LRU list remains responsible for eviction order. A fixed hash index
