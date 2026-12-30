@@ -520,6 +520,31 @@ static size_t g_pak_cache_bytes;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
 static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 
+/* Remember the observed generation of each source file. The old implementation
+ * walked the entire LRU list on every admission, even when the file had not
+ * changed. With 512 MiB / 32 KiB blocks that could mean 16K nodes under the
+ * global cache mutex for every newly admitted block. Collisions only cause an
+ * extra conservative scan; they never make stale blocks eligible for a hit. */
+typedef struct pak_cache_file_version {
+    dev_t dev;
+    ino_t ino;
+    off_t file_size;
+    time_t mtime_sec;
+    long mtime_nsec;
+    time_t ctime_sec;
+    long ctime_nsec;
+    int valid;
+} pak_cache_file_version_t;
+static pak_cache_file_version_t g_pak_cache_file_versions[W64_PAK_CACHE_BUCKETS];
+
+static unsigned pak_cache_file_bucket(dev_t dev, ino_t ino)
+{
+    uint64_t h = (uint64_t)dev * 0x9e3779b185ebca87ull;
+    h ^= (uint64_t)ino + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2);
+    h ^= h >> 33;
+    return (unsigned)(h & (W64_PAK_CACHE_BUCKETS - 1u));
+}
+
 /* The LRU list remains responsible for eviction order. A fixed hash index
  * makes the render/resource read hot path independent of the number of
  * resident blocks (up to 1024 entries at the minimum block size). */
@@ -667,20 +692,38 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     e->size = size;
 
     pthread_mutex_lock(&g_pak_cache_mu);
-    /* A package modified in place must not leave obsolete generations
-     * occupying the bounded cache after their keys become unreachable. */
-    for (pak_cache_entry_t *q = g_pak_cache_head, *next; q; q = next) {
-        next = q->next;
-        if (q->dev == e->dev && q->ino == e->ino
-            && (q->file_size != e->file_size || q->mtime_sec != e->mtime_sec
-                || q->mtime_nsec != e->mtime_nsec || q->ctime_sec != e->ctime_sec
-                || q->ctime_nsec != e->ctime_nsec)) {
-            pak_cache_remove(q);
-            g_pak_cache_bytes -= q->size;
-            g_pak_cache_invalidations++;
-            free(q->data);
-            free(q);
+    /* Most admissions are for an unchanged PAK. Avoid an O(resident-blocks)
+     * LRU traversal in that hot case; scan only when a file generation changes
+     * or collides in the bounded generation index. */
+    unsigned file_bucket = pak_cache_file_bucket(e->dev, e->ino);
+    pak_cache_file_version_t *version = &g_pak_cache_file_versions[file_bucket];
+    int generation_changed = !version->valid
+        || version->dev != e->dev || version->ino != e->ino
+        || version->file_size != e->file_size
+        || version->mtime_sec != e->mtime_sec || version->mtime_nsec != e->mtime_nsec
+        || version->ctime_sec != e->ctime_sec || version->ctime_nsec != e->ctime_nsec;
+    if (generation_changed) {
+        for (pak_cache_entry_t *q = g_pak_cache_head, *next; q; q = next) {
+            next = q->next;
+            if (q->dev == e->dev && q->ino == e->ino
+                && (q->file_size != e->file_size || q->mtime_sec != e->mtime_sec
+                    || q->mtime_nsec != e->mtime_nsec || q->ctime_sec != e->ctime_sec
+                    || q->ctime_nsec != e->ctime_nsec)) {
+                pak_cache_remove(q);
+                g_pak_cache_bytes -= q->size;
+                g_pak_cache_invalidations++;
+                free(q->data);
+                free(q);
+            }
         }
+        version->dev = e->dev;
+        version->ino = e->ino;
+        version->file_size = e->file_size;
+        version->mtime_sec = e->mtime_sec;
+        version->mtime_nsec = e->mtime_nsec;
+        version->ctime_sec = e->ctime_sec;
+        version->ctime_nsec = e->ctime_nsec;
+        version->valid = 1;
     }
     unsigned bucket = pak_cache_bucket(e->dev, e->ino, e->offset, e->size);
     for (pak_cache_entry_t *q = g_pak_cache_buckets[bucket]; q; q = q->hash_next) {
