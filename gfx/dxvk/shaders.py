@@ -35,11 +35,14 @@ if spirv_cross:
             "reflection": data,
         }
         (report_dir / (spv.stem + ".json")).write_text(
-            json.dumps(report, indent=2, sort_keys=True) + "\\n",
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
             encoding="utf-8")
         reflected += 1
     print(f"SPIRV-Cross offline reflection: {reflected} built-in shaders; SPIR-V unchanged")
 else:
     print("SPIRV-Cross not installed; optional offline reflection skipped")
 
+(out / "SHADERS_SHA256").write_text(
+    hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest() + "\\n",
+    encoding="utf-8")
 print(f"{n} built-in shaders generated and validated for Vulkan 1.1")
