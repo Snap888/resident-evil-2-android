@@ -528,7 +528,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     env_from_property();
     /* Temporary opt-in-by-default telemetry: records actual bound D3D11 color/depth
      * target dimensions so FSR scaling can be verified against the Android output. */
-    if (!getenv("HP_RE2_RT_TRACE")) setenv("HP_RE2_RT_TRACE", "1", 0);
+    if (!getenv("HP_RE2_RT_TRACE")) setenv("HP_RE2_RT_TRACE", "0", 0);
     snprintf(w64_gamedir, sizeof w64_gamedir, "%s", argc > 1 ? argv[1] : "/sdcard/Android/data/ch.plum.re2recomp/files/game");
     snprintf(w64_userdir, sizeof w64_userdir, "%s", argc > 2 ? argv[2] : "/sdcard/Android/data/ch.plum.re2recomp/files/user");
     mkdir(w64_userdir, 0777);
