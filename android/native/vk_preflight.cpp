@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <pthread.h>
+#include <unistd.h>
 
 static void vklog(const char *fmt, ...) {
     char msg[1024];
@@ -15,6 +17,70 @@ static void vklog(const char *fmt, ...) {
     std::vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
     __android_log_write(ANDROID_LOG_INFO, "RE2Recomp", msg);
+}
+
+
+static long proc_kib(const char *path, const char *key) {
+    FILE *fp = std::fopen(path, "r");
+    if (!fp) return -1;
+    char line[256];
+    long value = -1;
+    while (std::fgets(line, sizeof(line), fp)) {
+        if (std::strncmp(line, key, std::strlen(key)) == 0) {
+            long parsed = -1;
+            if (std::sscanf(line + std::strlen(key), ": %ld kB", &parsed) == 1)
+                value = parsed;
+            break;
+        }
+    }
+    std::fclose(fp);
+    return value;
+}
+
+static void memory_snapshot(unsigned intervalMs) {
+    const long rss = proc_kib("/proc/self/status", "VmRSS");
+    const long vmSwap = proc_kib("/proc/self/status", "VmSwap");
+    const long threads = proc_kib("/proc/self/status", "Threads");
+    const long pss = proc_kib("/proc/self/smaps_rollup", "Pss");
+    const long anon = proc_kib("/proc/self/smaps_rollup", "Pss_Anon");
+    const long file = proc_kib("/proc/self/smaps_rollup", "Pss_File");
+    const long shmem = proc_kib("/proc/self/smaps_rollup", "Pss_Shmem");
+    const long swap = proc_kib("/proc/self/smaps_rollup", "Swap");
+    const long available = proc_kib("/proc/meminfo", "MemAvailable");
+    __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
+        "[mem-watch] interval=%ums rss=%ldMB vmSwap=%ldMB pss=%ldMB pssAnon=%ldMB pssFile=%ldMB pssShmem=%ldMB smapsSwap=%ldMB threads=%ld memAvailable=%ldMB",
+        intervalMs, rss < 0 ? -1 : rss / 1024, vmSwap < 0 ? -1 : vmSwap / 1024,
+        pss < 0 ? -1 : pss / 1024, anon < 0 ? -1 : anon / 1024,
+        file < 0 ? -1 : file / 1024, shmem < 0 ? -1 : shmem / 1024,
+        swap < 0 ? -1 : swap / 1024, threads, available < 0 ? -1 : available / 1024);
+}
+
+static void *memory_watch_thread(void *opaque) {
+    const unsigned intervalMs = (unsigned)(uintptr_t)opaque;
+    for (;;) {
+        memory_snapshot(intervalMs);
+        usleep(intervalMs * 1000u);
+    }
+    return nullptr;
+}
+
+extern "C" void re2StartMemoryWatch(void) {
+    const char *raw = std::getenv("RE2_MEM_WATCH_MS");
+    if (!raw || !*raw) return;
+    long requested = std::strtol(raw, nullptr, 10);
+    if (requested < 1000 || requested > 60000) {
+        vklog("[mem-watch] invalid RE2_MEM_WATCH_MS=%s (valid range 1000..60000)", raw);
+        return;
+    }
+    pthread_t thread{};
+    int rc = pthread_create(&thread, nullptr, memory_watch_thread,
+                            reinterpret_cast<void *>((uintptr_t)requested));
+    if (rc == 0) {
+        pthread_detach(thread);
+        vklog("[mem-watch] enabled interval=%ldms (RSS/PSS/swap/threads/MemAvailable)", requested);
+    } else {
+        vklog("[mem-watch] pthread_create failed rc=%d", rc);
+    }
 }
 
 #define LOAD_I(name) auto name = reinterpret_cast<PFN_##name>(gipa(VK_NULL_HANDLE, #name))
