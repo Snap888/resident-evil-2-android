@@ -54,4 +54,7 @@
     <string name="status_shader_cache_imported">Архив кеша установлен: %1$d файлов, %2$s. Перезапустите игру.</string>
     <string name="status_shader_cache_export_failed">Ошибка экспорта кеша шейдеров: %1$s</string>
     <string name="status_shader_cache_import_failed">Ошибка импорта кеша шейдеров: %1$s</string>
+    <string name="setting_pak_disk_cache_wait">Ожидать кеш PAK перед игрой: %1$s</string>
+    <string name="pak_disk_cache_wait_on">ВКЛ (первый запуск может быть долгим)</string>
+    <string name="pak_disk_cache_wait_off">ВЫКЛ (кешировать в фоне)</string>
 </resources>
