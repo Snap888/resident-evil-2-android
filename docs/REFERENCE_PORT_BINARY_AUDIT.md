@@ -79,6 +79,27 @@ These settings belong to that native Vulkan backend, not to stock DXVK. Setting 
 
 File redirection, GSL allocation hooks and Android linker hooks are interposed libraries with shared implementation dependencies. They are not copied. The static patch library's address-named functions have no verified symbol map against the RE3 executable and are not applied. No game code or unknown binary patch is introduced by this audit.
 
+## Source audit: Snap888/project-biohazard
+
+The source repository was inspected in addition to the previously supplied binary archive. Its relevant Android/DXVK techniques were compared against this branch rather than copied wholesale.
+
+Already present in RE3 before this transfer:
+- Persistent Vulkan pipeline caches for DXVK 1.9.2 and 2.6.9, with backend-specific namespaces and atomic temporary-file replacement.
+- DXVK 2.6.9 allocator import locking for image and buffer resources.
+- Android WSI surface-generation tracking, VK_SUBOPTIMAL_KHR handling, swapchain image-count control and optional WSI timing traces.
+- Android frame-pacing callback plumbing for ADPF in the DXGI Present path.
+- Mesa shader-cache separation, process memory telemetry and Vulkan preflight.
+
+Newly transferred from the reference design:
+- Save the active DXVK pipeline cache on SDL_EVENT_WILL_ENTER_BACKGROUND, after the WSI present gate is closed. The ANativeWindow/VkSurface remains attached because RE3's Activity hand-off path intentionally retains it.
+- Request Android bionic M_PURGE heap reclamation on background transitions only. This is guarded by #ifdef M_PURGE; unsupported NDK/runtime combinations log that the operation was skipped.
+
+Not transplanted:
+- Reference binary hooks, alternate native Vulkan facade, static patch blobs and opaque Turnip binaries.
+- Surface detachment on background: RE3 deliberately retains its surface to avoid invalidating Vulkan WSI during launcher/game Activity hand-off.
+- Haptic and pointer-capture UI changes: not required for the current RE3 graphics/cache task.
+
+The reference project's persistent cache, allocator and WSI fixes were already represented in RE3's source preparation scripts; the transfer therefore focused on the missing lifecycle integration and safe Android heap reclamation. No default graphics settings, cache formats, driver selection policy or user-facing localization were changed.
 ## Files changed in RE3
 
 - `android/native/vk_preflight.cpp`: one-shot Vulkan capability diagnostics, DXVK 3.2.1 capability candidate check and opt-in process memory watcher.
