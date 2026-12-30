@@ -368,7 +368,10 @@ public class Launcher extends Activity {
                 + dirSize(new File(u, "dxvk269_cache"))
                 + dirSize(new File(u, "pak_disk_cache"))
                 + dirSize(new File(u, "mesa_cache"))
+                + dirSize(new File(u, "texture_cache"))
+                + dirSize(new File(u, "vk_pipeline_cache"))
                 + dirSize(new File(getCacheDir(), "mesa_cache"))
+                + dirSize(new File(getCacheDir(), "texture_cache"))
                 + dirSize(new File(u, "app_process64.dxvk-cache"))
                 + dirSize(new File(u, "vk_pipeline.cache"));
         String sz = bytes <= 0L
@@ -920,7 +923,10 @@ public class Launcher extends Activity {
                 deleteRecursive(new File(u, "dxvk269_cache"));
                 deleteRecursive(new File(u, "pak_disk_cache"));
                 deleteRecursive(new File(u, "mesa_cache"));
+                deleteRecursive(new File(u, "texture_cache"));
+                deleteRecursive(new File(u, "vk_pipeline_cache"));
                 deleteRecursive(new File(getCacheDir(), "mesa_cache"));
+                deleteRecursive(new File(getCacheDir(), "texture_cache"));
                 new File(u, "app_process64.dxvk-cache").delete();
                 new File(u, "vk_pipeline.cache").delete();
                 updateJitCacheButton();
