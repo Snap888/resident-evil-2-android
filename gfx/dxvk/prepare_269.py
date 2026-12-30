@@ -81,7 +81,7 @@ if spirv_cross:
             "reflection": json.loads(result.stdout),
         }
         (reflection_dir / (spv.stem + ".json")).write_text(
-            json.dumps(report, indent=2, sort_keys=True) + "\\n",
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         reflected += 1
