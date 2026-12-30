@@ -366,6 +366,7 @@ public class Launcher extends Activity {
         long bytes = dirSize(jitCacheDir(this))
                 + dirSize(new File(u, "dxvk_cache"))
                 + dirSize(new File(u, "dxvk269_cache"))
+                + dirSize(new File(u, "pak_disk_cache"))
                 + dirSize(new File(u, "mesa_cache"))
                 + dirSize(new File(getCacheDir(), "mesa_cache"))
                 + dirSize(new File(u, "app_process64.dxvk-cache"))
@@ -915,6 +916,7 @@ public class Launcher extends Activity {
                 deleteRecursive(jitCacheDir(this));
                 deleteRecursive(new File(u, "dxvk_cache"));
                 deleteRecursive(new File(u, "dxvk269_cache"));
+                deleteRecursive(new File(u, "pak_disk_cache"));
                 deleteRecursive(new File(u, "mesa_cache"));
                 deleteRecursive(new File(getCacheDir(), "mesa_cache"));
                 new File(u, "app_process64.dxvk-cache").delete();
