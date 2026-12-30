@@ -36,7 +36,9 @@ Android GPU-driver build, or hardware change selects a different cache namespace
 
 The optional **External PAK disk cache** copies original `.pak` archives byte-for-byte from
 a SAF-selected folder, USB drive, or SD card into app-private storage. It runs on a background
-worker after the executable loads, respects the existing 32 GiB cap and 512 MiB free-space
+worker after the executable loads by default, or synchronously before gameplay when the
+launcher’s **Wait for external PAK cache before gameplay** option is enabled. It respects the
+existing 32 GiB cap and 512 MiB free-space
 reserve, validates source metadata, and redirects newly opened PAK files only after a complete
 copy is published. Files that do not fit continue to load from the original location.
 
