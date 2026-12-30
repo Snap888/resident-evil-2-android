@@ -10,6 +10,7 @@ When experimental tuning is enabled, the generated `dxvk.conf` adds:
 | Option | Value | Backend | Notes |
 |---|---:|---|---|
 | `d3d11.cachedDynamicResources` | `vi` | 1.9.2 + 2.6.9 | Cached system-memory backing for vertex and index buffers. Can increase CPU-side memory use. |
+| `d3d11.invariantPosition` | `False` | 1.9.2 + 2.6.9 | Disables invariant vertex-position handling; may expose Z-fighting in affected scenes. |
 | `d3d11.maxTessFactor` | `8` | 1.9.2 + 2.6.9 | 8 is the documented minimum. The suggested value `4` is outside the supported 8–64 range. |
 | `d3d11.samplerAnisotropy` | `2` | 1.9.2 + 2.6.9 | Forces low anisotropic filtering; may override game sampler choices. |
 | `d3d11.relaxedGraphicsBarriers` | `True` | 2.6.9 only | May improve GPU scheduling but can cause rendering hazards/artifacts. |
