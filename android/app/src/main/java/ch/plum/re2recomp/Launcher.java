@@ -329,6 +329,9 @@ public class Launcher extends Activity {
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
                 getString(p.getBoolean(PREF_GPU_PROFILE, false) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
         gpuProfileBtn.setEnabled("2.6.9".equals(dxvkBackend));
+        dxvkMobileTuningBtn.setText(getString(R.string.setting_dxvk_mobile_tuning,
+                getString(p.getBoolean(PREF_DXVK_MOBILE_TUNING, false) ? R.string.dxvk_mobile_tuning_on : R.string.dxvk_mobile_tuning_off)));
+        dxvkMobileTuningBtn.setEnabled(true);
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
