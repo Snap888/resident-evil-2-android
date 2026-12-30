@@ -897,7 +897,7 @@ public class Launcher extends Activity {
             updateSettingButtons();
         });
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false); styleButton(dxvkThreadsBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(dxvkMobileTuningBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(dxvkMobileTuningBtn, false); styleButton(dxvkFrameLatencyBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
