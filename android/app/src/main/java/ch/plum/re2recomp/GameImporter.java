@@ -183,7 +183,8 @@ final class GameImporter {
                 else try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, d.id))) {
                     if (in == null) throw new IOException("Cannot open source file: " + d.rel);
                     copy(in, out, d.rel);
-                    if (!out.isFile() || out.length() != d.size)
+                    if (!out.isFile() || out.length() <= 0L
+                            || (d.size > 0L && out.length() != d.size))
                         throw new IOException("Imported file size mismatch: " + d.rel
                                 + " expected=" + d.size + " actual=" + (out.isFile() ? out.length() : -1));
                 }
