@@ -21,7 +21,7 @@ final class ShaderCacheBundle {
         File root = new File(new File(userRoot, "shader_cache"), cacheKey);
         if (!root.isDirectory()) throw new IOException("No cache namespace exists for this driver yet");
         List<File> files = new ArrayList<>();
-        collect(root, files);
+        collect(root, root, files);
         if (files.isEmpty()) throw new IOException("No Mesa or DXVK cache files found; play scenes first");
         if (files.size() > MAX_FILES) throw new IOException("Cache contains too many files");
         Properties manifest = new Properties();
@@ -130,13 +130,13 @@ final class ShaderCacheBundle {
         } finally { if (!installed) deleteTree(stage); }
     }
 
-    private static void collect(File root, List<File> out) throws IOException {
-        File[] children = root.listFiles();
+    private static void collect(File root, File dir, List<File> out) throws IOException {
+        File[] children = dir.listFiles();
         if (children == null) throw new IOException("Cannot enumerate shader cache directory");
         Arrays.sort(children, (a, b) -> a.getName().compareTo(b.getName()));
         for (File child : children) {
             if (java.nio.file.Files.isSymbolicLink(child.toPath())) continue;
-            if (child.isDirectory()) collect(child, out);
+            if (child.isDirectory()) collect(root, child, out);
             else if (child.isFile() && !child.getName().endsWith(".tmp") && !child.getName().endsWith(".importing")) {
                 validatePath(relative(root, child)); out.add(child);
                 if (out.size() > MAX_FILES) throw new IOException("Cache contains too many files");
