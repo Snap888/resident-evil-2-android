@@ -17,7 +17,7 @@ The launcher lets you switch between **DXVK Native 1.9.2b (Stable)**, selected b
 
 **Cache isolation:** DXVK pipeline caches and Mesa's shader cache are partitioned by graphics preset, resolution, Vulkan driver selection, device and Android API. The 1.9.2 and 2.6.9 caches are also stored in separate roots (`user/dxvk_cache/` and `user/dxvk269_cache/`), so switching backend or quality profile does not reuse another profile's cache. Vulkan's own cache-header validation remains enabled; an incompatible or damaged cache is recreated instead of disabling caching. The launcher cache-clear action removes all profile variants.
 
-The RE Engine resource path also has two bounded cache layers: a background, byte-identical PAK disk cache under `user/pak_disk_cache/` (published only after a complete copy, fsync and atomic rename; supports reuse-only/partial mode when storage is tight), and a 128 MiB in-process PAK read-block cache with hit/miss/admission/eviction/invalidation statistics. Neither layer modifies the original game archives. Compare both DXVK backends on the same scene and driver before choosing a default for your device.
+The RE Engine resource path also has two bounded cache layers: a background, byte-identical PAK disk cache under `user/pak_disk_cache/` with a **5 GiB hard cap** (largest archives that fit are cached; archives beyond the cap continue loading from the original folder), and a **512 MiB** in-process PAK read-block cache with hit/miss/admission/eviction/invalidation statistics. Copies are published only after complete copy, fsync and atomic rename; the original game archives are never modified. The launcher cache-clear control includes the PAK cache and displays total cache usage in GiB when appropriate.
 
 ## Android ARM64 Hardware Screenshots (AYN Odin3 · Adreno 830 & Galaxy Tab S8 Ultra · Adreno 730)
 
@@ -99,3 +99,8 @@ python3 tools/audit_clean_tree.py
 
 ## License
 Original runtime, JIT glue, Android launcher, and tools are licensed under the [MIT License](LICENSE). Third-party dependencies fetched at build time (`dxvk-native`, `SDL3`, `libadrenotools`, `Mesa Turnip`, `Cranelift`, `iced-x86`) retain their respective open-source licenses.
+
+
+## External game folders (internal storage, SD and USB OTG)
+
+Use the launch-from-folder picker to select the game folder on primary phone storage, removable SD or USB OTG. The selected folder may be the game root or a parent folder up to two directory levels above it; the launcher resolves the actual `re2.exe` + `re_chunk_000.pak` root before starting SDL3. SAF read permission is persisted. Direct external-storage launch remains read-only; the optional background PAK cache copies eligible archives into app-private storage (up to 5 GiB), while any uncached archive continues to load from its original location. For removable media, keep the USB/SD volume connected for the full game session.
