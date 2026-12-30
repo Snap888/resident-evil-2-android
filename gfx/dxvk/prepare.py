@@ -121,17 +121,17 @@ replace("src/dxvk/dxvk_memory.cpp",
         "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;")
 replace("src/dxvk/dxvk_memory.cpp",
         "    for (uint32_t i = 0; i < m_memProps.memoryHeapCount; i++) {",
-        "    const DxvkAdapterMemoryInfo liveHeapInfo = m_device->adapter()->getMemoryHeapInfo();\\n"
+        "    const DxvkAdapterMemoryInfo liveHeapInfo = m_device->adapter()->getMemoryHeapInfo();\n"
         "    for (uint32_t i = 0; i < m_memProps.memoryHeapCount; i++) {")
 replace("src/dxvk/dxvk_memory.cpp",
         "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;",
-        "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;\\n"
-        "      if (m_memHeaps[i].budget && m_device->extensions().extMemoryBudget && liveHeapInfo.heaps[i].memoryBudget) {\\n"
-        "        VkDeviceSize initialBudget = std::min(liveHeapInfo.heaps[i].memoryBudget, m_memHeaps[i].properties.size);\\n"
-        "        VkDeviceSize initialReserve = m_memHeaps[i].properties.size / 100u;\\n"
-        "        initialReserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(initialReserve, 256ull << 20));\\n"
-        "        m_memHeaps[i].budget = initialBudget > initialReserve ? initialBudget - initialReserve : 1u;\\n"
-        "        Logger::info(str::format(\\"[dxvk-memory-budget] init heap=\\", i, \\" driverBudget=\\", liveHeapInfo.heaps[i].memoryBudget >> 20, \\" MiB driverUsage=\\", liveHeapInfo.heaps[i].memoryAllocated >> 20, \\" MiB reserve=\\", initialReserve >> 20, \\" MiB effective=\\", m_memHeaps[i].budget >> 20, \\" MiB\\"));\\n"
+        "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;\n"
+        "      if (m_memHeaps[i].budget && m_device->extensions().extMemoryBudget && liveHeapInfo.heaps[i].memoryBudget) {\n"
+        "        VkDeviceSize initialBudget = std::min(liveHeapInfo.heaps[i].memoryBudget, m_memHeaps[i].properties.size);\n"
+        "        VkDeviceSize initialReserve = m_memHeaps[i].properties.size / 100u;\n"
+        "        initialReserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(initialReserve, 256ull << 20));\n"
+        "        m_memHeaps[i].budget = initialBudget > initialReserve ? initialBudget - initialReserve : 1u;\n"
+        "        Logger::info(str::format(\"[dxvk-memory-budget] init heap=\", i, \" driverBudget=\", liveHeapInfo.heaps[i].memoryBudget >> 20, \" MiB driverUsage=\", liveHeapInfo.heaps[i].memoryAllocated >> 20, \" MiB reserve=\", initialReserve >> 20, \" MiB effective=\", m_memHeaps[i].budget >> 20, \" MiB\"));\n"
         "      }");
 
 # ---- UMA allocation guard: refresh the static cap from VK_EXT_memory_budget on pressure ----
@@ -141,30 +141,30 @@ replace("src/dxvk/dxvk_memory.cpp",
 # the physical heap size being larger than the driver's current process budget,
 # without ever disabling the guard.
 replace("src/dxvk/dxvk_memory.cpp",
-        "    if (type->heap->budget && type->heap->stats.memoryAllocated + size > type->heap->budget)\\n"
+        "    if (type->heap->budget && type->heap->stats.memoryAllocated + size > type->heap->budget)\n"
         "      return DxvkDeviceMemory();",
-        "    if (type->heap->budget && type->heap->stats.memoryAllocated + size > type->heap->budget) {\\n"
-        "      if (m_device->extensions().extMemoryBudget) {\\n"
-        "        const uint32_t heapIndex = type->heapId;\\n"
-        "        const DxvkAdapterMemoryInfo live = m_device->adapter()->getMemoryHeapInfo();\\n"
-        "        const DxvkAdapterMemoryHeapInfo& driverHeap = live.heaps[heapIndex];\\n"
-        "        if (driverHeap.memoryBudget) {\\n"
-        "          const VkDeviceSize tracked = type->heap->stats.memoryAllocated;\\n"
-        "          VkDeviceSize internal = driverHeap.memoryAllocated > tracked\\n"
-        "            ? driverHeap.memoryAllocated - tracked : 0;\\n"
-        "          internal = std::min(internal, driverHeap.memoryBudget);\\n"
-        "          VkDeviceSize refreshed = std::min(driverHeap.memoryBudget - internal, type->heap->properties.size);\\n"
-        "          VkDeviceSize reserve = type->heap->properties.size / 100u;\\n"
-        "          reserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(reserve, 256ull << 20));\\n"
-        "          refreshed = refreshed > reserve ? refreshed - reserve : 1u;\\n"
-        "          const VkDeviceSize previous = type->heap->budget;\\n"
-        "          type->heap->budget = refreshed;\\n"
-        "          if (previous != refreshed)\\n"
-        "            Logger::info(str::format(\\"[dxvk-memory-budget] heap=\\", heapIndex, \\" static=\\", previous >> 20, \\" MiB driverBudget=\\", driverHeap.memoryBudget >> 20, \\" MiB driverUsage=\\", driverHeap.memoryAllocated >> 20, \\" MiB internal=\\", internal >> 20, \\" MiB reserve=\\", reserve >> 20, \\" MiB effective=\\", refreshed >> 20, \\" MiB\\"));\\n"
-        "        }\\n"
-        "      }\\n"
-        "      if (type->heap->stats.memoryAllocated + size > type->heap->budget)\\n"
-        "        return DxvkDeviceMemory();\\n"
+        "    if (type->heap->budget && type->heap->stats.memoryAllocated + size > type->heap->budget) {\n"
+        "      if (m_device->extensions().extMemoryBudget) {\n"
+        "        const uint32_t heapIndex = type->heapId;\n"
+        "        const DxvkAdapterMemoryInfo live = m_device->adapter()->getMemoryHeapInfo();\n"
+        "        const DxvkAdapterMemoryHeapInfo& driverHeap = live.heaps[heapIndex];\n"
+        "        if (driverHeap.memoryBudget) {\n"
+        "          const VkDeviceSize tracked = type->heap->stats.memoryAllocated;\n"
+        "          VkDeviceSize internal = driverHeap.memoryAllocated > tracked\n"
+        "            ? driverHeap.memoryAllocated - tracked : 0;\n"
+        "          internal = std::min(internal, driverHeap.memoryBudget);\n"
+        "          VkDeviceSize refreshed = std::min(driverHeap.memoryBudget - internal, type->heap->properties.size);\n"
+        "          VkDeviceSize reserve = type->heap->properties.size / 100u;\n"
+        "          reserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(reserve, 256ull << 20));\n"
+        "          refreshed = refreshed > reserve ? refreshed - reserve : 1u;\n"
+        "          const VkDeviceSize previous = type->heap->budget;\n"
+        "          type->heap->budget = refreshed;\n"
+        "          if (previous != refreshed)\n"
+        "            Logger::info(str::format(\"[dxvk-memory-budget] heap=\", heapIndex, \" static=\", previous >> 20, \" MiB driverBudget=\", driverHeap.memoryBudget >> 20, \" MiB driverUsage=\", driverHeap.memoryAllocated >> 20, \" MiB internal=\", internal >> 20, \" MiB reserve=\", reserve >> 20, \" MiB effective=\", refreshed >> 20, \" MiB\"));\n"
+        "        }\n"
+        "      }\n"
+        "      if (type->heap->stats.memoryAllocated + size > type->heap->budget)\n"
+        "        return DxvkDeviceMemory();\n"
         "    }");
 
 # Qualcomm's proprietary driver (seen on Adreno 830, driver 512.800.72): a fragment
