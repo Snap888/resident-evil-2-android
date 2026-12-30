@@ -38,6 +38,7 @@
     <string name="setting_dxvk_async">DXVK async pipelines: %1$s</string>
     <string name="dxvk_async_on">ON (faster loading)</string>
     <string name="dxvk_async_off">OFF (driver stability test)</string>
+    <string name="setting_dxvk_threads">DXVK compiler threads: %1$d (tap to cycle 1–4)</string>
     <string name="touch_auto">Auto (hide with gamepad)</string>
     <string name="touch_on">Always On</string>
     <string name="touch_off">Off</string>
