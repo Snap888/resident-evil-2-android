@@ -201,7 +201,8 @@ public class Re2Activity extends SDLActivity {
         }
         if (cacheDriverDirectory != null && cacheDriverLibrary != null) {
             File driverBinary = new File(cacheDriverDirectory, cacheDriverLibrary);
-            cacheDriverLibrary += "|size=" + driverBinary.length()
+            cacheDriverLibrary += "|path=" + driverBinary.getAbsolutePath()
+                    + "|size=" + driverBinary.length()
                     + "|mtime=" + driverBinary.lastModified();
         }
         ShaderCacheManager.Paths shaderCaches = ShaderCacheManager.prepare(
