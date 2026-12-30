@@ -190,11 +190,13 @@ final class ShaderCacheManager {
     }
 
     private static void logCacheFile(String label, File file) {
+        String kind = file.getName().endsWith(".dxvk-cache")
+                ? "DXVK state cache" : "Vulkan pipeline cache";
         if (file.isFile()) {
-            Log.i(TAG, label + " persisted pipeline cache present bytes=" + file.length()
+            Log.i(TAG, label + " " + kind + " present bytes=" + file.length()
                     + " modifiedEpochMs=" + file.lastModified());
         } else {
-            Log.i(TAG, label + " persisted pipeline cache absent");
+            Log.i(TAG, label + " " + kind + " absent");
         }
     }
 
