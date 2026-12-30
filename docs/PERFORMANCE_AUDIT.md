@@ -26,7 +26,7 @@ The analyzer is read-only. It reports GPU timestamp windows, WSI/queue timing ag
 - Long queue submission indicates CPU/driver submission overhead. Queue back-pressure means DXVK has reached its configured in-flight command-buffer limit.
 - `VK_SUBOPTIMAL_KHR` is not itself a device failure. Repeated swapchain recreation or `VK_ERROR_OUT_OF_DATE_KHR` loops are more significant.
 - A pipeline-cache load proves that bytes were read, not that every pipeline was reused. A save event on shutdown and a matching load after restart are needed to establish persistence.
-- PAK prefetch completion is not proof of redirected reads. Require explicit redirect/hit telemetry or run from app-private game storage and verify the cache path.
+- PAK prefetch completion is not proof of redirected reads. The runtime now emits bounded `[pak-disk-cache] redirect` samples and periodic redirect/miss aggregates, plus RAM-cache hit/miss counters. Require those counters to confirm actual path selection and in-memory reuse.
 - Memory allocation failures must be analyzed against both DXVK's internal budget and the Vulkan driver's live budget. Do not disable the heap guard globally: Android system OOM/LMK is worse than a recoverable DXVK allocation failure.
 
 ## Repeatable A/B test
