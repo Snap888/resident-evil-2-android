@@ -31,9 +31,9 @@ checks = {
     "DXVK 1.9.2 keeps its conservative 80 percent fallback": "(8 * m_memProps.memoryHeaps[i].size) / 10" in DXVK192,
     "PAK disk redirect counters are emitted": "redirect-stats lookups=" in RUNTIME,
     "Shader cache profile is derived from W64_GFX_PRESET": "re2_shader_cache_profile" in ANDROID and 'getenv("W64_GFX_PRESET")' in ANDROID,
-    "DXVK 1.9.2 cache is profile-isolated": '"shader_cache/%s"' in ANDROID and '"/dxvk192"' in ANDROID,
-    "DXVK 2.6.9 cache is profile-isolated": '"shader_cache/%s/dxvk269"' in ANDROID,
-    "Mesa/Turnip cache is profile-isolated": '"/mesa"' in ANDROID and 'MESA_SHADER_CACHE_DIR' in ANDROID,
+    "DXVK 1.9.2 cache is profile-isolated": '"%s/shader_cache/%s"' in ANDROID and '"%s/dxvk192"' in ANDROID,
+    "DXVK 2.6.9 cache is profile-isolated": '"%s/shader_cache/%s/dxvk269"' in ANDROID,
+    "Mesa/Turnip cache is profile-isolated": '"%s/mesa"' in ANDROID and 'MESA_SHADER_CACHE_DIR' in ANDROID,
     "PAK cache is not tied to graphics preset": "w64_pak_disk_cache_prepare();" in ANDROID,
 }
 failed = [name for name, ok in checks.items() if not ok]
