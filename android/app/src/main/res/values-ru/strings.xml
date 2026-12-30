@@ -6,7 +6,7 @@
     <string name="btn_run_external">Запуск из папки / SD / USB</string>
     <string name="btn_change_external">Выбрать другую папку памяти / SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Папка памяти / SD / USB</string>
-    <string name="external_permission_required">Для прямого запуска из внутренней памяти, SD или USB на Android 11+ требуется доступ ко всем файлам. Если разрешение не выдано, игра будет импортирована через системный файловый доступ.</string>
+    <string name="external_permission_required">Для прямого запуска из внутренней памяти, SD или USB на Android 11+ может потребоваться доступ ко всем файлам. Если доступ не разрешён, импортируйте игру через системный выбор файлов.</string>
     <string name="external_permission_failed">Не удалось открыть настройки доступа к накопителю: %1$s</string>
     <string name="external_unsupported_volume">Выберите папку игры во внутренней памяти телефона, на SD-карте или USB-накопителе.</string>
     <string name="external_game_not_found">Не удалось прочитать игровые файлы в выбранной папке. Проверьте наличие re2.exe и re_chunk_000.pak в выбранной папке и разрешение на доступ ко всем файлам.</string>
