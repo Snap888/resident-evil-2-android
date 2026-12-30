@@ -739,16 +739,17 @@ replace(
     }
   }
 
+  // Vulkan internally synchronizes concurrent vkCreate*Pipelines access to a
+  // normal VkPipelineCache. Do not serialize DXVK worker threads here: the
+  // external mutex is reserved for serializing cache snapshot/write operations.
   VkResult DxvkDevice::createHpGraphicsPipelines(uint32_t count,
       const VkGraphicsPipelineCreateInfo* infos, VkPipeline* pipelines) const {
-    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
     return m_vkd->vkCreateGraphicsPipelines(
       m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
   }
 
   VkResult DxvkDevice::createHpComputePipelines(uint32_t count,
       const VkComputePipelineCreateInfo* infos, VkPipeline* pipelines) const {
-    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
     return m_vkd->vkCreateComputePipelines(
       m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
   }""",
