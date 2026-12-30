@@ -585,6 +585,8 @@ replace(
 
     VkPipelineCache hpPipelineCache() const { return m_hpPipeCache; }
     void saveHpPipelineCache();
+    VkResult createHpGraphicsPipelines(uint32_t count, const VkGraphicsPipelineCreateInfo* infos, VkPipeline* pipelines);
+    VkResult createHpComputePipelines(uint32_t count, const VkComputePipelineCreateInfo* infos, VkPipeline* pipelines);
     
   private:""",
 )
@@ -609,6 +611,7 @@ replace(
 extern "C" const char* hp_userdir(void);
 static dxvk::DxvkDevice* g_hpPipeCacheDev = nullptr;
 static dxvk::mutex g_hpPipeCacheMu;
+static dxvk::mutex g_hpPipeCacheAccessMu;
 extern "C" void hp_dxvk_save_pipeline_cache(void) {
   std::lock_guard<dxvk::mutex> lk(g_hpPipeCacheMu);
   if (g_hpPipeCacheDev) g_hpPipeCacheDev->saveHpPipelineCache();
@@ -687,6 +690,7 @@ replace(
   }
 
   void DxvkDevice::saveHpPipelineCache() {
+    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
     if (!m_hpPipeCache) return;
     std::string p = hpPipeCachePath();
     if (p.empty()) return;
@@ -715,6 +719,20 @@ replace(
       std::remove(tmp.c_str());
       Logger::warn("DXVK-269: pipeline-cache write/rename failed; previous cache kept");
     }
+  }
+
+  VkResult DxvkDevice::createHpGraphicsPipelines(uint32_t count,
+      const VkGraphicsPipelineCreateInfo* infos, VkPipeline* pipelines) {
+    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
+    return m_vkd->vkCreateGraphicsPipelines(
+      m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
+  }
+
+  VkResult DxvkDevice::createHpComputePipelines(uint32_t count,
+      const VkComputePipelineCreateInfo* infos, VkPipeline* pipelines) {
+    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
+    return m_vkd->vkCreateComputePipelines(
+      m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
   }""",
 )
 replace(
@@ -741,24 +759,23 @@ replace(
 replace(
     "src/dxvk/dxvk_graphics.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpGraphicsPipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpGraphicsPipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateComputePipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateComputePipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpComputePipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_compute.cpp",
     """    VkResult vr = vk->vkCreateComputePipelines(vk->device(),
           VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);""",
-    """    VkResult vr = vk->vkCreateComputePipelines(vk->device(),
-          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
+    """    VkResult vr = m_device->createHpComputePipelines(1, &info, &pipeline);""",
 )
 
 
