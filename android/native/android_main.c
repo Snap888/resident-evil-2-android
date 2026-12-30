@@ -708,6 +708,15 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     const char *vk_tmp = getenv("RE2_VK_TEMP_DIR");
     re2LoadCustomVulkanDriver(vk_tmp ? vk_tmp : w64_userdir);
 
+    /* Run a one-shot Vulkan capability + queue-submit/readback smoke test. This is
+     * diagnostic only: optional capabilities never reject an otherwise usable driver. */
+    extern void re2RunVulkanPreflight(void *vk_gipa);
+    const char *vk_preflight_env = getenv("RE2_VK_PREFLIGHT");
+    if (!vk_preflight_env || !*vk_preflight_env || atoi(vk_preflight_env) != 0)
+        re2RunVulkanPreflight(re2GetVulkanInstanceProcAddr());
+    else
+        w64_log("[vk-preflight] disabled by RE2_VK_PREFLIGHT=0");
+
     /* Load the selected DXVK plugin; 1.9.2 remains the automatic fallback. */
     const char *dxvk_req = getenv("RE2_DXVK_BACKEND");
     if (hp_dxvk_load_backend(dxvk_req, w64_userdir, re2GetVulkanInstanceProcAddr()) != 0) {
