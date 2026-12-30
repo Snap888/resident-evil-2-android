@@ -27,9 +27,10 @@ warmup, not synthetic precompilation.
    indoor environments, combat, particles, lighting/shadows, water/reflections, and menus.
 4. Exit the game normally. DXVK's pipeline cache save hook runs during shutdown; Mesa manages
    its disk cache as pipelines are compiled.
-5. Launch again with the same driver. The cache manager reports the namespace, previous Mesa
-   cache size, and warmup session count in logcat. Familiar scenes should need fewer shader
-   compilations and exhibit fewer shader-compilation stalls.
+5. Launch again with the same driver. The cache manager reports the namespace and warmup
+   session count in logcat. Familiar scenes should need fewer shader compilations and exhibit
+   fewer shader-compilation stalls. The app deliberately does not scan cache directories to
+   calculate their size during startup or gameplay.
 
 Warmup is incremental: scenes not visited before can still compile new pipelines later.
 A driver, Android GPU-driver build, or hardware change naturally selects another cache
