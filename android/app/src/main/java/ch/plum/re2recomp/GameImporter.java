@@ -64,19 +64,41 @@ final class GameImporter {
             || l.equals("installscript.vdf");
     }
 
-    private static boolean hasFileCI(File dir, String want) {
-        if (dir == null || !dir.isDirectory()) return false;
-        if (new File(dir, want).isFile()) return true;
+    private static boolean usableFile(File f) {
+        return f != null && f.isFile() && f.length() > 0L && f.canRead();
+    }
+
+    private static File findFileCI(File dir, String want) {
+        if (dir == null || !dir.isDirectory()) return null;
+        File exact = new File(dir, want);
+        if (usableFile(exact)) return exact;
         File[] list = dir.listFiles();
-        if (list == null) return false;
+        if (list == null) return null;
         for (File f : list) {
-            if (f.isFile() && f.getName().equalsIgnoreCase(want)) return true;
+            if (f.isFile() && f.getName().equalsIgnoreCase(want) && usableFile(f)) return f;
         }
-        return false;
+        return null;
     }
 
     static boolean installed(File dir) {
-        return hasFileCI(dir, MAIN_EXE) && hasFileCI(dir, MAIN_PAK);
+        File exe = findFileCI(dir, MAIN_EXE);
+        File pak = findFileCI(dir, MAIN_PAK);
+        if (exe == null || pak == null) return false;
+        try (FileInputStream a = new FileInputStream(exe);
+             FileInputStream b = new FileInputStream(pak)) {
+            return a.read() >= 0 && b.read() >= 0;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static boolean coreFile(String rel) {
+        String name = new File(rel.replace('\\', '/')).getName();
+        return MAIN_EXE.equalsIgnoreCase(name) || MAIN_PAK.equalsIgnoreCase(name);
+    }
+
+    private static boolean reusableExisting(File file, String rel, long expectedSize) {
+        return !coreFile(rel) && file.isFile() && expectedSize > 0L && file.length() == expectedSize;
     }
 
     static long freeBytes(File dir) {
@@ -112,7 +134,7 @@ final class GameImporter {
             }
         }
         if (hasExe && hasPak) return docId;
-        if (depth >= 2) return null;
+        if (depth >= 4) return null;
         for (String d : dirs) { String r = findRoot(tree, d, depth + 1); if (r != null) return r; }
         return null;
     }
@@ -123,6 +145,7 @@ final class GameImporter {
             if (c == null) return;
             while (c.moveToNext()) {
                 String id = c.getString(0), name = c.getString(1), mime = c.getString(2);
+                if (id == null || name == null || name.isEmpty()) continue;
                 String rel = prefix + name;
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                     if (!skipped(rel + "/")) dirs.add(new String[] { id, rel + "/" });
@@ -148,7 +171,7 @@ final class GameImporter {
             for (Doc d : files) {
                 total += d.size;
                 File f = new File(dest, d.rel);
-                if (!(f.isFile() && f.length() == d.size)) need += d.size;
+                if (!reusableExisting(f, d.rel, d.size)) need += d.size;
             }
             if (need > freeBytes(dest) - (500L << 20))
                 return new Result(false, ctx.getString(R.string.imp_low_space, need / 1e9, freeBytes(dest) / 1e9));
@@ -156,9 +179,13 @@ final class GameImporter {
             for (Doc d : files) {
                 if (cancelled) return new Result(false, ctx.getString(R.string.imp_cancelled));
                 File out = new File(dest, d.rel);
-                if (out.isFile() && out.length() == d.size) { done += d.size; tick(d.rel); }
+                if (reusableExisting(out, d.rel, d.size)) { done += d.size; tick(d.rel); }
                 else try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, d.id))) {
+                    if (in == null) throw new IOException("Cannot open source file: " + d.rel);
                     copy(in, out, d.rel);
+                    if (!out.isFile() || out.length() != d.size)
+                        throw new IOException("Imported file size mismatch: " + d.rel
+                                + " expected=" + d.size + " actual=" + (out.isFile() ? out.length() : -1));
                 }
             }
             return new Result(true, ctx.getString(R.string.imp_done, files.size(), total / 1e9));
@@ -347,7 +374,7 @@ final class GameImporter {
             for (ZEntry e : filtered) {
                 total += e.size;
                 File f = new File(dest, e.name);
-                if (!(f.isFile() && f.length() == e.size)) need += e.size;
+                if (!reusableExisting(f, e.name, e.size)) need += e.size;
             }
             if (need > freeBytes(dest) - (500L << 20))
                 return new Result(false, ctx.getString(R.string.imp_low_space_extract, need / 1e9, freeBytes(dest) / 1e9));
@@ -356,8 +383,13 @@ final class GameImporter {
                 if (cancelled) return new Result(false, ctx.getString(R.string.imp_extract_cancelled));
                 String rel = e.name;
                 File out = new File(dest, rel);
-                if (out.isFile() && out.length() == e.size) { done += e.size; tick(rel); }
-                else try (InputStream in = openEntryStream(ch, e)) { copy(in, out, rel); }
+                if (reusableExisting(out, rel, e.size)) { done += e.size; tick(rel); }
+                else try (InputStream in = openEntryStream(ch, e)) {
+                    copy(in, out, rel);
+                    if (!out.isFile() || out.length() != e.size)
+                        throw new IOException("Extracted file size mismatch: " + rel
+                                + " expected=" + e.size + " actual=" + (out.isFile() ? out.length() : -1));
+                }
             }
         } catch (Exception e) {
             return new Result(false, ctx.getString(R.string.imp_extract_failed, String.valueOf(e.getMessage())));
@@ -375,12 +407,25 @@ final class GameImporter {
         File parent = out.getParentFile();
         if (parent != null) parent.mkdirs();
         File part = new File(out.getPath() + ".part");
-        try (OutputStream o = new FileOutputStream(part)) {
+        long copied = 0L;
+        try (FileOutputStream o = new FileOutputStream(part)) {
             int k;
-            while ((k = in.read(buf)) > 0) {
+            while ((k = in.read(buf)) != -1) {
                 if (cancelled) throw new IOException(ctx.getString(R.string.imp_cancelled));
-                o.write(buf, 0, k); done += k; tick(rel);
+                if (k == 0) continue;
+                o.write(buf, 0, k);
+                copied += k;
+                done += k;
+                tick(rel);
             }
+            o.flush();
+            o.getFD().sync();
+        }
+        if (copied <= 0L || part.length() != copied) {
+            long actual = part.length();
+            part.delete();
+            throw new IOException("Incomplete or empty game file: " + rel
+                    + " copied=" + copied + " actual=" + actual);
         }
         if (!part.renameTo(out)) { out.delete(); if (!part.renameTo(out)) throw new IOException(ctx.getString(R.string.imp_write_failed, out.getPath())); }
     }
