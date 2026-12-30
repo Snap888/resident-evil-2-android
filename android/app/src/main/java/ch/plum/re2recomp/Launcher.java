@@ -1156,6 +1156,10 @@ public class Launcher extends Activity {
      * For best performance, the regular Import Folder flow still copies data into
      * app-private storage and avoids shared-storage FUSE overhead. */
     private void importExternalGameTree(Uri tree, String sourcePath) {
+        // Once SAF fallback begins, stop treating a previously selected native
+        // path as active; otherwise onResume could repeatedly restart the import.
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .remove(PREF_EXTERNAL_GAME).remove(PREF_EXTERNAL_URI).apply();
         setBusy(true);
         File dest = bestImportDir(this);
         importer = new GameImporter(this, dest, (file, done, total, bps) -> ui.post(() -> {
