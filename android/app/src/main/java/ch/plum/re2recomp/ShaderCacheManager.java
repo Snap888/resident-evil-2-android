@@ -3,14 +3,12 @@ package ch.plum.re2recomp;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.os.Build;
-import android.os.Process;
 import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.security.MessageDigest;
-import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -18,12 +16,12 @@ import java.util.Properties;
  * Persistent, device/driver-scoped shader and DXVK cache layout.
  *
  * Mesa owns shader compilation and cache contents. This class preserves the
- * real cache produced by gameplay, separates DXVK backend formats, and keeps
- * expensive cache-size enumeration off the game startup path.
+ * real cache produced by gameplay, separates DXVK backend formats, and avoids
+ * walking cache directories during startup or gameplay.
  */
 final class ShaderCacheManager {
     private static final String TAG = "RE3ShaderCache";
-    private static final int SCHEMA = 3;
+    private static final int SCHEMA = 4;
 
     static final class Paths {
         final File mesa;
@@ -56,8 +54,7 @@ final class ShaderCacheManager {
                 + "|" + safe(driverName) + "|" + safe(driverLibrary);
         String key = digest(identity).substring(0, 24);
 
-        File root = new File(userRoot, "shader_cache");
-        File scoped = new File(root, key);
+        File scoped = new File(new File(userRoot, "shader_cache"), key);
         File mesa = new File(scoped, "mesa");
         File dxvk192 = new File(scoped, "dxvk_1.9.2");
         File dxvk269 = new File(scoped, "dxvk_2.6.9");
@@ -67,31 +64,25 @@ final class ShaderCacheManager {
 
         File manifest = new File(scoped, "cache.properties");
         Properties previous = readProperties(manifest);
-        int warmupRuns = 0;
+        boolean sameIdentity = identity.equals(previous.getProperty("device_driver_identity"));
+        int sessions = 0;
         try {
-            if (identity.equals(previous.getProperty("device_driver_identity"))
-                    && SCHEMA == Integer.parseInt(previous.getProperty("schema", "0"))) {
-                warmupRuns = Math.max(0, Integer.parseInt(previous.getProperty("warmup_runs", "0")));
+            if (sameIdentity && SCHEMA == Integer.parseInt(previous.getProperty("schema", "0"))) {
+                sessions = Math.max(0, Integer.parseInt(previous.getProperty("launch_sessions", "0")));
             }
         } catch (Exception e) {
-            Log.w(TAG, "Cache metadata is incompatible; resetting warmup counter", e);
+            Log.w(TAG, "Cache metadata is incompatible; resetting session counter", e);
         }
-
-        long previousMesaBytes = readLong(previous, "last_mesa_cache_bytes");
-        long previous192Bytes = readLong(previous, "last_dxvk192_cache_bytes");
-        long previous269Bytes = readLong(previous, "last_dxvk269_cache_bytes");
-        warmupRuns++;
-        writeManifest(manifest, identity, key, warmupRuns,
-                previousMesaBytes, previous192Bytes, previous269Bytes);
+        sessions++;
+        writeManifest(manifest, identity, key, sessions);
 
         Log.i(TAG, "cache schema=" + SCHEMA + " key=" + key
-                + " warmup=" + (previousMesaBytes > 0 ? "REUSING" : "COLD")
-                + " session=" + warmupRuns
-                + " lastScan mesa=" + previousMesaBytes + "B dxvk192=" + previous192Bytes
-                + "B dxvk269=" + previous269Bytes + "B"
-                + " (size scan runs in background; Mesa fills cache during real pipeline compilation)");
-
-        refreshStatsAsync(manifest, mesa, dxvk192, dxvk269);
+                + " namespace=" + (sameIdentity ? "REUSED" : "NEW")
+                + " launchSession=" + sessions
+                + " Mesa=" + mesa.getAbsolutePath()
+                + " DXVK192=" + dxvk192.getAbsolutePath()
+                + " DXVK269=" + dxvk269.getAbsolutePath()
+                + " (no directory scan; Mesa populates cache during real pipeline compilation)");
         return new Paths(mesa, dxvk192, dxvk269, key);
     }
 
@@ -136,57 +127,15 @@ final class ShaderCacheManager {
         return p;
     }
 
-    private static long readLong(Properties p, String key) {
-        try {
-            return Math.max(0L, Long.parseLong(p.getProperty(key, "0")));
-        } catch (Exception ignored) {
-            return 0L;
-        }
-    }
-
-    private static void writeManifest(File file, String identity, String key, int warmupRuns,
-                                      long mesaBytes, long dxvk192Bytes, long dxvk269Bytes) {
+    private static void writeManifest(File file, String identity, String key, int sessions) {
         Properties p = new Properties();
         p.setProperty("schema", Integer.toString(SCHEMA));
         p.setProperty("cache_key", key);
         p.setProperty("device_driver_identity", identity);
         p.setProperty("mesa_cache_owner", "Mesa/Turnip runtime");
-        p.setProperty("warmup_runs", Integer.toString(warmupRuns));
-        p.setProperty("last_mesa_cache_bytes", Long.toString(mesaBytes));
-        p.setProperty("last_dxvk192_cache_bytes", Long.toString(dxvk192Bytes));
-        p.setProperty("last_dxvk269_cache_bytes", Long.toString(dxvk269Bytes));
+        p.setProperty("launch_sessions", Integer.toString(sessions));
         p.setProperty("last_seen_epoch_ms", Long.toString(System.currentTimeMillis()));
         p.setProperty("warmup", "Visit representative gameplay scenes; Mesa records compiled pipelines automatically");
-        writePropertiesAtomic(file, p);
-    }
-
-    private static void refreshStatsAsync(File manifest, File mesa, File dxvk192, File dxvk269) {
-        Thread worker = new Thread(() -> {
-            try {
-                Thread.sleep(3000L);
-                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-                long mesaBytes = directoryBytes(mesa);
-                long dxvk192Bytes = directoryBytes(dxvk192);
-                long dxvk269Bytes = directoryBytes(dxvk269);
-                Properties p = readProperties(manifest);
-                p.setProperty("last_mesa_cache_bytes", Long.toString(mesaBytes));
-                p.setProperty("last_dxvk192_cache_bytes", Long.toString(dxvk192Bytes));
-                p.setProperty("last_dxvk269_cache_bytes", Long.toString(dxvk269Bytes));
-                p.setProperty("last_scan_epoch_ms", Long.toString(System.currentTimeMillis()));
-                writePropertiesAtomic(manifest, p);
-                Log.i(TAG, "background cache scan complete: mesa=" + mesaBytes
-                        + "B dxvk192=" + dxvk192Bytes + "B dxvk269=" + dxvk269Bytes + "B");
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            } catch (Throwable t) {
-                Log.w(TAG, "Background cache scan failed; gameplay is unaffected", t);
-            }
-        }, "RE3-ShaderCacheStats");
-        worker.setDaemon(true);
-        worker.start();
-    }
-
-    private static void writePropertiesAtomic(File file, Properties p) {
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             p.store(out, "Resident Evil 3 Android shader cache metadata");
@@ -197,21 +146,5 @@ final class ShaderCacheManager {
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();
         }
-    }
-
-    private static long directoryBytes(File root) {
-        ArrayDeque<File> pending = new ArrayDeque<>();
-        pending.add(root);
-        long total = 0;
-        while (!pending.isEmpty()) {
-            File dir = pending.removeLast();
-            File[] entries = dir.listFiles();
-            if (entries == null) continue;
-            for (File entry : entries) {
-                if (entry.isDirectory()) pending.add(entry);
-                else total += Math.max(0L, entry.length());
-            }
-        }
-        return total;
     }
 }
