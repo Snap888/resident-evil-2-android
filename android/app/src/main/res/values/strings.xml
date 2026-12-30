@@ -9,7 +9,7 @@
     <string name="btn_cancel">Cancel</string>
     <string name="btn_import_driver">Import Vulkan Driver (.zip / .so)</string>
     <string name="btn_remove_driver">Remove Custom Driver</string>
-    <string name="btn_clear_jit_cache">Clear JIT Cache (%1$s)</string>
+    <string name="btn_clear_jit_cache">Clear JIT + Shader Caches (%1$s)</string>
     <string name="btn_copy_log">Copy Runtime Log</string>
     <string name="btn_export_log">Export Log (GitHub)</string>
     <string name="setting_preset">Graphics: %1$s</string>
