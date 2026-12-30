@@ -398,6 +398,23 @@ static void mkdirs(const char *path)
     mkdir(buf, 0777);
 }
 
+/* Keep shader/pipeline caches isolated by the selected game graphics preset.
+ * PAK and immutable game-resource caches intentionally remain shared. */
+static void re2_shader_cache_profile(char *out, size_t cap)
+{
+    const char *preset = getenv("W64_GFX_PRESET");
+    if (!preset || !*preset) preset = "balanced";
+    char safe[64];
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)preset; *p && n + 1 < sizeof(safe); ++p) {
+        if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+            || (*p >= '0' && *p <= '9') || *p == '_' || *p == '-') safe[n++] = (char)*p;
+    }
+    safe[n] = 0;
+    if (!n) snprintf(safe, sizeof(safe), "balanced");
+    snprintf(out, cap, "gfx_%s", safe);
+}
+
 /* Seed re2_config.ini into <userdir>/game_overlay/ on first run or whenever the user
  * switches Resolution, Graphics Preset, or FPS cap in the launcher (original PC folder stays RO).
  * Uses exact RE Engine DX11 INI keys & inverted boolean indices (0 = On, 1 = Off) verified on device. */
@@ -545,23 +562,32 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     snprintf(w64_gamedir, sizeof w64_gamedir, "%s", argc > 1 ? argv[1] : "/sdcard/Android/data/ch.plum.re2recomp/files/game");
     snprintf(w64_userdir, sizeof w64_userdir, "%s", argc > 2 ? argv[2] : "/sdcard/Android/data/ch.plum.re2recomp/files/user");
     mkdir(w64_userdir, 0777);
-    setenv("DXVK_STATE_CACHE_PATH", w64_userdir, 0);
-    setenv("DXVK_LOG_PATH", w64_userdir, 0);
+    char cache_profile[96];
+    char shader_root[1200], cache192_dir[1200], mesa_cache_dir[1200];
+    re2_shader_cache_profile(cache_profile, sizeof(cache_profile));
+    snprintf(shader_root, sizeof(shader_root), "%s/shader_cache/%s", w64_userdir, cache_profile);
+    snprintf(cache192_dir, sizeof(cache192_dir), "%s/dxvk192", shader_root);
+    snprintf(mesa_cache_dir, sizeof(mesa_cache_dir), "%s/mesa", shader_root);
+    mkdirs(cache192_dir);
+    mkdirs(mesa_cache_dir);
+    /* Override generic paths so graphics presets cannot share shader binaries. */
+    setenv("DXVK_STATE_CACHE_PATH", cache192_dir, 1);
+    setenv("DXVK_LOG_PATH", w64_userdir, 1);
     {
         const char *mcache_env = getenv("RE2_MESA_CACHE_DIR");
         char mcache[1200];
         if (mcache_env && *mcache_env)
-            snprintf(mcache, sizeof mcache, "%s", mcache_env);
+            snprintf(mcache, sizeof mcache, "%s/%s", mcache_env, cache_profile);
         else
-            snprintf(mcache, sizeof mcache, "%s/mesa_cache", w64_userdir);
+            snprintf(mcache, sizeof mcache, "%s", mesa_cache_dir);
         mkdirs(mcache);
-        setenv("MESA_SHADER_CACHE_DIR", mcache, 0);
-        setenv("XDG_CACHE_HOME", mcache, 0);
+        setenv("MESA_SHADER_CACHE_DIR", mcache, 1);
+        setenv("XDG_CACHE_HOME", mcache, 1);
         /* Large RE Engine pipelines benefit from a persistent Mesa/Turnip disk cache. */
         if (!getenv("MESA_SHADER_CACHE_MAX_SIZE")) setenv("MESA_SHADER_CACHE_MAX_SIZE", "1G", 0);
         if (!getenv("MESA_SHADER_CACHE_DISABLE")) setenv("MESA_SHADER_CACHE_DISABLE", "0", 0);
-        w64_log("[shader-cache] Mesa disk cache: %s (max=%s, enabled=%s)",
-                mcache, getenv("MESA_SHADER_CACHE_MAX_SIZE"),
+        w64_log("[shader-cache] profile=%s Mesa disk cache: %s (max=%s, enabled=%s)",
+                cache_profile, mcache, getenv("MESA_SHADER_CACHE_MAX_SIZE"),
                 getenv("MESA_SHADER_CACHE_DISABLE") && atoi(getenv("MESA_SHADER_CACHE_DISABLE")) ? "no" : "yes");
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
@@ -701,14 +727,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     }
     if (is_dxvk_269) {
         char cache269[1200];
-        const char *scoped_cache269 = getenv("DXVK_STATE_CACHE_PATH_269");
-        if (scoped_cache269 && *scoped_cache269)
-            snprintf(cache269, sizeof cache269, "%s", scoped_cache269);
-        else
-            snprintf(cache269, sizeof cache269, "%s/dxvk269_cache", w64_userdir);
+        snprintf(cache269, sizeof cache269, "%s/shader_cache/%s/dxvk269", w64_userdir, cache_profile);
         mkdirs(cache269);
         setenv("DXVK_STATE_CACHE_PATH", cache269, 1);
-        w64_log("[shader-cache] DXVK 2.6.9 pipeline cache: %s", cache269);
+        w64_log("[shader-cache] profile=%s DXVK 2.6.9 pipeline cache: %s", cache_profile, cache269);
         const char *async = getenv("DXVK_ASYNC");
         int async_on = (!async || !*async || atoi(async) != 0);
         setenv("DXVK_GPLASYNCCACHE", async_on ? "1" : "0", 1);
