@@ -22,7 +22,9 @@ final class ShaderCacheBundle {
         if (!root.isDirectory()) throw new IOException("No cache namespace exists for this driver yet");
         List<File> files = new ArrayList<>();
         collect(root, root, files);
-        if (files.isEmpty()) throw new IOException("No Mesa or DXVK cache files found; play scenes first");
+        boolean hasCachePayload = false;
+        for (File file : files) if (!"cache.properties".equals(relative(root, file))) hasCachePayload = true;
+        if (!hasCachePayload) throw new IOException("No Mesa or DXVK cache files found; play scenes first");
         if (files.size() > MAX_FILES) throw new IOException("Cache contains too many files");
         Properties manifest = new Properties();
         manifest.setProperty("schema", Integer.toString(SCHEMA));
@@ -33,6 +35,7 @@ final class ShaderCacheBundle {
             File file = files.get(i);
             String relative = relative(root, file);
             long size = file.length(); total = checkedAdd(total, size);
+            if (total > MAX_BYTES) throw new IOException("Cache bundle exceeds the 2 GiB export limit");
             manifest.setProperty("file." + i + ".path", relative);
             manifest.setProperty("file." + i + ".size", Long.toString(size));
             manifest.setProperty("file." + i + ".sha256", sha256(file));
