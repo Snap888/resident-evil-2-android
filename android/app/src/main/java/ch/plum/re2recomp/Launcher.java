@@ -50,6 +50,7 @@ public class Launcher extends Activity {
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
     static final String PREF_DXVK_COMPILER_THREADS = "dxvk_compiler_threads"; // 1..4 async workers
+    static final String PREF_DXVK_MOBILE_TUNING = "dxvk_mobile_tuning"; // opt-in experimental DXVK mobile profile
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
