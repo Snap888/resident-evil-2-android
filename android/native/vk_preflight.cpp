@@ -87,6 +87,33 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
             return false;
         };
 
+        /* The reference loader's DXVK 3.2.1 gate is Vulkan 1.3 + maintenance5
+         * + descriptor_buffer. Check the descriptorBuffer feature bit as well
+         * as the extension name; this is only a capability candidate, not a
+         * claim that the 3.2.1 backend is integrated into this RE3 build. */
+        bool descriptorBufferFeature = false;
+        bool descriptorBufferFeatureKnown = false;
+#ifdef VK_EXT_descriptor_buffer
+        if (hasExt("VK_EXT_descriptor_buffer")) {
+            auto getFeatures2 = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(
+                gi("vkGetPhysicalDeviceFeatures2"));
+            if (getFeatures2) {
+                VkPhysicalDeviceDescriptorBufferFeaturesEXT db{};
+                db.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_FEATURES_EXT;
+                VkPhysicalDeviceFeatures2 f2{};
+                f2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+                f2.pNext = &db;
+                getFeatures2(phys, &f2);
+                descriptorBufferFeature = db.descriptorBuffer == VK_TRUE;
+                descriptorBufferFeatureKnown = true;
+            }
+        }
+#endif
+        const bool dxvk321Candidate = props.apiVersion >= VK_API_VERSION_1_3
+            && hasExt("VK_KHR_maintenance5")
+            && hasExt("VK_EXT_descriptor_buffer")
+            && descriptorBufferFeature;
+
         uint32_t qCount = 0;
         getQueues(phys, &qCount, nullptr);
         std::vector<VkQueueFamilyProperties> queues(qCount);
@@ -115,13 +142,17 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
               VK_VERSION_MAJOR(props.driverVersion), VK_VERSION_MINOR(props.driverVersion), VK_VERSION_PATCH(props.driverVersion),
               qCount, chosenQ == UINT32_MAX ? "no" : "yes", mem.memoryTypeCount,
               hostVisible, hostCoherent, deviceLocal);
-        vklog("[vk-preflight] extensions: timelineSemaphore=%s descriptorIndexing=%s robustness2=%s graphicsPipelineLibrary=%s dynamicRendering=%s memoryBudget=%s",
+        vklog("[vk-preflight] extensions: timelineSemaphore=%s descriptorIndexing=%s robustness2=%s graphicsPipelineLibrary=%s dynamicRendering=%s memoryBudget=%s maintenance5=%s descriptorBuffer=%s descriptorBufferFeature=%s dxvk321Candidate=%s",
               hasExt(VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_EXT_ROBUSTNESS_2_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME) ? "yes" : "no",
               hasExt(VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME) ? "yes" : "no",
-              hasExt(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME) ? "yes" : "no");
+              hasExt(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME) ? "yes" : "no",
+              hasExt("VK_KHR_maintenance5") ? "yes" : "no",
+              hasExt("VK_EXT_descriptor_buffer") ? "yes" : "no",
+              descriptorBufferFeatureKnown ? (descriptorBufferFeature ? "yes" : "no") : "unknown",
+              dxvk321Candidate ? "candidate" : "no");
 
         /* The reference checker isolates its submit probe in a child process.
          * Do not issue GPU work in the game process by default: broken drivers
