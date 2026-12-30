@@ -98,6 +98,30 @@ def main():
         else:
             print("Audio: no underrun/xrun counters found")
 
+        issues = []
+        if oom:
+            issues.append("memory allocation/device-memory failure markers are present")
+        if gpu_avg and statistics.mean(gpu_avg) > 16.667:
+            issues.append("GPU execution windows exceed the 60 FPS frame budget")
+        acquire_avg = [float(avg) for stage, avg, mx, p50, p95 in wsi if stage == "acquire"]
+        if acquire_avg and statistics.mean(acquire_avg) > 8.0 and (not gpu_avg or statistics.mean(gpu_avg) <= 16.667):
+            issues.append("Acquire wait is high while GPU timestamp averages are within budget; investigate compositor/WSI pacing")
+        submit_avg = [float(avg) for stage, count, avg, mx, ge1, ge4, ge16 in queue if stage == "vk-queue-submit"]
+        if submit_avg and statistics.mean(submit_avg) > 1.0:
+            issues.append("CPU/driver queue submission overhead is elevated")
+        backpressure_avg = [float(avg) for stage, count, avg, mx, ge1, ge4, ge16 in queue if stage == "queue-backpressure"]
+        if backpressure_avg and statistics.mean(backpressure_avg) > 1.0:
+            issues.append("DXVK command queue back-pressure is measurable")
+        if underruns and any(x > 0 for x in underruns):
+            issues.append("audio underrun/xrun counters are non-zero")
+        if pak_skip:
+            issues.append("PAK disk cache was skipped; prefetch alone does not prove redirected reads")
+        print("Automatic triage:")
+        if issues:
+            for issue in issues:
+                print("  -", issue)
+        else:
+            print("  - no issue crossed the analyzer thresholds; this is not proof of a fully healthy run")
         if "VK_SUBOPTIMAL_KHR" in data:
             print("WSI note: VK_SUBOPTIMAL_KHR observed; non-fatal unless accompanied by recreation/error loops.")
     return 0
