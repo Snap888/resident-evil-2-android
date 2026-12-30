@@ -388,7 +388,12 @@ static int hp_fsr_config_mode()
 
 static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* role, unsigned index)
 {
-    if (!view) return;
+    static int telemetry_enabled = -1;
+    if (telemetry_enabled < 0) {
+        const char* e = std::getenv("HP_FSR_TELEMETRY");
+        telemetry_enabled = e && *e ? std::atoi(e) : 0;
+    }
+    if (!telemetry_enabled || !view) return;
     ID3D11Resource* resource = nullptr;
     view->GetResource(&resource);
     if (!resource) return;
