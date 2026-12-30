@@ -697,6 +697,13 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
      * or collides in the bounded generation index. */
     unsigned file_bucket = pak_cache_file_bucket(e->dev, e->ino);
     pak_cache_file_version_t *version = &g_pak_cache_file_versions[file_bucket];
+    /* Open addressing keeps different PAKs from evicting each other's
+     * generation record. The disk-cache scanner caps the source set at 512,
+     * far below this 16384-slot table. */
+    while (version->valid && (version->dev != e->dev || version->ino != e->ino)) {
+        file_bucket = (file_bucket + 1u) & (W64_PAK_CACHE_BUCKETS - 1u);
+        version = &g_pak_cache_file_versions[file_bucket];
+    }
     int generation_changed = !version->valid
         || version->dev != e->dev || version->ino != e->ino
         || version->file_size != e->file_size
