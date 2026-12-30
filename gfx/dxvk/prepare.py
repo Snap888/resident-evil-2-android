@@ -1280,7 +1280,7 @@ replace("src/d3d11/d3d11_context.cpp",
         "    }\n",
         "    if (dstFormatInfo->elementSize != srcFormatInfo->elementSize) {\n"
         "      static std::atomic<uint32_t> s_copyLogCount{0};\n"
-        "      if (s_copyLogCount.fetch_add(1, std::memory_order_relaxed) < 8)\n"
+        "      if (s_copyLogCount.fetch_add(1, std::memory_order_relaxed) < 1)\n"
         "        Logger::warn(str::format(\"D3D11: CopyImage: Incompatible texel size (src fmt=\",\n"
         "          int(pSrcTexture->GetPackedFormat()), \" sz=\", srcFormatInfo->elementSize,\n"
         "          \" -> dst fmt=\", int(pDstTexture->GetPackedFormat()), \" sz=\", dstFormatInfo->elementSize, \")\"));\n"
