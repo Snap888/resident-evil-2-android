@@ -6,6 +6,7 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.security.MessageDigest;
 import java.util.Properties;
 
@@ -44,7 +45,7 @@ final class ShaderCacheManager {
                          String driverName, String driverLibrary) {
         String identity = Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.DEVICE
                 + "|" + Build.HARDWARE + "|" + Build.BOARD + "|" + Build.SOC_MODEL
-                + "|api=" + Build.VERSION.SDK_INT + "|driver=" + safe(driverMode)
+                + "|api=" + Build.VERSION.SDK_INT + "|os=" + safe(Build.FINGERPRINT) + "|driver=" + safe(driverMode)
                 + "|" + safe(driverName) + "|" + safe(driverLibrary);
         String key = digest(identity).substring(0, 24);
         File root = new File(userRoot, "shader_cache");
@@ -60,14 +61,18 @@ final class ShaderCacheManager {
             // redirect to Android's evictable cache directory.
         }
 
-        writeManifest(new File(scoped, "cache.properties"), identity, key);
         long mesaBytes = directoryBytes(mesa);
         long d192Bytes = directoryBytes(dxvk192);
         long d269Bytes = directoryBytes(dxvk269);
+        File manifest = new File(scoped, "cache.properties");
+        int warmupRuns = readWarmupRuns(manifest, identity) + 1;
+        writeManifest(manifest, identity, key, warmupRuns, mesaBytes);
+        String warmupState = mesaBytes == 0 ? "COLD" : "REUSING";
         Log.i(TAG, "cache schema=" + SCHEMA + " key=" + key
+                + " warmup=" + warmupState + " session=" + warmupRuns
                 + " mesa=" + mesaBytes + "B dxvk192=" + d192Bytes
                 + "B dxvk269=" + d269Bytes + "B"
-                + " (Mesa cache is populated by actual game pipeline compilation)");
+                + " (Mesa fills this cache while real game pipelines are compiled)");
         return new Paths(mesa, dxvk192, dxvk269, key);
     }
 
@@ -90,13 +95,30 @@ final class ShaderCacheManager {
         }
     }
 
-    private static void writeManifest(File file, String identity, String key) {
+    private static int readWarmupRuns(File file, String identity) {
+        Properties old = new Properties();
+        if (!file.isFile()) return 0;
+        try (FileInputStream in = new FileInputStream(file)) {
+            old.load(in);
+            if (!identity.equals(old.getProperty("device_driver_identity"))) return 0;
+            return Math.max(0, Integer.parseInt(old.getProperty("warmup_runs", "0")));
+        } catch (Exception e) {
+            Log.w(TAG, "Cache metadata is unreadable; starting a fresh warmup counter", e);
+            return 0;
+        }
+    }
+
+    private static void writeManifest(File file, String identity, String key,
+                                      int warmupRuns, long mesaBytes) {
         Properties p = new Properties();
         p.setProperty("schema", Integer.toString(SCHEMA));
         p.setProperty("cache_key", key);
         p.setProperty("device_driver_identity", identity);
         p.setProperty("mesa_cache_owner", "Mesa/Turnip runtime");
-        p.setProperty("warmup", "Populate by running gameplay scenes on this device and driver");
+        p.setProperty("warmup_runs", Integer.toString(warmupRuns));
+        p.setProperty("last_mesa_cache_bytes", Long.toString(mesaBytes));
+        p.setProperty("last_seen_epoch_ms", Long.toString(System.currentTimeMillis()));
+        p.setProperty("warmup", "Run representative gameplay scenes; Mesa records compiled pipelines automatically");
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             p.store(out, "Resident Evil 3 Android shader cache metadata");
