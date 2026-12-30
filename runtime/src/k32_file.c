@@ -484,6 +484,7 @@ static int g_async_prefetch_ready;
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
+#define W64_PAK_CACHE_FILE_BUCKETS 1024u
 
 typedef struct pak_cache_ghost {
     dev_t dev;
@@ -538,7 +539,7 @@ typedef struct pak_cache_file_version {
     long ctime_nsec;
     int valid;
 } pak_cache_file_version_t;
-static pak_cache_file_version_t g_pak_cache_file_versions[W64_PAK_CACHE_BUCKETS];
+static pak_cache_file_version_t g_pak_cache_file_versions[W64_PAK_CACHE_FILE_BUCKETS];
 
 static unsigned pak_cache_file_bucket(dev_t dev, ino_t ino)
 {
@@ -704,7 +705,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
      * generation record. The disk-cache scanner caps the source set at 512,
      * far below this 16384-slot table. */
     while (version->valid && (version->dev != e->dev || version->ino != e->ino)) {
-        file_bucket = (file_bucket + 1u) & (W64_PAK_CACHE_BUCKETS - 1u);
+        file_bucket = (file_bucket + 1u) & (W64_PAK_CACHE_FILE_BUCKETS - 1u);
         version = &g_pak_cache_file_versions[file_bucket];
     }
     int generation_changed = !version->valid
