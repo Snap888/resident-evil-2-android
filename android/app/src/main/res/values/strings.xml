@@ -46,7 +46,7 @@
     <string name="status_source_sdcard">SD card</string>
     <string name="status_source_hub">OBB / Plum Hub</string>
     <string name="status_no_data">No game data yet. Import your PC copy of Resident Evil 2 (DX11 non-RT) or copy it via USB/SD card.</string>
-    <string name="status_jit_cache_cleared">JIT code cache cleared. Functions will recompile cleanly on next launch.</string>
+    <string name="status_jit_cache_cleared">JIT and managed graphics caches cleared. Shaders and pipelines will be rebuilt on next launch.</string>
     <string name="status_jit_cache_empty">empty</string>
     <string name="status_log_copied">Diagnostic header + runtime log copied to clipboard (%1$d KB).</string>
     <string name="status_log_empty">No runtime log found yet. Diagnostic header copied to clipboard.</string>
