@@ -96,9 +96,14 @@ final class ShaderCacheManager {
         }
         sessions++;
         writeManifest(manifest, identity, key, sessions, app);
-        logCacheFile("DXVK192", new File(dxvk192, "vk_pipeline.cache"));
-        logCacheFile("DXVK269", new File(dxvk269, "vk_pipeline.cache"));
-        Log.i(TAG, "cache reuse policy: driver/device scoped; appVersion=" + app
+        // Keep the two DXVK cache layers visible independently. vk_pipeline.cache
+        // is our persisted VkPipelineCache blob; *.dxvk-cache is DXVK's state cache.
+        // Neither is interchangeable with the game's optional NVSP/SPIR-V blobs.
+        logCacheFile("DXVK192_VULKAN_PIPELINE", new File(dxvk192, "vk_pipeline.cache"));
+        logCacheFile("DXVK192_STATE", new File(dxvk192, "app_process64.dxvk-cache"));
+        logCacheFile("DXVK269_VULKAN_PIPELINE", new File(dxvk269, "vk_pipeline.cache"));
+        logCacheFile("DXVK269_STATE", new File(dxvk269, "app_process64.dxvk-cache"));
+        Log.i(TAG, "cache reuse policy: driver/device scoped; DXVK state and Vulkan pipeline caches tracked separately; appVersion=" + app
                 + " migratedLegacyNamespace=" + migrated
                 + "; Vulkan exposes no reliable per-pipeline cache hit/miss counters");
 
