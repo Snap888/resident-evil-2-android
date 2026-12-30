@@ -350,6 +350,59 @@ static void mkdirs(const char *path)
 /* Seed re2_config.ini into <userdir>/game_overlay/ on first run or whenever the user
  * switches Resolution, Graphics Preset, or FPS cap in the launcher (original PC folder stays RO).
  * Uses exact RE Engine DX11 INI keys & inverted boolean indices (0 = On, 1 = Off) verified on device. */
+/* Keep graphics caches isolated by every setting that can change shader or pipeline
+ * compatibility. JIT code cache is deliberately separate: it depends on the executable,
+ * CPU capabilities and ABI, not on the graphics preset. */
+static void cache_component(char *out, size_t cap, const char *src, const char *fallback)
+{
+    size_t n = 0;
+    if (!src || !*src) src = fallback;
+    for (; *src && n + 1 < cap; ++src) {
+        unsigned char ch = (unsigned char)*src;
+        if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+            (ch >= '0' && ch <= '9') || ch == '-' || ch == '_') {
+            out[n++] = (char)ch;
+        } else if (ch == ' ' || ch == '.' || ch == ':' || ch == '/') {
+            if (n && out[n - 1] != '-') out[n++] = '-';
+        }
+    }
+    while (n && out[n - 1] == '-') --n;
+    if (!n) {
+        size_t k = 0;
+        while (fallback[k] && k + 1 < cap) { out[k] = fallback[k]; ++k; }
+        n = k;
+    }
+    out[n] = '\0';
+}
+
+static void configure_graphics_caches(const char *userdir, const char *preset, int sw, int sh)
+{
+    char root[1600], dxvk[1700], mesa[1700], xdg[1700];
+    char p[48], gpu[96], driver[128], resolution[40];
+    cache_component(p, sizeof p, preset, "balanced");
+    cache_component(gpu, sizeof gpu, re2GetDetectedGpu(), "unknown-gpu");
+    cache_component(driver, sizeof driver, re2GetVulkanDriverSummary(), "unknown-driver");
+    snprintf(resolution, sizeof resolution, "%dx%d", sw, sh);
+    snprintf(root, sizeof root, "%s/cache/graphics/v1/%s/%s/%s-%s",
+             userdir, p, resolution, gpu, driver);
+    snprintf(dxvk, sizeof dxvk, "%s/dxvk", root);
+    snprintf(mesa, sizeof mesa, "%s/mesa", root);
+    snprintf(xdg, sizeof xdg, "%s/xdg", root);
+    mkdirs(dxvk);
+    mkdirs(mesa);
+    mkdirs(xdg);
+    setenv("DXVK_STATE_CACHE_PATH", dxvk, 1);
+    setenv("MESA_SHADER_CACHE_DIR", mesa, 1);
+    setenv("XDG_CACHE_HOME", xdg, 1);
+    /* Keep cache growth bounded on mobile storage; Mesa treats this as a size string. */
+    if (!getenv("MESA_SHADER_CACHE_MAX_SIZE"))
+        setenv("MESA_SHADER_CACHE_MAX_SIZE", "512M", 0);
+    w64_log("[cache] graphics profile=%s resolution=%s gpu=%s driver=%s",
+            p, resolution, gpu, driver);
+    w64_log("[cache] DXVK state=%s", dxvk);
+    w64_log("[cache] Mesa shader=%s max=%s", mesa, getenv("MESA_SHADER_CACHE_MAX_SIZE"));
+}
+
 static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, const char *preset)
 {
     char dir[1400], p[1500], mp[1500];
@@ -479,19 +532,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     snprintf(w64_gamedir, sizeof w64_gamedir, "%s", argc > 1 ? argv[1] : "/sdcard/Android/data/ch.plum.re2recomp/files/game");
     snprintf(w64_userdir, sizeof w64_userdir, "%s", argc > 2 ? argv[2] : "/sdcard/Android/data/ch.plum.re2recomp/files/user");
     mkdir(w64_userdir, 0777);
-    setenv("DXVK_STATE_CACHE_PATH", w64_userdir, 0);
+    /* DXVK log remains in the user root; its state cache is assigned after GPU/driver
+     * detection and graphics settings are known. */
     setenv("DXVK_LOG_PATH", w64_userdir, 0);
-    {
-        const char *mcache_env = getenv("RE2_MESA_CACHE_DIR");
-        char mcache[1200];
-        if (mcache_env && *mcache_env)
-            snprintf(mcache, sizeof mcache, "%s", mcache_env);
-        else
-            snprintf(mcache, sizeof mcache, "%s/mesa_cache", w64_userdir);
-        mkdirs(mcache);
-        setenv("MESA_SHADER_CACHE_DIR", mcache, 0);
-        setenv("XDG_CACHE_HOME", mcache, 0);
-    }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
     {
@@ -543,6 +586,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     /* Load selected Vulkan driver (Auto Adreno-6xx Turnip / System / Custom user .zip/.so) BEFORE DXVK init. */
     const char *vk_tmp = getenv("RE2_VK_TEMP_DIR");
     re2LoadCustomVulkanDriver(vk_tmp ? vk_tmp : w64_userdir);
+    w64_log("[diag] GPU: %s", re2GetDetectedGpu());
+    w64_log("[diag] %s", re2GetVulkanDriverSummary());
 
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) { w64_log("[android] SDL_Init: %s", SDL_GetError()); return 1; }
@@ -561,6 +606,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     char scr[32];
     snprintf(scr, sizeof scr, "%dx%d", g_sw, g_sh);
     setenv("W64_SCREEN", scr, 1);
+    configure_graphics_caches(w64_userdir, preset, g_sw, g_sh);
     seed_re2_config(w64_userdir, g_sw, g_sh, fps_cap, preset);
 
     /* Self-describing startup diagnostic header (also persisted for 1-Tap Copy Log). */
