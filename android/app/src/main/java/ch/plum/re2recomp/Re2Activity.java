@@ -304,7 +304,7 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
         /* Keep diagnostic instrumentation out of the normal gameplay hot path.
          * WSI/GPU profiling remains explicitly opt-in from the launcher. */
-        nativeSetenv("HP_FRAME_PROFILER", "1");
+        nativeSetenv("HP_FRAME_PROFILER", "0");
         nativeSetenv("HP_GPU_TIMESTAMPS", "0");
         nativeSetenv("HP_STUTTER", "1");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
