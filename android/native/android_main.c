@@ -553,8 +553,11 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
-    /* Aggregate-only pacing telemetry: no per-frame logging or sleep changes. */
-    if (!getenv("HP_PACER_TRACE")) setenv("HP_PACER_TRACE", "1", 0);
+    /* Frame pacing telemetry writes synchronous aggregate log records. Keep it
+     * opt-in so normal gameplay does not pay diagnostic I/O on the render path. */
+    if (!getenv("HP_PACER_TRACE")) setenv("HP_PACER_TRACE", "0", 0);
+    w64_log("[perf] frame-pacer trace=%s (opt-in)", 
+            getenv("HP_PACER_TRACE") && atoi(getenv("HP_PACER_TRACE")) ? "ON" : "OFF");
     /* Sampled guest JIT profiling is opt-in: its per-call sampling path is not part of normal gameplay. */
     if (!getenv("W64_JIT_PROFILE")) setenv("W64_JIT_PROFILE", "0", 0);
     w64_log("[perf] sampled guest JIT profiler=%s", getenv("W64_JIT_PROFILE") && atoi(getenv("W64_JIT_PROFILE")) ? "ON" : "OFF");
