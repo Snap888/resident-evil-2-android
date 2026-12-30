@@ -313,7 +313,7 @@ public class Launcher extends Activity {
                 getString(p.getBoolean(PREF_FPS_HUD, false) ? R.string.fps_hud_on : R.string.fps_hud_off)));
         dxvkAsyncBtn.setText(getString(R.string.setting_dxvk_async,
                 getString(p.getBoolean(PREF_DXVK_ASYNC, true) ? R.string.dxvk_async_on : R.string.dxvk_async_off)));
-        String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "1.9.2");
+        String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "2.6.9");
         dxvkBackendBtn.setText(getString(R.string.setting_dxvk_backend,
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
         String presentMode = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
@@ -406,7 +406,7 @@ public class Launcher extends Activity {
           .append(" fps=").append(p.getInt(PREF_FPS, defaultFps()))
           .append(" driver=").append(p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto"))
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
-          .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
+          .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "2.6.9"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
           .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
           .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
@@ -830,7 +830,7 @@ public class Launcher extends Activity {
         dxvkBackendBtn = new Button(this);
         dxvkBackendBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-            String current = p.getString(PREF_DXVK_BACKEND, "1.9.2");
+            String current = p.getString(PREF_DXVK_BACKEND, "2.6.9");
             p.edit().putString(PREF_DXVK_BACKEND, "2.6.9".equals(current) ? "1.9.2" : "2.6.9").apply();
             updateSettingButtons();
         });
@@ -1074,7 +1074,7 @@ public class Launcher extends Activity {
         i.putExtra("fps_cap", p.getInt(PREF_FPS, defaultFps()));
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
-        i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "1.9.2"));
+        i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "2.6.9"));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
