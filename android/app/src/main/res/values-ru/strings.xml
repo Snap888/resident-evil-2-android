@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="setting_dxvk_frame_latency">Очередь кадров DXVK: %1$d (нажмите для выбора 1–4)</string>
     <string name="setting_dxvk_mobile_tuning">Экспериментальные оптимизации DXVK для мобильных GPU: %1$s</string>
     <string name="dxvk_mobile_tuning_on">ВКЛ (экспериментально; нужен перезапуск)</string>
     <string name="dxvk_mobile_tuning_off">ВЫКЛ (дополнительные опции отключены)</string>
