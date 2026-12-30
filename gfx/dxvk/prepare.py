@@ -66,18 +66,27 @@ replace("src/d3d11/d3d11_swapchain.cpp",
 # ---- d3d11 and dxgi live in one library here: one logger instance ---------
 replace("src/dxgi/dxgi_main.cpp", '  Logger Logger::s_instance("dxgi.log");\n', '  // logger instance: see d3d11_main.cpp (single library)\n')
 
-# ---- Android mobile WSI: FIFO + bounded swapchain image count -----------------
+# ---- Android mobile WSI: honor explicit low-latency mode, otherwise prefer FIFO ----
 replace("src/vulkan/vulkan_presenter.cpp",
-        "    // Just pick the first desired and supported mode\n",
-        "#ifdef __ANDROID__\n"
-        "    // Android game loop is already paced by the host bridge. Prefer FIFO\n"
-        "    // over MAILBOX to prevent the renderer from continuously replacing\n"
-        "    // queued frames and keeping Adreno busy while the UI/compositor starves.\n"
-        "    for (uint32_t j = 0; j < numSupported; j++)\n"
-        "      if (pSupported[j] == VK_PRESENT_MODE_FIFO_KHR)\n"
-        "        return VK_PRESENT_MODE_FIFO_KHR;\n"
-        "#endif\n"
-        "    // Just pick the first desired and supported mode\n")
+        "#include <algorithm>",
+        "#include <algorithm>\\n#include <cstdlib>\\n#include <cstring>");
+replace("src/vulkan/vulkan_presenter.cpp",
+        "    // Just pick the first desired and supported mode\\n",
+        "#ifdef __ANDROID__\\n"
+        "    // Respect an explicit MAILBOX request from the launcher. If the driver\\n"
+        "    // does not expose it, fall back to FIFO. Auto/FIFO remains conservative\\n"
+        "    // to avoid replacing queued frames while the compositor is backlogged.\\n"
+        "    const char* hpPresentMode = std::getenv(\\\"RE2_DXVK_PRESENT_MODE\\\");\\n"
+        "    if (hpPresentMode && std::strcmp(hpPresentMode, \\\"mailbox\\\") == 0) {\\n"
+        "      for (uint32_t j = 0; j < numSupported; j++)\\n"
+        "        if (pSupported[j] == VK_PRESENT_MODE_MAILBOX_KHR)\\n"
+        "          return VK_PRESENT_MODE_MAILBOX_KHR;\\n"
+        "    }\\n"
+        "    for (uint32_t j = 0; j < numSupported; j++)\\n"
+        "      if (pSupported[j] == VK_PRESENT_MODE_FIFO_KHR)\\n"
+        "        return VK_PRESENT_MODE_FIFO_KHR;\\n"
+        "#endif\\n"
+        "    // Just pick the first desired and supported mode\\n")
 replace("src/vulkan/vulkan_presenter.cpp",
         "    if (presentMode != VK_PRESENT_MODE_IMMEDIATE_KHR)\n      count = caps.minImageCount + 1;\n",
         "#ifdef __ANDROID__\n"
