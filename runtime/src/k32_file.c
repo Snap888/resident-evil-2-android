@@ -209,15 +209,17 @@ static void pak_disk_prune(const char *root)
 }
 static void pak_disk_prepare(void)
 {
-    /* SAF-selected game folders (shared internal storage, USB OTG, or SD card)
-     * must be read in place. Do not create, scan, or populate pak_disk_cache
-     * for these sources; the app-private cache is only for imported app storage. */
+    /* Direct/SAF game folders remain read-only. Copying their PAKs into the
+     * app-private cache is optional because it consumes internal storage; the
+     * launcher exposes an opt-in and this worker never blocks demand game I/O. */
     const char *storage = getenv("RE2_GAME_STORAGE");
-    if (storage && strcmp(storage, "app-storage") != 0) {
+    const char *opt_in = getenv("RE2_PAK_DISK_CACHE");
+    if (storage && strcmp(storage, "app-storage") != 0
+        && (!opt_in || atoi(opt_in) == 0)) {
         pthread_mutex_lock(&g_pak_disk_mu);
         g_pak_disk_prepared = 1;
         pthread_mutex_unlock(&g_pak_disk_mu);
-        w64_log("[pak-disk-cache] disabled for folder/removable game storage (%s); reading original PAKs",
+        w64_log("[pak-disk-cache] skipped for direct source (%s); opt-in is OFF",
             storage);
         return;
     }
