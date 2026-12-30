@@ -118,6 +118,10 @@ static const w64_export_t named[] = {
     { "SHELL32.dll", "CommandLineToArgvW", CommandLineToArgvW_ },
     { "ole32.dll", "CoInitializeEx", CoInitializeEx_ },
     { "ole32.dll", "OleInitialize", CoInitializeEx_ },
+    { "dbghelp.dll", "SymInitializeW", SymInitializeW_ },
+    { "dbghelp.dll", "SymCleanup", SymCleanup_ },
+    { "amd_ags_x64.dll", "agsInit", agsInit_ },
+    { "amd_ags_x64.dll", "agsDeInit", agsDeInit_ },
     { "VERSION.dll", "GetFileVersionInfoSizeA", GetFileVersionInfoSizeA_ },
     { 0 }
 };
