@@ -653,7 +653,9 @@ replace(
   VkPipelineCache DxvkDevice::initHpPipelineCache(const Rc<vk::DeviceFn>& vkd) {
     std::vector<char> blob;
     std::string p = hpPipeCachePath();
-    if (!p.empty()) {
+    if (p.empty()) {
+      Logger::warn("DXVK-269: pipeline cache path unavailable; using memory-only cache");
+    } else {
       FILE* f = std::fopen(p.c_str(), "rb");
       if (f) {
         if (std::fseek(f, 0, SEEK_END) == 0) {
@@ -661,10 +663,21 @@ replace(
           if (sz > 0 && sz < (128l << 20)) {
             std::rewind(f);
             blob.resize(size_t(sz));
-            if (std::fread(blob.data(), 1, blob.size(), f) != blob.size()) blob.clear();
+            if (std::fread(blob.data(), 1, blob.size(), f) != blob.size()) {
+              blob.clear();
+              Logger::warn("DXVK-269: pipeline cache file read failed");
+            } else {
+              Logger::info(str::format("DXVK-269: pipeline cache file read bytes=", blob.size(), " path=", p));
+            }
+          } else if (sz > 0) {
+            Logger::warn(str::format("DXVK-269: pipeline cache file exceeds size limit bytes=", sz));
           }
+        } else {
+          Logger::warn("DXVK-269: pipeline cache seek failed");
         }
         std::fclose(f);
+      } else {
+        Logger::info(str::format("DXVK-269: no persisted VkPipelineCache at ", p));
       }
     }
     VkPipelineCacheCreateInfo ci = { VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO };
@@ -672,7 +685,10 @@ replace(
     ci.pInitialData = blob.empty() ? nullptr : blob.data();
     VkPipelineCache cache = VK_NULL_HANDLE;
     if (vkd->vkCreatePipelineCache(vkd->device(), &ci, nullptr, &cache) == VK_SUCCESS) {
-      Logger::info(str::format("DXVK-269: VkPipelineCache loaded (", blob.size() / 1024, " KiB)"));
+      if (blob.empty())
+        Logger::info(str::format("DXVK-269: created empty VkPipelineCache path=", p));
+      else
+        Logger::info(str::format("DXVK-269: VkPipelineCache loaded bytes=", blob.size(), " (", blob.size() / 1024, " KiB) path=", p));
       return cache;
     }
     // A driver update or a truncated cache can invalidate the serialized data.
@@ -695,13 +711,15 @@ replace(
     std::string p = hpPipeCachePath();
     if (p.empty()) return;
     size_t sz = 0;
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr) != VK_SUCCESS || sz == 0) {
-      Logger::info("DXVK-269: VkPipelineCache has no data to save yet");
+    VkResult queryResult = m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr);
+    if (queryResult != VK_SUCCESS || sz == 0) {
+      Logger::info(str::format("DXVK-269: VkPipelineCache size query result=", int(queryResult), " bytes=", sz));
       return;
     }
     std::vector<char> blob(sz);
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data()) != VK_SUCCESS || sz == 0) {
-      Logger::warn("DXVK-269: VkPipelineCache data read failed; previous cache kept");
+    VkResult dataResult = m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data());
+    if (dataResult != VK_SUCCESS || sz == 0) {
+      Logger::warn(str::format("DXVK-269: VkPipelineCache data read failed result=", int(dataResult), " bytes=", sz, "; previous cache kept"));
       return;
     }
     std::string tmp = p + ".tmp";
@@ -714,7 +732,7 @@ replace(
            && (std::fflush(f) == 0) && (::fsync(::fileno(f)) == 0);
     if (std::fclose(f) != 0) ok = false;
     if (ok && std::rename(tmp.c_str(), p.c_str()) == 0) {
-      Logger::info(str::format("DXVK-269: VkPipelineCache saved (", sz / 1024, " KiB)"));
+      Logger::info(str::format("DXVK-269: VkPipelineCache saved bytes=", sz, " (", sz / 1024, " KiB) path=", p));
     } else {
       std::remove(tmp.c_str());
       Logger::warn("DXVK-269: pipeline-cache write/rename failed; previous cache kept");
