@@ -198,7 +198,11 @@ static void *xa_mixer_thread(void *arg)
     /* Keep at least 3x device pull size queued so back-to-back AAudio/SDL3 device pulls
      * never drain g_astream below dev_frames (which causes SDL3 to zero-pad partial buffers). */
     int target_q = dev_frames * 3;
-    if (target_q < 4096) target_q = 4096;
+    /* Keep a bounded three-device-period cushion without forcing an 85 ms
+     * minimum on Android devices whose actual AAudio burst is 768 frames.
+     * At 48 kHz this changes the Adreno 740 target from 4096 (85.3 ms) to
+     * 2304 (48 ms), while preserving the 3x device-burst safety margin. */
+    if (target_q < 2048) target_q = 2048;
     const int LOW_Q = dev_frames + 1024;
     w64_log("[xaudio2] mixer thread started (%d Hz stereo, sink %s, dev_frames %d, target_q %d)",
             XA_RATE, sink_ok ? "SDL3" : "null", dev_frames, target_q);
