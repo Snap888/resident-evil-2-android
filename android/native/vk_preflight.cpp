@@ -320,8 +320,9 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
         if (mapped) unmapMem(dev, allocation);
         if (fence) destroyFence(dev, fence, nullptr);
         if (pool) destroyPool(dev, pool, nullptr);
-        if (allocation) freeMem(dev, allocation, nullptr);
+        /* Destroy the bound buffer before releasing its VkDeviceMemory. */
         if (buffer) destroyBuffer(dev, buffer, nullptr);
+        if (allocation) freeMem(dev, allocation, nullptr);
         vklog("[vk-preflight] device[%u] queue-submit/readback=%s stage=%s VkResult=%d memoryType=%u",
               pi, testOk ? "PASS" : "NOT-PASSED", stage, (int)vr,
               selectedMemoryIndex);
