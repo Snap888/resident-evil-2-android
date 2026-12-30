@@ -420,6 +420,82 @@ static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* rol
             hp_fsr_config_mode());
 }
 
+// ---- immutable runtime texture cache ---------------------------------------------------------
+namespace {
+struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes = 0, stamp = 0; };
+static std::mutex g_texture_cache_mu;
+static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
+static uint64_t g_texture_cache_bytes = 0, g_texture_cache_clock = 0;
+static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0};
+static constexpr uint64_t kTextureCacheLimit = 256ull << 20;
+static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
+    const auto* p = static_cast<const uint8_t*>(ptr);
+    for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
+    return h;
+}
+static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
+    const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* bytes) {
+    if (!d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
+        (d->BindFlags & (D3D11_BIND_RENDER_TARGET | D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_UNORDERED_ACCESS)) ||
+        !(d->BindFlags & D3D11_BIND_SHADER_RESOURCE) || (d->MiscFlags & D3D11_RESOURCE_MISC_GENERATE_MIPS))
+        return false;
+    uint64_t h = 1469598103934665603ull;
+#define TEX_HASH_FIELD(field) h = texture_hash_add(h, &d->field, sizeof(d->field))
+    TEX_HASH_FIELD(Width); TEX_HASH_FIELD(Height); TEX_HASH_FIELD(MipLevels); TEX_HASH_FIELD(ArraySize);
+    TEX_HASH_FIELD(Format); TEX_HASH_FIELD(SampleDesc); TEX_HASH_FIELD(Usage); TEX_HASH_FIELD(BindFlags);
+    TEX_HASH_FIELD(CPUAccessFlags); TEX_HASH_FIELD(MiscFlags);
+#undef TEX_HASH_FIELD
+    uint64_t total = 0;
+    const uint32_t count = d->MipLevels * d->ArraySize;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (!init[i].pSysMem || !init[i].SysMemSlicePitch) return false;
+        const uint64_t n = init[i].SysMemSlicePitch;
+        if (UINT64_MAX - total < n) return false;
+        total += n;
+        h = texture_hash_add(h, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
+        h = texture_hash_add(h, &init[i].SysMemSlicePitch, sizeof(init[i].SysMemSlicePitch));
+        h = texture_hash_add(h, init[i].pSysMem, (size_t)n);
+    }
+    *key = h; *bytes = total;
+    return total && total <= kTextureCacheLimit;
+}
+static ID3D11Texture2D* texture_cache_find(uint64_t key) {
+    std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+    auto it = g_texture_cache.find(key);
+    if (it == g_texture_cache.end()) { g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed); return nullptr; }
+    it->second.stamp = ++g_texture_cache_clock;
+    it->second.texture->AddRef();
+    g_texture_cache_hits.fetch_add(1, std::memory_order_relaxed);
+    return it->second.texture;
+}
+static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* texture) {
+    if (!texture || !bytes || bytes > kTextureCacheLimit) return;
+    std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+    if (g_texture_cache.find(key) != g_texture_cache.end()) return;
+    while (g_texture_cache_bytes + bytes > kTextureCacheLimit && !g_texture_cache.empty()) {
+        auto victim = g_texture_cache.begin();
+        for (auto it = g_texture_cache.begin(); it != g_texture_cache.end(); ++it)
+            if (it->second.stamp < victim->second.stamp) victim = it;
+        g_texture_cache_bytes -= victim->second.bytes;
+        if (victim->second.texture) victim->second.texture->Release();
+        g_texture_cache.erase(victim);
+    }
+    texture->AddRef();
+    g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, ++g_texture_cache_clock});
+    g_texture_cache_bytes += bytes;
+}
+static void texture_cache_report() {
+    const uint64_t hits = g_texture_cache_hits.load(std::memory_order_relaxed);
+    const uint64_t misses = g_texture_cache_misses.load(std::memory_order_relaxed);
+    if ((hits + misses) && ((hits + misses) % 256 == 0)) {
+        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+        w64_log("[texture-cache] hits=%llu misses=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
+            (unsigned long long)hits, (unsigned long long)misses, g_texture_cache.size(),
+            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(kTextureCacheLimit >> 10));
+    }
+}
+} // namespace
+
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     auto call = [&]() { return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); };
@@ -433,8 +509,17 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         hp_trace_render_target(reinterpret_cast<ID3D11RenderTargetView*>(a[3]), "depth", 0);
         return result;
     }
-    case NK_TEX2D: {            // (this, desc*, initial data*, out**): HP_TEXLOG / HP_RESLOG
+    case NK_TEX2D: {            // (this, desc*, initial data*, out**): texture cache + HP_TEXLOG / HP_RESLOG
         auto* d = reinterpret_cast<const D3D11_TEXTURE2D_DESC*>(a[1]);
+        uint64_t texture_key = 0, texture_bytes = 0;
+        const auto* initial = reinterpret_cast<const D3D11_SUBRESOURCE_DATA*>(a[2]);
+        if (immutable_texture_key(d, initial, &texture_key, &texture_bytes)) {
+            if (ID3D11Texture2D* cached = texture_cache_find(texture_key)) {
+                if (a[3]) *reinterpret_cast<ID3D11Texture2D**>(a[3]) = cached;
+                texture_cache_report();
+                return S_OK;
+            }
+        }
         static unsigned long n, bytes;
         if (d && d->Width * d->Height >= 512 * 512 && getenv("HP_TEXLOG")) {
             n++; bytes += (unsigned long)d->Width * d->Height * d->ArraySize / 1024;
@@ -452,6 +537,11 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
                 w64_log("[res] %s %ux%u mips %u arr %u fmt %u ms %u bind %#x misc %#x: %lld KB", rk_name[k], d->Width, d->Height, d->MipLevels,
                         d->ArraySize, unsigned(d->Format), d->SampleDesc.Count, d->BindFlags, d->MiscFlags, (long long)(b >> 10));
             res_track(a[3], k, b);
+            if (texture_key && a[3]) {
+                auto* created = *reinterpret_cast<ID3D11Texture2D**>(a[3]);
+                texture_cache_insert(texture_key, texture_bytes, created);
+                texture_cache_report();
+            }
         }
         return r;
     }
@@ -563,7 +653,11 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
         static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
         if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
     }
-    if (resource_log_enabled) {
+    static const bool texture_cache_enabled = [] {
+        const char* e = getenv("HP_TEXTURE_CACHE");
+        return !e || (atoi(e) != 0);
+    }();
+    if (resource_log_enabled || texture_cache_enabled) {
         static const Slot dev[] = {
             { vidx(&ID3D11Device::CreateTexture2D), NK_TEX2D }, { vidx(&ID3D11Device::CreateTexture1D), NK_TEX1D },
             { vidx(&ID3D11Device::CreateTexture3D), NK_TEX3D }, { vidx(&ID3D11Device::CreateBuffer), NK_BUF },
