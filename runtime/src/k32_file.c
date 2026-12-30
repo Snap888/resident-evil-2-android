@@ -104,6 +104,9 @@ static pthread_mutex_t g_pak_disk_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_pak_disk_prepared;
 /* Publish the lookup table only after the background scan/copies finish. */
 static int g_pak_disk_ready;
+/* Count actual path redirects separately from cache preparation/prefetch. */
+static uint64_t g_pak_disk_redirects, g_pak_disk_lookup_misses;
+static unsigned g_pak_disk_redirect_details;
 
 static uint64_t pak_disk_hash(const char *s, const struct stat *st)
 {
@@ -328,10 +331,31 @@ static int pak_disk_lookup(const char *src,char *out,size_t cap)
     /* w64_host_path is used for every filesystem operation. Do not take the
      * PAK-cache mutex or scan the archive table for ordinary files. */
     if (!pak_disk_ext(src)) return 0;
-    int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
-    if(g_pak_disk_ready) for(size_t i=0;i<g_pak_disk_count;i++)if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)){
-        snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;}
-    pthread_mutex_unlock(&g_pak_disk_mu);return ok;
+    int ok=0, log_detail=0;
+    uint64_t lookups=0, redirects=0, misses=0;
+    pthread_mutex_lock(&g_pak_disk_mu);
+    if(g_pak_disk_ready) {
+        for(size_t i=0;i<g_pak_disk_count;i++) if(g_pak_disk_entries[i].valid&&!strcmp(g_pak_disk_entries[i].source,src)) {
+            snprintf(out,cap,"%s",g_pak_disk_entries[i].cached);ok=1;break;
+        }
+        if(ok) {
+            g_pak_disk_redirects++;
+            if(g_pak_disk_redirect_details<8) { g_pak_disk_redirect_details++; log_detail=1; }
+        } else {
+            g_pak_disk_lookup_misses++;
+        }
+        lookups=g_pak_disk_redirects+g_pak_disk_lookup_misses;
+        redirects=g_pak_disk_redirects;
+        misses=g_pak_disk_lookup_misses;
+    }
+    pthread_mutex_unlock(&g_pak_disk_mu);
+    /* Only a handful of path pairs are logged. The periodic aggregate proves
+     * whether the prepared disk cache is actually selected by path resolution. */
+    if(log_detail) w64_log("[pak-disk-cache] redirect source=%s target=%s",src,out);
+    if(lookups && (lookups & 127u)==0u)
+        w64_log("[pak-disk-cache] redirect-stats lookups=%llu redirects=%llu misses=%llu",
+            (unsigned long long)lookups,(unsigned long long)redirects,(unsigned long long)misses);
+    return ok;
 }
 
 
