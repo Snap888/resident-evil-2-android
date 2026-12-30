@@ -69,8 +69,10 @@ final class ShaderCacheManager {
         File scoped = new File(cacheRoot, key);
         File legacyScoped = new File(cacheRoot, legacyKey);
         boolean migrated = false;
-        if (!scoped.exists() && !legacyKey.equals(key) && legacyScoped.isDirectory()) {
-            migrated = legacyScoped.renameTo(scoped);
+        if (!scoped.exists()) {
+            File source = legacyScoped.isDirectory()
+                    ? legacyScoped : findLegacyNamespace(cacheRoot, identity, key);
+            if (source != null && source.isDirectory()) migrated = source.renameTo(scoped);
         }
         File mesa = new File(scoped, "mesa");
         File dxvk192 = new File(scoped, "dxvk_1.9.2");
@@ -83,7 +85,7 @@ final class ShaderCacheManager {
         Properties previous = readProperties(manifest);
         String previousIdentity = previous.getProperty("device_driver_identity");
         boolean sameIdentity = identity.equals(previousIdentity)
-                || legacyIdentity.equals(previousIdentity);
+                || identity.equals(normalizeLegacyIdentity(previousIdentity));
         int sessions = 0;
         try {
             if (sameIdentity && SCHEMA == Integer.parseInt(previous.getProperty("schema", "0"))) {
@@ -149,6 +151,37 @@ final class ShaderCacheManager {
             Log.w(TAG, "Unable to read cache metadata", e);
         }
         return p;
+    }
+
+    private static String normalizeLegacyIdentity(String value) {
+        if (value == null) return "";
+        int app = value.indexOf("|app=");
+        int driver = app >= 0 ? value.indexOf("|driver=", app) : -1;
+        return app >= 0 && driver > app
+                ? value.substring(0, app) + value.substring(driver) : value;
+    }
+
+    // Migrate the prior app-version-scoped namespace without scanning cache blobs.
+    // Only tiny manifest files are read; shader/pipeline data is never walked.
+    private static File findLegacyNamespace(File root, String identity, String currentKey) {
+        File[] entries = root.listFiles();
+        if (entries == null) return null;
+        File best = null;
+        long newest = Long.MIN_VALUE;
+        for (File entry : entries) {
+            if (!entry.isDirectory() || currentKey.equals(entry.getName())) continue;
+            Properties p = readProperties(new File(entry, "cache.properties"));
+            if (!identity.equals(normalizeLegacyIdentity(
+                    p.getProperty("device_driver_identity")))) continue;
+            long seen = 0L;
+            try { seen = Long.parseLong(p.getProperty("last_seen_epoch_ms", "0")); }
+            catch (NumberFormatException ignored) { }
+            if (best == null || seen > newest) {
+                best = entry;
+                newest = seen;
+            }
+        }
+        return best;
     }
 
     private static void logCacheFile(String label, File file) {
