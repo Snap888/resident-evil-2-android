@@ -22,8 +22,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Audit DXVK launcher environment contract
-        run: python3 tools/audit_dxvk_env.py
+      - name: Audit DXVK launcher environment contract and diagnostic tools
+        run: |
+          python3 tools/audit_dxvk_env.py
+          python3 -m py_compile tools/audit_dxvk_env.py tools/analyze_performance_log.py
 
       - name: Build Android ARM64 toolchain image
         run: docker build --pull -t re2recomp-build:cache-audit -f docker/Dockerfile docker
