@@ -54,6 +54,12 @@ def main():
 
         oom = len(re.findall(r"Memory allocation failed|VK_ERROR_OUT_OF_DEVICE_MEMORY|FatalAppExitW", data, re.I))
         print(f"Memory/OOM fatal markers: {oom}")
+        budgets = re.findall(
+            r"\\[dxvk-memory-budget\\] heap=(\\d+) static=(\\d+) MiB driverBudget=(\\d+) MiB "
+            r"driverUsage=(\\d+) MiB internal=(\\d+) MiB reserve=(\\d+) MiB effective=(\\d+) MiB", data)
+        for heap, static, driver, usage, internal, reserve, effective in budgets:
+            print(f"DXVK 1.9.2 live budget heap={heap}: previous={static} MiB driver_budget={driver} MiB "
+                  f"driver_usage={usage} MiB internal={internal} MiB reserve={reserve} MiB effective={effective} MiB")
         for line in data.splitlines():
             if "Heap Size (MiB)" in line or re.search(r"^\s*\d+:\s+\d+\s+\d+\s+\d+", line):
                 print("Memory:", line.strip())
