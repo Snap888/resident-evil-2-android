@@ -891,8 +891,20 @@ replace(
       const uint32_t b3 = bucket.ms8to16.exchange(0, std::memory_order_relaxed);
       const uint32_t b4 = bucket.ms16to33.exchange(0, std::memory_order_relaxed);
       const uint32_t b5 = bucket.ge33ms.exchange(0, std::memory_order_relaxed);
+      const uint32_t hist[6] = { b0, b1, b2, b3, b4, b5 };
+      auto percentileBucket = [&] (uint32_t percentile) {
+        const uint32_t target = (150u * percentile + 99u) / 100u;
+        uint32_t cumulative = 0;
+        for (uint32_t i = 0; i < 6u; i++) {
+          cumulative += hist[i];
+          if (cumulative >= target) return i;
+        }
+        return 6u;
+      };
       Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
         double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms",
+        " p50_bucket=", percentileBucket(50), " p95_bucket=", percentileBucket(95),
+        " bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms",
         " buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=",
         b0, ",", b1, ",", b2, ",", b3, ",", b4, ",", b5,
         " acquired_not_presented_avg=", double(pendingTotal) / 150.0,
