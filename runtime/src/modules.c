@@ -359,7 +359,10 @@ int w64_modules_init(const char *gamedir)
                         if (!value) {
                             uint32_t slot = w64_import_slot(dll, name_str);
                             value = HLE_SENTINEL(slot);
-                            if (!w64_find(dll, name_str)) missing++;
+                            if (!w64_find(dll, name_str)) {
+                                missing++;
+                                w64_log("[mod] UNIMPLEMENTED delay-import %s!%s", dll, name_str);
+                            }
                             host++;
                         }
                         wr64(iat, value);
