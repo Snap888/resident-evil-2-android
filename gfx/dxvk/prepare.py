@@ -127,7 +127,8 @@ replace("src/dxvk/dxvk_memory.cpp",
         "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;",
         "        m_memHeaps[i].budget = env::getEnvVar(\"HP_DXVK_NO_HEAP_BUDGET\").empty() ? (8 * m_memProps.memoryHeaps[i].size) / 10 : 0;\n"
         "      if (m_memHeaps[i].budget && m_device->extensions().extMemoryBudget && liveHeapInfo.heaps[i].memoryBudget) {\n"
-        "        VkDeviceSize initialBudget = std::min(liveHeapInfo.heaps[i].memoryBudget, m_memHeaps[i].properties.size);\n"
+        "        VkDeviceSize initialUsage = std::min(liveHeapInfo.heaps[i].memoryAllocated, liveHeapInfo.heaps[i].memoryBudget);\n"
+        "        VkDeviceSize initialBudget = std::min(liveHeapInfo.heaps[i].memoryBudget - initialUsage, m_memHeaps[i].properties.size);\n"
         "        VkDeviceSize initialReserve = m_memHeaps[i].properties.size / 100u;\n"
         "        initialReserve = std::max<VkDeviceSize>(64ull << 20, std::min<VkDeviceSize>(initialReserve, 256ull << 20));\n"
         "        m_memHeaps[i].budget = initialBudget > initialReserve ? initialBudget - initialReserve : 1u;\n"
