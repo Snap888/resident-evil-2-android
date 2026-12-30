@@ -704,11 +704,16 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     /* Open addressing keeps different PAKs from evicting each other's
      * generation record. The disk-cache scanner caps the source set at 512,
      * far below this 16384-slot table. */
-    while (version->valid && (version->dev != e->dev || version->ino != e->ino)) {
+    unsigned probes = 0;
+    while (version->valid && (version->dev != e->dev || version->ino != e->ino)
+           && probes < W64_PAK_CACHE_FILE_BUCKETS) {
         file_bucket = (file_bucket + 1u) & (W64_PAK_CACHE_FILE_BUCKETS - 1u);
         version = &g_pak_cache_file_versions[file_bucket];
+        probes++;
     }
-    int generation_changed = !version->valid
+    int version_slot_available = !version->valid
+        || (version->dev == e->dev && version->ino == e->ino);
+    int generation_changed = !version_slot_available || !version->valid
         || version->dev != e->dev || version->ino != e->ino
         || version->file_size != e->file_size
         || version->mtime_sec != e->mtime_sec || version->mtime_nsec != e->mtime_nsec
@@ -727,14 +732,16 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
                 free(q);
             }
         }
-        version->dev = e->dev;
-        version->ino = e->ino;
-        version->file_size = e->file_size;
-        version->mtime_sec = e->mtime_sec;
-        version->mtime_nsec = e->mtime_nsec;
-        version->ctime_sec = e->ctime_sec;
-        version->ctime_nsec = e->ctime_nsec;
-        version->valid = 1;
+        if (version_slot_available) {
+            version->dev = e->dev;
+            version->ino = e->ino;
+            version->file_size = e->file_size;
+            version->mtime_sec = e->mtime_sec;
+            version->mtime_nsec = e->mtime_nsec;
+            version->ctime_sec = e->ctime_sec;
+            version->ctime_nsec = e->ctime_nsec;
+            version->valid = 1;
+        }
     }
     unsigned bucket = pak_cache_bucket(e->dev, e->ino, e->offset, e->size);
     for (pak_cache_entry_t *q = g_pak_cache_buckets[bucket]; q; q = q->hash_next) {
