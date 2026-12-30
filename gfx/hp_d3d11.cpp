@@ -433,6 +433,33 @@ static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
     for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
     return h;
 }
+static bool texture_cache_format_layout(DXGI_FORMAT format, uint32_t* bits, bool* block_compressed) {
+    *block_compressed = false;
+    if ((format >= DXGI_FORMAT_BC1_TYPELESS && format <= DXGI_FORMAT_BC1_UNORM_SRGB) ||
+        (format >= DXGI_FORMAT_BC4_TYPELESS && format <= DXGI_FORMAT_BC4_SNORM)) {
+        *block_compressed = true; *bits = 4; return true;
+    }
+    if ((format >= DXGI_FORMAT_BC2_TYPELESS && format <= DXGI_FORMAT_BC3_UNORM_SRGB) ||
+        (format >= DXGI_FORMAT_BC5_TYPELESS && format <= DXGI_FORMAT_BC5_SNORM) ||
+        (format >= DXGI_FORMAT_BC6H_TYPELESS && format <= DXGI_FORMAT_BC7_UNORM_SRGB)) {
+        *block_compressed = true; *bits = 8; return true;
+    }
+    if ((format >= DXGI_FORMAT_R32G32B32A32_TYPELESS && format <= DXGI_FORMAT_R32G32B32A32_SINT) ||
+        (format >= DXGI_FORMAT_R32G32B32_TYPELESS && format <= DXGI_FORMAT_R32G32B32_SINT)) {
+        *bits = format <= DXGI_FORMAT_R32G32B32A32_SINT ? 128 : 96; return true;
+    }
+    if (format >= DXGI_FORMAT_R16G16B16A16_TYPELESS && format <= DXGI_FORMAT_X32_TYPELESS_G8X24_UINT) { *bits = 64; return true; }
+    if (format >= DXGI_FORMAT_R10G10B10A2_TYPELESS && format <= DXGI_FORMAT_X24_TYPELESS_G8_UINT) { *bits = 32; return true; }
+    if (format >= DXGI_FORMAT_R8G8_TYPELESS && format <= DXGI_FORMAT_R16_SINT) { *bits = 16; return true; }
+    if (format >= DXGI_FORMAT_R8_TYPELESS && format <= DXGI_FORMAT_A8_UNORM) { *bits = 8; return true; }
+    if (format >= DXGI_FORMAT_B5G6R5_UNORM && format <= DXGI_FORMAT_B5G5R5A1_UNORM) { *bits = 16; return true; }
+    if (format == DXGI_FORMAT_B8G8R8A8_UNORM || format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB ||
+        format == DXGI_FORMAT_B8G8R8X8_UNORM || format == DXGI_FORMAT_B8G8R8X8_UNORM_SRGB ||
+        format == DXGI_FORMAT_R11G11B10_FLOAT || format == DXGI_FORMAT_R9G9B9E5_SHAREDEXP) {
+        *bits = 32; return true;
+    }
+    return false;
+}
 static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* bytes) {
     if (!d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
@@ -453,7 +480,8 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         const uint32_t width = std::max(1u, d->Width >> mip);
         const uint32_t height = std::max(1u, d->Height >> mip);
         bool block_compressed = false;
-        const uint32_t bits = fmt_bits(d->Format, &block_compressed);
+        uint32_t bits = 0;
+        if (!texture_cache_format_layout(d->Format, &bits, &block_compressed)) return false;
         const uint64_t row_bytes = block_compressed
             ? uint64_t((width + 3) / 4) * bits * 2
             : uint64_t(width) * bits / 8;
