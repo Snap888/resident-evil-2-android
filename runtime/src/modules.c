@@ -288,7 +288,10 @@ int w64_modules_init(const char *gamedir)
                             } else {
                                 uint32_t s = w64_import_slot(dll, nm_str);
                                 v = HLE_SENTINEL(s);
-                                if (w64_hostfn_name(v) && !w64_find(dll, nm_str)) missing++;
+                                if (w64_hostfn_name(v) && !w64_find(dll, nm_str)) {
+                                    missing++;
+                                    w64_log("[mod] UNIMPLEMENTED import %s!%s", dll, nm_str);
+                                }
                                 host++;
                             }
                         }
