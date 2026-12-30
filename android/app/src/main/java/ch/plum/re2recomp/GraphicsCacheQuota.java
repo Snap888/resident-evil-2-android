@@ -52,7 +52,7 @@ final class GraphicsCacheQuota {
         Set<String> visited = new HashSet<>();
         long total = 0L;
         for (File root : roots) {
-            if (!root.exists() || !root.isDirectory()) continue;
+            if (!root.exists() || (!root.isDirectory() && !root.isFile())) continue;
             total = collect(root, entries, visited, total);
         }
 
