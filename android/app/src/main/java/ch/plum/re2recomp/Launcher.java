@@ -898,6 +898,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         dxvkThreadsLp.topMargin = dp(6);
         extra.addView(dxvkThreadsBtn, dxvkThreadsLp);
+        LinearLayout.LayoutParams dxvkMobileTuningLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkMobileTuningLp.topMargin = dp(6);
+        extra.addView(dxvkMobileTuningBtn, dxvkMobileTuningLp);
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
