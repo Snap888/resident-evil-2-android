@@ -328,6 +328,9 @@ public class Re2Activity extends SDLActivity {
         /* Pipeline-compilation timing hooks are diagnostic only; keep them out
          * of the default gameplay path. Enable explicitly for a profiling run. */
         nativeSetenv("HP_STUTTER", "0");
+        /* Render-target enumeration was only useful while validating FSR hooks.
+         * It takes a mutex and queries D3D11 resources; keep it out of gameplay. */
+        nativeSetenv("HP_FSR_TELEMETRY", "0");
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
          * continuously during normal gameplay or inflate the log/CPU overhead. */
