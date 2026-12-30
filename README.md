@@ -13,7 +13,11 @@ A clean-room x86-64 → ARM64 recompilation runtime for **Resident Evil 2 / Bioh
 
 ## Graphics backend selection
 
-The launcher lets you switch between **DXVK Native 1.9.2 (Stable)**, selected by default, and **DXVK 2.6.9 GPLALL** as an optional backend. The 2.6.9 build requires a Vulkan 1.3-capable driver; its pipeline/state cache is isolated in `user/dxvk269_cache`. If the 2.6.9 plugin cannot be loaded, the runtime falls back to 1.9.2. Compare both backends on the same scene and driver before choosing a default for your device.
+The launcher lets you switch between **DXVK Native 1.9.2b (Stable)**, selected by default, and **DXVK 2.6.9 GPLALL** as an optional backend. Both are built as separate ARM64 shared plugins (`libhp_dxvk_192.so` and `libhp_dxvk_269.so`) and selected at runtime; if the 2.6.9 plugin cannot be loaded, the runtime falls back to 1.9.2. DXVK 2.6.9 requires a Vulkan 1.3-capable driver.
+
+**Cache isolation:** DXVK pipeline caches and Mesa's shader cache are partitioned by graphics preset, resolution, Vulkan driver selection, device and Android API. The 1.9.2 and 2.6.9 caches are also stored in separate roots (`user/dxvk_cache/` and `user/dxvk269_cache/`), so switching backend or quality profile does not reuse another profile's cache. Vulkan's own cache-header validation remains enabled; an incompatible or damaged cache is recreated instead of disabling caching. The launcher cache-clear action removes all profile variants.
+
+The RE Engine resource path also has two bounded cache layers: a background, byte-identical PAK disk cache under `user/pak_disk_cache/` (published only after a complete copy, fsync and atomic rename; supports reuse-only/partial mode when storage is tight), and a 128 MiB in-process PAK read-block cache with hit/miss/admission/eviction/invalidation statistics. Neither layer modifies the original game archives. Compare both DXVK backends on the same scene and driver before choosing a default for your device.
 
 ## Android ARM64 Hardware Screenshots (AYN Odin3 · Adreno 830 & Galaxy Tab S8 Ultra · Adreno 730)
 
