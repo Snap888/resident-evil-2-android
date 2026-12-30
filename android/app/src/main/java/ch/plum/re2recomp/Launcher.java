@@ -1145,6 +1145,7 @@ public class Launcher extends Activity {
                     tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception ignored) { }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .remove(PREF_EXTERNAL_GAME).remove(PREF_EXTERNAL_URI)
                 .putString(PREF_PENDING_EXTERNAL_URI, tree.toString()).apply();
         // Direct POSIX launch is used only when Android exposes a filesystem path
         // and grants all-files access. Otherwise the selected SAF tree is imported.
