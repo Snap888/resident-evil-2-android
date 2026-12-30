@@ -30,6 +30,18 @@ The runtime cache manager now reports these files independently for each backend
 
 DXVK 1.9.2 and 2.6.9 keep separate directories. The manager logs file existence, byte size, and modification time for both DXVK cache files without reading or modifying their contents. A cache file being present is not proof that the next run reuses every entry; verify this with backend load logs and repeat-launch measurements.
 
+## DXVK workload profiler and DXGI diagnostics
+
+The launcher GPU profiling switch is now connected end-to-end and remains OFF by default:
+
+- **DXVK 1.9.2:** `HP_GPU_PROF=1` enables the detailed render-pass profiler prepared by `gfx/dxvk/prepare.py`. It records render-pass count, color/depth load operations, optimized loads/clears, spills, draw calls, compute dispatches, submissions, and selected per-pass GPU timestamp samples. The implementation periodically snapshots timestamp queries and waits for the GPU; expect a measurable hitch during a profiling snapshot. Do not leave it enabled for normal play.
+- **DXVK 2.6.9:** `HP_GPU_TIMESTAMPS=1` enables its separate 16-slot asynchronous timestamp-query ring. It reports aggregate command-list execution time after query results become available. It does not provide per-render-pass draw/dispatch counters.
+- The bootstrap selects exactly one implementation according to the active backend. Both variables are explicitly reset when profiling is OFF, preventing stale environment values from enabling instrumentation.
+- Timestamp support is checked against Vulkan `timestampComputeAndGraphics` and queue timestamp valid bits. If unavailable, the backend logs that profiling is unsupported rather than fabricating timings.
+
+These are related but not identical to the third-party `gpu-prof-321` counters. The 1.9.2 profiler provides the closest transferable workload counters; 2.6.9 currently provides aggregate GPU timestamps only. No `rps/loadC/dcC/optLc` equivalents are claimed for 2.6.9.
+
+DXGI unknown-interface diagnostics are already emitted by the DXVK `QueryInterface` implementations as a warning followed by the requested GUID. Preserve the original `E_NOINTERFACE` behavior: do not return fake interfaces or silently convert failed queries to success. The repeated GUIDs in the supplied log should be counted and evaluated by call site before adding compatibility stubs. WSI diagnostics remain separate and measure CPU-side acquire/fence/present blocking, not GPU execution time.
 ## Deliberately not enabled
 
 - `d3d11.maxTessFactor=4`: invalid; the supported range begins at 8.
