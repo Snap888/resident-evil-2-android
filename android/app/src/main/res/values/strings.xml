@@ -120,7 +120,7 @@
     <string name="wsi_trace_on">ON (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">OFF</string>
     <string name="setting_gpu_profile">GPU workload profiling: %1$s</string>
-    <string name="gpu_profile_on">ON (diagnostic HUD)</string>
+    <string name="gpu_profile_on">ON (profiling statistics in runtime log)</string>
     <string name="gpu_profile_off">OFF (recommended)</string>
     <string name="ui_gpu_profile_note">Experimental DXVK GPU profiling. DXVK 1.9.2 reports detailed render-pass/draw/dispatch counters with periodic timestamp snapshots; DXVK 2.6.9 reports asynchronous command-list GPU timestamp aggregates. Device support is checked at runtime. Profiling adds overhead; keep it OFF for normal play.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
