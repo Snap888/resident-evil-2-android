@@ -343,6 +343,7 @@ public class Launcher extends Activity {
         if (clearJitBtn == null) return;
         File u = userDir(this);
         long bytes = dirSize(jitCacheDir(this))
+                + ShaderCacheManager.size(ShaderCacheManager.root(this))
                 + dirSize(new File(u, "dxvk_cache"))
                 + dirSize(new File(u, "mesa_cache"))
                 + dirSize(new File(getCacheDir(), "mesa_cache"))
@@ -808,6 +809,7 @@ public class Launcher extends Activity {
             clearJitBtn.setOnClickListener(v -> {
                 File u = userDir(this);
                 deleteRecursive(jitCacheDir(this));
+                ShaderCacheManager.delete(ShaderCacheManager.root(this));
                 deleteRecursive(new File(u, "dxvk_cache"));
                 deleteRecursive(new File(u, "mesa_cache"));
                 deleteRecursive(new File(getCacheDir(), "mesa_cache"));
