@@ -276,6 +276,26 @@ static void GetFocus_(CPU *c) { RET(g_focus); }
 static void SetFocus_(CPU *c) { uint64_t old = g_focus; if (wnd(A(0))) g_focus = A(0); RET(old); }
 static void GetActiveWindow_(CPU *c) { RET(g_focus ? g_focus : w64_user32_main_window()); }
 static void GetForegroundWindow_(CPU *c) { RET(g_focus ? g_focus : w64_user32_main_window()); }
+static void GetLastActivePopup_(CPU *c)
+{
+    uint64_t owner = A(0);
+    wnd_t *w = wnd(owner);
+    if (!w) RET(0);
+    /* For this single-process window model, popup windows are represented by
+     * an owned WS_POPUP child. Prefer the focused popup, then the last visible
+     * matching entry; otherwise Win32 returns the owner itself. */
+    wnd_t *active = wnd(g_focus);
+    if (active && active->visible && active->parent == owner
+        && (active->style & 0x80000000u))
+        RET(active->hwnd);
+    for (int i = 63; i >= 0; --i) {
+        wnd_t *candidate = &g_wnd[i];
+        if (candidate->used && candidate->visible && candidate->parent == owner
+            && (candidate->style & 0x80000000u))
+            RET(candidate->hwnd);
+    }
+    RET(owner);
+}
 static void SetForegroundWindow_(CPU *c) { RET(1); }
 static void SetCapture_(CPU *c) { uint64_t o = g_capture; g_capture = A(0); RET(o); }
 static void ReleaseCapture_(CPU *c) { g_capture = 0; RET(1); }
