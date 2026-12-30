@@ -234,7 +234,10 @@ int w64_modules_init(const char *gamedir)
                 if (!v) {
                     uint32_t s = w64_import_slot(im->dll, im->name);
                     v = HLE_SENTINEL(s);
-                    if (w64_hostfn_name(v) && !w64_find(im->dll, im->name)) missing++;
+                    if (w64_hostfn_name(v) && !w64_find(im->dll, im->name)) {
+                        missing++;
+                        w64_log("[mod] UNIMPLEMENTED import %s!%s", im->dll, im->name);
+                    }
                     host++;
                 }
                 wr64(im->slot, v);
