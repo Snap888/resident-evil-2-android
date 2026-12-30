@@ -101,6 +101,7 @@ final class ShaderCacheManager {
         try (FileInputStream in = new FileInputStream(file)) {
             old.load(in);
             if (!identity.equals(old.getProperty("device_driver_identity"))) return 0;
+            if (SCHEMA != Integer.parseInt(old.getProperty("schema", "0"))) return 0;
             return Math.max(0, Integer.parseInt(old.getProperty("warmup_runs", "0")));
         } catch (Exception e) {
             Log.w(TAG, "Cache metadata is unreadable; starting a fresh warmup counter", e);
@@ -123,10 +124,7 @@ final class ShaderCacheManager {
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             p.store(out, "Resident Evil 3 Android shader cache metadata");
             out.getFD().sync();
-            if (file.exists() && !file.delete()) {
-                Log.w(TAG, "Could not replace cache manifest " + file);
-            }
-            if (!tmp.renameTo(file)) Log.w(TAG, "Could not atomically install cache manifest " + file);
+            android.system.Os.rename(tmp.getAbsolutePath(), file.getAbsolutePath());
         } catch (Exception e) {
             Log.w(TAG, "Unable to write cache manifest", e);
             // Metadata failure must never prevent the game from starting.
