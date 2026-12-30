@@ -3,6 +3,7 @@
 #include <vulkan/vulkan.h>
 #include <android/log.h>
 #include <cstdio>
+#include <cstdarg>
 #include <cstring>
 #include <vector>
 
@@ -188,6 +189,7 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
         VkFence fence = VK_NULL_HANDLE;
         void *mapped = nullptr;
         bool testOk = false;
+        uint32_t selectedMemoryIndex = UINT32_MAX;
         const char *stage = "create-buffer";
         if (vr == VK_SUCCESS && buffer) {
             VkMemoryRequirements req{};
@@ -201,6 +203,7 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
                 }
             }
             if (memoryIndex != UINT32_MAX) {
+                selectedMemoryIndex = memoryIndex;
                 VkMemoryAllocateInfo mai{};
                 mai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
                 mai.allocationSize = req.size;
@@ -311,7 +314,7 @@ extern "C" void re2RunVulkanPreflight(void *rawGipa) {
         if (buffer) destroyBuffer(dev, buffer, nullptr);
         vklog("[vk-preflight] device[%u] queue-submit/readback=%s stage=%s VkResult=%d memoryType=%u",
               pi, testOk ? "PASS" : "NOT-PASSED", stage, (int)vr,
-              (unsigned)(allocation ? 0 : UINT32_MAX));
+              selectedMemoryIndex);
         destroyDevice(dev, nullptr);
     }
     destroyInstance(instance, nullptr);
