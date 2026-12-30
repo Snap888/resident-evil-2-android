@@ -212,9 +212,10 @@ public class Re2Activity extends SDLActivity {
         String preset = prefs.getString(Launcher.PREF_PRESET, "balanced");
         String resolution = prefs.getString(Launcher.PREF_RES, "720");
         String driver = prefs.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
-        return "v2_" + cacheKeyPart(preset) + "_" + cacheKeyPart(resolution)
+        return "v3_" + cacheKeyPart(preset) + "_" + cacheKeyPart(resolution)
                 + "_" + cacheKeyPart(driver) + "_" + cacheKeyPart(android.os.Build.DEVICE)
-                + "_api" + android.os.Build.VERSION.SDK_INT;
+                + "_api" + android.os.Build.VERSION.SDK_INT
+                + "_" + cacheKeyPart(android.os.Build.FINGERPRINT);
     }
 
     static native void nativeSetPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry);
