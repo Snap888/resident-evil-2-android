@@ -133,4 +133,7 @@
     <string name="status_shader_cache_imported">Shader cache bundle installed: %1$d files, %2$s. Restart the game.</string>
     <string name="status_shader_cache_export_failed">Shader cache export failed: %1$s</string>
     <string name="status_shader_cache_import_failed">Shader cache import failed: %1$s</string>
+    <string name="setting_pak_disk_cache_wait">Wait for external PAK cache before gameplay: %1$s</string>
+    <string name="pak_disk_cache_wait_on">ON (first start may take several minutes)</string>
+    <string name="pak_disk_cache_wait_off">OFF (warm cache in background)</string>
 </resources>
