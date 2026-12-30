@@ -372,13 +372,20 @@ public class Re2Activity extends SDLActivity {
                 + "; compiler threads=" + dxvkCompilerThreads + "; mobile tuning=" + (dxvkMobileTuning ? "ON" : "OFF")
                 + "; max frame latency=" + dxvkFrameLatency);
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
-        nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
+        String effectivePresentMode = presentMode != null ? presentMode : "auto";
+        // DXVK 1.9.2 consumes the RE2_* name; the 2.6.9 backend consumes HP_*.
+        // Keep both aliases synchronized so launcher diagnostics/settings reach the active backend.
+        nativeSetenv("RE2_DXVK_PRESENT_MODE", effectivePresentMode);
+        nativeSetenv("HP_DXVK_PRESENT_MODE", effectivePresentMode);
         boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
+        nativeSetenv("HP_WSI_TRACE", wsiTrace ? "1" : "0");
         gpuProfile = "2.6.9".equals(dxvkBackend) && gpuProfile;
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
-        Log.i("RE3Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
-                + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF"));
+        nativeSetenv("HP_GPU_TIMESTAMPS", gpuProfile ? "1" : "0");
+        Log.i("RE3Recomp", "DXVK present mode: " + effectivePresentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
+                + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF")
+                + "; backend env aliases synchronized");
         android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
         /* Most 120 Hz OLED panels reject 30 Hz and fall back to 120 Hz; request 60 Hz (exact 2x divider) for 30 FPS. */
         lp.preferredRefreshRate = (fpsCap <= 30) ? 60f : (float) fpsCap;
