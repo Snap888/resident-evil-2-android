@@ -715,6 +715,23 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
+    /* Re-select the profiler after backend loading: a failed requested 2.6.9 load
+     * may fall back to 1.9.2, and profiling hooks must match the backend actually active. */
+    const char *gpu_prof_active_env = getenv("RE2_GPU_PROFILE");
+    int gpu_profile_active = gpu_prof_active_env && *gpu_prof_active_env && atoi(gpu_prof_active_env) != 0;
+    if (gpu_profile_active && is_dxvk_269) {
+        setenv("HP_GPU_PROF", "0", 1);
+        setenv("HP_GPU_TIMESTAMPS", "1", 1);
+    } else if (gpu_profile_active) {
+        setenv("HP_GPU_PROF", "1", 1);
+        setenv("HP_GPU_TIMESTAMPS", "0", 1);
+    } else {
+        setenv("HP_GPU_PROF", "0", 1);
+        setenv("HP_GPU_TIMESTAMPS", "0", 1);
+    }
+    w64_log("[perf] active DXVK GPU workload profiler=%s backend=%s implementation=%s",
+            gpu_profile_active ? "ON" : "OFF", hp_dxvk_backend_name(),
+            gpu_profile_active ? (is_dxvk_269 ? "async-command-list-timestamps" : "detailed-renderpass-profiler") : "disabled");
     if (!is_dxvk_269) {
         const char *cache192 = getenv("DXVK_STATE_CACHE_PATH");
         w64_log("[shader-cache] DXVK 1.9.2 pipeline cache: %s",
