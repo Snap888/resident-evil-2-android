@@ -609,7 +609,7 @@ replace(PMH,
 
 replace(PMC,
         '#include "dxvk_state_cache.h"\n',
-        '#include "dxvk_state_cache.h"\n#include <sys/resource.h>\n')
+        '#include "dxvk_state_cache.h"\n#include <sys/resource.h>\n#include <cstdlib>\n')
 replace(PMC,
         "    if (useStateCache != \"0\" && device->config().enableStateCache)\n      m_stateCache = new DxvkStateCache(device, this, passManager);\n  }",
         "    if (useStateCache != \"0\" && device->config().enableStateCache)\n      m_stateCache = new DxvkStateCache(device, this, passManager);\n\n"
@@ -621,6 +621,11 @@ replace(PMC,
         "#endif\n"
         "    if (m_asyncEnabled) {\n"
         "      uint32_t n = 2;\n"
+        "      std::string threadsEnv = env::getEnvVar(\"RE2_DXVK_COMPILER_THREADS\");\n"
+        "      if (!threadsEnv.empty()) {\n"
+        "        char* end = nullptr; unsigned long requested = std::strtoul(threadsEnv.c_str(), &end, 10);\n"
+        "        if (end != threadsEnv.c_str() && *end == '\\0' && requested >= 1 && requested <= 4) n = uint32_t(requested);\n"
+        "      }\n"
         "      Logger::warn(str::format(\"hp: DXVK async pipeline compiler enabled (\", n, \" threads)\"));\n"
         "      for (uint32_t i = 0; i < n; i++)\n"
         "        m_asyncThreads.emplace_back([this] () { asyncWorkerFunc(); });\n"
