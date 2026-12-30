@@ -800,10 +800,11 @@ static void pace_frame_if_capped() {
     if (spin_us < 0) {
         const char* e = getenv("HP_PACER_SPIN_US");
 #ifdef __ANDROID__
-        /* Android render work is already CPU-heavy. Prefer an absolute kernel
-         * sleep over a 50 us busy-spin tail; keep the precision spin available
-         * as an explicit A/B override for devices where it measurably helps. */
-        spin_us = (e && *e) ? atoi(e) : 0;
+        /* A short 40 us yield-spin tail reduces wake-up jitter at 60+ FPS
+         * without busy-spinning through the frame. At 30/48 FPS, keep the
+         * absolute kernel sleep only. HP_PACER_SPIN_US remains an explicit
+         * override for device-specific A/B testing. */
+        spin_us = (e && *e) ? atoi(e) : (cap >= 60 ? 40 : 0);
 #else
         spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 50);
 #endif
