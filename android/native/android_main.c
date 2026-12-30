@@ -611,11 +611,24 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         int dxvk_269 = dxvk_backend && !strcmp(dxvk_backend, "2.6.9");
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
         int gpu_profile = gpu_prof && *gpu_prof && atoi(gpu_prof) != 0;
-        if (gpu_profile)
-            setenv("HP_GPU_TIMESTAMPS", "1", 1);
-        w64_log("[perf] DXVK GPU timestamp query ring %s; diagnostic HUD unchanged%s",
-                gpu_profile ? "enabled" : "disabled",
-                gpu_profile ? " (HP_GPU_TIMESTAMPS=1)" : "");
+        /* The pinned 1.9.2 port has the detailed per-frame workload profiler
+         * (HP_GPU_PROF); 2.6.9 has a separate non-blocking timestamp query ring
+         * (HP_GPU_TIMESTAMPS). Never enable both implementations together. */
+        if (gpu_profile) {
+            if (dxvk_269) {
+                setenv("HP_GPU_PROF", "0", 1);
+                setenv("HP_GPU_TIMESTAMPS", "1", 1);
+            } else {
+                setenv("HP_GPU_PROF", "1", 1);
+                setenv("HP_GPU_TIMESTAMPS", "0", 1);
+            }
+        } else {
+            setenv("HP_GPU_PROF", "0", 1);
+            setenv("HP_GPU_TIMESTAMPS", "0", 1);
+        }
+        w64_log("[perf] DXVK GPU workload profiler=%s backend=%s implementation=%s",
+                gpu_profile ? "ON" : "OFF", dxvk_269 ? "2.6.9" : "1.9.2",
+                gpu_profile ? (dxvk_269 ? "async-command-list-timestamps" : "detailed-renderpass-profiler") : "disabled");
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
