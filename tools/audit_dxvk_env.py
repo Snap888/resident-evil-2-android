@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JAVA = (ROOT / "android/app/src/main/java/ch/plum/re2recomp/Re2Activity.java").read_text()
 DXVK269 = (ROOT / "gfx/dxvk/prepare_269.py").read_text()
 DXVK192 = (ROOT / "gfx/dxvk/prepare.py").read_text()
+RUNTIME = (ROOT / "runtime/src/k32_file.c").read_text()
 
 checks = {
     "DXVK 2.6.9 present mode is consumed": 'std::getenv("HP_DXVK_PRESENT_MODE")' in DXVK269,
@@ -23,6 +24,11 @@ checks = {
     "GPU timestamps remain opt-in for 2.6.9 only": 'gpuProfile = "2.6.9".equals(dxvkBackend) && gpuProfile;' in JAVA,
     "DXVK 1.9.2 present mode remains wired": 'RE2_DXVK_PRESENT_MODE' in DXVK192
         and 'nativeSetenv("RE2_DXVK_PRESENT_MODE", effectivePresentMode)' in JAVA,
+    "DXVK 1.9.2 refreshes heap budget from Vulkan when pressured": "getMemoryHeapInfo()" in DXVK192
+        and "driverHeap.memoryBudget" in DXVK192 and "driverHeap.memoryAllocated" in DXVK192,
+    "DXVK 1.9.2 keeps a bounded reserve": "64ull << 20" in DXVK192 and "256ull << 20" in DXVK192,
+    "DXVK 1.9.2 keeps its conservative 80 percent fallback": "(8 * m_memProps.memoryHeaps[i].size) / 10" in DXVK192,
+    "PAK disk redirect counters are emitted": "redirect-stats lookups=" in RUNTIME,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
