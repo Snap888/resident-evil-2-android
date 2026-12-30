@@ -85,7 +85,7 @@
     <string name="btn_run_external">Run from folder / SD / USB</string>
     <string name="btn_change_external">Change game folder / SD / USB (hold to clear)</string>
     <string name="status_source_external">Selected storage folder</string>
-    <string name="external_permission_required">Direct launch from phone storage, SD or USB may require all-files access on Android 11+. If it is denied, the app falls back to importing through Android's file picker.</string>
+    <string name="external_permission_required">Direct launch from phone storage, SD or USB may require all-files access on Android 11+. If access is denied, use the Android file picker to import the game.</string>
     <string name="external_permission_failed">Could not open storage permission settings: %1$s</string>
     <string name="external_unsupported_volume">Select a game folder in phone storage, on a removable SD card or on a USB drive.</string>
     <string name="external_game_not_found">Game files are not readable in the selected folder. Check that re2.exe and re_chunk_000.pak are in the selected folder and grant all-files access.</string>
