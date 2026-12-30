@@ -90,3 +90,24 @@ python3 tools/audit_clean_tree.py
 
 ## License
 Original runtime, JIT glue, Android launcher, and tools are licensed under the [MIT License](LICENSE). Third-party dependencies fetched at build time (`dxvk-native`, `SDL3`, `libadrenotools`, `Mesa Turnip`, `Cranelift`, `iced-x86`) retain their respective open-source licenses.
+
+## Persistent Cache System (Android)
+
+Graphics caches are isolated by **graphics preset, render resolution, detected GPU, and Vulkan driver**. Switching Low / Balanced / High or changing the render size no longer reuses the same DXVK or Mesa shader-cache directory. The directory layout is:
+
+```
+<userdir>/cache/graphics/v1/<preset>/<width>x<height>/<gpu>-<vulkan-driver>/
+  dxvk/    # DXVK pipeline/state cache
+  mesa/    # Mesa shader cache
+  xdg/     # other XDG cache data
+<userdir>/jit_cache/             # CPU JIT code cache (independent of graphics settings)
+```
+
+- DXVK and Mesa cache data are persisted in app-private user storage and survive game restarts.
+- The Mesa cache has a default 512 MiB size cap; set `MESA_SHADER_CACHE_MAX_SIZE` before launch to override it.
+- Optional roots: `RE2_GRAPHICS_CACHE_ROOT` relocates the profile tree; `RE2_DXVK_CACHE_DIR` and `RE2_MESA_CACHE_DIR` provide independent roots while retaining the same profile partitioning.
+- JIT cache remains separate because compiled CPU code is keyed by executable identity, architecture, CPU capabilities and TSO mode, not by graphics quality.
+- Existing cache files are not deleted when changing presets. They remain available when switching back, and can be removed manually while the game is stopped.
+- Startup logs print the selected profile and exact DXVK/Mesa paths under `[cache]`.
+
+This partitioning prevents cross-preset cache contamination without invalidating reusable CPU JIT code. Driver changes also receive a separate graphics-cache namespace.
