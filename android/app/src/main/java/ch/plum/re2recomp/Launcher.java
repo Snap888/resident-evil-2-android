@@ -334,7 +334,7 @@ public class Launcher extends Activity {
                 getString(p.getBoolean(PREF_DXVK_MOBILE_TUNING, false) ? R.string.dxvk_mobile_tuning_on : R.string.dxvk_mobile_tuning_off)));
         dxvkMobileTuningBtn.setEnabled(true);
         dxvkFrameLatencyBtn.setText(getString(R.string.setting_dxvk_frame_latency,
-                Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2))));
+                Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)))));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
