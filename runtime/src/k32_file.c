@@ -509,8 +509,9 @@ static int g_async_prefetch_ready;
 /* Keep a conservative hot-block working set. The OS page cache already handles
  * repeated reads from app-private/internal game folders; large native PAK caches
  * compete with DXVK and immutable texture resources for the same device RAM.
- * Recent Adreno 740 traces show <1% hits for 256-512 KiB reads and no hits
- * at >=512 KiB, so do not admit those large streaming requests to this cache. */
+ * Recent Adreno 740 traces show the best reuse for requests below 64 KiB. Cache
+ * those on first touch as probationary LRU entries, then promote them to the
+ * protected hot tier on a real hit. Larger requests retain repeat-before-admit. */
 /* Split the RAM budget into a non-evicting hot tier and an ordinary LRU
  * tier. Only small blocks observed at least twice are admitted; hot entries
  * survive streaming pressure until their PAK file generation changes.
@@ -520,6 +521,7 @@ static int g_async_prefetch_ready;
 #define W64_PAK_CACHE_HOT_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
+#define W64_PAK_CACHE_PROBATION_MAX_BLOCK (64u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
 #define W64_PAK_CACHE_GHOST_WAYS 4u
 
@@ -562,6 +564,7 @@ static uint8_t g_pak_cache_ghost_cursor[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes, g_pak_cache_hot_bytes;
 static uint64_t g_pak_cache_hot_admissions, g_pak_cache_hot_invalidations;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
+static uint64_t g_pak_cache_probationary_admissions;
 static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 /* Byte and request-size telemetry is kept under g_pak_cache_mu. This tells us
  * whether the low request hit-rate actually saves meaningful storage traffic. */
@@ -661,6 +664,14 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             && e->ctime_nsec == st.st_ctim.tv_nsec
             && e->offset == offset && e->size == size) {
             memcpy(dst, e->data, size);
+            /* A probationary first-touch entry earns protected residency only
+             * after a subsequent real read proves that it is reusable. */
+            if (!e->pinned_hot && e->size <= W64_PAK_CACHE_HOT_MAX_BLOCK
+                && g_pak_cache_hot_bytes + e->size <= W64_PAK_CACHE_HOT_LIMIT) {
+                e->pinned_hot = 1;
+                g_pak_cache_hot_bytes += e->size;
+                g_pak_cache_hot_admissions++;
+            }
             pak_cache_unlink(e);
             pak_cache_front(e);
             g_pak_cache_hits++;
@@ -696,7 +707,7 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             if (!g->valid && !slot) slot = g;
         }
         if (match) {
-            result = 2;
+            result = 3; /* repeated miss: admit after the storage read */
             g_pak_cache_admissions++;
         } else {
             if (!slot) {
@@ -714,11 +725,17 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             slot->offset = offset;
             slot->size = size;
             slot->valid = 1;
+            /* Small first-touch blocks enter the evictable probationary LRU.
+             * A second read can now hit and promote them without pinning a
+             * one-pass streaming block in the protected hot tier. */
+            if (size <= W64_PAK_CACHE_PROBATION_MAX_BLOCK)
+                result = 2;
         }
     }
     uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
     uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses;
     uint64_t admissions = g_pak_cache_admissions;
+    uint64_t probationary = g_pak_cache_probationary_admissions;
     uint64_t evictions = g_pak_cache_evictions, invalidations = g_pak_cache_invalidations;
     uint64_t hit_bytes = g_pak_cache_hit_bytes, miss_bytes = g_pak_cache_miss_bytes;
     uint64_t stores = g_pak_cache_stores, stored_bytes = g_pak_cache_stored_bytes;
@@ -742,10 +759,11 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB hot_resident=%zu KiB hot_admissions=%llu hot_invalidations=%llu size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu probationary=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB hot_resident=%zu KiB hot_admissions=%llu hot_invalidations=%llu size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
             (unsigned long long)ops, (unsigned long long)hits,
             (unsigned long long)misses, (unsigned long long)hit_bytes,
             (unsigned long long)miss_bytes, (unsigned long long)admissions,
+            (unsigned long long)probationary,
             (unsigned long long)stores, (unsigned long long)stored_bytes,
             (unsigned long long)evictions, (unsigned long long)evicted_bytes,
             (unsigned long long)invalidations, resident_kib, hot_resident_kib,
@@ -764,7 +782,7 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     return result;
 }
 
-static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size)
+static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size, int pin_hot)
 {
     if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK
         || size > W64_PAK_CACHE_LIMIT)
@@ -812,6 +830,14 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
             && q->mtime_sec == e->mtime_sec && q->mtime_nsec == e->mtime_nsec
             && q->ctime_sec == e->ctime_sec && q->ctime_nsec == e->ctime_nsec
             && q->offset == e->offset && q->size == e->size) {
+            /* Two workers may race to fill the same probationary key. Preserve
+             * the stronger repeat-read decision if it arrives second. */
+            if (pin_hot && !q->pinned_hot && q->size <= W64_PAK_CACHE_HOT_MAX_BLOCK
+                && g_pak_cache_hot_bytes + q->size <= W64_PAK_CACHE_HOT_LIMIT) {
+                q->pinned_hot = 1;
+                g_pak_cache_hot_bytes += q->size;
+                g_pak_cache_hot_admissions++;
+            }
             pthread_mutex_unlock(&g_pak_cache_mu);
             free(e->data); free(e);
             return;
@@ -819,7 +845,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     }
     /* Pin only small, repeatedly-read blocks. A full hot tier does not
      * evict existing hot entries; the new block falls back to the LRU tier. */
-    if (size <= W64_PAK_CACHE_HOT_MAX_BLOCK
+    if (pin_hot && size <= W64_PAK_CACHE_HOT_MAX_BLOCK
         && g_pak_cache_hot_bytes + size <= W64_PAK_CACHE_HOT_LIMIT) {
         e->pinned_hot = 1;
     }
@@ -846,6 +872,8 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     if (e->pinned_hot) {
         g_pak_cache_hot_bytes += size;
         g_pak_cache_hot_admissions++;
+    } else {
+        g_pak_cache_probationary_admissions++;
     }
     g_pak_cache_stores++;
     g_pak_cache_stored_bytes += size;
@@ -875,8 +903,12 @@ static void *async_read_worker(void *unused)
         } else {
             do { n = pread(r->fd, r->buffer, r->size, r->offset); }
             while (n < 0 && errno == EINTR);
-            if (cache_result == 2 && n == (ssize_t)r->size)
-                pak_cache_store(r->fd, r->offset, r->buffer, r->size);
+            if (n == (ssize_t)r->size) {
+                if (cache_result == 2 && r->size <= W64_PAK_CACHE_PROBATION_MAX_BLOCK)
+                    pak_cache_store(r->fd, r->offset, r->buffer, r->size, 0);
+                else if (cache_result == 3)
+                    pak_cache_store(r->fd, r->offset, r->buffer, r->size, 1);
+            }
         }
         /* Publish OVERLAPPED completion under the same mutex used by the
          * event-less GetOverlappedResult predicate; this avoids a data race
