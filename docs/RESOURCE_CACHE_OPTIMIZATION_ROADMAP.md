@@ -24,6 +24,13 @@ Work is split into independently reviewable workstreams and integrated serially 
 - 2026-12-31 safety fixes: HP_TEXTURE_CACHE=0 now bypasses the immutable-texture hash/lookup path; texture evictions release COM objects outside the cache mutex; graphics-cache quota traversal skips symlinks.
 - Texture-cache constraint: the checked-in bridge sees D3D11 texture creation only after RE Engine has prepared/decompressed initial subresource data. The PAK cache is a compressed-block I/O cache, not a decoded-texture cache and does not skip decompression. The user supplied the actual re2.exe (123,804,584 bytes; SHA-256 128ce3a6a98498cf1f693ece2e6ddcdbdd846cfdd744842750f43dfed0d00df1) in the ChatGPT Library. Static analysis confirms TextureResource streaming metadata and CompressionService-related reflected name/parameter metadata, but not the concrete native beginDecompress/endDecompress function pointers or callable wrappers; see docs/RE2_ENGINE_RESOURCE_MAP.md and tools/re2_resource_probe.py. The executable is available for analysis but is not committed to the clean-room repository. The concrete decompressor implementation, ABI, output-buffer lifetime, and stable asset key are not yet proven, so no unsafe binary patch or misleading texture-cache toggle has been added.
 
+## 2027-01-01 diagnostic instrumentation follow-up
+
+- Added opt-in `HP_D3D11_PROFILE=1` timing/count aggregates for intercepted bridge calls; enabled by the launcher's existing Full diagnostics mode. The fast dispatcher buckets 10/11 remain grouped because those slots intentionally cover many vtable methods.
+- Added byte totals to immutable texture-cache hit/miss reports. The primary fingerprint is calculated during the normal content scan; a second independently seeded fingerprint is checked only when a primary-key candidate exists. A primary collision or secondary mismatch is a miss and never returns the cached COM object.
+- Added DXVK 2.6.9 graphics/compute `vkCreate*Pipelines` timing hooks to the preparation patch. These are required because the 2.6.9 backend does not inherit the 1.9.2 pipeline profiler patch automatically.
+- These changes improve observability and collision safety; they do not yet prove a reduction in transition stalls. The new APK must build and the next device log must correlate D3D11 CPU time, pipeline compile time, resource misses and frame percentiles before changing cache admission thresholds.
+
 ## Stages and completion criteria
 
 ### 0. Isolated implementation branch and CI
