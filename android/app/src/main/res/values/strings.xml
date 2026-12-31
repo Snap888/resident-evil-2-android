@@ -119,4 +119,11 @@
     <string name="gpu_profile_off">OFF (recommended)</string>
     <string name="ui_gpu_profile_note">True GPU execution timestamps are not wired yet. Use WSI timing diagnostics and the frame profiler for CPU-side timing; do not treat Present duration as GPU time.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
+    <string name="overlay_pad_show">Show touch Pad</string>
+    <string name="overlay_pad_hide">Hide touch Pad</string>
+    <string name="overlay_exit">Exit game</string>
+    <string name="overlay_exit_title">Exit Resident Evil 2?</string>
+    <string name="overlay_exit_message">The game will close after saving the JIT and graphics pipeline caches.</string>
+    <string name="overlay_cancel">Cancel</string>
+    <string name="overlay_confirm_exit">Exit</string>
 </resources>
