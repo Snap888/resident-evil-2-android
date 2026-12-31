@@ -21,6 +21,7 @@
 #include <mutex>
 #include <unordered_map>
 #include <vector>
+#include <list>
 #include "hp_dxvk_api.h"
 
 #ifdef HP_DXVK_PLUGIN
@@ -422,10 +423,11 @@ static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* rol
 
 // ---- immutable runtime texture cache ---------------------------------------------------------
 namespace {
-struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes = 0, stamp = 0; };
+struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes = 0; std::list<uint64_t>::iterator lru; };
 static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
-static uint64_t g_texture_cache_bytes = 0, g_texture_cache_clock = 0;
+static std::list<uint64_t> g_texture_cache_lru;
+static uint64_t g_texture_cache_bytes = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0}, g_texture_cache_evictions{0};
 static uint64_t texture_cache_limit_bytes() {
     static const uint64_t limit = [] {
@@ -515,7 +517,8 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key) {
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
     if (it == g_texture_cache.end()) { g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed); return nullptr; }
-    it->second.stamp = ++g_texture_cache_clock;
+    g_texture_cache_lru.splice(g_texture_cache_lru.begin(), g_texture_cache_lru, it->second.lru);
+    it->second.lru = g_texture_cache_lru.begin();
     it->second.texture->AddRef();
     g_texture_cache_hits.fetch_add(1, std::memory_order_relaxed);
     return it->second.texture;
@@ -524,17 +527,20 @@ static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* 
     if (!texture || !bytes || bytes > texture_cache_limit_bytes()) return;
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     if (g_texture_cache.find(key) != g_texture_cache.end()) return;
-    while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache.empty()) {
-        auto victim = g_texture_cache.begin();
-        for (auto it = g_texture_cache.begin(); it != g_texture_cache.end(); ++it)
-            if (it->second.stamp < victim->second.stamp) victim = it;
-        g_texture_cache_bytes -= victim->second.bytes;
-        if (victim->second.texture) victim->second.texture->Release();
-        g_texture_cache.erase(victim);
-        g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
+    while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache_lru.empty()) {
+        const uint64_t victim_key = g_texture_cache_lru.back();
+        auto victim = g_texture_cache.find(victim_key);
+        if (victim != g_texture_cache.end()) {
+            g_texture_cache_bytes -= victim->second.bytes;
+            if (victim->second.texture) victim->second.texture->Release();
+            g_texture_cache.erase(victim);
+            g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
+        }
+        g_texture_cache_lru.pop_back();
     }
     texture->AddRef();
-    g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, ++g_texture_cache_clock});
+    g_texture_cache_lru.push_front(key);
+    g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, g_texture_cache_lru.begin()});
     g_texture_cache_bytes += bytes;
 }
 static void texture_cache_clear() {
@@ -544,8 +550,8 @@ static void texture_cache_clear() {
         release.reserve(g_texture_cache.size());
         for (auto& item : g_texture_cache) if (item.second.texture) release.push_back(item.second.texture);
         g_texture_cache.clear();
+        g_texture_cache_lru.clear();
         g_texture_cache_bytes = 0;
-        g_texture_cache_clock = 0;
     }
     for (auto* texture : release) texture->Release();
 }
