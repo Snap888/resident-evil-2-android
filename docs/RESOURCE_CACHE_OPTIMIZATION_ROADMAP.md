@@ -97,3 +97,14 @@ Two runs on ASUS_AI2205_C / SM8550 / Adreno 740 / Turnip Gen8 V37, 1280x564, Bal
 - DXVK 2.6.9 again returned VK_SUBOPTIMAL_KHR on all sampled present calls while acquire/fence remained successful. Surface currentTransform=0x2, extent 1280x564, supported transforms 0x1ff. Android AOSP source states this result is returned when swapchain preTransform differs from the window transform hint; the current log still does not include either the actual swapchain preTransform or the window hint, so the cause is not yet confirmed. No transform behavior was changed.
 - DXVK 2.6.9 GPU timestamp batch averages were generally in the ~5–9 ms range, with occasional maxima around 25–28 ms. Queue-submit averages were around 0.1–0.2 ms and queue-backpressure stayed near zero. Present timing was variable and sometimes averaged 10–13 ms per 150-call sample; investigate Android present/BufferQueue before optimizing queue submission. GPU timestamp duration is not total frame time or a direct FPS measurement.
 - No fatal exception, SIGSEGV, device-lost, or OOM marker was found in the captured logcat tails.
+
+
+## Two-tier PAK cache implementation
+
+- Increased the bounded in-process PAK cache budget from 96 MiB to 256 MiB.
+- Added a 64 MiB pinned hot tier. A block is eligible only after the existing ghost-history admission sees a repeated request, and only when its read size is at most 128 KiB. Once admitted, the block is not selected by ordinary LRU eviction.
+- Kept a 192 MiB effective LRU allowance for non-pinned entries within the 256 MiB shared ceiling. If the cache cannot make room without evicting pinned entries, it skips the new admission.
+- Pinned entries are invalidated when the backing PAK file identity/generation changes. This is process-local RAM caching, not a persistent cache across app restarts.
+- Added log fields for hot-tier resident KiB, hot admissions and hot invalidations. Existing total resident, hit/miss, byte and size-class counters remain available.
+- This does not itself increase DXVK pipeline-cache use or guarantee higher FPS. DXVK pipeline/state caches and the D3D11 texture reuse cache remain separate systems. The 2048 MiB texture-cache value is a maximum configured budget, not memory guaranteed to be resident.
+- Validation still required: compile both DXVK backends and APK; run matched device traces; compare PAK byte-hit ratio, hot-tier occupancy, admission skips, eviction churn, frame-time percentiles, RSS/PSS and Android memory pressure. If the hot tier fills early with low reuse, reduce its budget or tighten admission rather than increasing it blindly.
