@@ -137,3 +137,25 @@ An expanded scan across all PE sections found two instruction-aligned RIP-relati
 ### Next descriptor-recovery step
 
 Recover the metadata structure that references this `.data` name table: identify nearby aligned pointer/relative-offset fields, find code that consumes the descriptor, and trace the registration call that binds each method name to its native entry point. Do not infer method pointer order from the string order alone; generated metadata may store overload arrays and callable thunks separately.
+
+
+## PE structure and runtime-function inventory (2026-12-31)
+
+A second pass parsed the PE directories, import tables, delay-import descriptors, and x64 exception directory from the exact SHA-256 above.
+
+- PE timestamp: 2021-01-27 (raw COFF timestamp 1611744412).
+- Seven sections: .text virtual size 0x3e0fb47 (~62.0 MiB), .rdata 0xa6f504 (~10.4 MiB), .data 0x29d6818 (~41.8 MiB), .pdata 0x2e6458 (3,040,344 bytes), plus _RDATA, .rsrc, and .reloc.
+- The x64 exception directory contains **253,362 12-byte RUNTIME_FUNCTION entries**. Their function-span distribution is highly skewed: median 80 bytes, p90 327 bytes, p99 2,057 bytes, maximum 352,812 bytes. The summed spans are 62,678,873 bytes; do not interpret this as unique executable coverage because entries can be adjacent and unwind metadata does not describe every possible leaf/thunk in a universal way.
+- The CodeView record identifies a PDB named runtime_il2cpp.pdb (age 1; embedded build path D:\ReEngine\ReEngine\bin\Master\runtime_il2cpp.pdb). The PDB itself is not present, so private/public symbol names cannot be recovered from this record alone.
+- Ordinary import table: 35 DLL descriptors, 514 named imports, and 28 ordinal imports. Core graphics imports include d3d11.dll!D3D11CreateDevice and dxgi.dll!CreateDXGIFactory1. Other groups include Media Foundation, DInput8/XInput, WinHTTP/Winsock, HID/SetupAPI, Win32 window/input, CRT, and AMD AGS.
+- Delay imports are steam_api64.dll and d3d12.dll. This is evidence that these modules are delay-loaded, not evidence that every launch calls them. AMD AGS has both DX11 and DX12 entry points, including UAV-overlap/depth-bounds and multi-draw extension APIs; preserve optional/fallback behavior rather than making AGS mandatory.
+
+### Optimization implications
+
+1. Use the 253,362 unwind entries as high-confidence function-boundary seeds for AOT analysis, but **do not eagerly compile every entry**. The size distribution includes tiny stubs and very large ranges; prioritize functions observed in runtime profiles, startup/resource-loading call chains, and frequently hit JIT blocks. Keep a bounded background precompile queue and a cold-function fallback to Lazy JIT.
+2. Extend the existing AOT probe to report function-size buckets, overlapping/invalid ranges, chained unwind records, and coverage gaps. Validate that generated entry points preserve unwind/exception semantics before using these boundaries to generate executable code.
+3. Keep D3D11 as the primary graphics import path in this executable. Treat D3D12 and Steam as delay-loaded compatibility surfaces; implement their loader/API contracts only where runtime traces show calls.
+4. The binary's via.render.TextureResource / via.storage.CompressionService metadata remains the strongest route to a true pre-decompression texture cache. The current D3D11 cache still sees prepared initial data, so it can avoid duplicate resource creation/upload but cannot skip engine decompression. A safe persistent cache still needs a stable source-asset key, exact decompressor ABI, output lifetime, and cancellation semantics.
+5. PAK-cache hit rates around 6–8% in the supplied runtime logs do not justify increasing its 96 MiB quota. Add read-size/byte/time and per-file locality telemetry first; then tune the 32 KiB–1 MiB admission window against observed RE2 read patterns. The existing two demand workers plus one idle-only readahead worker should remain bounded until queue wait and storage latency are measured.
+
+These findings are static-analysis facts and implementation priorities, not runtime performance claims.
