@@ -40,6 +40,26 @@ The profiler is disabled by default and adds two monotonic clock reads plus atom
 counter updates to intercepted calls when enabled. Use it for short diagnostic runs,
 then turn it off for performance comparisons.
 
+## DXVK 2.6.9 pipeline compilation
+
+The 2.6.9 preparation patch now instruments the actual graphics and compute
+`vkCreate*Pipelines` calls through the same `hp_stutter_add_pipe` hook used by
+the 1.9.2 backend. The totals appear in `[frame-profiler]` as graphics/compute
+pipeline counts and milliseconds. This measures synchronous Vulkan pipeline
+creation duration, not time spent waiting for an asynchronous worker unless that
+wait is separately reported by the suspend hook.
+
+The app-private `vk_pipeline.cache` is a Vulkan pipeline cache blob. On load,
+the Vulkan implementation validates its cache header against the current
+vendor/device/cache UUID; rejected data is discarded and recreated empty.
+This is distinct from Mesa/Turnip's driver-managed shader cache. A successful
+app cache load does not prove that the driver cache was reused, and a driver
+cache hit cannot be inferred from these counters.
+
+Pipeline prewarm remains intentionally gated: it requires a validated capture
+of real pipeline creation inputs and compatible shader/module lifetimes. Replaying
+guessed or stale pipeline descriptors could crash or produce invalid rendering.
+
 ## PAK cache phase timing
 
 Set `RE2_PAK_PROFILE=1` in the app process environment to emit `[pak-profile]` aggregates
