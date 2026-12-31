@@ -19,10 +19,6 @@
 #include <android/native_window.h>
 #include <android/log.h>
 #define VK_USE_PLATFORM_ANDROID_KHR
-/* VNDK query id; NDK 27 omits this VNDK-only enum from public headers. */
-#ifndef ANATIVEWINDOW_QUERY_TRANSFORM_HINT
-#define ANATIVEWINDOW_QUERY_TRANSFORM_HINT 8
-#endif
 #else
 #define VK_USE_PLATFORM_XLIB_KHR
 #include <X11/Xlib.h>
@@ -126,16 +122,6 @@ void* hp_wsi_set_window(ANativeWindow* window) {
         g_target_fast.store(window != nullptr, std::memory_order_release);
         g_buf_w = g_buf_h = 0;
         g_surface_gen.fetch_add(1, std::memory_order_release);
-        int transformHint = 0;
-        const int transformQuery = window
-            ? ANativeWindow_query(window, ANATIVEWINDOW_QUERY_TRANSFORM_HINT, &transformHint)
-            : -1;
-        __android_log_print(ANDROID_LOG_INFO, "RE2Recomp",
-            "[wsi-surface] transformHint=%#x transformQuery=%d", transformHint, transformQuery);
-        /* NDK 27 public native_window.h does not expose
-         * ANATIVEWINDOW_QUERY_TRANSFORM_HINT. Keep DXVK 1.9.2 compatible;
-         * transform-hint diagnostics are currently available only in the
-         * 2.6.9 backend's platform header integration. */
         // The HWND token stays the same for the life of the process: the swap chain keeps
         // it, and a new surface after a pause must still be "its" window.
         if (window && !g_handle) g_handle = reinterpret_cast<HWND>(++g_generation);
