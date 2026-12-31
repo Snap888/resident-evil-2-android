@@ -26,6 +26,20 @@ Fields:
 The in-game HUD now shows both sampled FPS and reciprocal frame interval in milliseconds.
 This is a presentation interval estimate, not a GPU execution measurement.
 
+## D3D11 CPU-call profiling
+
+Set `HP_D3D11_PROFILE=1` in the app process environment to collect CPU wall-time
+and call counts for the D3D11 bridge methods intercepted by the native dispatcher.
+One aggregate is emitted per 150 presented frames as `[d3d11-cpu]`; entries
+`kN=count/time_ms` identify dispatcher kinds from `gfx/hp_d3d11.cpp`.
+Kinds 10 and 11 are the fast register-forwarding groups (REG4/REG8), not individual
+D3D11 methods. Kinds 40–50 identify Map, UpdateSubresource, draw, texture and buffer
+creation paths. This is bridge-side CPU time only: it does not include guest-side
+work before dispatch or asynchronous worker work after the call returns.
+The profiler is disabled by default and adds two monotonic clock reads plus atomic
+counter updates to intercepted calls when enabled. Use it for short diagnostic runs,
+then turn it off for performance comparisons.
+
 ## PAK cache phase timing
 
 Set `RE2_PAK_PROFILE=1` in the app process environment to emit `[pak-profile]` aggregates
