@@ -741,9 +741,13 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     seed_re2_config(w64_userdir, g_sw, g_sh, fps_cap, preset);
 
     /* Self-describing startup diagnostic header (also persisted for 1-Tap Copy Log). */
+    const char *dxvk_requested_diag = getenv("RE2_DXVK_BACKEND");
     w64_log("[diag] GPU: %s", re2GetDetectedGpu());
     w64_log("[diag] %s", re2GetVulkanDriverSummary());
-    w64_log("[diag] Render: %dx%d | Preset: %s | FPS cap: %d | JIT: re2jit-v4", g_sw, g_sh, preset, fps_cap);
+    w64_log("[diag] DXVK backend: %s | requested: %s",
+            hp_dxvk_backend_name(), dxvk_requested_diag && *dxvk_requested_diag ? dxvk_requested_diag : "default");
+    w64_log("[diag] Render: %dx%d | physical display: %s | Preset: %s | FPS cap: %d | JIT: re2jit-v4",
+            g_sw, g_sh, getenv("W64_DISPLAY_SIZE") ? getenv("W64_DISPLAY_SIZE") : "unknown", preset, fps_cap);
     w64_log("[diag] Game storage: %s", getenv("RE2_GAME_STORAGE") ? getenv("RE2_GAME_STORAGE") : "app-storage");
     w64_log("[diag] Game: %s | User: %s | Saves: %s", w64_gamedir, w64_userdir,
             getenv("W64_SAVEDIR") ? getenv("W64_SAVEDIR") : "(default)");
@@ -752,8 +756,10 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         snprintf(diagp, sizeof diagp, "%s/last_diag.txt", w64_userdir);
         FILE *df = fopen(diagp, "w");
         if (df) {
-            fprintf(df, "GPU: %s\n%s\nRender: %dx%d | Preset: %s | FPS: %d | JIT: re2jit-v4\n",
-                    re2GetDetectedGpu(), re2GetVulkanDriverSummary(), g_sw, g_sh, preset, fps_cap);
+            fprintf(df, "GPU: %s\n%s\nDXVK backend: %s | requested: %s\nRender: %dx%d | physical display: %s | Preset: %s | FPS: %d | JIT: re2jit-v4\n",
+                    re2GetDetectedGpu(), re2GetVulkanDriverSummary(), hp_dxvk_backend_name(),
+                    dxvk_requested_diag && *dxvk_requested_diag ? dxvk_requested_diag : "default",
+                    g_sw, g_sh, getenv("W64_DISPLAY_SIZE") ? getenv("W64_DISPLAY_SIZE") : "unknown", preset, fps_cap);
             fclose(df);
         }
     }
