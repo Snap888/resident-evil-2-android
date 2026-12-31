@@ -176,6 +176,9 @@ public class Re2Activity extends SDLActivity {
         String userPath = u != null ? u : Launcher.userDir(this).getAbsolutePath();
         String storage = getIntent() != null ? getIntent().getStringExtra("game_storage") : "app-storage";
         nativeSetenv("RE2_GAME_STORAGE", storage != null ? storage : "app-storage");
+        SharedPreferences resourceCachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
+        nativeSetenv("RE2_PAK_DISK_CACHE", resourceCachePrefs.getBoolean(Launcher.PREF_PAK_DISK_CACHE, true) ? "1" : "0");
+        nativeSetenv("RE2_PAK_DISK_CACHE_WAIT", resourceCachePrefs.getBoolean(Launcher.PREF_PAK_DISK_CACHE_WAIT, false) ? "1" : "0");
         SharedPreferences cachePrefs = getSharedPreferences(Launcher.PREFS, MODE_PRIVATE);
         String cacheBackend = (getIntent() != null && getIntent().hasExtra("dxvk_backend"))
                 ? getIntent().getStringExtra("dxvk_backend")
@@ -211,6 +214,9 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("MESA_SHADER_CACHE_DIR", shaderCaches.mesa.getAbsolutePath());
         nativeSetenv("MESA_SHADER_CACHE_MAX_SIZE", "1G");
         nativeSetenv("MESA_SHADER_CACHE_DISABLE", "0");
+        // Ask Mesa/Turnip to report disk-cache hit/miss totals when its cache is finalized.
+        // Pipeline-cache blobs and DXVK state-cache files remain separate formats.
+        nativeSetenv("MESA_SHADER_CACHE_SHOW_STATS", "true");
         nativeSetenv("DXVK_STATE_CACHE_PATH", shaderCaches.activeDxvk(cacheBackend).getAbsolutePath());
         nativeSetenv("DXVK_STATE_CACHE_PATH_269", shaderCaches.dxvk269.getAbsolutePath());
         Log.i("RE3Recomp", "Shader cache manager ready: key=" + shaderCaches.key
@@ -325,6 +331,11 @@ public class Re2Activity extends SDLActivity {
          * WSI/GPU profiling remains explicitly opt-in from the launcher. */
         nativeSetenv("HP_FRAME_PROFILER", "0");
         nativeSetenv("HP_GPU_TIMESTAMPS", "0");
+        boolean gpuProfile = (in != null && in.hasExtra("gpu_profile"))
+                ? in.getBooleanExtra("gpu_profile", false)
+                : prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
+        nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
+        Log.i("RE3Recomp", "DXVK GPU workload profiler requested: " + (gpuProfile ? "ON" : "OFF"));
         /* Pipeline-compilation timing hooks are diagnostic only; keep them out
          * of the default gameplay path. Enable explicitly for a profiling run. */
         nativeSetenv("HP_STUTTER", "0");
@@ -343,12 +354,28 @@ public class Re2Activity extends SDLActivity {
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
         nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
-        Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
+        int dxvkCompilerThreads = (in != null && in.hasExtra("dxvk_compiler_threads"))
+                ? in.getIntExtra("dxvk_compiler_threads", 2)
+                : prefs.getInt(Launcher.PREF_DXVK_COMPILER_THREADS, 2);
+        dxvkCompilerThreads = Math.max(1, Math.min(4, dxvkCompilerThreads));
+        nativeSetenv("RE2_DXVK_COMPILER_THREADS", Integer.toString(dxvkCompilerThreads));
+        boolean dxvkMobileTuning = (in != null && in.hasExtra("dxvk_mobile_tuning"))
+                ? in.getBooleanExtra("dxvk_mobile_tuning", false)
+                : prefs.getBoolean(Launcher.PREF_DXVK_MOBILE_TUNING, false);
+        nativeSetenv("RE2_DXVK_MOBILE_TUNING", dxvkMobileTuning ? "1" : "0");
+        int dxvkFrameLatency = (in != null && in.hasExtra("dxvk_frame_latency"))
+                ? in.getIntExtra("dxvk_frame_latency", 2)
+                : prefs.getInt(Launcher.PREF_DXVK_FRAME_LATENCY, 2);
+        dxvkFrameLatency = Math.max(1, Math.min(4, dxvkFrameLatency));
+        nativeSetenv("RE2_DXVK_FRAME_LATENCY", Integer.toString(dxvkFrameLatency));
+        Log.i("RE3Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF")
+                + "; compiler threads=" + dxvkCompilerThreads + "; mobile tuning=" + (dxvkMobileTuning ? "ON" : "OFF")
+                + "; max frame latency=" + dxvkFrameLatency);
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
         boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
-        boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
+        gpuProfile = "2.6.9".equals(dxvkBackend) && gpuProfile;
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
         Log.i("RE3Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
                 + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF"));

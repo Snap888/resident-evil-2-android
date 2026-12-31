@@ -31,7 +31,7 @@ endif()
 
 file(GLOB RT_SOURCES CONFIGURE_DEPENDS ${ROOT}/runtime/src/*.c)
 add_library(main SHARED ${CMAKE_CURRENT_SOURCE_DIR}/android_main.c ${CMAKE_CURRENT_SOURCE_DIR}/vk_driver.cpp
-    ${RT_SOURCES} ${ROOT}/runtime/include/eh64.c)
+    ${CMAKE_CURRENT_SOURCE_DIR}/vk_preflight.cpp ${RT_SOURCES} ${ROOT}/runtime/include/eh64.c)
 target_include_directories(main PRIVATE ${ROOT}/runtime/include ${ROOT}/runtime/src ${ROOT}/gfx ${ROOT}/third_party/stb)
 add_dependencies(main hp_dxvk_192)
 if(TARGET hp_dxvk_269)

@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="setting_dxvk_frame_latency">Очередь кадров DXVK: %1$d (нажмите для выбора 1–4)</string>
+    <string name="setting_dxvk_mobile_tuning">Экспериментальные оптимизации DXVK для мобильных GPU: %1$s</string>
+    <string name="dxvk_mobile_tuning_on">ВКЛ (экспериментально; нужен перезапуск)</string>
+    <string name="dxvk_mobile_tuning_off">ВЫКЛ (дополнительные опции отключены)</string>
     <string name="setting_dxvk_async">Асинхронная компиляция DXVK: %1$s</string>
     <string name="dxvk_async_on">ВКЛ (быстрее загрузка)</string>
     <string name="dxvk_async_off">ВЫКЛ (проверка стабильности)</string>
+    <string name="setting_dxvk_threads">Потоки компиляции DXVK: %1$d (нажмите для выбора 1–4)</string>
     <string name="btn_run_external">Запуск с SD / USB</string>
     <string name="btn_change_external">Выбрать другую папку SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Внешний накопитель SD / USB</string>
@@ -35,9 +40,21 @@
     <string name="setting_wsi_trace">Диагностика WSI: %1$s</string>
     <string name="wsi_trace_on">ВКЛ (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">ВЫКЛ</string>
-    <string name="setting_gpu_profile">GPU timestamps (пока недоступны): %1$s</string>
-    <string name="gpu_profile_on">ВКЛ (диагностический HUD)</string>
+    <string name="setting_gpu_profile">Профилирование нагрузки GPU: %1$s</string>
+    <string name="gpu_profile_on">ВКЛ (статистика в журнале игры)</string>
     <string name="gpu_profile_off">ВЫКЛ (рекомендуется)</string>
-    <string name="ui_gpu_profile_note">Измерение реального времени выполнения GPU пока не подключено. Используйте диагностику WSI и профилировщик кадров для анализа CPU; длительность Present не является временем GPU.</string>
+    <string name="ui_gpu_profile_note">Экспериментальная диагностика DXVK. DXVK 1.9.2 собирает подробные счётчики render-pass, draw и dispatch с периодическими снимками GPU timestamps; DXVK 2.6.9 собирает асинхронные агрегаты времени выполнения command list. Поддержка проверяется во время запуска. Профилирование создаёт дополнительную нагрузку — для обычной игры оставляйте ВЫКЛ.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f мс</string>
+    <string name="setting_pak_disk_cache">Копирование PAK во внутренний кеш: %1$s</string>
+    <string name="pak_disk_cache_on">ВКЛ (копировать архивы в фоне)</string>
+    <string name="pak_disk_cache_off">ВЫКЛ (читать исходную папку игры)</string>
+    <string name="btn_export_shader_cache">Экспорт кеша Mesa + DXVK в архив</string>
+    <string name="btn_import_shader_cache">Импорт совместимого архива кеша шейдеров</string>
+    <string name="status_shader_cache_exported">Архив кеша экспортирован: %1$d файлов, %2$s.</string>
+    <string name="status_shader_cache_imported">Архив кеша установлен: %1$d файлов, %2$s. Перезапустите игру.</string>
+    <string name="status_shader_cache_export_failed">Ошибка экспорта кеша шейдеров: %1$s</string>
+    <string name="status_shader_cache_import_failed">Ошибка импорта кеша шейдеров: %1$s</string>
+    <string name="setting_pak_disk_cache_wait">Ожидать кеш PAK перед игрой: %1$s</string>
+    <string name="pak_disk_cache_wait_on">ВКЛ (первый запуск может быть долгим)</string>
+    <string name="pak_disk_cache_wait_off">ВЫКЛ (кешировать в фоне)</string>
 </resources>

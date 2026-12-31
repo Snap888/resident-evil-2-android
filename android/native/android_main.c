@@ -9,6 +9,7 @@
 #include <android/native_window.h>
 #include <dlfcn.h>
 #include <jni.h>
+#include <malloc.h>
 #include <pthread.h>
 #include <signal.h>
 #include <sys/stat.h>
@@ -115,14 +116,24 @@ static void *pak_cache_worker(void *arg)
 static void *game_thread(void *arg)
 {
     (void)arg;
-    /* Load the executable immediately. A full PAK pre-copy can take minutes
-     * on removable storage and must never delay first launch. */
+    /* Load the executable first. PAK copying is asynchronous by default; the
+     * launcher can explicitly request a pre-gameplay wait for external sources. */
     if (w64_load(w64_gamedir)) { w64_log("[android] cannot load the game from %s", w64_gamedir); g_rc = 2; return NULL; }
-    /* The persistent PAK disk cache is only for game data imported into
-     * app-private storage. SAF-selected folders (shared internal storage,
-     * USB OTG, and SD cards) must never be scanned or copied at startup. */
+    /* Imported app-storage always uses the PAK disk cache. Direct/SAF game
+     * folders use it only when explicitly enabled in the launcher. The worker
+     * copies archives in the background and publishes redirects after validation. */
     const char *game_storage = getenv("RE2_GAME_STORAGE");
-    if (!game_storage || !strcmp(game_storage, "app-storage")) {
+    const char *pak_cache_opt_in = getenv("RE2_PAK_DISK_CACHE");
+    int use_pak_cache = !game_storage || !strcmp(game_storage, "app-storage")
+        || (pak_cache_opt_in && atoi(pak_cache_opt_in) != 0);
+    const char *pak_cache_wait = getenv("RE2_PAK_DISK_CACHE_WAIT");
+    int wait_for_external_cache = game_storage && strcmp(game_storage, "app-storage") != 0
+        && pak_cache_wait && atoi(pak_cache_wait) != 0;
+    if (use_pak_cache && wait_for_external_cache) {
+        w64_log("[pak-disk-cache] prelaunch wait enabled; preparing external PAK copies before gameplay");
+        w64_pak_disk_cache_prepare();
+        w64_log("[pak-disk-cache] prelaunch preparation finished; entering game");
+    } else if (use_pak_cache) {
         pthread_t cache_thread;
         if (!pthread_create(&cache_thread, NULL, pak_cache_worker, NULL)) {
             pthread_detach(cache_thread);
@@ -130,7 +141,7 @@ static void *game_thread(void *arg)
             w64_log("[pak-disk-cache] background worker creation failed; using original PAKs");
         }
     } else {
-        w64_log("[pak-disk-cache] skipped: game loaded directly from folder/removable storage (%s)",
+        w64_log("[pak-disk-cache] skipped for direct game storage (%s); enable External PAK cache in launcher to copy archives into app storage",
             game_storage);
     }
     g_rc = w64_run_entry();
@@ -153,6 +164,19 @@ static void attach_surface(void)
 
 #define WM_ACTIVATEAPP 0x001C
 
+/* Android bionic can return completely free allocator pages to the system
+ * when the app is backgrounded. This is deliberately limited to lifecycle
+ * transitions; never run heap purging from the render/audio hot paths. */
+static void re2_heap_trim(void)
+{
+#ifdef M_PURGE
+    int rc = mallopt(M_PURGE, 0);
+    w64_log("[memory] bionic heap purge requested on background rc=%d", rc);
+#else
+    w64_log("[memory] bionic M_PURGE unavailable in this NDK; heap purge skipped");
+#endif
+}
+
 static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
 {
     (void)userdata;
@@ -169,7 +193,12 @@ static bool SDLCALL app_lifecycle_watch(void *userdata, SDL_Event *e)
          * invalidates DXVK's WSI surface and can strand menu presents on some
          * Turnip builds. */
         hp_wsi_pause(1, 2000);
-        w64_log("[android] paused (surface retained; WSI detach deferred)");
+        /* Persist DXVK 1.9.2/2.6.9 pipeline caches after Present has drained.
+         * Keep the ANativeWindow/VkSurface attached: this app's Activity hand-off
+         * must not invalidate the live Vulkan surface. */
+        if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
+        re2_heap_trim();
+        w64_log("[android] paused (surface retained; WSI gated; caches saved; heap purge requested)");
     } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
         attach_surface();
         hp_wsi_pause(0, 0);
@@ -605,13 +634,30 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             int requested = atoi(ct_env);
             if (requested >= 1 && requested <= 4) compiler_threads = requested;
         }
+        const char *mobile_tuning_env = getenv("RE2_DXVK_MOBILE_TUNING");
+        int mobile_tuning = mobile_tuning_env && *mobile_tuning_env && atoi(mobile_tuning_env) != 0;
+        const char *dxvk_backend = getenv("RE2_DXVK_BACKEND");
+        int dxvk_269 = dxvk_backend && !strcmp(dxvk_backend, "2.6.9");
         const char *gpu_prof = getenv("RE2_GPU_PROFILE");
         int gpu_profile = gpu_prof && *gpu_prof && atoi(gpu_prof) != 0;
-        if (gpu_profile)
-            setenv("HP_GPU_TIMESTAMPS", "1", 1);
-        w64_log("[perf] DXVK GPU timestamp query ring %s; diagnostic HUD unchanged%s",
-                gpu_profile ? "enabled" : "disabled",
-                gpu_profile ? " (HP_GPU_TIMESTAMPS=1)" : "");
+        /* The pinned 1.9.2 port has the detailed per-frame workload profiler
+         * (HP_GPU_PROF); 2.6.9 has a separate non-blocking timestamp query ring
+         * (HP_GPU_TIMESTAMPS). Never enable both implementations together. */
+        if (gpu_profile) {
+            if (dxvk_269) {
+                setenv("HP_GPU_PROF", "0", 1);
+                setenv("HP_GPU_TIMESTAMPS", "1", 1);
+            } else {
+                setenv("HP_GPU_PROF", "1", 1);
+                setenv("HP_GPU_TIMESTAMPS", "0", 1);
+            }
+        } else {
+            setenv("HP_GPU_PROF", "0", 1);
+            setenv("HP_GPU_TIMESTAMPS", "0", 1);
+        }
+        w64_log("[perf] DXVK GPU workload profiler=%s backend=%s implementation=%s",
+                gpu_profile ? "ON" : "OFF", dxvk_269 ? "2.6.9" : "1.9.2",
+                gpu_profile ? (dxvk_269 ? "async-command-list-timestamps" : "detailed-renderpass-profiler") : "disabled");
         char confp[1200];
         snprintf(confp, sizeof confp, "%s/dxvk.conf", w64_userdir);
         FILE *cf = fopen(confp, "w");
@@ -627,7 +673,24 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
                 "dxgi.maxFrameLatency = %d\n",
                 compiler_threads,
                 frame_latency);
-            w64_log("[perf] DXVK compiler threads=%d (override RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
+            if (mobile_tuning) {
+                /* Common options supported by both pinned backends. Keep the
+                 * tessellation clamp at the documented minimum (8); 4 is invalid. */
+                fprintf(cf,
+                    "d3d11.cachedDynamicResources = vi\n"
+                    "d3d11.invariantPosition = False\n"
+                    "d3d11.maxTessFactor = 8\n"
+                    "d3d11.samplerAnisotropy = 2\n");
+                if (dxvk_269) {
+                    /* These options were added in the DXVK 2.x line. */
+                    fprintf(cf,
+                        "d3d11.relaxedGraphicsBarriers = True\n"
+                        "dxvk.tilerMode = True\n"
+                        "dxvk.enableGraphicsPipelineLibrary = Auto\n");
+                }
+            }
+            w64_log("[perf] DXVK compiler threads=%d (RE2_DXVK_COMPILER_THREADS=1..4)", compiler_threads);
+            w64_log("[perf] DXVK mobile tuning=%s backend=%s", mobile_tuning ? "ON" : "OFF", dxvk_269 ? "2.6.9" : "1.9.2");
             w64_log("[perf] DXVK minSwapchainLatency=False; queue target=%d frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)", frame_latency);
             fclose(cf);
             setenv("DXVK_CONFIG_FILE", confp, 0);
@@ -674,13 +737,42 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
     const char *vk_tmp = getenv("RE2_VK_TEMP_DIR");
     re2LoadCustomVulkanDriver(vk_tmp ? vk_tmp : w64_userdir);
 
+    /* Run a one-shot Vulkan capability + queue-submit/readback smoke test. This is
+     * diagnostic only: optional capabilities never reject an otherwise usable driver. */
+    extern void re2RunVulkanPreflight(void *vk_gipa);
+    const char *vk_preflight_env = getenv("RE2_VK_PREFLIGHT");
+    if (!vk_preflight_env || !*vk_preflight_env || atoi(vk_preflight_env) != 0)
+        re2RunVulkanPreflight(re2GetVulkanInstanceProcAddr());
+    else
+        w64_log("[vk-preflight] disabled by RE2_VK_PREFLIGHT=0");
+
     /* Load the selected DXVK plugin; 1.9.2 remains the automatic fallback. */
     const char *dxvk_req = getenv("RE2_DXVK_BACKEND");
     if (hp_dxvk_load_backend(dxvk_req, w64_userdir, re2GetVulkanInstanceProcAddr()) != 0) {
         w64_log("[android] FATAL: failed to load any DXVK backend");
         return 1;
     }
+    /* Optional process memory watcher, sampled off the render thread. */
+    extern void re2StartMemoryWatch(void);
+    re2StartMemoryWatch();
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
+    /* Re-select the profiler after backend loading: a failed requested 2.6.9 load
+     * may fall back to 1.9.2, and profiling hooks must match the backend actually active. */
+    const char *gpu_prof_active_env = getenv("RE2_GPU_PROFILE");
+    int gpu_profile_active = gpu_prof_active_env && *gpu_prof_active_env && atoi(gpu_prof_active_env) != 0;
+    if (gpu_profile_active && is_dxvk_269) {
+        setenv("HP_GPU_PROF", "0", 1);
+        setenv("HP_GPU_TIMESTAMPS", "1", 1);
+    } else if (gpu_profile_active) {
+        setenv("HP_GPU_PROF", "1", 1);
+        setenv("HP_GPU_TIMESTAMPS", "0", 1);
+    } else {
+        setenv("HP_GPU_PROF", "0", 1);
+        setenv("HP_GPU_TIMESTAMPS", "0", 1);
+    }
+    w64_log("[perf] active DXVK GPU workload profiler=%s backend=%s implementation=%s",
+            gpu_profile_active ? "ON" : "OFF", hp_dxvk_backend_name(),
+            gpu_profile_active ? (is_dxvk_269 ? "async-command-list-timestamps" : "detailed-renderpass-profiler") : "disabled");
     if (!is_dxvk_269) {
         const char *cache192 = getenv("DXVK_STATE_CACHE_PATH");
         w64_log("[shader-cache] DXVK 1.9.2 pipeline cache: %s",

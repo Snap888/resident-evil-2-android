@@ -43,18 +43,47 @@ final class ShaderCacheManager {
 
     private ShaderCacheManager() { }
 
-    static Paths prepare(Context context, File userRoot, String driverMode,
-                         String driverName, String driverLibrary) {
+    static String cacheKey(String driverMode, String driverName, String driverLibrary) {
         String identity = Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.DEVICE
                 + "|" + Build.HARDWARE + "|" + Build.BOARD
                 + "|api=" + Build.VERSION.SDK_INT
                 + "|os=" + safe(Build.FINGERPRINT)
-                + "|app=" + appVersion(context)
                 + "|driver=" + safe(driverMode)
                 + "|" + safe(driverName) + "|" + safe(driverLibrary);
-        String key = digest(identity).substring(0, 24);
+        return digest(identity).substring(0, 24);
+    }
 
-        File scoped = new File(new File(userRoot, "shader_cache"), key);
+    static Paths prepare(Context context, File userRoot, String driverMode,
+                         String driverName, String driverLibrary) {
+        String app = appVersion(context);
+        String deviceDriver = Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.DEVICE
+                + "|" + Build.HARDWARE + "|" + Build.BOARD
+                + "|api=" + Build.VERSION.SDK_INT
+                + "|os=" + safe(Build.FINGERPRINT)
+                + "|driver=" + safe(driverMode)
+                + "|" + safe(driverName) + "|" + safe(driverLibrary);
+        // Keep cache identity independent of app version so ordinary APK updates
+        // do not discard valid driver-owned shader/pipeline caches.
+        String identity = deviceDriver;
+        String legacyIdentity = Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.DEVICE
+                + "|" + Build.HARDWARE + "|" + Build.BOARD
+                + "|api=" + Build.VERSION.SDK_INT
+                + "|os=" + safe(Build.FINGERPRINT)
+                + "|app=" + app
+                + "|driver=" + safe(driverMode)
+                + "|" + safe(driverName) + "|" + safe(driverLibrary);
+        String key = cacheKey(driverMode, driverName, driverLibrary);
+        String legacyKey = digest(legacyIdentity).substring(0, 24);
+
+        File cacheRoot = new File(userRoot, "shader_cache");
+        File scoped = new File(cacheRoot, key);
+        File legacyScoped = new File(cacheRoot, legacyKey);
+        boolean migrated = false;
+        if (!scoped.exists()) {
+            File source = legacyScoped.isDirectory()
+                    ? legacyScoped : findLegacyNamespace(cacheRoot, identity, key);
+            if (source != null && source.isDirectory()) migrated = source.renameTo(scoped);
+        }
         File mesa = new File(scoped, "mesa");
         File dxvk192 = new File(scoped, "dxvk_1.9.2");
         File dxvk269 = new File(scoped, "dxvk_2.6.9");
@@ -64,7 +93,9 @@ final class ShaderCacheManager {
 
         File manifest = new File(scoped, "cache.properties");
         Properties previous = readProperties(manifest);
-        boolean sameIdentity = identity.equals(previous.getProperty("device_driver_identity"));
+        String previousIdentity = previous.getProperty("device_driver_identity");
+        boolean sameIdentity = identity.equals(previousIdentity)
+                || identity.equals(normalizeLegacyIdentity(previousIdentity));
         int sessions = 0;
         try {
             if (sameIdentity && SCHEMA == Integer.parseInt(previous.getProperty("schema", "0"))) {
@@ -74,7 +105,17 @@ final class ShaderCacheManager {
             Log.w(TAG, "Cache metadata is incompatible; resetting session counter", e);
         }
         sessions++;
-        writeManifest(manifest, identity, key, sessions);
+        writeManifest(manifest, identity, key, sessions, app);
+        // Keep the two DXVK cache layers visible independently. vk_pipeline.cache
+        // is our persisted VkPipelineCache blob; *.dxvk-cache is DXVK's state cache.
+        // Neither is interchangeable with the game's optional NVSP/SPIR-V blobs.
+        logCacheFile("DXVK192_VULKAN_PIPELINE", new File(dxvk192, "vk_pipeline.cache"));
+        logCacheFile("DXVK192_STATE", new File(dxvk192, "app_process64.dxvk-cache"));
+        logCacheFile("DXVK269_VULKAN_PIPELINE", new File(dxvk269, "vk_pipeline.cache"));
+        logCacheFile("DXVK269_STATE", new File(dxvk269, "app_process64.dxvk-cache"));
+        Log.i(TAG, "cache reuse policy: driver/device scoped; DXVK state and Vulkan pipeline caches tracked separately; appVersion=" + app
+                + " migratedLegacyNamespace=" + migrated
+                + "; Vulkan exposes no reliable per-pipeline cache hit/miss counters");
 
         Log.i(TAG, "cache schema=" + SCHEMA + " key=" + key
                 + " namespace=" + (sameIdentity ? "REUSED" : "NEW")
@@ -127,11 +168,54 @@ final class ShaderCacheManager {
         return p;
     }
 
-    private static void writeManifest(File file, String identity, String key, int sessions) {
+    private static String normalizeLegacyIdentity(String value) {
+        if (value == null) return "";
+        int app = value.indexOf("|app=");
+        int driver = app >= 0 ? value.indexOf("|driver=", app) : -1;
+        return app >= 0 && driver > app
+                ? value.substring(0, app) + value.substring(driver) : value;
+    }
+
+    // Migrate the prior app-version-scoped namespace without scanning cache blobs.
+    // Only tiny manifest files are read; shader/pipeline data is never walked.
+    private static File findLegacyNamespace(File root, String identity, String currentKey) {
+        File[] entries = root.listFiles();
+        if (entries == null) return null;
+        File best = null;
+        long newest = Long.MIN_VALUE;
+        for (File entry : entries) {
+            if (!entry.isDirectory() || currentKey.equals(entry.getName())) continue;
+            Properties p = readProperties(new File(entry, "cache.properties"));
+            if (!identity.equals(normalizeLegacyIdentity(
+                    p.getProperty("device_driver_identity")))) continue;
+            long seen = 0L;
+            try { seen = Long.parseLong(p.getProperty("last_seen_epoch_ms", "0")); }
+            catch (NumberFormatException ignored) { }
+            if (best == null || seen > newest) {
+                best = entry;
+                newest = seen;
+            }
+        }
+        return best;
+    }
+
+    private static void logCacheFile(String label, File file) {
+        String kind = file.getName().endsWith(".dxvk-cache")
+                ? "DXVK state cache" : "Vulkan pipeline cache";
+        if (file.isFile()) {
+            Log.i(TAG, label + " " + kind + " present bytes=" + file.length()
+                    + " modifiedEpochMs=" + file.lastModified());
+        } else {
+            Log.i(TAG, label + " " + kind + " absent");
+        }
+    }
+
+    private static void writeManifest(File file, String identity, String key, int sessions, String app) {
         Properties p = new Properties();
         p.setProperty("schema", Integer.toString(SCHEMA));
         p.setProperty("cache_key", key);
         p.setProperty("device_driver_identity", identity);
+        p.setProperty("last_app_version", app);
         p.setProperty("mesa_cache_owner", "Mesa/Turnip runtime");
         p.setProperty("launch_sessions", Integer.toString(sessions));
         p.setProperty("last_seen_epoch_ms", Long.toString(System.currentTimeMillis()));

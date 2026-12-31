@@ -42,14 +42,19 @@ import java.util.Locale;
  * (Auto / Bundled Turnip / System / Custom .zip/.so), saves, presets, and launches the game.
  */
 public class Launcher extends Activity {
-    private static final int PICK_FOLDER = 1, PICK_PACK = 2, PICK_DRIVER = 3, EXPORT_LOG = 4, PICK_EXTERNAL_GAME = 5, PICK_AOT_CACHE = 6;
+    private static final int PICK_FOLDER = 1, PICK_PACK = 2, PICK_DRIVER = 3, EXPORT_LOG = 4, PICK_EXTERNAL_GAME = 5, PICK_AOT_CACHE = 6, EXPORT_SHADER_CACHE = 7, IMPORT_SHADER_CACHE = 8;
     static final String PREFS = "re3recomp";
     static final String PREF_RES = "res_mode";     // 540 | 720 | 900 | native
     static final String PREF_PRESET = "gfx_preset"; // low | balanced | high
     static final String PREF_FPS = "fps_cap";      // 30 | 60
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
+    static final String PREF_DXVK_COMPILER_THREADS = "dxvk_compiler_threads"; // 1..4 async workers
+    static final String PREF_DXVK_MOBILE_TUNING = "dxvk_mobile_tuning"; // opt-in experimental DXVK mobile profile
+    static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // DXGI queue depth 1..4
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
+    static final String PREF_PAK_DISK_CACHE = "pak_disk_cache_external"; // copy external PAKs to app-private storage
+    static final String PREF_PAK_DISK_CACHE_WAIT = "pak_disk_cache_wait"; // wait for external PAK cache before gameplay
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
@@ -64,7 +69,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkThreadsBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn, dxvkMobileTuningBtn, dxvkFrameLatencyBtn, pakDiskCacheBtn, pakDiskCacheWaitBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -313,9 +318,19 @@ public class Launcher extends Activity {
                 getString(p.getBoolean(PREF_FPS_HUD, false) ? R.string.fps_hud_on : R.string.fps_hud_off)));
         dxvkAsyncBtn.setText(getString(R.string.setting_dxvk_async,
                 getString(p.getBoolean(PREF_DXVK_ASYNC, true) ? R.string.dxvk_async_on : R.string.dxvk_async_off)));
+        int compilerThreads = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2)));
+        dxvkThreadsBtn.setText(getString(R.string.setting_dxvk_threads, compilerThreads));
         String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "2.6.9");
         dxvkBackendBtn.setText(getString(R.string.setting_dxvk_backend,
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
+        if (pakDiskCacheBtn != null) pakDiskCacheBtn.setText(getString(R.string.setting_pak_disk_cache,
+                getString(p.getBoolean(PREF_PAK_DISK_CACHE, true) ? R.string.pak_disk_cache_on : R.string.pak_disk_cache_off)));
+        if (pakDiskCacheWaitBtn != null) {
+            pakDiskCacheWaitBtn.setText(getString(R.string.setting_pak_disk_cache_wait,
+                    getString(p.getBoolean(PREF_PAK_DISK_CACHE_WAIT, false)
+                            ? R.string.pak_disk_cache_wait_on : R.string.pak_disk_cache_wait_off)));
+            pakDiskCacheWaitBtn.setEnabled(p.getBoolean(PREF_PAK_DISK_CACHE, true));
+        }
         String presentMode = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
         int presentModeLabel = "fifo".equals(presentMode) ? R.string.present_mode_fifo
                 : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
@@ -325,6 +340,11 @@ public class Launcher extends Activity {
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
                 getString(p.getBoolean(PREF_GPU_PROFILE, false) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
         gpuProfileBtn.setEnabled("2.6.9".equals(dxvkBackend));
+        dxvkMobileTuningBtn.setText(getString(R.string.setting_dxvk_mobile_tuning,
+                getString(p.getBoolean(PREF_DXVK_MOBILE_TUNING, false) ? R.string.dxvk_mobile_tuning_on : R.string.dxvk_mobile_tuning_off)));
+        dxvkMobileTuningBtn.setEnabled(true);
+        dxvkFrameLatencyBtn.setText(getString(R.string.setting_dxvk_frame_latency,
+                Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)))));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
@@ -840,6 +860,26 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_DXVK_ASYNC, !p.getBoolean(PREF_DXVK_ASYNC, true)).apply();
             updateSettingButtons();
         });
+        dxvkFrameLatencyBtn = new Button(this);
+        dxvkFrameLatencyBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)));
+            p.edit().putInt(PREF_DXVK_FRAME_LATENCY, current >= 4 ? 1 : current + 1).apply();
+            updateSettingButtons();
+        });
+        dxvkThreadsBtn = new Button(this);
+        dxvkThreadsBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2)));
+            p.edit().putInt(PREF_DXVK_COMPILER_THREADS, current >= 4 ? 1 : current + 1).apply();
+            updateSettingButtons();
+        });
+        dxvkMobileTuningBtn = new Button(this);
+        dxvkMobileTuningBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_DXVK_MOBILE_TUNING, !p.getBoolean(PREF_DXVK_MOBILE_TUNING, false)).apply();
+            updateSettingButtons();
+        });
         fpsHudBtn = new Button(this);
         fpsHudBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -866,14 +906,66 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_GPU_PROFILE, !p.getBoolean(PREF_GPU_PROFILE, false)).apply();
             updateSettingButtons();
         });
-        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
+        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false); styleButton(dxvkThreadsBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(dxvkMobileTuningBtn, false); styleButton(dxvkFrameLatencyBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        pakDiskCacheBtn = new Button(this);
+        pakDiskCacheBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_PAK_DISK_CACHE,
+                    !p.getBoolean(PREF_PAK_DISK_CACHE, true)).apply();
+            updateSettingButtons();
+        });
+        styleButton(pakDiskCacheBtn, false);
+        LinearLayout.LayoutParams pakCacheLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        pakCacheLp.topMargin = dp(6);
+        extra.addView(pakDiskCacheBtn, pakCacheLp);
+        pakDiskCacheWaitBtn = new Button(this);
+        pakDiskCacheWaitBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            p.edit().putBoolean(PREF_PAK_DISK_CACHE_WAIT,
+                    !p.getBoolean(PREF_PAK_DISK_CACHE_WAIT, false)).apply();
+            updateSettingButtons();
+        });
+        styleButton(pakDiskCacheWaitBtn, false);
+        LinearLayout.LayoutParams pakWaitLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        pakWaitLp.topMargin = dp(6);
+        extra.addView(pakDiskCacheWaitBtn, pakWaitLp);
+        Button exportShaderCacheBtn = new Button(this);
+        exportShaderCacheBtn.setText(R.string.btn_export_shader_cache);
+        exportShaderCacheBtn.setOnClickListener(v -> pickShaderCacheBundle(true));
+        styleButton(exportShaderCacheBtn, false);
+        LinearLayout.LayoutParams shaderExportLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        shaderExportLp.topMargin = dp(6);
+        extra.addView(exportShaderCacheBtn, shaderExportLp);
+        Button importShaderCacheBtn = new Button(this);
+        importShaderCacheBtn.setText(R.string.btn_import_shader_cache);
+        importShaderCacheBtn.setOnClickListener(v -> pickShaderCacheBundle(false));
+        styleButton(importShaderCacheBtn, false);
+        LinearLayout.LayoutParams shaderImportLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        shaderImportLp.topMargin = dp(6);
+        extra.addView(importShaderCacheBtn, shaderImportLp);
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         dxvkAsyncLp.topMargin = dp(6);
         extra.addView(dxvkAsyncBtn, dxvkAsyncLp);
+        LinearLayout.LayoutParams dxvkThreadsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkThreadsLp.topMargin = dp(6);
+        extra.addView(dxvkThreadsBtn, dxvkThreadsLp);
+        LinearLayout.LayoutParams dxvkMobileTuningLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkMobileTuningLp.topMargin = dp(6);
+        extra.addView(dxvkMobileTuningBtn, dxvkMobileTuningLp);
+        LinearLayout.LayoutParams dxvkFrameLatencyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        dxvkFrameLatencyLp.topMargin = dp(6);
+        extra.addView(dxvkFrameLatencyBtn, dxvkFrameLatencyLp);
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
@@ -1074,8 +1166,12 @@ public class Launcher extends Activity {
         i.putExtra("fps_cap", p.getInt(PREF_FPS, defaultFps()));
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
+        i.putExtra("dxvk_compiler_threads", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_COMPILER_THREADS, 2))));
+        i.putExtra("dxvk_mobile_tuning", p.getBoolean(PREF_DXVK_MOBILE_TUNING, false));
+        i.putExtra("dxvk_frame_latency", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2))));
         i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "2.6.9"));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
+        i.putExtra("gpu_profile", p.getBoolean(PREF_GPU_PROFILE, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
             i.putExtra("vk_driver", "custom");
@@ -1197,6 +1293,59 @@ public class Launcher extends Activity {
         startActivityForResult(i, PICK_AOT_CACHE);
     }
 
+    private void pickShaderCacheBundle(boolean export) {
+        Intent i = new Intent(export ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/zip");
+        if (export) i.putExtra(Intent.EXTRA_TITLE, "re3-shader-cache-bundle.zip");
+        startActivityForResult(i, export ? EXPORT_SHADER_CACHE : IMPORT_SHADER_CACHE);
+    }
+
+    private String selectedShaderCacheKey() {
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
+        String mode = cd != null ? "custom" : p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto");
+        String library = cd != null ? cd.libName : null;
+        if (cd != null && cd.dirPath != null && library != null) {
+            File binary = new File(cd.dirPath, library);
+            library += "|path=" + binary.getAbsolutePath()
+                    + "|size=" + binary.length()
+                    + "|mtime=" + binary.lastModified();
+        }
+        return ShaderCacheManager.cacheKey(mode, cd != null ? cd.name : null, library);
+    }
+
+    private void transferShaderCacheBundle(Uri uri, boolean export) {
+        new Thread(() -> {
+            try {
+                long[] stats;
+                String key = selectedShaderCacheKey();
+                if (export) {
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                        if (out == null) throw new java.io.IOException("Cannot open destination");
+                        stats = ShaderCacheBundle.export(userDir(this), key, out);
+                    }
+                    final long files = stats[0], bytes = stats[1];
+                    ui.post(() -> status.setText(getString(R.string.status_shader_cache_exported,
+                            files, String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0)))));
+                } else {
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new java.io.IOException("Cannot open selected bundle");
+                        stats = ShaderCacheBundle.importBundle(userDir(this), key, in);
+                    }
+                    final long files = stats[0], bytes = stats[1];
+                    ui.post(() -> status.setText(getString(R.string.status_shader_cache_imported,
+                            files, String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0)))));
+                }
+            } catch (Exception e) {
+                final String error = String.valueOf(e.getMessage());
+                ui.post(() -> status.setText(getString(export
+                        ? R.string.status_shader_cache_export_failed
+                        : R.string.status_shader_cache_import_failed, error)));
+            }
+        }, export ? "shader-cache-export" : "shader-cache-import").start();
+    }
+
     private String queryDisplayName(Uri uri) {
         try (android.database.Cursor c = getContentResolver().query(
                 uri, new String[] { android.provider.OpenableColumns.DISPLAY_NAME },
@@ -1287,6 +1436,11 @@ public class Launcher extends Activity {
         }
         if (req == PICK_AOT_CACHE && res == RESULT_OK && data != null && data.getData() != null) {
             importAotCache(data.getData());
+            return;
+        }
+        if ((req == EXPORT_SHADER_CACHE || req == IMPORT_SHADER_CACHE)
+                && res == RESULT_OK && data != null && data.getData() != null) {
+            transferShaderCacheBundle(data.getData(), req == EXPORT_SHADER_CACHE);
             return;
         }
         if (req == PICK_DRIVER && res == RESULT_OK && data != null && data.getData() != null) {

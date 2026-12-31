@@ -119,4 +119,16 @@
     <string name="gpu_profile_off">AUS (empfohlen)</string>
     <string name="ui_gpu_profile_note">Echte GPU-Ausführungszeitstempel sind noch nicht integriert. Verwende WSI-Zeitdiagnose und Frame-Profiler für CPU-Messwerte; Present-Dauer ist keine GPU-Zeit.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
+    <string name="setting_pak_disk_cache">Externer PAK-Datenträgercache: %1$s</string>
+    <string name="pak_disk_cache_on">EIN (Archive im Hintergrund in den App-Speicher kopieren)</string>
+    <string name="pak_disk_cache_off">AUS (Spielordner direkt lesen)</string>
+    <string name="btn_export_shader_cache">Mesa- + DXVK-Shadercache exportieren</string>
+    <string name="btn_import_shader_cache">Kompatibles Shadercache-Archiv importieren</string>
+    <string name="status_shader_cache_exported">Shadercache exportiert: %1$d Dateien, %2$s.</string>
+    <string name="status_shader_cache_imported">Shadercache installiert: %1$d Dateien, %2$s. Spiel neu starten.</string>
+    <string name="status_shader_cache_export_failed">Shadercache-Export fehlgeschlagen: %1$s</string>
+    <string name="status_shader_cache_import_failed">Shadercache-Import fehlgeschlagen: %1$s</string>
+    <string name="setting_pak_disk_cache_wait">Vor Spielstart auf PAK-Cache warten: %1$s</string>
+    <string name="pak_disk_cache_wait_on">EIN (erster Start kann mehrere Minuten dauern)</string>
+    <string name="pak_disk_cache_wait_off">AUS (Cache im Hintergrund aufbauen)</string>
 </resources>

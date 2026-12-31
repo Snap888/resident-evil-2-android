@@ -54,11 +54,41 @@ for d in shader_dirs:
             check=True,
         )
         subprocess.run(
+            ["spirv-val", "--target-env", "vulkan1.3", str(spv)],
+            check=True,
+        )
+        subprocess.run(
             ["glslangValidator", "--quiet", "--target-env", "vulkan1.3", "--vn", sh.stem, str(sh), "-o", str(hdr)],
             check=True,
         )
         n_sh += 1
-print(f"[dxvk-269] compiled {n_sh} built-in shaders for Vulkan 1.3")
+
+# Optional offline reflection: report only; never rewrite SPIR-V or generated headers.
+spirv_cross = shutil.which("spirv-cross")
+if spirv_cross:
+    import json
+    reflection_dir = gen / "spirv_reflection"
+    reflection_dir.mkdir(exist_ok=True)
+    reflected = 0
+    for spv in sorted(gen.glob("*.spv")):
+        result = subprocess.run(
+            [spirv_cross, str(spv), "--reflect"],
+            check=True, capture_output=True, text=True,
+        )
+        report = {
+            "file": spv.name,
+            "sha256": hashlib.sha256(spv.read_bytes()).hexdigest(),
+            "reflection": json.loads(result.stdout),
+        }
+        (reflection_dir / (spv.stem + ".json")).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        reflected += 1
+    print(f"[dxvk-269] SPIRV-Cross offline reflection: {reflected} shaders (SPIR-V unchanged)")
+else:
+    print("[dxvk-269] SPIRV-Cross not installed; offline reflection skipped")
+print(f"[dxvk-269] compiled and validated {n_sh} built-in shaders for Vulkan 1.3")
 
 # 3. Custom Vulkan driver hook (libadrenotools Turnip / custom .so) in vulkan_loader.cpp
 replace(
@@ -555,6 +585,8 @@ replace(
 
     VkPipelineCache hpPipelineCache() const { return m_hpPipeCache; }
     void saveHpPipelineCache();
+    VkResult createHpGraphicsPipelines(uint32_t count, const VkGraphicsPipelineCreateInfo* infos, VkPipeline* pipelines) const;
+    VkResult createHpComputePipelines(uint32_t count, const VkComputePipelineCreateInfo* infos, VkPipeline* pipelines) const;
     
   private:""",
 )
@@ -579,6 +611,7 @@ replace(
 extern "C" const char* hp_userdir(void);
 static dxvk::DxvkDevice* g_hpPipeCacheDev = nullptr;
 static dxvk::mutex g_hpPipeCacheMu;
+static dxvk::mutex g_hpPipeCacheAccessMu;
 extern "C" void hp_dxvk_save_pipeline_cache(void) {
   std::lock_guard<dxvk::mutex> lk(g_hpPipeCacheMu);
   if (g_hpPipeCacheDev) g_hpPipeCacheDev->saveHpPipelineCache();
@@ -620,7 +653,9 @@ replace(
   VkPipelineCache DxvkDevice::initHpPipelineCache(const Rc<vk::DeviceFn>& vkd) {
     std::vector<char> blob;
     std::string p = hpPipeCachePath();
-    if (!p.empty()) {
+    if (p.empty()) {
+      Logger::warn("DXVK-269: pipeline cache path unavailable; using memory-only cache");
+    } else {
       FILE* f = std::fopen(p.c_str(), "rb");
       if (f) {
         if (std::fseek(f, 0, SEEK_END) == 0) {
@@ -628,10 +663,21 @@ replace(
           if (sz > 0 && sz < (128l << 20)) {
             std::rewind(f);
             blob.resize(size_t(sz));
-            if (std::fread(blob.data(), 1, blob.size(), f) != blob.size()) blob.clear();
+            if (std::fread(blob.data(), 1, blob.size(), f) != blob.size()) {
+              blob.clear();
+              Logger::warn("DXVK-269: pipeline cache file read failed");
+            } else {
+              Logger::info(str::format("DXVK-269: pipeline cache file read bytes=", blob.size(), " path=", p));
+            }
+          } else if (sz > 0) {
+            Logger::warn(str::format("DXVK-269: pipeline cache file exceeds size limit bytes=", sz));
           }
+        } else {
+          Logger::warn("DXVK-269: pipeline cache seek failed");
         }
         std::fclose(f);
+      } else {
+        Logger::info(str::format("DXVK-269: no persisted VkPipelineCache at ", p));
       }
     }
     VkPipelineCacheCreateInfo ci = { VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO };
@@ -639,7 +685,10 @@ replace(
     ci.pInitialData = blob.empty() ? nullptr : blob.data();
     VkPipelineCache cache = VK_NULL_HANDLE;
     if (vkd->vkCreatePipelineCache(vkd->device(), &ci, nullptr, &cache) == VK_SUCCESS) {
-      Logger::info(str::format("DXVK-269: VkPipelineCache loaded (", blob.size() / 1024, " KiB)"));
+      if (blob.empty())
+        Logger::info(str::format("DXVK-269: created empty VkPipelineCache path=", p));
+      else
+        Logger::info(str::format("DXVK-269: VkPipelineCache loaded bytes=", blob.size(), " (", blob.size() / 1024, " KiB) path=", p));
       return cache;
     }
     // A driver update or a truncated cache can invalidate the serialized data.
@@ -657,17 +706,20 @@ replace(
   }
 
   void DxvkDevice::saveHpPipelineCache() {
+    std::lock_guard<dxvk::mutex> accessLock(g_hpPipeCacheAccessMu);
     if (!m_hpPipeCache) return;
     std::string p = hpPipeCachePath();
     if (p.empty()) return;
     size_t sz = 0;
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr) != VK_SUCCESS || sz == 0) {
-      Logger::info("DXVK-269: VkPipelineCache has no data to save yet");
+    VkResult queryResult = m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, nullptr);
+    if (queryResult != VK_SUCCESS || sz == 0) {
+      Logger::info(str::format("DXVK-269: VkPipelineCache size query result=", int(queryResult), " bytes=", sz));
       return;
     }
     std::vector<char> blob(sz);
-    if (m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data()) != VK_SUCCESS || sz == 0) {
-      Logger::warn("DXVK-269: VkPipelineCache data read failed; previous cache kept");
+    VkResult dataResult = m_vkd->vkGetPipelineCacheData(m_vkd->device(), m_hpPipeCache, &sz, blob.data());
+    if (dataResult != VK_SUCCESS || sz == 0) {
+      Logger::warn(str::format("DXVK-269: VkPipelineCache data read failed result=", int(dataResult), " bytes=", sz, "; previous cache kept"));
       return;
     }
     std::string tmp = p + ".tmp";
@@ -680,11 +732,26 @@ replace(
            && (std::fflush(f) == 0) && (::fsync(::fileno(f)) == 0);
     if (std::fclose(f) != 0) ok = false;
     if (ok && std::rename(tmp.c_str(), p.c_str()) == 0) {
-      Logger::info(str::format("DXVK-269: VkPipelineCache saved (", sz / 1024, " KiB)"));
+      Logger::info(str::format("DXVK-269: VkPipelineCache saved bytes=", sz, " (", sz / 1024, " KiB) path=", p));
     } else {
       std::remove(tmp.c_str());
       Logger::warn("DXVK-269: pipeline-cache write/rename failed; previous cache kept");
     }
+  }
+
+  // Vulkan internally synchronizes concurrent vkCreate*Pipelines access to a
+  // normal VkPipelineCache. Do not serialize DXVK worker threads here: the
+  // external mutex is reserved for serializing cache snapshot/write operations.
+  VkResult DxvkDevice::createHpGraphicsPipelines(uint32_t count,
+      const VkGraphicsPipelineCreateInfo* infos, VkPipeline* pipelines) const {
+    return m_vkd->vkCreateGraphicsPipelines(
+      m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
+  }
+
+  VkResult DxvkDevice::createHpComputePipelines(uint32_t count,
+      const VkComputePipelineCreateInfo* infos, VkPipeline* pipelines) const {
+    return m_vkd->vkCreateComputePipelines(
+      m_vkd->device(), m_hpPipeCache, count, infos, nullptr, pipelines);
   }""",
 )
 replace(
@@ -711,24 +778,23 @@ replace(
 replace(
     "src/dxvk/dxvk_graphics.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpGraphicsPipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpGraphicsPipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateComputePipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
-    "vk->vkCreateComputePipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "m_device->createHpComputePipelines(1, &info, &pipeline);",
 )
 replace(
     "src/dxvk/dxvk_compute.cpp",
     """    VkResult vr = vk->vkCreateComputePipelines(vk->device(),
           VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);""",
-    """    VkResult vr = vk->vkCreateComputePipelines(vk->device(),
-          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
+    """    VkResult vr = m_device->createHpComputePipelines(1, &info, &pipeline);""",
 )
 
 
@@ -861,8 +927,20 @@ replace(
       const uint32_t b3 = bucket.ms8to16.exchange(0, std::memory_order_relaxed);
       const uint32_t b4 = bucket.ms16to33.exchange(0, std::memory_order_relaxed);
       const uint32_t b5 = bucket.ge33ms.exchange(0, std::memory_order_relaxed);
+      const uint32_t hist[6] = { b0, b1, b2, b3, b4, b5 };
+      auto percentileBucket = [&] (uint32_t percentile) {
+        const uint32_t target = (150u * percentile + 99u) / 100u;
+        uint32_t cumulative = 0;
+        for (uint32_t i = 0; i < 6u; i++) {
+          cumulative += hist[i];
+          if (cumulative >= target) return i;
+        }
+        return 6u;
+      };
       Logger::info(str::format("[wsi-trace] ", stage, " 150 calls avg=",
         double(total) / 150000000.0, "ms max=", double(maximum) / 1000000.0, "ms",
+        " p50_bucket=", percentileBucket(50), " p95_bucket=", percentileBucket(95),
+        " bucketLegend=0:<1ms,1:1-4ms,2:4-8ms,3:8-16ms,4:16-33ms,5:>=33ms",
         " buckets_us(<1000,1000-4000,4000-8000,8000-16000,16000-33000,>=33000)=",
         b0, ",", b1, ",", b2, ",", b3, ",", b4, ",", b5,
         " acquired_not_presented_avg=", double(pendingTotal) / 150.0,

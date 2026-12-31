@@ -11,6 +11,7 @@ on:
       - 're3'
       - 're3_1.0'
       - 're3_02'
+      - 're3_shader_cache_audit'
     tags:
       - 'v*'
   workflow_dispatch:
