@@ -663,6 +663,12 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
+    /* Log-derived budgets: DXVK 1.9.2 reused only ~3% of eligible textures,
+     * while 2.6.9 reused ~15.5%. Keep the lower-hit backend leaner. */
+    const char *texture_budget_mb = is_dxvk_269 ? "96" : "32";
+    setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
+    w64_log("[texture-cache] backend=%s budget=%s MiB (measured hit-rate profile)",
+        hp_dxvk_backend_name(), texture_budget_mb);
     if (is_dxvk_269) {
         /* Java supplies a profile-specific directory keyed by graphics preset,
          * resolution, driver and device. Preserve it instead of collapsing every
