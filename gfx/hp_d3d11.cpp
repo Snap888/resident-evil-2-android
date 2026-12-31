@@ -1214,10 +1214,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         const char* e = getenv("HP_FPS_TRACE");
         fps_trace = e && *e && atoi(e) != 0;
     }
-    static struct timespec t0;
-    if (fps_trace && n % 300 == 1) {
+    static thread_local struct timespec t0;
+    if (fps_trace && frame_no % 300 == 1) {
         struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
-        if (n > 1) w64_log("[dxgi] %.1f fps", 300.0 / ((t.tv_sec - t0.tv_sec) + (t.tv_nsec - t0.tv_nsec) / 1e9));
+        if (frame_no > 1) w64_log("[dxgi] %.1f fps", 300.0 / ((t.tv_sec - t0.tv_sec) + (t.tv_nsec - t0.tv_nsec) / 1e9));
         t0 = t;
     }
     return hr;
