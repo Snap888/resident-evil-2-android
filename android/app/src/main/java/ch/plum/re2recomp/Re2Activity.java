@@ -340,6 +340,11 @@ public class Re2Activity extends SDLActivity {
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
         nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
+        int dxvkFrameLatency = (in != null && in.hasExtra("dxvk_frame_latency"))
+                ? in.getIntExtra("dxvk_frame_latency", 2)
+                : prefs.getInt(Launcher.PREF_DXVK_FRAME_LATENCY, 2);
+        dxvkFrameLatency = Math.max(1, Math.min(4, dxvkFrameLatency));
+        nativeSetenv("RE2_DXVK_FRAME_LATENCY", String.valueOf(dxvkFrameLatency));
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
