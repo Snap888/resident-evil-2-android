@@ -71,3 +71,15 @@ Work is split into independently reviewable workstreams and integrated serially 
 - No synchronous disk I/O, hashing, or cache maintenance in Draw/Present hot paths.
 - No fake UI toggles or telemetry-only features presented as optimization.
 - A stage is complete only after code, integration, and its stated validation criteria are complete.
+
+
+## Runtime log comparison: 2026-12-31 14:18–14:20
+
+Two matching Adreno 740 / Turnip Gen8 V37 / 1280x564 / balanced / 60 FPS runs were inspected.
+
+- DXVK 2.6.9: immutable texture cache ended at 3,538 hits / 3,118 misses (53.2%), ~1,332 MiB resident, zero evictions. GPU timestamp batches averaged ~6.9–9.0 ms with maxima ~25–37 ms. Queue-submit averages were ~0.11–0.18 ms and queue-backpressure was effectively zero. A 60 FPS target is therefore not limited by queue-submit congestion; GPU spikes and CPU/game work still need separate frame-time telemetry.
+- DXVK 1.9.2: texture cache ended at 4,282 hits / 3,142 misses (57.7%), ~1,335 MiB resident, zero evictions. Its GPU timestamp query ring is disabled, so there is no directly comparable GPU execution measurement in that run.
+- Both runs show XAudio2 underruns=0 and resource live memory around 573–606 MiB (the resource counter is not a complete Vulkan/texture memory total).
+- PAK-cache request hit ratios remain low: ~8.4% for the 2.6.9 sample and ~7.4% for 1.9.2. The 2.6.9 sample recorded 432 evictions; the 1.9.2 sample 756. Request counts and session duration differ, so raw eviction counts are not a direct backend performance comparison. Added hit/miss byte totals, stored/evicted bytes, and request-size histograms to the next logs before changing admission or capacity.
+- DXVK 2.6.9 returned VK_SUBOPTIMAL_KHR on every sampled QueuePresent call while acquire and fence returned VK_SUCCESS. Surface currentExtent and actual swapchain buffer size both equal 1280x564. The current surface transform was 0x2; Android's transform hint had not previously been logged. Android's WSI implementation returns SUBOPTIMAL when swapchain preTransform differs from NATIVE_WINDOW_TRANSFORM_HINT, not simply because extents differ. Added transform-hint logging to both WSI bridges; do not change preTransform until the next run confirms the mismatch and image orientation behavior.
+- FSR target-bind telemetry includes several unrelated render targets and every record says pass_invocation=unverified. It is not proof that FSR is actually executing; do not tune an upscaler based on these target-bind records alone.
