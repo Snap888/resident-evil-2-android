@@ -52,6 +52,7 @@ public class Launcher extends Activity {
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
+    static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     private static final String PREF_FPS_OPTIMIZATION_MIGRATION = "fps_optimization_migration";
@@ -64,7 +65,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, wsiTraceBtn, gpuProfileBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, wsiTraceBtn, gpuProfileBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -320,6 +321,10 @@ public class Launcher extends Activity {
         int presentModeLabel = "fifo".equals(presentMode) ? R.string.present_mode_fifo
                 : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
         presentModeBtn.setText(getString(R.string.setting_present_mode, getString(presentModeLabel)));
+        int frameLatency = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)));
+        int frameLatencyLabel = frameLatency == 1 ? R.string.frame_latency_1
+                : frameLatency == 3 ? R.string.frame_latency_3 : frameLatency == 4 ? R.string.frame_latency_4 : R.string.frame_latency_2;
+        frameLatencyBtn.setText(getString(R.string.setting_frame_latency, getString(frameLatencyLabel)));
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
                 getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
@@ -337,6 +342,7 @@ public class Launcher extends Activity {
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
                 .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                 .putBoolean(PREF_WSI_TRACE, false)
                 .putBoolean(PREF_GPU_PROFILE, false)
                 .apply();
@@ -559,6 +565,7 @@ public class Launcher extends Activity {
         if (startupPrefs.getInt(PREF_FPS_OPTIMIZATION_MIGRATION, 0) < 1) {
             SharedPreferences.Editor optimize = startupPrefs.edit()
                     .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                    .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                     .putBoolean(PREF_WSI_TRACE, false)
                     .putBoolean(PREF_GPU_PROFILE, false)
                     .putBoolean(PREF_DXVK_ASYNC, true);
@@ -860,6 +867,14 @@ public class Launcher extends Activity {
             p.edit().putString(PREF_DXVK_PRESENT_MODE, next).apply();
             updateSettingButtons();
         });
+        frameLatencyBtn = new Button(this);
+        frameLatencyBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2)));
+            int next = current >= 4 ? 1 : current + 1;
+            p.edit().putInt(PREF_DXVK_FRAME_LATENCY, next).apply();
+            updateSettingButtons();
+        });
         wsiTraceBtn = new Button(this);
         wsiTraceBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -873,7 +888,7 @@ public class Launcher extends Activity {
             updateSettingButtons();
         });
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -888,6 +903,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         presentModeLp.topMargin = dp(6);
         extra.addView(presentModeBtn, presentModeLp);
+        LinearLayout.LayoutParams frameLatencyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        frameLatencyLp.topMargin = dp(6);
+        extra.addView(frameLatencyBtn, frameLatencyLp);
         LinearLayout.LayoutParams wsiTraceLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         wsiTraceLp.topMargin = dp(6);
@@ -1087,6 +1106,7 @@ public class Launcher extends Activity {
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
         i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "1.9.2"));
+        i.putExtra("dxvk_frame_latency", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2))));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
         if (cd != null) {
