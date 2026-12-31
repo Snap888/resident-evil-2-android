@@ -36,8 +36,12 @@ public class PadView extends View {
         new Btn("↑", DPAD_UP, false), new Btn("↓", DPAD_DOWN, false),
         new Btn("←", DPAD_LEFT, false), new Btn("→", DPAD_RIGHT, false),
     };
-    private final RectF toggle = new RectF();
-    private boolean shown;
+    private final RectF menuButton = new RectF(), menuPanel = new RectF();
+    private final RectF padAction = new RectF(), exitAction = new RectF();
+    private boolean shown, menuOpen;
+    interface MenuListener { void onExitRequested(); }
+    private MenuListener menuListener;
+    void setMenuListener(MenuListener listener) { menuListener = listener; }
     private float lookX, lookY;
     static final float LOOK_GAIN = 1.0f;
     private final SparseArray<Integer> owner = new SparseArray<>();
@@ -107,15 +111,33 @@ public class PadView extends View {
         btns[13].r.set(dcx - db, dcy + dd - db, dcx + db, dcy + dd + db); // Down
         btns[14].r.set(dcx - dd - db, dcy - db, dcx - dd + db, dcy + db); // Left
         btns[15].r.set(dcx + dd - db, dcy - db, dcx + dd + db, dcy + db); // Right
-        toggle.set(w - u * 2.0f, u * 0.4f, w - u * 0.4f, u * 1.2f);
+        menuButton.set(w - u * 2.0f, u * 0.4f, w - u * 0.4f, u * 1.2f);
+        menuPanel.set(w - u * 5.7f, u * 1.45f, w - u * 0.4f, u * 5.1f);
+        padAction.set(menuPanel.left + u * 0.18f, menuPanel.top + u * 0.18f,
+                menuPanel.right - u * 0.18f, menuPanel.top + u * 1.72f);
+        exitAction.set(menuPanel.left + u * 0.18f, menuPanel.top + u * 1.95f,
+                menuPanel.right - u * 0.18f, menuPanel.bottom - u * 0.18f);
         text.setTextSize(u * 0.42f);
     }
 
     @Override protected void onDraw(Canvas cv) {
-        fill.setColor(Color.argb(95, 0, 0, 0));
-        cv.drawRoundRect(toggle, 12, 12, fill);
-        cv.drawRoundRect(toggle, 12, 12, stroke);
-        cv.drawText(shown ? "Pad ✕" : "Pad", toggle.centerX(), toggle.centerY() + text.getTextSize() / 3, text);
+        fill.setColor(Color.argb(185, 12, 14, 20));
+        cv.drawRoundRect(menuButton, 12, 12, fill);
+        cv.drawRoundRect(menuButton, 12, 12, stroke);
+        cv.drawText(menuOpen ? "×" : "☰", menuButton.centerX(),
+                menuButton.centerY() + text.getTextSize() / 3, text);
+        if (menuOpen) {
+            fill.setColor(Color.argb(225, 14, 16, 22));
+            cv.drawRoundRect(menuPanel, 14, 14, fill);
+            cv.drawRoundRect(menuPanel, 14, 14, stroke);
+            fill.setColor(Color.argb(165, 45, 49, 58));
+            cv.drawRoundRect(padAction, 10, 10, fill);
+            cv.drawRoundRect(exitAction, 10, 10, fill);
+            String padLabel = getContext().getString(shown ? R.string.overlay_pad_hide : R.string.overlay_pad_show);
+            String exitLabel = getContext().getString(R.string.overlay_exit);
+            cv.drawText(padLabel, padAction.centerX(), padAction.centerY() + text.getTextSize() / 3, text);
+            cv.drawText(exitLabel, exitAction.centerX(), exitAction.centerY() + text.getTextSize() / 3, text);
+        }
         if (!shown) return;
         fill.setColor(Color.argb(58, 255, 255, 255));
         cv.drawCircle(stickCx, stickCy, stickR, fill);
@@ -138,7 +160,9 @@ public class PadView extends View {
     }
 
     private int hit(float x, float y) {
-        if (toggle.contains(x, y)) return -3;
+        if (menuButton.contains(x, y)) return -3;
+        if (menuOpen && padAction.contains(x, y)) return -5;
+        if (menuOpen && exitAction.contains(x, y)) return -6;
         if (!shown) return -2;
         float dx = x - stickCx, dy = y - stickCy;
         if (dx * dx + dy * dy < stickR * stickR * 2.1f) return -1;
@@ -157,7 +181,14 @@ public class PadView extends View {
         switch (a) {
         case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: {
             int h = hit(e.getX(idx), e.getY(idx));
-            if (h == -3) { shown = !shown; release(); invalidate(); return true; }
+            if (h == -3) { menuOpen = !menuOpen; release(); invalidate(); return true; }
+            if (h == -5) { shown = !shown; menuOpen = false; release(); invalidate(); return true; }
+            if (h == -6) {
+                menuOpen = false; release(); invalidate();
+                if (menuListener != null) menuListener.onExitRequested();
+                return true;
+            }
+            if (menuOpen && !menuPanel.contains(e.getX(idx), e.getY(idx))) menuOpen = false;
             owner.put(id, h);
             if (h == -2) { rsX0 = lookX = e.getX(idx); rsY0 = lookY = e.getY(idx); rsT0 = e.getEventTime(); rsMoved = false; }
             if (h >= 0) { held |= btns[h].bits; send(); }
