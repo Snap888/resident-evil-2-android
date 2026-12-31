@@ -2,6 +2,7 @@
 
 - Frame-latency control: added a localized launcher selector for 1–4 DXVK frames in flight (default 2), passed through `RE2_DXVK_FRAME_LATENCY` to both DXVK backends. This enables controlled latency/throughput A/B tests without changing the existing default.
 - Diagnostics localization: corrected GPU timestamp labels and help text; DXVK 2.6.9 timestamp queries are available when GPU profiling is enabled, while Present remains a separate CPU/WSI measurement.
+- Vulkan WSI audit: log the Android surface's supported present modes and formats at surface creation, plus the exact DXVK 2.6.9 swapchain extent, format, color space, present mode, preTransform, composite alpha and usage. These startup-only diagnostics isolate persistent `VK_SUBOPTIMAL_KHR` and presentation-path behavior without changing driver capabilities or adding work to each frame.
 - In-game overlay: replaced the standalone Pad toggle with a compact menu containing Pad visibility and confirmed Exit. Exit queues SDL_QUIT so the native shutdown path flushes Lazy-JIT and DXVK Vulkan pipeline caches before process termination; menu labels and confirmation are localized in EN/RU/DE.
 - Frame pacing: reduced the default 60 FPS spin tail from 150 µs to 40 µs and made the absolute sleep retry EINTR with a deadline fallback. Explicit `HP_PACER_SPIN_US` overrides remain available.
 - Diagnostics: when WSI tracing is enabled, the frame profiler now records render-thread CPU time and estimated non-CPU wait time alongside frame/present percentiles, helping separate CPU-bound frames from GPU/WSI stalls.
