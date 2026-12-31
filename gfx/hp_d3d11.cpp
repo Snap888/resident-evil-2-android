@@ -1141,18 +1141,21 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         uint64_t pace_us = pt1 >= present1 ? pt1 - present1 : 0;
         w_gp_n += gp_n; w_gp_us += gp_us; w_cp_n += cp_n; w_cp_us += cp_us; w_sp_n += sp_n; w_sp_us += sp_us;
         w_gate_us += gate_us; w_pace_us += pace_us;
+        /* Sample the per-thread CPU clock on every Present so its delta is aligned
+         * with the same two completion timestamps used by dt (including the first
+         * interval after the thread enters the profiler). */
+        struct timespec thread_cpu_ts = { 0, 0 };
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &thread_cpu_ts);
+        uint64_t thread_cpu_now = (uint64_t)thread_cpu_ts.tv_sec * 1000000000ull
+                                + (uint64_t)thread_cpu_ts.tv_nsec;
+        float thread_cpu_ms = prev_thread_cpu_ns && thread_cpu_now >= prev_thread_cpu_ns
+            ? (float)(thread_cpu_now - prev_thread_cpu_ns) / 1000000.0f : 0.0f;
+        prev_thread_cpu_ns = thread_cpu_now;
         if (prev_t) {
             float dt = (float)(pt1 - prev_t) / 1000.0f;
             float gate_ms = (float)gate_us / 1000.0f;
             float present_ms = (float)present_us / 1000.0f;
             float pace_ms = (float)pace_us / 1000.0f;
-            struct timespec thread_cpu_ts = { 0, 0 };
-            clock_gettime(CLOCK_THREAD_CPUTIME_ID, &thread_cpu_ts);
-            uint64_t thread_cpu_now = (uint64_t)thread_cpu_ts.tv_sec * 1000000000ull
-                                    + (uint64_t)thread_cpu_ts.tv_nsec;
-            float thread_cpu_ms = prev_thread_cpu_ns && thread_cpu_now >= prev_thread_cpu_ns
-                ? (float)(thread_cpu_now - prev_thread_cpu_ns) / 1000000.0f : 0.0f;
-            prev_thread_cpu_ns = thread_cpu_now;
             int bi = dt < 20 ? 0 : dt < 30 ? 1 : dt < 45 ? 2 : dt < 80 ? 3 : dt < 150 ? 4 : 5;
             bkt[bi]++;
             if (dt >= 55.0f) {
