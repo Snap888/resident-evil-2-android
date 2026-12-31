@@ -323,6 +323,36 @@ static void pak_disk_prepare(void)
     pthread_mutex_unlock(&g_pak_disk_mu);
 }
 void w64_pak_disk_cache_prepare(void){pak_disk_prepare();}
+
+/* Remove byte-identical copies left by older builds that performed full-file
+ * PAK duplication. This directory is private runtime cache data, never source
+ * game content. Only regular files are unlinked; symlinks and subdirectories
+ * are left untouched. */
+void w64_pak_disk_cache_cleanup(void)
+{
+    char root[1200];
+    int n = snprintf(root, sizeof(root), "%s/pak_disk_cache", w64_userdir);
+    if (n <= 0 || (size_t)n >= sizeof(root)) return;
+    DIR *d = opendir(root);
+    if (!d) return;
+    struct dirent *de;
+    unsigned removed = 0;
+    while ((de = readdir(d))) {
+        if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
+        char path[1500];
+        n = snprintf(path, sizeof(path), "%s/%s", root, de->d_name);
+        if (n <= 0 || (size_t)n >= sizeof(path)) continue;
+        struct stat st;
+        if (lstat(path, &st) != 0 || !S_ISREG(st.st_mode)) continue;
+        if (unlink(path) == 0) removed++;
+    }
+    closedir(d);
+    if (rmdir(root) == 0) {
+        w64_log("[pak-disk-cache] removed obsolete cache directory and %u stale files", removed);
+    } else if (removed) {
+        w64_log("[pak-disk-cache] removed %u obsolete cache files", removed);
+    }
+}
 static int pak_disk_lookup(const char *src,char *out,size_t cap)
 {
     int ok=0;pthread_mutex_lock(&g_pak_disk_mu);
