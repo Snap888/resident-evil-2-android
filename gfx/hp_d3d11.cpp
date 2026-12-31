@@ -576,6 +576,11 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key,
         }
         expected = it->second.verify_hash;
     }
+    if (first_verify != expected) {
+        g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
+        g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
+        return nullptr;
+    }
     const uint64_t verify = immutable_texture_verify_hash(desc, init);
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
