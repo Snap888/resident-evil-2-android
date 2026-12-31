@@ -1,8 +1,8 @@
 ## Unreleased
 
-- Expanded the bounded PAK hot-block cache from 32 MiB to 96 MiB and raised the immutable D3D11 texture reuse cache ceiling and runtime budget to 2048 MiB for both DXVK 1.9.2 and DXVK 2.6.9; this is a configured upper bound, not a claim of guaranteed hit-rate gains. Device telemetry is required to validate memory pressure and eviction behavior.
+- Kept the bounded PAK hot-block cache at 96 MiB but restricted cache admission to reads no larger than 256 KiB (previously 1 MiB): both new backend logs show only ~0.6–0.9% request hits for 256–512 KiB reads and zero hits for >=512 KiB reads. Added per-size-class read/hit byte counters to verify the change. The immutable D3D11 texture reuse cache remains capped at 2048 MiB for both DXVK backends; this is a configured upper bound, not a guaranteed allocation.
 - Added PAK cache byte-hit/miss, store/eviction-byte and request-size histogram telemetry to guide admission tuning without blindly increasing RAM use.
-- Added Android native-window transform-hint diagnostics to both DXVK WSI bridges; the next run can confirm the source of persistent `VK_SUBOPTIMAL_KHR` results without changing presentation transforms or masking Vulkan status codes.
+- Retained Android WSI surface capability diagnostics (`currentTransform` and supported transforms). The public NDK 27 header does not expose the VNDK-only transform-hint query; `VK_SUBOPTIMAL_KHR` root cause therefore remains unconfirmed until the actual swapchain `preTransform` and platform transform hint can be captured safely.
 
 - Added an optional DXVK 2.6.9 GPLALL ARM64 backend, selectable in the launcher; DXVK Native 1.9.2 remains the default and fallback.
 - Built both DXVK versions as isolated shared plugins and separated the 2.6.9 state/pipeline cache under `user/dxvk269_cache`.
