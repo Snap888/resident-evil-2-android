@@ -666,9 +666,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
-    /* Expanded working sets for repeated immutable textures. DXVK 2.6.9 showed
-     * materially better reuse; 1.9.2 gets a smaller but still larger pool. */
-    const char *texture_budget_mb = is_dxvk_269 ? "384" : "192";
+    /* Use the full requested 2 GiB runtime budget for both supported DXVK backends.
+     * The cache remains bounded by the global 2048 MiB parser ceiling and LRU. */
+    const char *texture_budget_mb = "2048";
     setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
     w64_log("[texture-cache] backend=%s budget=%s MiB (measured hit-rate profile)",
         hp_dxvk_backend_name(), texture_budget_mb);
