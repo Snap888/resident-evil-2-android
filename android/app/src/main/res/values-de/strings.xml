@@ -131,4 +131,9 @@
     <string name="overlay_exit_message">Das Spiel wird nach dem Speichern des JIT- und Grafik-Pipeline-Caches geschlossen.</string>
     <string name="overlay_cancel">Abbrechen</string>
     <string name="overlay_confirm_exit">Beenden</string>
+    <string name="setting_all_logs">Vollständige Diagnoseprotokolle: %1$s</string>
+    <string name="all_logs_on">EIN (alle verfügbaren Protokolle)</string>
+    <string name="all_logs_off">AUS (Normalmodus)</string>
+    <string name="status_all_logs_enabled">Vollständige Diagnose aktiviert. Spiel für die Protokollierung neu starten.</string>
+    <string name="status_all_logs_disabled">Vollständige Diagnose deaktiviert. Zum Übernehmen neu starten.</string>
 </resources>
