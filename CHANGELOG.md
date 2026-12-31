@@ -1,3 +1,11 @@
+## DXVK GPLALL 2.6.9 runtime profile
+
+- Apply the validated DXVK 2.6.9 settings through `DXVK_CONFIG` at game startup; the 1.9.2 backend is not given GPLALL-only options.
+- Keep MSAA disabled, relaxed UAV barriers disabled, mapped-memory zeroing disabled, GPL in Auto mode, GPL async cache enabled, and GPL compiler threads at two.
+- Tie `dxgi.maxFrameLatency` to the launcher's existing frame-latency setting so the runtime config and Android pacing control cannot drift apart.
+- Preserve the port's separate `DXVK_ASYNC` switch and its two-worker asynchronous pipeline compiler.
+- Do not force `d3d11.cachedDynamicResources=vi` or `dxvk.minSwapchainLatency`: the former can regress GPU-bound workloads; the latter cannot reduce the Android surface's required minimum image count in the current patched presenter.
+
 ## Unreleased
 
 - Android Vulkan performance profile: select FIFO instead of forcing MAILBOX. The runtime's single monotonic frame pacer remains authoritative; MAILBOX stays available as an explicit A/B option. This avoids assuming that a replacement-frame queue is faster on Android when the surface already reports a high minimum image count.
