@@ -40,4 +40,11 @@
     <string name="gpu_profile_off">ВЫКЛ (рекомендуется)</string>
     <string name="ui_gpu_profile_note">Измерение реального времени выполнения GPU пока не подключено. Используйте диагностику WSI и профилировщик кадров для анализа CPU; длительность Present не является временем GPU.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f мс</string>
+    <string name="overlay_pad_show">Показать Pad</string>
+    <string name="overlay_pad_hide">Скрыть Pad</string>
+    <string name="overlay_exit">Выйти из игры</string>
+    <string name="overlay_exit_title">Выйти из Resident Evil 2?</string>
+    <string name="overlay_exit_message">Игра закроется после сохранения JIT-кэша и графического pipeline-кэша.</string>
+    <string name="overlay_cancel">Отмена</string>
+    <string name="overlay_confirm_exit">Выйти</string>
 </resources>
