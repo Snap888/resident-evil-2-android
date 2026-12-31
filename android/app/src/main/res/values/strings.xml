@@ -131,4 +131,9 @@
     <string name="overlay_exit_message">The game will close after saving the JIT and graphics pipeline caches.</string>
     <string name="overlay_cancel">Cancel</string>
     <string name="overlay_confirm_exit">Exit</string>
+    <string name="setting_all_logs">Full diagnostic logging: %1$s</string>
+    <string name="all_logs_on">ON (all supported logs)</string>
+    <string name="all_logs_off">OFF (normal mode)</string>
+    <string name="status_all_logs_enabled">Full diagnostics enabled. Restart the game to capture logs.</string>
+    <string name="status_all_logs_disabled">Full diagnostics disabled. Restart the game to apply.</string>
 </resources>
