@@ -511,7 +511,13 @@ static int g_async_prefetch_ready;
  * compete with DXVK and immutable texture resources for the same device RAM.
  * Recent Adreno 740 traces show <1% hits for 256-512 KiB reads and no hits
  * at >=512 KiB, so do not admit those large streaming requests to this cache. */
-#define W64_PAK_CACHE_LIMIT (96u << 20)
+/* Split the RAM budget into a non-evicting hot tier and an ordinary LRU
+ * tier. Only small blocks observed at least twice are admitted; hot entries
+ * survive streaming pressure until their PAK file generation changes.
+ * Keep the total bounded because this memory competes with DXVK and the game. */
+#define W64_PAK_CACHE_LIMIT (256u << 20)
+#define W64_PAK_CACHE_HOT_LIMIT (64u << 20)
+#define W64_PAK_CACHE_HOT_MAX_BLOCK (128u << 10)
 #define W64_PAK_CACHE_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
@@ -540,6 +546,7 @@ typedef struct pak_cache_entry {
     off_t offset;
     uint32_t size;
     uint8_t *data;
+    int pinned_hot;
     struct pak_cache_entry *prev, *next, *hash_next;
 } pak_cache_entry_t;
 
@@ -550,7 +557,8 @@ static pak_cache_entry_t *g_pak_cache_buckets[W64_PAK_CACHE_BUCKETS];
  * first-seen streaming block is not admitted; a repeated block earns RAM
  * residency. This prevents one-pass world streaming from flushing hot data. */
 static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS];
-static size_t g_pak_cache_bytes;
+static size_t g_pak_cache_bytes, g_pak_cache_hot_bytes;
+static uint64_t g_pak_cache_hot_admissions, g_pak_cache_hot_invalidations;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
 static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 /* Byte and request-size telemetry is kept under g_pak_cache_mu. This tells us
@@ -707,16 +715,20 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     uint64_t hb2 = g_pak_cache_size_hit_bytes[2], hb3 = g_pak_cache_size_hit_bytes[3];
     uint64_t hb4 = g_pak_cache_size_hit_bytes[4];
     size_t resident_kib = g_pak_cache_bytes >> 10;
+    size_t hot_resident_kib = g_pak_cache_hot_bytes >> 10;
+    uint64_t hot_admissions = g_pak_cache_hot_admissions;
+    uint64_t hot_invalidations = g_pak_cache_hot_invalidations;
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB hot_resident=%zu KiB hot_admissions=%llu hot_invalidations=%llu size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
             (unsigned long long)ops, (unsigned long long)hits,
             (unsigned long long)misses, (unsigned long long)hit_bytes,
             (unsigned long long)miss_bytes, (unsigned long long)admissions,
             (unsigned long long)stores, (unsigned long long)stored_bytes,
             (unsigned long long)evictions, (unsigned long long)evicted_bytes,
-            (unsigned long long)invalidations, resident_kib,
+            (unsigned long long)invalidations, resident_kib, hot_resident_kib,
+            (unsigned long long)hot_admissions, (unsigned long long)hot_invalidations,
             (unsigned long long)sr0, (unsigned long long)sr1,
             (unsigned long long)sr2, (unsigned long long)sr3,
             (unsigned long long)sr4, (unsigned long long)sh0,
@@ -764,6 +776,10 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
                 || q->ctime_nsec != e->ctime_nsec)) {
             pak_cache_remove(q);
             g_pak_cache_bytes -= q->size;
+            if (q->pinned_hot) {
+                g_pak_cache_hot_bytes -= q->size;
+                g_pak_cache_hot_invalidations++;
+            }
             g_pak_cache_invalidations++;
             free(q->data);
             free(q);
@@ -780,8 +796,22 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
             return;
         }
     }
-    while (g_pak_cache_tail && g_pak_cache_bytes + size > W64_PAK_CACHE_LIMIT) {
+    /* Pin only small, repeatedly-read blocks. A full hot tier does not
+     * evict existing hot entries; the new block falls back to the LRU tier. */
+    if (size <= W64_PAK_CACHE_HOT_MAX_BLOCK
+        && g_pak_cache_hot_bytes + size <= W64_PAK_CACHE_HOT_LIMIT) {
+        e->pinned_hot = 1;
+    }
+    /* Evict ordinary LRU entries only. If pinned entries alone prevent fitting
+     * this request, skip admission instead of breaking the hot-tier guarantee. */
+    while (g_pak_cache_bytes + size > W64_PAK_CACHE_LIMIT) {
         pak_cache_entry_t *old = g_pak_cache_tail;
+        while (old && old->pinned_hot) old = old->prev;
+        if (!old) {
+            pthread_mutex_unlock(&g_pak_cache_mu);
+            free(e->data); free(e);
+            return;
+        }
         pak_cache_remove(old);
         g_pak_cache_bytes -= old->size;
         g_pak_cache_evictions++;
@@ -792,6 +822,10 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     pak_cache_front(e);
     pak_cache_hash_insert(e);
     g_pak_cache_bytes += size;
+    if (e->pinned_hot) {
+        g_pak_cache_hot_bytes += size;
+        g_pak_cache_hot_admissions++;
+    }
     g_pak_cache_stores++;
     g_pak_cache_stored_bytes += size;
     pthread_mutex_unlock(&g_pak_cache_mu);
