@@ -517,10 +517,11 @@ static int g_async_prefetch_ready;
  * Keep the total bounded because this memory competes with DXVK and the game. */
 #define W64_PAK_CACHE_LIMIT (256u << 20)
 #define W64_PAK_CACHE_HOT_LIMIT (64u << 20)
-#define W64_PAK_CACHE_HOT_MAX_BLOCK (128u << 10)
+#define W64_PAK_CACHE_HOT_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
+#define W64_PAK_CACHE_GHOST_WAYS 4u
 
 typedef struct pak_cache_ghost {
     dev_t dev;
@@ -556,7 +557,8 @@ static pak_cache_entry_t *g_pak_cache_buckets[W64_PAK_CACHE_BUCKETS];
 /* TinyLFU-style admission history: one bounded ghost key per hash slot. A
  * first-seen streaming block is not admitted; a repeated block earns RAM
  * residency. This prevents one-pass world streaming from flushing hot data. */
-static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS];
+static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS * W64_PAK_CACHE_GHOST_WAYS];
+static uint8_t g_pak_cache_ghost_cursor[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes, g_pak_cache_hot_bytes;
 static uint64_t g_pak_cache_hot_admissions, g_pak_cache_hot_invalidations;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
@@ -672,27 +674,46 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     if (!result) {
         g_pak_cache_misses++;
         g_pak_cache_miss_bytes += size;
-        pak_cache_ghost_t *g = &g_pak_cache_ghosts[bucket];
-        if (g->valid && g->dev == st.st_dev && g->ino == st.st_ino
-            && g->file_size == st.st_size
-            && g->mtime_sec == st.st_mtim.tv_sec
-            && g->mtime_nsec == st.st_mtim.tv_nsec
-            && g->ctime_sec == st.st_ctim.tv_sec
-            && g->ctime_nsec == st.st_ctim.tv_nsec
-            && g->offset == offset && g->size == size) {
+        /* Four-way set-associative ghost history prevents unrelated PAK blocks
+         * that hash to the same bucket from erasing each other's second-hit
+         * admission evidence. This improves admission under multi-file streaming
+         * without increasing the resident payload budget. */
+        pak_cache_ghost_t *set = &g_pak_cache_ghosts[bucket * W64_PAK_CACHE_GHOST_WAYS];
+        pak_cache_ghost_t *match = NULL;
+        pak_cache_ghost_t *slot = NULL;
+        for (unsigned way = 0; way < W64_PAK_CACHE_GHOST_WAYS; way++) {
+            pak_cache_ghost_t *g = &set[way];
+            if (g->valid && g->dev == st.st_dev && g->ino == st.st_ino
+                && g->file_size == st.st_size
+                && g->mtime_sec == st.st_mtim.tv_sec
+                && g->mtime_nsec == st.st_mtim.tv_nsec
+                && g->ctime_sec == st.st_ctim.tv_sec
+                && g->ctime_nsec == st.st_ctim.tv_nsec
+                && g->offset == offset && g->size == size) {
+                match = g;
+                break;
+            }
+            if (!g->valid && !slot) slot = g;
+        }
+        if (match) {
             result = 2;
             g_pak_cache_admissions++;
         } else {
-            g->dev = st.st_dev;
-            g->ino = st.st_ino;
-            g->file_size = st.st_size;
-            g->mtime_sec = st.st_mtim.tv_sec;
-            g->mtime_nsec = st.st_mtim.tv_nsec;
-            g->ctime_sec = st.st_ctim.tv_sec;
-            g->ctime_nsec = st.st_ctim.tv_nsec;
-            g->offset = offset;
-            g->size = size;
-            g->valid = 1;
+            if (!slot) {
+                unsigned way = g_pak_cache_ghost_cursor[bucket] % W64_PAK_CACHE_GHOST_WAYS;
+                slot = &set[way];
+                g_pak_cache_ghost_cursor[bucket] = (uint8_t)((way + 1u) % W64_PAK_CACHE_GHOST_WAYS);
+            }
+            slot->dev = st.st_dev;
+            slot->ino = st.st_ino;
+            slot->file_size = st.st_size;
+            slot->mtime_sec = st.st_mtim.tv_sec;
+            slot->mtime_nsec = st.st_mtim.tv_nsec;
+            slot->ctime_sec = st.st_ctim.tv_sec;
+            slot->ctime_nsec = st.st_ctim.tv_nsec;
+            slot->offset = offset;
+            slot->size = size;
+            slot->valid = 1;
         }
     }
     uint64_t ops = g_pak_cache_hits + g_pak_cache_misses;
