@@ -1124,10 +1124,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
     const unsigned long frame_no = global_present_count.fetch_add(1, std::memory_order_relaxed) + 1;
     __atomic_store_n(&g_frame, frame_no, __ATOMIC_RELAXED);
     if (st && !(flags & DXGI_PRESENT_TEST)) {
-        static uint64_t prev_t = 0;
+        static thread_local uint64_t prev_t = 0;
         static thread_local float dts[150], presents[150], thread_cpu[150];
-        static int dti = 0;
-        static uint64_t prev_thread_cpu_ns = 0;
+        static thread_local int dti = 0;
+        static thread_local uint64_t prev_thread_cpu_ns = 0;
         static thread_local uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
         static thread_local uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_pace_us;
         uint32_t gp_n = g_st_gp_n.exchange(0, std::memory_order_relaxed);
@@ -1198,7 +1198,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         prev_t = pt1;
     }
     if (hr != S_OK && !(flags & DXGI_PRESENT_TEST)) {
-        if (bad++ < 20) w64_log("[dxgi] Present #%lu (sync %u flags %#x) -> %#x", n, sync, flags, unsigned(hr));
+        if (bad++ < 20) w64_log("[dxgi] Present #%lu (sync %u flags %#x) -> %#x", frame_no, sync, flags, unsigned(hr));
         IDXGISwapChain2* sc2 = nullptr;
         if (SUCCEEDED(static_cast<IUnknown*>(self)->QueryInterface(__uuidof(IDXGISwapChain2), reinterpret_cast<void**>(&sc2))) && sc2) {
             HANDLE h = sc2->GetFrameLatencyWaitableObject();
