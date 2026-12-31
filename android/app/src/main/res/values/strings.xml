@@ -111,6 +111,11 @@
     <string name="present_mode_auto">Auto (default)</string>
     <string name="present_mode_mailbox">MAILBOX (low latency)</string>
     <string name="present_mode_fifo">FIFO (stable queue)</string>
+    <string name="setting_frame_latency">Frames in flight: %1$s</string>
+    <string name="frame_latency_1">1 frame (lowest latency)</string>
+    <string name="frame_latency_2">2 frames (balanced)</string>
+    <string name="frame_latency_3">3 frames (higher throughput)</string>
+    <string name="frame_latency_4">4 frames (maximum buffering)</string>
     <string name="setting_wsi_trace">WSI timing diagnostics: %1$s</string>
     <string name="wsi_trace_on">ON (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">OFF</string>
