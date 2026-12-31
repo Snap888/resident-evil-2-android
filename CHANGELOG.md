@@ -1,5 +1,6 @@
 ## Unreleased
 
+- PAK cache admission tuning: expanded the bounded ghost history to four ways per hash bucket so interleaved files/blocks are less likely to overwrite a block's second-read evidence; expanded hot-tier eligibility from 128 KiB to 256 KiB while retaining the 64 MiB pinned-hot budget and 256 MiB total cap. No payload-cache limit increase.
 - Frame-latency control: added a localized launcher selector for 1–4 DXVK frames in flight (default 2), passed through `RE2_DXVK_FRAME_LATENCY` to both DXVK backends. This enables controlled latency/throughput A/B tests without changing the existing default.
 - Diagnostics localization: corrected GPU timestamp labels and help text; DXVK 2.6.9 timestamp queries are available when GPU profiling is enabled, while Present remains a separate CPU/WSI measurement.
 - Vulkan WSI audit: log the Android surface's supported present modes and formats at surface creation, plus the exact DXVK 2.6.9 swapchain extent, format, color space, present mode, preTransform, composite alpha and usage. These startup-only diagnostics isolate persistent `VK_SUBOPTIMAL_KHR` and presentation-path behavior without changing driver capabilities or adding work to each frame.
