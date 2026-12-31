@@ -476,10 +476,10 @@ static int g_async_prefetch_ready;
  * compressed package bytes at the Win32 file-I/O boundary, before RE Engine
  * decompresses them. It avoids repeated storage/FUSE reads, but deliberately
  * does not pretend to bypass the game's decompressor. */
-/* Keep a modest hot-block working set. The OS page cache already handles
- * repeated reads from app-private/internal game folders; 512 MiB native heap
- * use was excessive alongside DXVK and texture caches. */
-#define W64_PAK_CACHE_LIMIT (128u << 20)
+/* Keep a conservative hot-block working set. The OS page cache already handles
+ * repeated reads from app-private/internal game folders; large native PAK caches
+ * compete with DXVK and immutable texture resources for the same device RAM. */
+#define W64_PAK_CACHE_LIMIT (64u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
