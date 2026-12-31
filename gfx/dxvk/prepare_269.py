@@ -202,7 +202,9 @@ replace(
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     '#include "dxvk_presenter.h"',
-    '#include "dxvk_presenter.h"\n\n'
+    '#include "dxvk_presenter.h"\n'
+    '#include <cstdlib>\n'
+    '#include <cstring>\n\n'
     'extern "C" uint64_t hp_wsi_surface_gen(void);',
 )
 replace(
@@ -292,6 +294,24 @@ replace(
         " presentMode=", swapInfo.presentMode, " preTransform=", swapInfo.preTransform,
         " compositeAlpha=", swapInfo.compositeAlpha, " usage=", swapInfo.imageUsage,
         " imageCount=", swapInfo.minImageCount));""",
+)
+
+# 9a. Optional Android surface-transform A/B. Identity remains the safe default:
+# switching to currentTransform changes presentation orientation unless the
+# renderer also compensates its viewport/scissor and shader coordinates.
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "    swapInfo.preTransform            = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;",
+    """    swapInfo.preTransform            = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+#ifdef __ANDROID__
+    const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
+    if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
+        && (caps.supportedTransforms & caps.currentTransform))
+      swapInfo.preTransform = caps.currentTransform;
+    Logger::info(str::format("[wsi-transform] current=", caps.currentTransform,
+      " supported=", caps.supportedTransforms, " selected=", swapInfo.preTransform,
+      " override=", hpPreTransform ? hpPreTransform : "identity"));
+#endif""",
 )
 
 # 9b. Explicit swapchain recreation diagnostics, gated by HP_WSI_TRACE.
