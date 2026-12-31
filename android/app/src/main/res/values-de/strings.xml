@@ -111,6 +111,11 @@
     <string name="present_mode_auto">Auto (Standard)</string>
     <string name="present_mode_mailbox">MAILBOX (geringe Latenz)</string>
     <string name="present_mode_fifo">FIFO (stabile Warteschlange)</string>
+    <string name="setting_frame_latency">Frames in Warteschlange: %1$s</string>
+    <string name="frame_latency_1">1 Frame (geringste Latenz)</string>
+    <string name="frame_latency_2">2 Frames (ausgewogen)</string>
+    <string name="frame_latency_3">3 Frames (höherer Durchsatz)</string>
+    <string name="frame_latency_4">4 Frames (maximale Pufferung)</string>
     <string name="setting_wsi_trace">WSI-Zeitdiagnose: %1$s</string>
     <string name="wsi_trace_on">EIN (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">AUS</string>
