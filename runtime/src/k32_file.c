@@ -690,7 +690,7 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     uint64_t evicted_bytes = g_pak_cache_evicted_bytes;
     uint64_t sr0 = g_pak_cache_size_reads[0], sr1 = g_pak_cache_size_reads[1];
     uint64_t sr2 = g_pak_cache_size_reads[2], sr3 = g_pak_cache_size_reads[3];
-    uint64_t sr4 = g_pak_cache_size_reads[4];
+    uuint64_t sr4 = g_pak_cache_size_reads[4];
     uint64_t sh0 = g_pak_cache_size_hits[0], sh1 = g_pak_cache_size_hits[1];
     uint64_t sh2 = g_pak_cache_size_hits[2], sh3 = g_pak_cache_size_hits[3];
     uint64_t sh4 = g_pak_cache_size_hits[4];
