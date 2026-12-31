@@ -223,6 +223,7 @@ public class Re2Activity extends SDLActivity {
     static native void nativeLook(float dx, float dy);
     static native void nativeKey(int vk, boolean down);
     static native long[] nativeBootStats();
+    static native void nativeRequestExit();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -233,6 +234,12 @@ public class Re2Activity extends SDLActivity {
         touchMode = (in != null && in.hasExtra("touch_mode")) ? in.getStringExtra("touch_mode") : prefs.getString(Launcher.PREF_TOUCH, "auto");
         if (mLayout != null) {
             padView = new PadView(this, touchMode);
+            padView.setMenuListener(() -> new android.app.AlertDialog.Builder(Re2Activity.this)
+                    .setTitle(R.string.overlay_exit_title)
+                    .setMessage(R.string.overlay_exit_message)
+                    .setNegativeButton(R.string.overlay_cancel, null)
+                    .setPositiveButton(R.string.overlay_confirm_exit, (dialog, which) -> nativeRequestExit())
+                    .show());
             mLayout.addView(padView,
                     new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
