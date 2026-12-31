@@ -509,7 +509,7 @@ static int g_async_prefetch_ready;
 /* Keep a conservative hot-block working set. The OS page cache already handles
  * repeated reads from app-private/internal game folders; large native PAK caches
  * compete with DXVK and immutable texture resources for the same device RAM. */
-#define W64_PAK_CACHE_LIMIT (64u << 20)
+#define W64_PAK_CACHE_LIMIT (32u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
