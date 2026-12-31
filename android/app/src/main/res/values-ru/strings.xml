@@ -32,6 +32,11 @@
     <string name="present_mode_auto">Авто (по умолчанию)</string>
     <string name="present_mode_mailbox">MAILBOX (низкая задержка)</string>
     <string name="present_mode_fifo">FIFO (стабильная очередь)</string>
+    <string name="setting_frame_latency">Кадров в очереди: %1$s</string>
+    <string name="frame_latency_1">1 кадр (минимальная задержка)</string>
+    <string name="frame_latency_2">2 кадра (баланс)</string>
+    <string name="frame_latency_3">3 кадра (выше пропускная способность)</string>
+    <string name="frame_latency_4">4 кадра (максимальная буферизация)</string>
     <string name="setting_wsi_trace">Диагностика WSI: %1$s</string>
     <string name="wsi_trace_on">ВКЛ (Acquire / Fence / Present)</string>
     <string name="wsi_trace_off">ВЫКЛ</string>
