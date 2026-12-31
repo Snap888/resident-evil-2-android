@@ -279,11 +279,17 @@ replace(
     "    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);",
     """    swapInfo.minImageCount          = pickImageCount(minImageCount, maxImageCount);
     Logger::info(str::format("Presenter: Surface image limits min=", minImageCount,
-        " max=", maxImageCount, " selected=", swapInfo.minImageCount));
+        " max=", maxImageCount, " selected=", swapInfo.minImageCount));""",
+)
+replace(
+    "src/dxvk/dxvk_presenter.cpp",
+    "    swapInfo.presentMode            = m_presentMode;",
+    """    swapInfo.presentMode            = m_presentMode;
     Logger::info(str::format("[wsi-swapchain-config] extent=", swapInfo.imageExtent.width, "x", swapInfo.imageExtent.height,
         " format=", swapInfo.imageFormat, " colorSpace=", swapInfo.imageColorSpace,
         " presentMode=", swapInfo.presentMode, " preTransform=", swapInfo.preTransform,
-        " compositeAlpha=", swapInfo.compositeAlpha, " usage=", swapInfo.imageUsage));""",
+        " compositeAlpha=", swapInfo.compositeAlpha, " usage=", swapInfo.imageUsage,
+        " imageCount=", swapInfo.minImageCount));""",
 )
 
 # 9b. Explicit swapchain recreation diagnostics, gated by HP_WSI_TRACE.
