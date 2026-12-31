@@ -702,7 +702,33 @@ replace(
 )
 
 
-# 14. Optional WSI blocking diagnostics (Acquire / fence reuse / QueuePresent).
+# 14. HP pipeline compile timing for DXVK 2.6.9 (same runtime hook as 1.9.2).
+# Time the actual Vulkan pipeline creation call, independent of DXVK log verbosity.
+for _pf, _compute in (("src/dxvk/dxvk_graphics.cpp", 0), ("src/dxvk/dxvk_compute.cpp", 1)):
+    replace(
+        _pf,
+        "namespace dxvk {",
+        'extern "C" __attribute__((weak)) void hp_stutter_add_pipe(int is_compute, uint64_t us);\\n\\nnamespace dxvk {',
+        optional=False,
+    )
+
+replace(
+    "src/dxvk/dxvk_graphics.cpp",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    auto hpPipeT0 = std::chrono::steady_clock::now();\\n    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);\\n    if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(0, uint64_t(us > 0 ? us : 0)); }",
+)
+replace(
+    "src/dxvk/dxvk_graphics.cpp",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    auto hpPipeT0 = std::chrono::steady_clock::now();\\n    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);\\n    if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(0, uint64_t(us > 0 ? us : 0)); }",
+)
+replace(
+    "src/dxvk/dxvk_compute.cpp",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    VkResult vr = vk->vkCreateComputePipelines(vk->device(),\\n          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    "    VkPipeline pipeline = VK_NULL_HANDLE;\\n    auto hpPipeT0 = std::chrono::steady_clock::now();\\n    VkResult vr = vk->vkCreateComputePipelines(vk->device(),\\n          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);\\n    if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(1, uint64_t(us > 0 ? us : 0)); }",
+)
+
+# 15. Optional WSI blocking diagnostics (Acquire / fence reuse / QueuePresent).
 # Disabled by default; HP_WSI_TRACE=1 enables sampled 150-call aggregates.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
