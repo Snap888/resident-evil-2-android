@@ -271,6 +271,10 @@ public:
                 gipa(inst, "vkEnumeratePhysicalDevices"));
             auto getCaps = reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR>(
                 gipa(inst, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR"));
+            auto getPresentModes = reinterpret_cast<PFN_vkGetPhysicalDeviceSurfacePresentModesKHR>(
+                gipa(inst, "vkGetPhysicalDeviceSurfacePresentModesKHR"));
+            auto getSurfaceFormats = reinterpret_cast<PFN_vkGetPhysicalDeviceSurfaceFormatsKHR>(
+                gipa(inst, "vkGetPhysicalDeviceSurfaceFormatsKHR"));
             auto enumerateDeviceExtensions = reinterpret_cast<PFN_vkEnumerateDeviceExtensionProperties>(
                 gipa(inst, "vkEnumerateDeviceExtensionProperties"));
             uint32_t count = 0;
@@ -308,6 +312,41 @@ public:
                             caps.currentTransform, caps.supportedTransforms, caps.supportedCompositeAlpha, caps.supportedUsageFlags,
                             ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window),
                             g_screen_w, g_screen_h, g_buf_w, g_buf_h);
+                        /* Capture the driver's real Android WSI capabilities once at
+                         * surface creation. This is intentionally outside Present:
+                         * it lets us distinguish a mode/format/transform mismatch
+                         * from time spent in the presentation engine. */
+                        if (getPresentModes) {
+                            uint32_t modeCount = 0;
+                            VkResult mr = getPresentModes(devices[i], *surface, &modeCount, nullptr);
+                            if (mr == VK_SUCCESS && modeCount) {
+                                std::vector<VkPresentModeKHR> modes(modeCount);
+                                mr = getPresentModes(devices[i], *surface, &modeCount, modes.data());
+                                if (mr == VK_SUCCESS) {
+                                    for (uint32_t m = 0; m < modeCount; ++m)
+                                        w64_log("[wsi-mode] device=%u mode=%d%s", i, int(modes[m]),
+                                            modes[m] == VK_PRESENT_MODE_FIFO_KHR ? " FIFO" :
+                                            modes[m] == VK_PRESENT_MODE_MAILBOX_KHR ? " MAILBOX" : "");
+                                }
+                            } else {
+                                w64_log("[wsi-mode] device=%u query result=%d count=%u", i, int(mr), modeCount);
+                            }
+                        }
+                        if (getSurfaceFormats) {
+                            uint32_t formatCount = 0;
+                            VkResult fr = getSurfaceFormats(devices[i], *surface, &formatCount, nullptr);
+                            if (fr == VK_SUCCESS && formatCount) {
+                                std::vector<VkSurfaceFormatKHR> formats(formatCount);
+                                fr = getSurfaceFormats(devices[i], *surface, &formatCount, formats.data());
+                                if (fr == VK_SUCCESS) {
+                                    for (uint32_t f = 0; f < formatCount; ++f)
+                                        w64_log("[wsi-format] device=%u format=%d colorSpace=%d",
+                                            i, int(formats[f].format), int(formats[f].colorSpace));
+                                }
+                            } else {
+                                w64_log("[wsi-format] device=%u query result=%d count=%u", i, int(fr), formatCount);
+                            }
+                        }
                     }
                 }
             } else {
