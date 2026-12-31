@@ -472,9 +472,16 @@ static bool texture_cache_format_layout(DXGI_FORMAT format, uint32_t* bits, bool
     }
     return false;
 }
+static bool texture_cache_enabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HP_TEXTURE_CACHE");
+        return !(value && *value && std::strcmp(value, "0") == 0);
+    }();
+    return enabled;
+}
 static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* bytes) {
-    if (!d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
+    if (!texture_cache_enabled() || !d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
         d->ArraySize > UINT32_MAX / d->MipLevels ||
         (d->BindFlags & (D3D11_BIND_RENDER_TARGET | D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_UNORDERED_ACCESS)) ||
         !(d->BindFlags & D3D11_BIND_SHADER_RESOURCE) || (d->MiscFlags & D3D11_RESOURCE_MISC_GENERATE_MIPS))
@@ -524,24 +531,29 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key) {
     return it->second.texture;
 }
 static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* texture) {
-    if (!texture || !bytes || bytes > texture_cache_limit_bytes()) return;
-    std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-    if (g_texture_cache.find(key) != g_texture_cache.end()) return;
-    while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache_lru.empty()) {
-        const uint64_t victim_key = g_texture_cache_lru.back();
-        auto victim = g_texture_cache.find(victim_key);
-        if (victim != g_texture_cache.end()) {
-            g_texture_cache_bytes -= victim->second.bytes;
-            if (victim->second.texture) victim->second.texture->Release();
-            g_texture_cache.erase(victim);
-            g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
+    if (!texture_cache_enabled() || !texture || !bytes || bytes > texture_cache_limit_bytes()) return;
+    std::vector<ID3D11Texture2D*> release;
+    {
+        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+        if (g_texture_cache.find(key) != g_texture_cache.end()) return;
+        while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache_lru.empty()) {
+            const uint64_t victim_key = g_texture_cache_lru.back();
+            auto victim = g_texture_cache.find(victim_key);
+            if (victim != g_texture_cache.end()) {
+                g_texture_cache_bytes -= victim->second.bytes;
+                if (victim->second.texture) release.push_back(victim->second.texture);
+                g_texture_cache.erase(victim);
+                g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
+            }
+            g_texture_cache_lru.pop_back();
         }
-        g_texture_cache_lru.pop_back();
+        texture->AddRef();
+        g_texture_cache_lru.push_front(key);
+        g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, g_texture_cache_lru.begin()});
+        g_texture_cache_bytes += bytes;
     }
-    texture->AddRef();
-    g_texture_cache_lru.push_front(key);
-    g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, g_texture_cache_lru.begin()});
-    g_texture_cache_bytes += bytes;
+    // COM Release can enter DXVK destruction paths; never call it under the cache mutex.
+    for (auto* victim : release) victim->Release();
 }
 static void texture_cache_clear() {
     std::vector<ID3D11Texture2D*> release;
