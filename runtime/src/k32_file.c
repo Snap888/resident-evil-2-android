@@ -1332,8 +1332,12 @@ static void ReadFile_(CPU *c)
             n = requested;
         } else {
             n = pread(o->fd, AP(1), requested, off);
-            if (cache_result == 2 && n == (ssize_t)requested)
-                pak_cache_store(o->fd, off, AP(1), requested);
+            if (n == (ssize_t)requested) {
+                if (cache_result == 2 && requested <= W64_PAK_CACHE_PROBATION_MAX_BLOCK)
+                    pak_cache_store(o->fd, off, AP(1), requested, 0);
+                else if (cache_result == 3)
+                    pak_cache_store(o->fd, off, AP(1), requested, 1);
+            }
         }
         if (sync_pak_demand) {
             pthread_mutex_lock(&g_async_read_mu);
@@ -1357,8 +1361,12 @@ static void ReadFile_(CPU *c)
                 } else {
                     do { n = pread(o->fd, AP(1), requested, sync_off); }
                     while (n < 0 && errno == EINTR);
-                    if (cache_result == 2 && n == (ssize_t)requested)
-                        pak_cache_store(o->fd, sync_off, AP(1), requested);
+                    if (n == (ssize_t)requested) {
+                        if (cache_result == 2 && requested <= W64_PAK_CACHE_PROBATION_MAX_BLOCK)
+                            pak_cache_store(o->fd, sync_off, AP(1), requested, 0);
+                        else if (cache_result == 3)
+                            pak_cache_store(o->fd, sync_off, AP(1), requested, 1);
+                    }
                 }
                 if (n > 0) (void)lseek(o->fd, sync_off + n, SEEK_SET);
             } else {
