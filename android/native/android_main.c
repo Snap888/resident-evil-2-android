@@ -670,7 +670,7 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
      * The cache remains bounded by the global 2048 MiB parser ceiling and LRU. */
     const char *texture_budget_mb = "2048";
     setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
-    w64_log("[texture-cache] backend=%s budget=%s MiB (measured hit-rate profile)",
+    w64_log("[texture-cache] backend=%s budget=%s MiB (configured maximum)",
         hp_dxvk_backend_name(), texture_budget_mb);
     if (is_dxvk_269) {
         /* Java supplies a profile-specific directory keyed by graphics preset,
