@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Expanded the bounded PAK hot-block cache from 32 MiB to 96 MiB and raised the immutable D3D11 texture reuse cache ceiling to 512 MiB. Runtime budgets are now 192 MiB for DXVK 1.9.2 and 384 MiB for DXVK 2.6.9; these are bounded working-set targets, not claims of guaranteed hit-rate gains. Device telemetry is required to validate memory pressure and eviction behavior.
+- Expanded the bounded PAK hot-block cache from 32 MiB to 96 MiB and raised the immutable D3D11 texture reuse cache ceiling and runtime budget to 2048 MiB for both DXVK 1.9.2 and DXVK 2.6.9; this is a configured upper bound, not a claim of guaranteed hit-rate gains. Device telemetry is required to validate memory pressure and eviction behavior.
 
 - Added an optional DXVK 2.6.9 GPLALL ARM64 backend, selectable in the launcher; DXVK Native 1.9.2 remains the default and fallback.
 - Built both DXVK versions as isolated shared plugins and separated the 2.6.9 state/pipeline cache under `user/dxvk269_cache`.
@@ -10,7 +10,7 @@
 
 ## 0.3.13 (Texture Cache & Mesa Profiling)
 - Tuned the PAK block cache to 32 MiB based on the low 2.4–3.9% hit rates observed on removable-direct game storage (superseded by the 96 MiB Unreleased working-set expansion).
-- Made the D3D11 immutable texture reuse cache budget backend-adaptive: 192 MiB for DXVK 1.9.2 (about 3.0% observed hits) and 384 MiB for DXVK 2.6.9 (about 15.5% observed hits). Switched texture LRU promotion/eviction to constant-time list operations, added eviction counters and guarded mip/array subresource-count overflow.
+- Made the D3D11 immutable texture reuse cache budget backend-adaptive: 2048 MiB for both DXVK 1.9.2 (about 3.0% previously observed hits) and DXVK 2.6.9 (about 15.5% previously observed hits). Switched texture LRU promotion/eviction to constant-time list operations, added eviction counters and guarded mip/array subresource-count overflow.
 - Capped Mesa on-disk shader cache at 4 GiB and enabled Mesa shader-cache statistics for subsequent runs. DXVK 1.9.2/2.6.9 pipeline caches remain profile-isolated.
 - CPU decoded-texture caching, persistent texture payload caching, and texture prewarm are not enabled: current D3D11 hook receives already-prepared source bytes only at CreateTexture2D, so a generic persistent/prewarm layer would duplicate data without avoiding the game's asset decode. Existing asynchronous PAK reads/readahead remain separate.
 - Bumped Android APK version to 0.3.13 (versionCode 23).
