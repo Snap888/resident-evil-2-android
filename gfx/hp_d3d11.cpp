@@ -429,6 +429,7 @@ static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
 static std::list<uint64_t> g_texture_cache_lru;
 static uint64_t g_texture_cache_bytes = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0}, g_texture_cache_evictions{0};
+static std::atomic<uint64_t> g_texture_cache_hit_bytes{0}, g_texture_cache_miss_bytes{0};
 static uint64_t texture_cache_limit_bytes() {
     static const uint64_t limit = [] {
         const char* value = std::getenv("HP_TEXTURE_CACHE_LIMIT_MB");
@@ -546,14 +547,19 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     *key = h; *verify = check; *bytes = total;
     return total && total <= texture_cache_limit_bytes();
 }
-static ID3D11Texture2D* texture_cache_find(uint64_t key, uint64_t verify) {
+static ID3D11Texture2D* texture_cache_find(uint64_t key, uint64_t verify, uint64_t bytes) {
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
-    if (it == g_texture_cache.end() || it->second.verify_hash != verify) { g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed); return nullptr; }
+    if (it == g_texture_cache.end() || it->second.verify_hash != verify) {
+        g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
+        g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
+        return nullptr;
+    }
     g_texture_cache_lru.splice(g_texture_cache_lru.begin(), g_texture_cache_lru, it->second.lru);
     it->second.lru = g_texture_cache_lru.begin();
     it->second.texture->AddRef();
     g_texture_cache_hits.fetch_add(1, std::memory_order_relaxed);
+    g_texture_cache_hit_bytes.fetch_add(bytes, std::memory_order_relaxed);
     return it->second.texture;
 }
 static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, ID3D11Texture2D* texture) {
@@ -598,10 +604,13 @@ static void texture_cache_report() {
     const uint64_t hits = g_texture_cache_hits.load(std::memory_order_relaxed);
     const uint64_t misses = g_texture_cache_misses.load(std::memory_order_relaxed);
     const uint64_t evictions = g_texture_cache_evictions.load(std::memory_order_relaxed);
+    const uint64_t hit_bytes = g_texture_cache_hit_bytes.load(std::memory_order_relaxed);
+    const uint64_t miss_bytes = g_texture_cache_miss_bytes.load(std::memory_order_relaxed);
     if ((hits + misses) && ((hits + misses) % 256 == 0)) {
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-        w64_log("[texture-cache] hits=%llu misses=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
-            (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)evictions, g_texture_cache.size(),
+        w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
+            (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)hit_bytes, (unsigned long long)miss_bytes,
+            (unsigned long long)evictions, g_texture_cache.size(),
             (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10));
     }
 }
@@ -648,7 +657,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         uint64_t texture_key = 0, texture_verify = 0, texture_bytes = 0;
         const auto* initial = reinterpret_cast<const D3D11_SUBRESOURCE_DATA*>(a[2]);
         if (immutable_texture_key(d, initial, &texture_key, &texture_verify, &texture_bytes)) {
-            if (ID3D11Texture2D* cached = texture_cache_find(texture_key, texture_verify)) {
+            if (ID3D11Texture2D* cached = texture_cache_find(texture_key, texture_verify, texture_bytes)) {
                 if (a[3]) *reinterpret_cast<ID3D11Texture2D**>(a[3]) = cached;
                 texture_cache_report();
                 return S_OK;
