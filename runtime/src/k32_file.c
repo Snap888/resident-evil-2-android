@@ -510,7 +510,7 @@ static int g_async_prefetch_ready;
  * repeated reads from app-private/internal game folders; large native PAK caches
  * compete with DXVK and immutable texture resources for the same device RAM. */
 #define W64_PAK_CACHE_LIMIT (96u << 20)
-#define W64_PAK_CACHE_MAX_BLOCK (1u << 20)
+#define W64_PAK_CACHE_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
 #define W64_PAK_CACHE_BUCKETS 16384u
 
@@ -556,6 +556,8 @@ static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 enum { PAK_SIZE_LT64K, PAK_SIZE_64_128K, PAK_SIZE_128_256K, PAK_SIZE_256_512K, PAK_SIZE_GE512K, PAK_SIZE_CLASSES };
 static uint64_t g_pak_cache_size_reads[PAK_SIZE_CLASSES];
 static uint64_t g_pak_cache_size_hits[PAK_SIZE_CLASSES];
+static uint64_t g_pak_cache_size_read_bytes[PAK_SIZE_CLASSES];
+static uint64_t g_pak_cache_size_hit_bytes[PAK_SIZE_CLASSES];
 static uint64_t g_pak_cache_hit_bytes, g_pak_cache_miss_bytes;
 static uint64_t g_pak_cache_stores, g_pak_cache_stored_bytes, g_pak_cache_evicted_bytes;
 
@@ -636,6 +638,7 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     const unsigned size_class = pak_cache_size_class(size);
     pthread_mutex_lock(&g_pak_cache_mu);
     g_pak_cache_size_reads[size_class]++;
+    g_pak_cache_size_read_bytes[size_class] += size;
     unsigned bucket = pak_cache_bucket(st.st_dev, st.st_ino, offset, size);
     for (pak_cache_entry_t *e = g_pak_cache_buckets[bucket]; e; e = e->hash_next) {
         if (e->dev == st.st_dev && e->ino == st.st_ino
@@ -650,6 +653,7 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             pak_cache_front(e);
             g_pak_cache_hits++;
             g_pak_cache_size_hits[size_class]++;
+            g_pak_cache_size_hit_bytes[size_class] += size;
             g_pak_cache_hit_bytes += size;
             result = 1;
             break;
@@ -694,11 +698,17 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     uint64_t sh0 = g_pak_cache_size_hits[0], sh1 = g_pak_cache_size_hits[1];
     uint64_t sh2 = g_pak_cache_size_hits[2], sh3 = g_pak_cache_size_hits[3];
     uint64_t sh4 = g_pak_cache_size_hits[4];
+    uint64_t rb0 = g_pak_cache_size_read_bytes[0], rb1 = g_pak_cache_size_read_bytes[1];
+    uint64_t rb2 = g_pak_cache_size_read_bytes[2], rb3 = g_pak_cache_size_read_bytes[3];
+    uint64_t rb4 = g_pak_cache_size_read_bytes[4];
+    uint64_t hb0 = g_pak_cache_size_hit_bytes[0], hb1 = g_pak_cache_size_hit_bytes[1];
+    uint64_t hb2 = g_pak_cache_size_hit_bytes[2], hb3 = g_pak_cache_size_hit_bytes[3];
+    uint64_t hb4 = g_pak_cache_size_hit_bytes[4];
     size_t resident_kib = g_pak_cache_bytes >> 10;
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
             (unsigned long long)ops, (unsigned long long)hits,
             (unsigned long long)misses, (unsigned long long)hit_bytes,
             (unsigned long long)miss_bytes, (unsigned long long)admissions,
