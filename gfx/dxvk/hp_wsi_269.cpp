@@ -288,13 +288,16 @@ public:
                                 std::vector<VkExtensionProperties> extensions(extCount);
                                 if (extCount && enumerateDeviceExtensions(devices[i], nullptr, &extCount, extensions.data()) == VK_SUCCESS) {
                                     bool googleTiming = false, presentId = false, presentWait = false;
+                                    bool qcomRenderPassTransform = false;
                                     for (const auto& ext : extensions) {
                                         googleTiming |= std::strcmp(ext.extensionName, "VK_GOOGLE_display_timing") == 0;
                                         presentId |= std::strcmp(ext.extensionName, "VK_KHR_present_id") == 0;
                                         presentWait |= std::strcmp(ext.extensionName, "VK_KHR_present_wait") == 0;
+                                        qcomRenderPassTransform |= std::strcmp(ext.extensionName, "VK_QCOM_render_pass_transform") == 0;
                                     }
-                                    w64_log("[wsi-extensions] device=%u GOOGLE_display_timing=%d KHR_present_id=%d KHR_present_wait=%d",
-                                        i, googleTiming ? 1 : 0, presentId ? 1 : 0, presentWait ? 1 : 0);
+                                    w64_log("[wsi-extensions] device=%u GOOGLE_display_timing=%d KHR_present_id=%d KHR_present_wait=%d QCOM_render_pass_transform=%d",
+                                        i, googleTiming ? 1 : 0, presentId ? 1 : 0, presentWait ? 1 : 0,
+                                        qcomRenderPassTransform ? 1 : 0);
                                 }
                             }
                         }
