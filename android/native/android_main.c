@@ -405,15 +405,22 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     int adreno7 = gpu_name && (strstr(gpu_name, "Adreno7") || strstr(gpu_name, "Adreno 7"));
     const char *mobile_perf_env = getenv("HP_RE2_MOBILE_PERF");
     int mobile_perf = !mobile_perf_env || atoi(mobile_perf_env) != 0;
+    int display_sw = sw, display_sh = sh;
+    const char *display_size = getenv("W64_DISPLAY_SIZE");
+    if (display_size && *display_size) sscanf(display_size, "%dx%d", &display_sw, &display_sh);
+    if (display_sw < display_sh) { int t = display_sw; display_sw = display_sh; display_sh = t; }
     /* RE Engine temporal Interlaced rendering cuts G-buffer/deferred-lighting work by ~42%.
-     * Keep the original Low/low-RAM policy, and enable it on high-resolution Adreno 7xx
-     * sessions by default: the 8 Gen 2/Adreno 740 native-1080p High profile is GPU-bound.
-     * HP_RE2_MOBILE_PERF=0 restores the full Progressive path; HP_RE2_INTERLACED remains
-     * the explicit final override for controlled A/B testing. */
-    const int adreno7_mobile_high = mobile_perf && adreno7 && sw >= 1920;
+     * Use the physical panel class, not the capped SurfaceView width: a flagship Adreno 7xx
+     * still benefits when the user selects 720p on a 2448px-wide panel. This keeps low-end
+     * panels and non-Adreno GPUs on their existing policy. HP_RE2_MOBILE_PERF=0 restores
+     * Progressive rendering; HP_RE2_INTERLACED remains the explicit A/B override. */
+    const int adreno7_mobile_high = mobile_perf && adreno7 && display_sw >= 1920;
     int auto_il = is_low || (low_ram && (fps_cap == 30 || sw >= 1600))
                   || adreno7_mobile_high;
     int rmethod = (il_env && *il_env) ? (atoi(il_env) != 0 ? 1 : 0) : (auto_il ? 1 : 0);
+    w64_log("[mobile-perf] display=%dx%d render=%dx%d gpu=%s adreno7=%d interlaced=%d override=%s",
+            display_sw, display_sh, sw, sh, gpu_name ? gpu_name : "unknown",
+            adreno7, rmethod, il_env && *il_env ? il_env : "auto");
     const char *fsr_env = getenv("HP_RE2_FSR");
     int fsr_ovr = (fsr_env && *fsr_env) ? atoi(fsr_env) : -1;
     char want_sig[128], have_sig[128] = "";
