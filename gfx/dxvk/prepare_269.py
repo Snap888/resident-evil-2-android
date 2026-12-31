@@ -312,6 +312,7 @@ replace(
       " supported=", caps.supportedTransforms, " selected=", swapInfo.preTransform,
       " override=", hpPreTransform ? hpPreTransform : "identity"));
 #endif""",
+    optional=True,
 )
 
 # 9b. Explicit swapchain recreation diagnostics, gated by HP_WSI_TRACE.
