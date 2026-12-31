@@ -55,6 +55,7 @@ public class Launcher extends Activity {
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
+    static final String PREF_ALL_LOGS = "all_diagnostics"; // one-switch full diagnostic capture
     private static final String PREF_FPS_OPTIMIZATION_MIGRATION = "fps_optimization_migration";
     private static final String PREF_DIAGNOSTIC_MIGRATION = "perf_diagnostic_migration";
     private static final String PREF_EXTERNAL_GAME = "external_game_dir";
@@ -65,7 +66,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, wsiTraceBtn, gpuProfileBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -330,6 +331,8 @@ public class Launcher extends Activity {
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
                 getString(p.getBoolean(PREF_GPU_PROFILE, false) ? R.string.gpu_profile_on : R.string.gpu_profile_off)));
         gpuProfileBtn.setEnabled("2.6.9".equals(dxvkBackend));
+        allLogsBtn.setText(getString(R.string.setting_all_logs,
+                getString(p.getBoolean(PREF_ALL_LOGS, false) ? R.string.all_logs_on : R.string.all_logs_off)));
         VulkanDriverManager.CustomDriver selCustom = VulkanDriverManager.findSelected(this, p);
         removeDrvBtn.setVisibility(selCustom != null ? View.VISIBLE : View.GONE);
     }
@@ -887,8 +890,18 @@ public class Launcher extends Activity {
             p.edit().putBoolean(PREF_GPU_PROFILE, !p.getBoolean(PREF_GPU_PROFILE, false)).apply();
             updateSettingButtons();
         });
+        allLogsBtn = new Button(this);
+        allLogsBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            boolean enabled = !p.getBoolean(PREF_ALL_LOGS, false);
+            p.edit().putBoolean(PREF_ALL_LOGS, enabled)
+                    .putBoolean(PREF_WSI_TRACE, enabled)
+                    .putBoolean(PREF_GPU_PROFILE, enabled).apply();
+            updateSettingButtons();
+            status.setText(enabled ? R.string.status_all_logs_enabled : R.string.status_all_logs_disabled);
+        });
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -915,6 +928,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         gpuProfileLp.topMargin = dp(6);
         extra.addView(gpuProfileBtn, gpuProfileLp);
+        LinearLayout.LayoutParams allLogsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
+        allLogsLp.topMargin = dp(8);
+        extra.addView(allLogsBtn, allLogsLp);
         TextView asyncNote = new TextView(this);
         asyncNote.setText(R.string.ui_gpu_profile_note);
         asyncNote.setTextColor(Color.rgb(145,145,152));
