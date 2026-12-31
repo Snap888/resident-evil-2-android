@@ -10,9 +10,13 @@ frame. Search the exported runtime log for `[frame-profiler]`.
 
 Fields:
 
-- `frame_ms`: CPU-side interval between completed Present calls. This includes engine work,
-  driver waits and the configured frame pacer; it is not pure game-thread execution time.
-- `present_ms`: time spent inside the DXGI Present call.
+- `frame_ms`: wall-clock interval between completed Present calls. It includes work performed
+  outside the Present-calling thread, driver waits and the configured frame pacer.
+- `present_thread_cpu_ms`: CPU time consumed only by the thread calling Present, sampled with
+  `CLOCK_THREAD_CPUTIME_ID`. It is not total game CPU usage and must not be used to infer
+  aggregate worker-thread load. The old `wait_est_avg` field was removed because subtracting
+  one thread's CPU time from a wall-clock interval is not a valid wait-time measurement.
+- `present_ms`: wall-clock time spent inside the DXGI Present call.
 - `gate_avg`: time waiting for the Android surface/pause gate.
 - `pace_avg`: time spent in the frame limiter after Present.
 - `buckets`: frame-interval distribution (<20, 20–30, 30–45, 45–80, 80–150, >150 ms).
@@ -21,6 +25,15 @@ Fields:
 
 The in-game HUD now shows both sampled FPS and reciprocal frame interval in milliseconds.
 This is a presentation interval estimate, not a GPU execution measurement.
+
+## PAK cache phase timing
+
+Set `RE2_PAK_PROFILE=1` in the app process environment to emit `[pak-profile]` aggregates
+once per 1024 cache lookups. The fields report average and maximum time spent in `fstat`,
+waiting to acquire the cache mutex, holding the mutex, and copying a hit payload. Profiling is
+disabled by default. It adds clock reads to the PAK lookup path when enabled; compare runs
+with profiling off before judging performance. Store/admission work and storage `pread` time
+are not included in these four phase measurements.
 
 ## Vulkan WSI diagnostics
 
