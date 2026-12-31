@@ -3,6 +3,7 @@ package ch.plum.re2recomp;
 import android.util.Log;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -85,6 +86,13 @@ final class GraphicsCacheQuota {
     }
 
     private static long collect(File file, List<Entry> entries, Set<String> visited, long total) {
+        // Never follow a cache symlink: a stale or malicious link could make quota
+        // accounting walk outside the app cache and delete unrelated user files.
+        try {
+            if (Files.isSymbolicLink(file.toPath())) return total;
+        } catch (Exception ignored) {
+            return total;
+        }
         final String canonical;
         try {
             canonical = file.getCanonicalPath();
