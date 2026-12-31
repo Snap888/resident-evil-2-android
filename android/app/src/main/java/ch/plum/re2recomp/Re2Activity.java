@@ -345,6 +345,31 @@ public class Re2Activity extends SDLActivity {
                 : prefs.getInt(Launcher.PREF_DXVK_FRAME_LATENCY, 2);
         dxvkFrameLatency = Math.max(1, Math.min(4, dxvkFrameLatency));
         nativeSetenv("RE2_DXVK_FRAME_LATENCY", String.valueOf(dxvkFrameLatency));
+
+        /*
+         * Apply the supported DXVK-GPLALL 2.6.9 profile explicitly.
+         * DXVK_ASYNC above controls this Android port's two-worker async
+         * pipeline compiler; dxvk.numCompilerThreads controls GPL compilation.
+         * Keep relaxed UAV barriers disabled for correctness.
+         */
+        if ("2.6.9".equals(dxvkBackend)) {
+            String dxvkConfig =
+                    "d3d11.disableMsaa=True;"
+                    + "d3d11.relaxedBarriers=False;"
+                    + "d3d11.relaxedGraphicsBarriers=False;"
+                    + "dxvk.zeroMappedMemory=False;"
+                    + "dxgi.maxFrameLatency=" + dxvkFrameLatency + ";"
+                    + "dxvk.enableGraphicsPipelineLibrary=Auto;"
+                    + "dxvk.numCompilerThreads=2;"
+                    + "dxvk.gplAsyncCache=True";
+            nativeSetenv("DXVK_CONFIG", dxvkConfig);
+            Log.i("RE2Recomp", "DXVK 2.6.9 config applied: MSAA=off, relaxed barriers=off, "
+                    + "GPL=Auto, GPL compiler threads=2, GPL async cache=on, frame latency="
+                    + dxvkFrameLatency + ", async=" + (dxvkAsync ? "on" : "off"));
+        } else {
+            nativeSetenv("DXVK_CONFIG", "");
+            Log.i("RE2Recomp", "DXVK 1.9.2 uses its own backend defaults; GPLALL config skipped");
+        }
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
