@@ -325,9 +325,12 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("W64_FPS_CAP", String.valueOf(fpsCap));
         /* Keep diagnostic instrumentation out of the normal gameplay hot path.
          * WSI/GPU profiling remains explicitly opt-in from the launcher. */
-        nativeSetenv("HP_FRAME_PROFILER", "0");
-        nativeSetenv("HP_GPU_TIMESTAMPS", "0");
-        nativeSetenv("HP_STUTTER", "0");
+        boolean allLogs = prefs.getBoolean(Launcher.PREF_ALL_LOGS, false);
+        nativeSetenv("HP_FRAME_PROFILER", allLogs ? "1" : "0");
+        nativeSetenv("HP_GPU_TIMESTAMPS", allLogs ? "1" : "0");
+        nativeSetenv("HP_STUTTER", allLogs ? "1" : "0");
+        nativeSetenv("RE2_PAK_PROFILE", allLogs ? "1" : "0");
+        Log.i("RE2Recomp", "Full diagnostics: " + (allLogs ? "ON" : "OFF"));
         /* Keep expensive guest-thread / media-foundation tracing opt-in. These
          * diagnostics were useful for the old loading hang, but should not run
          * continuously during normal gameplay or inflate the log/CPU overhead. */
@@ -373,9 +376,9 @@ public class Re2Activity extends SDLActivity {
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
-        boolean wsiTrace = prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
+        boolean wsiTrace = allLogs || prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
-        boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
+        boolean gpuProfile = "2.6.9".equals(dxvkBackend) && (allLogs || prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false));
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
         /* Enable detailed CPU-side frame percentiles only in the explicit GPU-profile
          * diagnostic mode; the normal render hot path remains free of profiler syscalls. */
