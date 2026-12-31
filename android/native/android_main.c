@@ -108,8 +108,10 @@ static int g_rc = -1;
 /* Full-file PAK duplication is intentionally removed from the launch path.
  * It competes with game I/O, duplicates multi-GiB archives and provides no
  * benefit for app-private installs. Keep original PAKs as the sole source. */
+extern void w64_pak_disk_cache_cleanup(void);
 static void pak_disk_cache_disabled_notice(void)
 {
+    w64_pak_disk_cache_cleanup();
     w64_log("[pak-disk-cache] permanently disabled; reading original PAK files (OS page cache + bounded RAM block cache)");
 }
 
