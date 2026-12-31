@@ -705,6 +705,7 @@ replace(
 # 14. HP pipeline compile timing for DXVK 2.6.9 (same runtime hook as 1.9.2).
 # Time the actual Vulkan pipeline creation call, independent of DXVK log verbosity.
 for _pf, _compute in (("src/dxvk/dxvk_graphics.cpp", 0), ("src/dxvk/dxvk_compute.cpp", 1)):
+    replace(_pf, "#include <iomanip>", "#include <iomanip>\\n#include <chrono>", optional=True)
     replace(
         _pf,
         "namespace dxvk {",
