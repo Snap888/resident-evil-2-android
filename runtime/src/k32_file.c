@@ -719,7 +719,13 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             (unsigned long long)sr2, (unsigned long long)sr3,
             (unsigned long long)sr4, (unsigned long long)sh0,
             (unsigned long long)sh1, (unsigned long long)sh2,
-            (unsigned long long)sh3, (unsigned long long)sh4);
+            (unsigned long long)sh3, (unsigned long long)sh4,
+            (unsigned long long)rb0, (unsigned long long)rb1,
+            (unsigned long long)rb2, (unsigned long long)rb3,
+            (unsigned long long)rb4,
+            (unsigned long long)hb0, (unsigned long long)hb1,
+            (unsigned long long)hb2, (unsigned long long)hb3,
+            (unsigned long long)hb4);
     return result;
 }
 
