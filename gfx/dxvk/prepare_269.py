@@ -228,7 +228,7 @@ replace(
     optional=True,
 )
 
-# 9. Android: ignore VK_SUBOPTIMAL_KHR (landscape preTransform mismatch) and cap swapchain image bloat
+# 9. Android: avoid rebuilding a valid swapchain on repeated transform-related VK_SUBOPTIMAL_KHR; cap image count.
 replace(
     "src/dxvk/dxvk_presenter.cpp",
     """    if (m_acquireStatus != VK_SUCCESS && m_swapchain)
@@ -244,8 +244,10 @@ replace(
       Logger::info(str::format("Presenter: Got ", m_acquireStatus, ", recreating swapchain"));
     }
 
-    // On Android landscape surfaces, VK_SUBOPTIMAL_KHR is returned every frame due to
-    // IDENTITY preTransform vs compositor rotation. Only recreate on actual errors.
+    // Android surface capabilities report a non-IDENTITY currentTransform while DXVK
+    // currently requests IDENTITY. The presentation engine may therefore transform the
+    // image and report VK_SUBOPTIMAL_KHR on every present. Keep using the valid swapchain
+    // rather than rebuilding it every frame; this does not remove compositor transform cost.
     if ((m_acquireStatus != VK_SUCCESS && m_acquireStatus != VK_SUBOPTIMAL_KHR) || !m_swapchain) {""",
 )
 replace(
