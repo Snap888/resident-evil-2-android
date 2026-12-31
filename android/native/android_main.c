@@ -337,7 +337,7 @@ JNIEXPORT void JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeRequestExit(JNIE
     SDL_Event event;
     memset(&event, 0, sizeof event);
     event.type = SDL_EVENT_QUIT;
-    if (SDL_PushEvent(&event) < 0)
+    if (!SDL_PushEvent(&event))
         w64_log("[android] failed to queue orderly exit: %s", SDL_GetError());
     else
         w64_log("[android] orderly exit requested from in-game menu");
