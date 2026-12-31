@@ -508,7 +508,9 @@ static int g_async_prefetch_ready;
  * does not pretend to bypass the game's decompressor. */
 /* Keep a conservative hot-block working set. The OS page cache already handles
  * repeated reads from app-private/internal game folders; large native PAK caches
- * compete with DXVK and immutable texture resources for the same device RAM. */
+ * compete with DXVK and immutable texture resources for the same device RAM.
+ * Recent Adreno 740 traces show <1% hits for 256-512 KiB reads and no hits
+ * at >=512 KiB, so do not admit those large streaming requests to this cache. */
 #define W64_PAK_CACHE_LIMIT (96u << 20)
 #define W64_PAK_CACHE_MAX_BLOCK (256u << 10)
 #define W64_PAK_CACHE_MIN_BLOCK (32u << 10)
