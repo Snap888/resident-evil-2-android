@@ -481,7 +481,7 @@ static bool texture_cache_enabled() {
     return enabled;
 }
 static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
-    const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* verify, uint64_t* bytes) {
+    const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* bytes) {
     if (!texture_cache_enabled() || !d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
         d->ArraySize > UINT32_MAX / d->MipLevels ||
         (d->BindFlags & (D3D11_BIND_RENDER_TARGET | D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_UNORDERED_ACCESS)) ||
@@ -513,13 +513,19 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         if (UINT64_MAX - total < n) return false;
         total += n;
         h = texture_hash_add(h, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
-        // Hash only valid texel/block bytes per row; SysMemSlicePitch is unused for 2D textures.
         const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
         for (uint64_t y = 0; y < rows; ++y)
             h = texture_hash_add(h, row + y * init[i].SysMemPitch, (size_t)row_bytes);
     }
-    // Independent second pass protects against accidental primary-hash collisions.
-    // A collision is treated as a miss; COM resources are never aliased on hash alone.
+    *key = h; *bytes = total;
+    return total && total <= texture_cache_limit_bytes();
+}
+
+// Expensive secondary fingerprint is computed only after a primary-key candidate
+// exists. Cache misses therefore pay one content pass; hits pay a second pass to
+// reject accidental 64-bit collisions before returning an existing COM object.
+static uint64_t immutable_texture_verify_hash(const D3D11_TEXTURE2D_DESC* d,
+    const D3D11_SUBRESOURCE_DATA* init) {
     uint64_t check = 0x84222325cbf29ce4ull;
     check = texture_hash_add(check, &d->Width, sizeof(d->Width));
     check = texture_hash_add(check, &d->Height, sizeof(d->Height));
@@ -531,12 +537,13 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     check = texture_hash_add(check, &d->BindFlags, sizeof(d->BindFlags));
     check = texture_hash_add(check, &d->CPUAccessFlags, sizeof(d->CPUAccessFlags));
     check = texture_hash_add(check, &d->MiscFlags, sizeof(d->MiscFlags));
+    const uint32_t count = d->MipLevels * d->ArraySize;
     for (uint32_t i = 0; i < count; ++i) {
         const uint32_t mip = i % d->MipLevels;
         const uint32_t width = std::max(1u, d->Width >> mip);
         const uint32_t height = std::max(1u, d->Height >> mip);
         bool compressed = false; uint32_t bpp = 0;
-        if (!texture_cache_format_layout(d->Format, &bpp, &compressed)) return false;
+        if (!texture_cache_format_layout(d->Format, &bpp, &compressed)) return 0;
         const uint64_t row_bytes = compressed ? uint64_t((width + 3) / 4) * bpp * 2 : uint64_t(width) * bpp / 8;
         const uint64_t rows = compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
         check = texture_hash_add(check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
@@ -544,13 +551,26 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         for (uint64_t y = 0; y < rows; ++y)
             check = texture_hash_add(check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
     }
-    *key = h; *verify = check; *bytes = total;
-    return total && total <= texture_cache_limit_bytes();
+    return check;
 }
-static ID3D11Texture2D* texture_cache_find(uint64_t key, uint64_t verify, uint64_t bytes) {
+
+static ID3D11Texture2D* texture_cache_find(uint64_t key,
+    const D3D11_TEXTURE2D_DESC* desc, const D3D11_SUBRESOURCE_DATA* init, uint64_t bytes) {
+    uint64_t expected = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+        auto it = g_texture_cache.find(key);
+        if (it == g_texture_cache.end()) {
+            g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
+            g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
+            return nullptr;
+        }
+        expected = it->second.verify_hash;
+    }
+    const uint64_t verify = immutable_texture_verify_hash(desc, init);
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
-    if (it == g_texture_cache.end() || it->second.verify_hash != verify) {
+    if (it == g_texture_cache.end() || it->second.verify_hash != expected || verify != expected) {
         g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
         g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
         return nullptr;
@@ -654,10 +674,10 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     }
     case NK_TEX2D: {            // (this, desc*, initial data*, out**): texture cache + HP_TEXLOG / HP_RESLOG
         auto* d = reinterpret_cast<const D3D11_TEXTURE2D_DESC*>(a[1]);
-        uint64_t texture_key = 0, texture_verify = 0, texture_bytes = 0;
+        uint64_t texture_key = 0, texture_bytes = 0;
         const auto* initial = reinterpret_cast<const D3D11_SUBRESOURCE_DATA*>(a[2]);
-        if (immutable_texture_key(d, initial, &texture_key, &texture_verify, &texture_bytes)) {
-            if (ID3D11Texture2D* cached = texture_cache_find(texture_key, texture_verify, texture_bytes)) {
+        if (immutable_texture_key(d, initial, &texture_key, &texture_bytes)) {
+            if (ID3D11Texture2D* cached = texture_cache_find(texture_key, d, initial, texture_bytes)) {
                 if (a[3]) *reinterpret_cast<ID3D11Texture2D**>(a[3]) = cached;
                 texture_cache_report();
                 return S_OK;
@@ -683,7 +703,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             if (reslog) res_track(a[3], k, b);
             if (texture_key && a[3]) {
                 auto* created = *reinterpret_cast<ID3D11Texture2D**>(a[3]);
-                texture_cache_insert(texture_key, texture_verify, texture_bytes, created);
+                texture_cache_insert(texture_key, immutable_texture_verify_hash(d, initial), texture_bytes, created);
                 texture_cache_report();
             }
         }
