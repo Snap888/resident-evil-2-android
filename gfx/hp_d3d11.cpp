@@ -1116,16 +1116,20 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         pace_frame_if_capped();
     }
     uint64_t pt1 = st ? mono_us() : 0;
-    static unsigned long n, bad;
-    n++;
-    __atomic_store_n(&g_frame, n, __ATOMIC_RELAXED);
+    /* Present may be called from more than one guest thread. Keep frame numbering
+     * process-wide, but keep all interval/profiler state thread-local: CLOCK_THREAD_CPUTIME_ID
+     * is a per-thread clock and must never be differenced across threads. */
+    static std::atomic<unsigned long> global_present_count{0};
+    static thread_local unsigned long bad = 0;
+    const unsigned long frame_no = global_present_count.fetch_add(1, std::memory_order_relaxed) + 1;
+    __atomic_store_n(&g_frame, frame_no, __ATOMIC_RELAXED);
     if (st && !(flags & DXGI_PRESENT_TEST)) {
         static uint64_t prev_t = 0;
-        static float dts[150], presents[150], thread_cpu[150];
+        static thread_local float dts[150], presents[150], thread_cpu[150];
         static int dti = 0;
         static uint64_t prev_thread_cpu_ns = 0;
-        static uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
-        static uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_pace_us;
+        static thread_local uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
+        static thread_local uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_pace_us;
         uint32_t gp_n = g_st_gp_n.exchange(0, std::memory_order_relaxed);
         uint64_t gp_us = g_st_gp_us.exchange(0, std::memory_order_relaxed);
         uint32_t cp_n = g_st_cp_n.exchange(0, std::memory_order_relaxed);
@@ -1156,11 +1160,11 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                  * spike lines can itself stall the render/worker threads on Android
                  * storage, so retain a bounded sample and rely on the 150-frame
                  * percentile aggregates for the full distribution. */
-                static uint32_t spike_seq = 0;
+                static thread_local uint32_t spike_seq = 0;
                 uint32_t sample = spike_seq++;
                 if (sample < 64u && (sample & 3u) == 0u)
                     w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
-                            n, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
+                            frame_no, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
             dts[dti] = dt;
             presents[dti] = present_ms;
@@ -1202,10 +1206,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
             sc2->Release();
         }
     }
-    if (n == 1 || n == 100 || n == 1000) w64_log("[dxgi] %lu presents", n);
+    if (frame_no == 1 || frame_no == 100 || frame_no == 1000) w64_log("[dxgi] %lu presents", frame_no);
     /* Synchronous log delivery can stall the render thread. Keep periodic FPS
      * sampling opt-in; the frame profiler has its own bounded aggregates. */
-    static int fps_trace = -1;
+    static thread_local int fps_trace = -1;
     if (fps_trace < 0) {
         const char* e = getenv("HP_FPS_TRACE");
         fps_trace = e && *e && atoi(e) != 0;
