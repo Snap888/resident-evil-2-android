@@ -3,6 +3,7 @@
 - In-game overlay: replaced the standalone Pad toggle with a compact menu containing Pad visibility and confirmed Exit. Exit queues SDL_QUIT so the native shutdown path flushes Lazy-JIT and DXVK Vulkan pipeline caches before process termination; menu labels and confirmation are localized in EN/RU/DE.
 - Frame pacing: reduced the default 60 FPS spin tail from 150 µs to 40 µs and made the absolute sleep retry EINTR with a deadline fallback. Explicit `HP_PACER_SPIN_US` overrides remain available.
 - Diagnostics: when WSI tracing is enabled, the frame profiler now records render-thread CPU time and estimated non-CPU wait time alongside frame/present percentiles, helping separate CPU-bound frames from GPU/WSI stalls.
+- Mobile graphics policy: pass the physical panel resolution independently from the capped render surface. On Adreno 7xx devices with a 1920px+ panel, RE Engine temporal interlacing can now activate at 720p render mode too; `HP_RE2_INTERLACED` and `HP_RE2_MOBILE_PERF=0` remain available for A/B and compatibility fallback.
 
 
 - Split the PAK block cache into a 64 MiB non-evicting hot tier and a 192 MiB ordinary LRU tier (256 MiB total). Repeated blocks up to 128 KiB are pinned until their PAK file generation changes; streaming blocks cannot evict pinned entries. Admission remains limited to 256 KiB, and if pinned data prevents a safe admission the new block is skipped. The immutable D3D11 texture reuse cache remains capped at 2048 MiB for both DXVK backends; this is a configured upper bound, not a guaranteed allocation.
