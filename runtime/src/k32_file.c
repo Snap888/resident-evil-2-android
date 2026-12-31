@@ -551,6 +551,22 @@ static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
 static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
+/* Byte and request-size telemetry is kept under g_pak_cache_mu. This tells us
+ * whether the low request hit-rate actually saves meaningful storage traffic. */
+enum { PAK_SIZE_LT64K, PAK_SIZE_64_128K, PAK_SIZE_128_256K, PAK_SIZE_256_512K, PAK_SIZE_GE512K, PAK_SIZE_CLASSES };
+static uint64_t g_pak_cache_size_reads[PAK_SIZE_CLASSES];
+static uint64_t g_pak_cache_size_hits[PAK_SIZE_CLASSES];
+static uint64_t g_pak_cache_hit_bytes, g_pak_cache_miss_bytes;
+static uint64_t g_pak_cache_stores, g_pak_cache_stored_bytes, g_pak_cache_evicted_bytes;
+
+static unsigned pak_cache_size_class(uint32_t size)
+{
+    if (size < (64u << 10)) return PAK_SIZE_LT64K;
+    if (size < (128u << 10)) return PAK_SIZE_64_128K;
+    if (size < (256u << 10)) return PAK_SIZE_128_256K;
+    if (size < (512u << 10)) return PAK_SIZE_256_512K;
+    return PAK_SIZE_GE512K;
+}
 
 /* The LRU list remains responsible for eviction order. A fixed hash index
  * makes the render/resource read hot path independent of the number of
@@ -617,7 +633,9 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     struct stat st;
     if (!pak_cache_identity(fd, &st)) return 0;
     int result = 0;
+    const unsigned size_class = pak_cache_size_class(size);
     pthread_mutex_lock(&g_pak_cache_mu);
+    g_pak_cache_size_reads[size_class]++;
     unsigned bucket = pak_cache_bucket(st.st_dev, st.st_ino, offset, size);
     for (pak_cache_entry_t *e = g_pak_cache_buckets[bucket]; e; e = e->hash_next) {
         if (e->dev == st.st_dev && e->ino == st.st_ino
@@ -631,12 +649,15 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             pak_cache_unlink(e);
             pak_cache_front(e);
             g_pak_cache_hits++;
+            g_pak_cache_size_hits[size_class]++;
+            g_pak_cache_hit_bytes += size;
             result = 1;
             break;
         }
     }
     if (!result) {
         g_pak_cache_misses++;
+        g_pak_cache_miss_bytes += size;
         pak_cache_ghost_t *g = &g_pak_cache_ghosts[bucket];
         if (g->valid && g->dev == st.st_dev && g->ino == st.st_ino
             && g->file_size == st.st_size
@@ -664,15 +685,31 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     uint64_t hits = g_pak_cache_hits, misses = g_pak_cache_misses;
     uint64_t admissions = g_pak_cache_admissions;
     uint64_t evictions = g_pak_cache_evictions, invalidations = g_pak_cache_invalidations;
+    uint64_t hit_bytes = g_pak_cache_hit_bytes, miss_bytes = g_pak_cache_miss_bytes;
+    uint64_t stores = g_pak_cache_stores, stored_bytes = g_pak_cache_stored_bytes;
+    uint64_t evicted_bytes = g_pak_cache_evicted_bytes;
+    uint64_t sr0 = g_pak_cache_size_reads[0], sr1 = g_pak_cache_size_reads[1];
+    uint64_t sr2 = g_pak_cache_size_reads[2], sr3 = g_pak_cache_size_reads[3];
+    uint64_t sr4 = g_pak_cache_size_reads[4];
+    uint64_t sh0 = g_pak_cache_size_hits[0], sh1 = g_pak_cache_size_hits[1];
+    uint64_t sh2 = g_pak_cache_size_hits[2], sh3 = g_pak_cache_size_hits[3];
+    uint64_t sh4 = g_pak_cache_size_hits[4];
     size_t resident_kib = g_pak_cache_bytes >> 10;
     pthread_mutex_unlock(&g_pak_cache_mu);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
-        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu admissions=%llu evictions=%llu invalidations=%llu resident=%zu KiB",
+        w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu",
             (unsigned long long)ops, (unsigned long long)hits,
-            (unsigned long long)misses, (unsigned long long)admissions,
-            (unsigned long long)evictions, (unsigned long long)invalidations,
-            resident_kib);
+            (unsigned long long)misses, (unsigned long long)hit_bytes,
+            (unsigned long long)miss_bytes, (unsigned long long)admissions,
+            (unsigned long long)stores, (unsigned long long)stored_bytes,
+            (unsigned long long)evictions, (unsigned long long)evicted_bytes,
+            (unsigned long long)invalidations, resident_kib,
+            (unsigned long long)sr0, (unsigned long long)sr1,
+            (unsigned long long)sr2, (unsigned long long)sr3,
+            (unsigned long long)sr4, (unsigned long long)sh0,
+            (unsigned long long)sh1, (unsigned long long)sh2,
+            (unsigned long long)sh3, (unsigned long long)sh4);
     return result;
 }
 
@@ -730,12 +767,15 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
         pak_cache_remove(old);
         g_pak_cache_bytes -= old->size;
         g_pak_cache_evictions++;
+        g_pak_cache_evicted_bytes += old->size;
         free(old->data);
         free(old);
     }
     pak_cache_front(e);
     pak_cache_hash_insert(e);
     g_pak_cache_bytes += size;
+    g_pak_cache_stores++;
+    g_pak_cache_stored_bytes += size;
     pthread_mutex_unlock(&g_pak_cache_mu);
 }
 
