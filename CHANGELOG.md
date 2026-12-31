@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Android Vulkan performance profile: select FIFO instead of forcing MAILBOX. The runtime's single monotonic frame pacer remains authoritative; MAILBOX stays available as an explicit A/B option. This avoids assuming that a replacement-frame queue is faster on Android when the surface already reports a high minimum image count.
 - PAK cache admission tuning: expanded the bounded ghost history to four ways per hash bucket so interleaved files/blocks are less likely to overwrite a block's second-read evidence; expanded hot-tier eligibility from 128 KiB to 256 KiB while retaining the 64 MiB pinned-hot budget and 256 MiB total cap. No payload-cache limit increase.
 - Frame-latency control: added a localized launcher selector for 1–4 DXVK frames in flight (default 2), passed through `RE2_DXVK_FRAME_LATENCY` to both DXVK backends. This enables controlled latency/throughput A/B tests without changing the existing default.
 - Diagnostics localization: corrected GPU timestamp labels and help text; DXVK 2.6.9 timestamp queries are available when GPU profiling is enabled, while Present remains a separate CPU/WSI measurement.
