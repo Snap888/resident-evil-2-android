@@ -975,7 +975,7 @@ static void pace_frame_if_capped() {
     static int spin_us = -1;
     if (spin_us < 0) {
         const char* e = getenv("HP_PACER_SPIN_US");
-        spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 150);
+        spin_us = (e && *e) ? atoi(e) : (cap <= 30 ? 0 : 40);
         if (spin_us < 0) spin_us = 0;
         if (spin_us > 500) spin_us = 500;
         w64_log("[dxgi] pacer sleep-tail=%d us", spin_us);
@@ -1010,7 +1010,21 @@ static void pace_frame_if_capped() {
                     struct timespec ts;
                     ts.tv_sec = (time_t)(wake / 1000000000ull);
                     ts.tv_nsec = (long)(wake % 1000000000ull);
-                    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+                    int sleep_rc;
+                    /* clock_nanosleep returns EINTR directly on Android. Retry the
+                     * same absolute wake deadline; on an unexpected timer error,
+                     * sleep to the frame deadline rather than spinning the remainder. */
+                    do {
+                        sleep_rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+                    } while (sleep_rc == EINTR);
+                    if (sleep_rc != 0) {
+                        struct timespec deadline;
+                        deadline.tv_sec = (time_t)(next_ns / 1000000000ull);
+                        deadline.tv_nsec = (long)(next_ns % 1000000000ull);
+                        do {
+                            sleep_rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline, nullptr);
+                        } while (sleep_rc == EINTR);
+                    }
                 }
                 while ((now = mono_ns()) < next_ns) {
 #if defined(__aarch64__)
@@ -1107,8 +1121,9 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
     __atomic_store_n(&g_frame, n, __ATOMIC_RELAXED);
     if (st && !(flags & DXGI_PRESENT_TEST)) {
         static uint64_t prev_t = 0;
-        static float dts[150], presents[150];
+        static float dts[150], presents[150], thread_cpu[150];
         static int dti = 0;
+        static uint64_t prev_thread_cpu_ns = 0;
         static uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
         static uint64_t w_gp_us, w_cp_us, w_sp_us, w_gate_us, w_pace_us;
         uint32_t gp_n = g_st_gp_n.exchange(0, std::memory_order_relaxed);
@@ -1127,6 +1142,13 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
             float gate_ms = (float)gate_us / 1000.0f;
             float present_ms = (float)present_us / 1000.0f;
             float pace_ms = (float)pace_us / 1000.0f;
+            struct timespec thread_cpu_ts = { 0, 0 };
+            clock_gettime(CLOCK_THREAD_CPUTIME_ID, &thread_cpu_ts);
+            uint64_t thread_cpu_now = (uint64_t)thread_cpu_ts.tv_sec * 1000000000ull
+                                    + (uint64_t)thread_cpu_ts.tv_nsec;
+            float thread_cpu_ms = prev_thread_cpu_ns && thread_cpu_now >= prev_thread_cpu_ns
+                ? (float)(thread_cpu_now - prev_thread_cpu_ns) / 1000000.0f : 0.0f;
+            prev_thread_cpu_ns = thread_cpu_now;
             int bi = dt < 20 ? 0 : dt < 30 ? 1 : dt < 45 ? 2 : dt < 80 ? 3 : dt < 150 ? 4 : 5;
             bkt[bi]++;
             if (dt >= 55.0f) {
@@ -1137,19 +1159,28 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 static uint32_t spike_seq = 0;
                 uint32_t sample = spike_seq++;
                 if (sample < 64u && (sample & 3u) == 0u)
-                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
-                            n, dt, gate_ms, present_ms, pace_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
+                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
+                            n, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
             dts[dti] = dt;
             presents[dti] = present_ms;
+            thread_cpu[dti] = thread_cpu_ms;
             dti++;
             if (dti == 150) {
-                double frame_sum = 0.0, present_sum = 0.0;
-                for (int k = 0; k < 150; k++) { frame_sum += dts[k]; present_sum += presents[k]; }
+                double frame_sum = 0.0, present_sum = 0.0, thread_cpu_sum = 0.0;
+                for (int k = 0; k < 150; k++) {
+                    frame_sum += dts[k];
+                    present_sum += presents[k];
+                    thread_cpu_sum += thread_cpu[k];
+                }
+                const double thread_cpu_avg = thread_cpu_sum / 150.0;
+                const double wait_est_avg = frame_sum / 150.0 - thread_cpu_avg;
                 std::sort(dts, dts + 150);
                 std::sort(presents, presents + 150);
-                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | present_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
+                std::sort(thread_cpu, thread_cpu + 150);
+                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | thread_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f wait_est_avg=%.2f | present_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
                         sync, frame_sum / 150.0, dts[75], dts[142], dts[148], dts[149],
+                        thread_cpu_avg, thread_cpu[75], thread_cpu[142], thread_cpu[148], thread_cpu[149], wait_est_avg,
                         present_sum / 150.0, presents[75], presents[142], presents[148], presents[149],
                         w_gate_us / 150000.0, w_pace_us / 150000.0,
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
