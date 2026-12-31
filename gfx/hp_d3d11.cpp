@@ -581,8 +581,29 @@ static void texture_cache_report() {
 } // namespace
 
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+// Optional per-kind D3D11 CPU profiler. Disabled by default: no clock reads or
+// atomic traffic on the normal guest-call path.
+static std::atomic<uint64_t> g_d3d11_calls[96]{};
+static std::atomic<uint64_t> g_d3d11_ns[96]{};
+static bool d3d11_profile_on() {
+    static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
+    return enabled;
+}
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
-    auto call = [&]() { return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); };
+    auto call = [&]() {
+        if (!d3d11_profile_on())
+            return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+        struct timespec t0{}, t1{};
+        clock_gettime(CLOCK_MONOTONIC, &t0);
+        uint64_t result = reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+        clock_gettime(CLOCK_MONOTONIC, &t1);
+        uint64_t ns = (uint64_t)(t1.tv_sec - t0.tv_sec) * 1000000000ull + (uint64_t)(t1.tv_nsec - t0.tv_nsec);
+        if (kind >= 0 && kind < 96) {
+            g_d3d11_calls[kind].fetch_add(1, std::memory_order_relaxed);
+            g_d3d11_ns[kind].fetch_add(ns, std::memory_order_relaxed);
+        }
+        return result;
+    };
     auto* c = reinterpret_cast<ID3D11DeviceContext*>(a[0]);
     switch (kind) {
     case NK_RTTRACE: {
@@ -1191,6 +1212,25 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         w_gate_us / 150000.0, w_pace_us / 150000.0,
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                         w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
+                if (d3d11_profile_on()) {
+                    static const char* names[96] = {};
+                    static const bool names_init = [] {
+                        const_cast<const char*&>(names[ NK_GENERIC ]) = "generic";
+                        return true;
+                    }();
+                    (void)names_init;
+                    char detail[768]; size_t used = 0;
+                    for (int k = 1; k < 96; ++k) {
+                        uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
+                        uint64_t ns = g_d3d11_ns[k].exchange(0, std::memory_order_relaxed);
+                        if (!calls) continue;
+                        int n = std::snprintf(detail + used, sizeof(detail) - used, " k%d=%llu/%.2fms", k,
+                            (unsigned long long)calls, double(ns) / 1000000.0);
+                        if (n > 0) used += std::min((size_t)n, sizeof(detail) - used - 1);
+                        if (used + 48 >= sizeof(detail)) break;
+                    }
+                    if (used) w64_log("[d3d11-cpu] 150f%s", detail);
+                }
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
                 w_gp_us = w_cp_us = w_sp_us = 0;
