@@ -348,6 +348,7 @@ public class Launcher extends Activity {
                 .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                 .putBoolean(PREF_WSI_TRACE, false)
                 .putBoolean(PREF_GPU_PROFILE, false)
+                .putBoolean(PREF_ALL_LOGS, false)
                 .apply();
         updateSettingButtons();
         status.setText(R.string.status_performance_applied);
@@ -923,11 +924,11 @@ public class Launcher extends Activity {
         LinearLayout.LayoutParams wsiTraceLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         wsiTraceLp.topMargin = dp(6);
-        extra.addView(wsiTraceBtn, wsiTraceLp);
+        // Detailed WSI and GPU tracing are now controlled together by the single full-logs switch.
         LinearLayout.LayoutParams gpuProfileLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         gpuProfileLp.topMargin = dp(6);
-        extra.addView(gpuProfileBtn, gpuProfileLp);
+
         LinearLayout.LayoutParams allLogsLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
         allLogsLp.topMargin = dp(8);
