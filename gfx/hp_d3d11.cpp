@@ -426,7 +426,7 @@ struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes 
 static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
 static uint64_t g_texture_cache_bytes = 0, g_texture_cache_clock = 0;
-static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0};
+static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0}, g_texture_cache_evictions{0};
 static uint64_t texture_cache_limit_bytes() {
     static const uint64_t limit = [] {
         const char* value = std::getenv("HP_TEXTURE_CACHE_LIMIT_MB");
@@ -473,6 +473,7 @@ static bool texture_cache_format_layout(DXGI_FORMAT format, uint32_t* bits, bool
 static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     const D3D11_SUBRESOURCE_DATA* init, uint64_t* key, uint64_t* bytes) {
     if (!d || !init || d->Usage != D3D11_USAGE_IMMUTABLE || !d->MipLevels || !d->ArraySize ||
+        d->ArraySize > UINT32_MAX / d->MipLevels ||
         (d->BindFlags & (D3D11_BIND_RENDER_TARGET | D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_UNORDERED_ACCESS)) ||
         !(d->BindFlags & D3D11_BIND_SHADER_RESOURCE) || (d->MiscFlags & D3D11_RESOURCE_MISC_GENERATE_MIPS))
         return false;
@@ -530,6 +531,7 @@ static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* 
         g_texture_cache_bytes -= victim->second.bytes;
         if (victim->second.texture) victim->second.texture->Release();
         g_texture_cache.erase(victim);
+        g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
     }
     texture->AddRef();
     g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, ++g_texture_cache_clock});
@@ -550,10 +552,11 @@ static void texture_cache_clear() {
 static void texture_cache_report() {
     const uint64_t hits = g_texture_cache_hits.load(std::memory_order_relaxed);
     const uint64_t misses = g_texture_cache_misses.load(std::memory_order_relaxed);
+    const uint64_t evictions = g_texture_cache_evictions.load(std::memory_order_relaxed);
     if ((hits + misses) && ((hits + misses) % 256 == 0)) {
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-        w64_log("[texture-cache] hits=%llu misses=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
-            (unsigned long long)hits, (unsigned long long)misses, g_texture_cache.size(),
+        w64_log("[texture-cache] hits=%llu misses=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
+            (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)evictions, g_texture_cache.size(),
             (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10));
     }
 }
