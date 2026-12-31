@@ -6,6 +6,12 @@
 
 # Changelog
 
+## 0.3.11 (PAK I/O & Memory Cache)
+- Removed the full-file PAK disk-cache worker from the game launch path. Archives are never scanned or copied in the background, regardless of legacy environment settings; the game reads original PAK files directly.
+- Reduced the bounded PAK read-block cache from 128 MiB to 64 MiB and the immutable D3D11 texture reuse cache from 256 MiB to 128 MiB to reduce memory pressure alongside DXVK.
+- Kept cache hit/miss/admission/eviction telemetry for on-device A/B measurement. Swapchain dimension and VK_SUBOPTIMAL_KHR behavior remain a separate validation target; no unverified WSI behavior change is claimed.
+- Bumped Android APK version to 0.3.11 (versionCode 21).
+
 ## 0.3.10 (Storage Import & PAK Cache Update)
 - SAF game-folder selection now falls back to app-private import for arbitrary document providers and folders where Android does not expose a usable native path.
 - Import validation rejects empty/unreadable boot-critical files, refreshes the executable and main PAK even when an old file has the same size, fsyncs completed copies and verifies resulting lengths.
