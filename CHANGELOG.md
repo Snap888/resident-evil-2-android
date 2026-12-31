@@ -1,4 +1,5 @@
 ## Vulkan / DXVK 2.6.9
+- Add an opt-in WSI transform A/B switch (`RE2_DXVK_PRETRANSFORM=current`) for device testing. Identity remains the default; currentTransform is never forced because the game renderer has no verified rotation compensation for viewport/scissor and shader coordinates.
 - Extend Android WSI capability telemetry to report `VK_QCOM_render_pass_transform` support. This is diagnostic-only: no transform is forced until the renderer can correctly rotate render coordinates, viewport/scissor state, and shader coordinate semantics.
 
 - PAK cache reuse: add a bounded probationary LRU for first-touch reads up to 64 KiB; a real second read is now served from RAM and promotes the block into the protected hot tier. Larger blocks keep repeat-before-admit behavior, avoiding pinning one-pass streaming data. Log probationary admissions separately; retain the 64 MiB hot and 256 MiB total limits.
