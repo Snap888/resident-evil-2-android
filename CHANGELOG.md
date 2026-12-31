@@ -6,6 +6,13 @@
 
 # Changelog
 
+## 0.3.12 (Texture Cache & Mesa Profiling)
+- Tuned the PAK block cache to 32 MiB based on the low 2.4–3.9% hit rates observed on removable-direct game storage.
+- Made the D3D11 immutable texture reuse cache budget backend-adaptive: 32 MiB for DXVK 1.9.2 (about 3.0% observed hits) and 96 MiB for DXVK 2.6.9 (about 15.5% observed hits). Added LRU eviction counters and guarded mip/array subresource-count overflow.
+- Capped Mesa on-disk shader cache at 4 GiB and enabled Mesa shader-cache statistics for subsequent runs. DXVK 1.9.2/2.6.9 pipeline caches remain profile-isolated.
+- CPU decoded-texture caching, persistent texture payload caching, and texture prewarm are not enabled: current D3D11 hook receives already-prepared source bytes only at CreateTexture2D, so a generic persistent/prewarm layer would duplicate data without avoiding the game's asset decode. Existing asynchronous PAK reads/readahead remain separate.
+- Bumped Android APK version to 0.3.12 (versionCode 22).
+
 ## 0.3.11 (PAK I/O & Memory Cache)
 - Removed the full-file PAK disk-cache worker from the game launch path. Archives are never scanned or copied in the background, regardless of legacy environment settings; the game reads original PAK files directly. On startup, safely removes regular files from the obsolete private `user/pak_disk_cache/` directory left by older versions.
 - Reduced the bounded PAK read-block cache from 128 MiB to 64 MiB and the immutable D3D11 texture reuse cache from 256 MiB to 128 MiB to reduce memory pressure alongside DXVK.
