@@ -29,6 +29,11 @@
 
 ## [Unreleased]
 
+### Fixed
+- Honor `HP_TEXTURE_CACHE=0` as a real runtime-cache bypass, avoiding descriptor/data hashing and cache lookups when disabled.
+- Release evicted D3D11 texture references after dropping the texture-cache mutex, preventing COM/DXVK destruction work from running under the cache lock.
+- Skip symbolic links during graphics-cache quota traversal so cleanup cannot follow a cache link outside the app-owned cache roots.
+
 - Performance: reduce Android DXGI frame-pacer CPU burn for both DXVK backends. The 30 FPS path now uses an absolute monotonic sleep with no busy-spin tail; 48/60 FPS keeps a short 150 µs wake-up guard (tunable with `HP_PACER_SPIN_US=0..500`) to balance CPU residency and deadline jitter.
 
 
