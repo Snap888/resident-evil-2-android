@@ -52,4 +52,9 @@
     <string name="overlay_exit_message">Игра закроется после сохранения JIT-кэша и графического pipeline-кэша.</string>
     <string name="overlay_cancel">Отмена</string>
     <string name="overlay_confirm_exit">Выйти</string>
+    <string name="setting_all_logs">Полное логирование: %1$s</string>
+    <string name="all_logs_on">ВКЛ (все доступные логи)</string>
+    <string name="all_logs_off">ВЫКЛ (обычный режим)</string>
+    <string name="status_all_logs_enabled">Полная диагностика включена. Перезапустите игру для записи логов.</string>
+    <string name="status_all_logs_disabled">Полная диагностика выключена. Перезапустите игру для применения.</string>
 </resources>
