@@ -331,6 +331,18 @@ JNIEXPORT jlongArray JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeBootStats(
     return out;
 }
 
+JNIEXPORT void JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeRequestExit(JNIEnv *env, jclass cls)
+{
+    (void)env; (void)cls;
+    SDL_Event event;
+    memset(&event, 0, sizeof event);
+    event.type = SDL_EVENT_QUIT;
+    if (SDL_PushEvent(&event) < 0)
+        w64_log("[android] failed to queue orderly exit: %s", SDL_GetError());
+    else
+        w64_log("[android] orderly exit requested from in-game menu");
+}
+
 JNIEXPORT void JNICALL Java_ch_plum_re2recomp_Re2Activity_nativeKey(JNIEnv *env, jclass cls, jint vk, jboolean down)
 {
     (void)env; (void)cls;
@@ -772,10 +784,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
             break;
         case SDL_EVENT_TERMINATING:
         case SDL_EVENT_QUIT:
-            /* Persist caches on real shutdown, not transient Activity
-             * visibility changes which may occur during normal hand-off. */
-            if (w64_jit_flush_cache) w64_jit_flush_cache();
-            if (hp_dxvk_save_pipeline_cache) hp_dxvk_save_pipeline_cache();
+            /* w64_shutdown flushes Lazy-JIT and DXVK Vulkan pipeline caches before exit. */
+            w64_log("[android] orderly shutdown requested");
             w64_shutdown(0);
             break;
         default:
