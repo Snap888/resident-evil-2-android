@@ -564,6 +564,28 @@ static uint8_t g_pak_cache_ghost_cursor[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes, g_pak_cache_hot_bytes;
 static uint64_t g_pak_cache_hot_admissions, g_pak_cache_hot_invalidations;
 static uint64_t g_pak_cache_hits, g_pak_cache_misses, g_pak_cache_admissions;
+/* Optional PAK hot-path timing. Disabled by default; aggregates are emitted
+ * outside the cache mutex to avoid making the measurement perturb itself. */
+static int pak_profile_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char *e = getenv("RE2_PAK_PROFILE");
+        enabled = e && *e && e[0] != '0';
+    }
+    return enabled;
+}
+static uint64_t pak_profile_now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+static uint64_t g_pak_prof_calls, g_pak_prof_fstat_ns, g_pak_prof_lock_wait_ns;
+static uint64_t g_pak_prof_lock_hold_ns, g_pak_prof_copy_ns;
+static uint64_t g_pak_prof_fstat_max_ns, g_pak_prof_lock_wait_max_ns;
+static uint64_t g_pak_prof_lock_hold_max_ns, g_pak_prof_copy_max_ns;
+
 static uint64_t g_pak_cache_probationary_admissions;
 static uint64_t g_pak_cache_evictions, g_pak_cache_invalidations;
 /* Byte and request-size telemetry is kept under g_pak_cache_mu. This tells us
@@ -648,11 +670,17 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
 {
     if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK)
         return 0;
+    const int profile = pak_profile_enabled();
+    uint64_t fstat_start = profile ? pak_profile_now_ns() : 0;
     struct stat st;
     if (!pak_cache_identity(fd, &st)) return 0;
+    uint64_t fstat_ns = profile ? pak_profile_now_ns() - fstat_start : 0;
+    uint64_t lock_start = profile ? pak_profile_now_ns() : 0;
     int result = 0;
     const unsigned size_class = pak_cache_size_class(size);
     pthread_mutex_lock(&g_pak_cache_mu);
+    uint64_t lock_acquired = profile ? pak_profile_now_ns() : 0;
+    uint64_t copy_ns = 0;
     g_pak_cache_size_reads[size_class]++;
     g_pak_cache_size_read_bytes[size_class] += size;
     unsigned bucket = pak_cache_bucket(st.st_dev, st.st_ino, offset, size);
@@ -664,7 +692,13 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
             && e->ctime_sec == st.st_ctim.tv_sec
             && e->ctime_nsec == st.st_ctim.tv_nsec
             && e->offset == offset && e->size == size) {
-            memcpy(dst, e->data, size);
+            if (profile) {
+                uint64_t copy_start = pak_profile_now_ns();
+                memcpy(dst, e->data, size);
+                copy_ns = pak_profile_now_ns() - copy_start;
+            } else {
+                memcpy(dst, e->data, size);
+            }
             /* A probationary first-touch entry earns protected residency only
              * after a subsequent real read proves that it is reusable. */
             if (!e->pinned_hot && e->size <= W64_PAK_CACHE_HOT_MAX_BLOCK
@@ -757,7 +791,39 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     size_t hot_resident_kib = g_pak_cache_hot_bytes >> 10;
     uint64_t hot_admissions = g_pak_cache_hot_admissions;
     uint64_t hot_invalidations = g_pak_cache_hot_invalidations;
+    uint64_t prof_calls = 0, prof_fstat = 0, prof_wait = 0, prof_hold = 0, prof_copy = 0;
+    uint64_t prof_fstat_max = 0, prof_wait_max = 0, prof_hold_max = 0, prof_copy_max = 0;
+    if (profile) {
+        uint64_t hold_ns = pak_profile_now_ns() - lock_acquired;
+        g_pak_prof_calls++;
+        g_pak_prof_fstat_ns += fstat_ns;
+        g_pak_prof_lock_wait_ns += lock_acquired - lock_start;
+        g_pak_prof_lock_hold_ns += hold_ns;
+        g_pak_prof_copy_ns += copy_ns;
+        if (fstat_ns > g_pak_prof_fstat_max_ns) g_pak_prof_fstat_max_ns = fstat_ns;
+        if (lock_acquired - lock_start > g_pak_prof_lock_wait_max_ns) g_pak_prof_lock_wait_max_ns = lock_acquired - lock_start;
+        if (hold_ns > g_pak_prof_lock_hold_max_ns) g_pak_prof_lock_hold_max_ns = hold_ns;
+        if (copy_ns > g_pak_prof_copy_max_ns) g_pak_prof_copy_max_ns = copy_ns;
+        if ((g_pak_prof_calls & 1023u) == 0u) {
+            prof_calls = g_pak_prof_calls;
+            prof_fstat = g_pak_prof_fstat_ns; prof_wait = g_pak_prof_lock_wait_ns;
+            prof_hold = g_pak_prof_lock_hold_ns; prof_copy = g_pak_prof_copy_ns;
+            prof_fstat_max = g_pak_prof_fstat_max_ns; prof_wait_max = g_pak_prof_lock_wait_max_ns;
+            prof_hold_max = g_pak_prof_lock_hold_max_ns; prof_copy_max = g_pak_prof_copy_max_ns;
+            g_pak_prof_calls = g_pak_prof_fstat_ns = g_pak_prof_lock_wait_ns = 0;
+            g_pak_prof_lock_hold_ns = g_pak_prof_copy_ns = 0;
+            g_pak_prof_fstat_max_ns = g_pak_prof_lock_wait_max_ns = 0;
+            g_pak_prof_lock_hold_max_ns = g_pak_prof_copy_max_ns = 0;
+        }
+    }
     pthread_mutex_unlock(&g_pak_cache_mu);
+    if (prof_calls)
+        w64_log("[pak-profile] calls=%llu avg_us(fstat,lock_wait,lock_hold,memcpy)=%.2f/%.2f/%.2f/%.2f max_us=%.2f/%.2f/%.2f/%.2f",
+            (unsigned long long)prof_calls,
+            (double)prof_fstat / prof_calls / 1000.0, (double)prof_wait / prof_calls / 1000.0,
+            (double)prof_hold / prof_calls / 1000.0, (double)prof_copy / prof_calls / 1000.0,
+            (double)prof_fstat_max / 1000.0, (double)prof_wait_max / 1000.0,
+            (double)prof_hold_max / 1000.0, (double)prof_copy_max / 1000.0);
     /* Never perform synchronous logging while holding the cache mutex. */
     if ((ops & 1023u) == 0u)
         w64_log("[pak-cache] reads=%llu hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu admissions=%llu probationary=%llu stores=%llu stored_bytes=%llu evictions=%llu evicted_bytes=%llu invalidations=%llu resident=%zu KiB hot_resident=%zu KiB hot_admissions=%llu hot_invalidations=%llu size_reads=%llu/%llu/%llu/%llu/%llu size_hits=%llu/%llu/%llu/%llu/%llu size_read_bytes=%llu/%llu/%llu/%llu/%llu size_hit_bytes=%llu/%llu/%llu/%llu/%llu",
