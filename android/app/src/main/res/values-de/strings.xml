@@ -119,4 +119,11 @@
     <string name="gpu_profile_off">AUS (empfohlen)</string>
     <string name="ui_gpu_profile_note">Echte GPU-Ausführungszeitstempel sind noch nicht integriert. Verwende WSI-Zeitdiagnose und Frame-Profiler für CPU-Messwerte; Present-Dauer ist keine GPU-Zeit.</string>
     <string name="fps_hud_format">FPS: %1$.1f | %2$.1f ms</string>
+    <string name="overlay_pad_show">Touch-Pad anzeigen</string>
+    <string name="overlay_pad_hide">Touch-Pad ausblenden</string>
+    <string name="overlay_exit">Spiel beenden</string>
+    <string name="overlay_exit_title">Resident Evil 2 beenden?</string>
+    <string name="overlay_exit_message">Das Spiel wird nach dem Speichern des JIT- und Grafik-Pipeline-Caches geschlossen.</string>
+    <string name="overlay_cancel">Abbrechen</string>
+    <string name="overlay_confirm_exit">Beenden</string>
 </resources>
