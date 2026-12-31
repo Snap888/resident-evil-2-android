@@ -347,6 +347,9 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
         boolean gpuProfile = "2.6.9".equals(dxvkBackend) && prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false);
         nativeSetenv("RE2_GPU_PROFILE", gpuProfile ? "1" : "0");
+        /* Enable detailed CPU-side frame percentiles only in the explicit GPU-profile
+         * diagnostic mode; the normal render hot path remains free of profiler syscalls. */
+        nativeSetenv("HP_FRAME_PROFILER", gpuProfile ? "1" : "0");
         Log.i("RE2Recomp", "DXVK present mode: " + presentMode + "; WSI trace: " + (wsiTrace ? "ON" : "OFF")
                 + "; GPU timestamps: " + (gpuProfile ? "ON" : "OFF"));
         android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
