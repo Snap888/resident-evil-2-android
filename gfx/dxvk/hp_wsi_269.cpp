@@ -13,10 +13,6 @@ extern "C" void w64_log(const char* fmt, ...);
 #ifdef __ANDROID__
 #include <android/native_window.h>
 #define VK_USE_PLATFORM_ANDROID_KHR
-/* VNDK query id; NDK 27 omits this VNDK-only enum from public headers. */
-#ifndef ANATIVEWINDOW_QUERY_TRANSFORM_HINT
-#define ANATIVEWINDOW_QUERY_TRANSFORM_HINT 8
-#endif
 #endif
 
 #include "src/wsi/wsi_platform.h"
@@ -298,23 +294,18 @@ public:
                                 }
                             }
                         }
-                        int transformHint = 0;
-                        const int transformQuery = g_window
-                            ? ANativeWindow_query(g_window, ANATIVEWINDOW_QUERY_TRANSFORM_HINT, &transformHint)
-                            : -1;
                         VkSurfaceCapabilitiesKHR caps{};
                         VkResult cr = getCaps(devices[i], *surface, &caps);
                         if (cr != VK_SUCCESS) {
                             w64_log("[wsi-capabilities] device=%u result=%d", i, int(cr));
                             continue;
                         }
-                        w64_log("[wsi-capabilities] device=%u minImages=%u maxImages=%u currentExtent=%ux%u minExtent=%ux%u maxExtent=%ux%u currentTransform=%#x transformHint=%#x transformQuery=%d supportedTransforms=%#x compositeAlpha=%#x usage=%#x nativeWindow=%dx%d screen=%ux%u trackedBuffer=%ux%u",
+                        w64_log("[wsi-capabilities] device=%u minImages=%u maxImages=%u currentExtent=%ux%u minExtent=%ux%u maxExtent=%ux%u currentTransform=%#x supportedTransforms=%#x compositeAlpha=%#x usage=%#x nativeWindow=%dx%d screen=%ux%u trackedBuffer=%ux%u",
                             i, caps.minImageCount, caps.maxImageCount,
                             caps.currentExtent.width, caps.currentExtent.height,
                             caps.minImageExtent.width, caps.minImageExtent.height,
                             caps.maxImageExtent.width, caps.maxImageExtent.height,
-                            caps.currentTransform, transformHint, transformQuery,
-                            caps.supportedTransforms, caps.supportedCompositeAlpha, caps.supportedUsageFlags,
+                            caps.currentTransform, caps.supportedTransforms, caps.supportedCompositeAlpha, caps.supportedUsageFlags,
                             ANativeWindow_getWidth(g_window), ANativeWindow_getHeight(g_window),
                             g_screen_w, g_screen_h, g_buf_w, g_buf_h);
                     }
