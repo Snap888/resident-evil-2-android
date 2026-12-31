@@ -597,7 +597,9 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         clock_gettime(CLOCK_MONOTONIC, &t0);
         uint64_t result = reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
         clock_gettime(CLOCK_MONOTONIC, &t1);
-        uint64_t ns = (uint64_t)(t1.tv_sec - t0.tv_sec) * 1000000000ull + (uint64_t)(t1.tv_nsec - t0.tv_nsec);
+        uint64_t start_ns = (uint64_t)t0.tv_sec * 1000000000ull + (uint64_t)t0.tv_nsec;
+        uint64_t end_ns = (uint64_t)t1.tv_sec * 1000000000ull + (uint64_t)t1.tv_nsec;
+        uint64_t ns = end_ns >= start_ns ? end_ns - start_ns : 0;
         if (kind >= 0 && kind < 96) {
             g_d3d11_calls[kind].fetch_add(1, std::memory_order_relaxed);
             g_d3d11_ns[kind].fetch_add(ns, std::memory_order_relaxed);
@@ -1213,12 +1215,6 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                         w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
                 if (d3d11_profile_on()) {
-                    static const char* names[96] = {};
-                    static const bool names_init = [] {
-                        const_cast<const char*&>(names[ NK_GENERIC ]) = "generic";
-                        return true;
-                    }();
-                    (void)names_init;
                     char detail[768]; size_t used = 0;
                     for (int k = 1; k < 96; ++k) {
                         uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
