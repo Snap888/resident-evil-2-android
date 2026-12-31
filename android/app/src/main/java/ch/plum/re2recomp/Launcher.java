@@ -341,7 +341,7 @@ public class Launcher extends Activity {
                 .putString(PREF_PRESET, "balanced")
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
-                .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                .putString(PREF_DXVK_PRESENT_MODE, "fifo")
                 .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                 .putBoolean(PREF_WSI_TRACE, false)
                 .putBoolean(PREF_GPU_PROFILE, false)
@@ -564,7 +564,7 @@ public class Launcher extends Activity {
         SharedPreferences startupPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (startupPrefs.getInt(PREF_FPS_OPTIMIZATION_MIGRATION, 0) < 1) {
             SharedPreferences.Editor optimize = startupPrefs.edit()
-                    .putString(PREF_DXVK_PRESENT_MODE, "mailbox")
+                    .putString(PREF_DXVK_PRESENT_MODE, "fifo")
                     .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                     .putBoolean(PREF_WSI_TRACE, false)
                     .putBoolean(PREF_GPU_PROFILE, false)
