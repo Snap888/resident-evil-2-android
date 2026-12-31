@@ -1,3 +1,6 @@
+## Vulkan / DXVK 2.6.9
+- Extend Android WSI capability telemetry to report `VK_QCOM_render_pass_transform` support. This is diagnostic-only: no transform is forced until the renderer can correctly rotate render coordinates, viewport/scissor state, and shader coordinate semantics.
+
 - PAK cache reuse: add a bounded probationary LRU for first-touch reads up to 64 KiB; a real second read is now served from RAM and promotes the block into the protected hot tier. Larger blocks keep repeat-before-admit behavior, avoiding pinning one-pass streaming data. Log probationary admissions separately; retain the 64 MiB hot and 256 MiB total limits.
 ## DXVK GPLALL 2.6.9 runtime profile
 
