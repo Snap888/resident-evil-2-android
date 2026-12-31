@@ -534,6 +534,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         mkdirs(mcache);
         setenv("MESA_SHADER_CACHE_DIR", mcache, 0);
         setenv("XDG_CACHE_HOME", mcache, 0);
+        w64_log("[mesa-cache] dir=%s max=%s stats=%s", mcache,
+            getenv("MESA_SHADER_CACHE_MAX_SIZE") ? getenv("MESA_SHADER_CACHE_MAX_SIZE") : "driver-default",
+            getenv("MESA_SHADER_CACHE_SHOW_STATS") ? getenv("MESA_SHADER_CACHE_SHOW_STATS") : "off");
     }
     /* Avoid unnecessary mid-frame render-pass splits on tile-based mobile GPUs (Adreno/Mali). */
     setenv("HP_DXVK_IMPLICIT_FLUSH", "0", 0);
