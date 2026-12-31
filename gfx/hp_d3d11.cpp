@@ -435,7 +435,7 @@ static uint64_t texture_cache_limit_bytes() {
         if (!value || !*value) return uint64_t(64) << 20;
         char* end = nullptr;
         unsigned long mb = std::strtoul(value, &end, 10);
-        if (end == value || *end || mb < 8 || mb > 512) return uint64_t(64) << 20;
+        if (end == value || *end || mb < 8 || mb > 2048) return uint64_t(64) << 20;
         return uint64_t(mb) << 20;
     }();
     return limit;
