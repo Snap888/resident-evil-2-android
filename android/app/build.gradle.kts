@@ -9,8 +9,8 @@ android {
         applicationId = "ch.plum.re2recomp"
         minSdk = 29
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.3.11"
+        versionCode = 22
+        versionName = "0.3.12"
         ndk { abiFilters += "arm64-v8a" }
         val isLazy = System.getenv("RE2_LAZY_JIT") != "0"
         buildConfigField("boolean", "LAZY_JIT", isLazy.toString())
