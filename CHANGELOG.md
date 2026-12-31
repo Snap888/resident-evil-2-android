@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Kept the bounded PAK hot-block cache at 96 MiB but restricted cache admission to reads no larger than 256 KiB (previously 1 MiB): both new backend logs show only ~0.6–0.9% request hits for 256–512 KiB reads and zero hits for >=512 KiB reads. Added per-size-class read/hit byte counters to verify the change. The immutable D3D11 texture reuse cache remains capped at 2048 MiB for both DXVK backends; this is a configured upper bound, not a guaranteed allocation.
+- Split the PAK block cache into a 64 MiB non-evicting hot tier and a 192 MiB ordinary LRU tier (256 MiB total). Repeated blocks up to 128 KiB are pinned until their PAK file generation changes; streaming blocks cannot evict pinned entries. Admission remains limited to 256 KiB, and if pinned data prevents a safe admission the new block is skipped. The immutable D3D11 texture reuse cache remains capped at 2048 MiB for both DXVK backends; this is a configured upper bound, not a guaranteed allocation.
 - Added PAK cache byte-hit/miss, store/eviction-byte and request-size histogram telemetry to guide admission tuning without blindly increasing RAM use.
 - Retained Android WSI surface capability diagnostics (`currentTransform` and supported transforms). The public NDK 27 header does not expose the VNDK-only transform-hint query; `VK_SUBOPTIMAL_KHR` root cause therefore remains unconfirmed until the actual swapchain `preTransform` and platform transform hint can be captured safely.
 
