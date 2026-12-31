@@ -393,11 +393,15 @@ public class Re2Activity extends SDLActivity {
 
         /* Internal render resolution scaling (preserving exact device aspect ratio) */
         String resMode = (in != null && in.hasExtra("res_mode")) ? in.getStringExtra("res_mode") : prefs.getString(Launcher.PREF_RES, "720");
+        DisplayMetrics dm = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+        int w = Math.max(dm.widthPixels, dm.heightPixels), h = Math.min(dm.widthPixels, dm.heightPixels);
+        /* Preserve physical display size separately from the capped SurfaceView render size.
+         * RE Engine mobile quality policy uses the panel class to enable Adreno 7xx temporal
+         * interlacing even when the user selects a 720p render surface. */
+        nativeSetenv("W64_DISPLAY_SIZE", w + "x" + h);
         if (!"native".equals(resMode)) {
             int maxW = "540".equals(resMode) ? 960 : "900".equals(resMode) ? 1600 : "1080".equals(resMode) ? 1920 : 1280;
-            DisplayMetrics dm = new DisplayMetrics();
-            getWindowManager().getDefaultDisplay().getRealMetrics(dm);
-            int w = Math.max(dm.widthPixels, dm.heightPixels), h = Math.min(dm.widthPixels, dm.heightPixels);
             if (w > maxW) {
                 int sw = maxW, sh = Math.round((float) h * maxW / w / 4f) * 4;
                 Log.i("RE2Recomp", "render surface " + sw + "x" + sh + " (display " + w + "x" + h + ")");
