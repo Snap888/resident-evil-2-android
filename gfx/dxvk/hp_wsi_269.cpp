@@ -13,6 +13,10 @@ extern "C" void w64_log(const char* fmt, ...);
 #ifdef __ANDROID__
 #include <android/native_window.h>
 #define VK_USE_PLATFORM_ANDROID_KHR
+/* VNDK query id; NDK 27 omits this VNDK-only enum from public headers. */
+#ifndef ANATIVEWINDOW_QUERY_TRANSFORM_HINT
+#define ANATIVEWINDOW_QUERY_TRANSFORM_HINT 8
+#endif
 #endif
 
 #include "src/wsi/wsi_platform.h"
