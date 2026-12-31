@@ -427,7 +427,7 @@ static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
 static uint64_t g_texture_cache_bytes = 0, g_texture_cache_clock = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0};
-static constexpr uint64_t kTextureCacheLimit = 256ull << 20;
+static constexpr uint64_t kTextureCacheLimit = 128ull << 20;
 static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
     const auto* p = static_cast<const uint8_t*>(ptr);
     for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
