@@ -21,7 +21,7 @@ Eine Clean-Room-Rekompilierung (x86-64 → ARM64) von **Resident Evil 2 / Biohaz
 
 Der Launcher akzeptiert Spielordner im internen Telefonspeicher, auf SD-Karten und USB-OTG. Wenn Android einen nativen Dateisystempfad und den Zugriff auf alle Dateien bereitstellt, wird der Ordner direkt und schreibgeschützt gestartet. Andernfalls — auch bei anderen SAF-Dokumentanbietern — importiert die App den ausgewählten Ordner in ihren privaten Speicher. Die Importprüfung kontrolliert nicht-leere Startdateien, kopiert `re2.exe` und `re_chunk_000.pak` erneut statt alte Dateien nur anhand ihrer Größe zu übernehmen, synchronisiert fertige Dateien und prüft die kopierte Länge.
 
-Der PAK-RAM-Blockcache ist auf **128 MiB** begrenzt. Das vollständige Duplizieren großer PAK-Dateien auf dem Datenträger ist standardmäßig deaktiviert: Bei bereits intern gespeicherten Spieldaten würde es mehrere GiB belegen, ohne einen zusätzlichen FUSE-Lesezugriff zu vermeiden. Das frühere Disk-Caching bleibt nur für kontrollierte Tests über `RE2_PAK_DISK_CACHE=1` verfügbar.
+Der PAK-RAM-Blockcache ist auf **64 MiB** begrenzt. Das vollständige Duplizieren großer PAK-Dateien ist in allen Startmodi deaktiviert: Die Runtime scannt oder kopiert Archive niemals im Hintergrund, auch nicht bei einer alten `RE2_PAK_DISK_CACHE=1`-Einstellung. Dadurch werden mehrere GiB zusätzlicher Speicherverbrauch und konkurrierende Hintergrund-I/O vermieden. Die Originalarchive werden direkt gelesen; das OS-Page-Cache und der begrenzte RAM-Cache übernehmen die Wiederverwendung. Der D3D11-Texturcache ist auf **128 MiB** begrenzt.
 
 ## Android-ARM64-Hardware-Screenshots (AYN Odin3 · Adreno 830 & Galaxy Tab S8 Ultra · Adreno 730)
 
