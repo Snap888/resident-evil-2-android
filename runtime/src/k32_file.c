@@ -641,8 +641,9 @@ static int pak_cache_identity(int fd, struct stat *st)
     return fstat(fd, st) == 0 && S_ISREG(st->st_mode);
 }
 
-/* Return 1 for a RAM hit, 2 for a miss that has now been observed often
- * enough to admit, and 0 for a first-seen/non-cacheable miss. */
+/* Return 1 for a RAM hit, 2 for a first-touch small block to cache in the
+ * probationary LRU, 3 for a repeated miss to admit to the protected tier,
+ * and 0 for a bypass/non-cacheable request. */
 static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
 {
     if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK)
