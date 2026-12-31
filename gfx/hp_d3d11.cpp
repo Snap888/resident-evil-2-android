@@ -427,7 +427,17 @@ static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
 static uint64_t g_texture_cache_bytes = 0, g_texture_cache_clock = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0};
-static constexpr uint64_t kTextureCacheLimit = 128ull << 20;
+static uint64_t texture_cache_limit_bytes() {
+    static const uint64_t limit = [] {
+        const char* value = std::getenv("HP_TEXTURE_CACHE_LIMIT_MB");
+        if (!value || !*value) return uint64_t(64) << 20;
+        char* end = nullptr;
+        unsigned long mb = std::strtoul(value, &end, 10);
+        if (end == value || *end || mb < 8 || mb > 256) return uint64_t(64) << 20;
+        return uint64_t(mb) << 20;
+    }();
+    return limit;
+}
 static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
     const auto* p = static_cast<const uint8_t*>(ptr);
     for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
@@ -498,7 +508,7 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
             h = texture_hash_add(h, row + y * init[i].SysMemPitch, (size_t)row_bytes);
     }
     *key = h; *bytes = total;
-    return total && total <= kTextureCacheLimit;
+    return total && total <= texture_cache_limit_bytes();
 }
 static ID3D11Texture2D* texture_cache_find(uint64_t key) {
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
@@ -510,10 +520,10 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key) {
     return it->second.texture;
 }
 static void texture_cache_insert(uint64_t key, uint64_t bytes, ID3D11Texture2D* texture) {
-    if (!texture || !bytes || bytes > kTextureCacheLimit) return;
+    if (!texture || !bytes || bytes > texture_cache_limit_bytes()) return;
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     if (g_texture_cache.find(key) != g_texture_cache.end()) return;
-    while (g_texture_cache_bytes + bytes > kTextureCacheLimit && !g_texture_cache.empty()) {
+    while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache.empty()) {
         auto victim = g_texture_cache.begin();
         for (auto it = g_texture_cache.begin(); it != g_texture_cache.end(); ++it)
             if (it->second.stamp < victim->second.stamp) victim = it;
@@ -544,7 +554,7 @@ static void texture_cache_report() {
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
         w64_log("[texture-cache] hits=%llu misses=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
             (unsigned long long)hits, (unsigned long long)misses, g_texture_cache.size(),
-            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(kTextureCacheLimit >> 10));
+            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10));
     }
 }
 } // namespace
