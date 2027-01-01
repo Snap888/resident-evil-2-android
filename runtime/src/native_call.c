@@ -470,7 +470,7 @@ static int native_fast_profile_enabled(void)
 static uint64_t native_fast_now_ns(void)
 {
     struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
 static uint64_t g_fast_calls[2], g_fast_samples[2], g_fast_sample_ns[2], g_fast_sample_max_ns[2];
