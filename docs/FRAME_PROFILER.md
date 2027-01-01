@@ -84,6 +84,15 @@ The existing optional WSI trace is controlled by the launcher setting
 The existing 2.6.9 preparation patch deliberately treats `VK_SUBOPTIMAL_KHR` as a
 usable image/present result and does not request swapchain recreation for it.
 
+The launcher also exposes an opt-in **Surface transform (2.6.9)** A/B setting:
+- **Identity** (default) keeps `VkSwapchainCreateInfoKHR::preTransform = IDENTITY`.
+- **Current** sets `preTransform = surfaceCapabilities.currentTransform` through
+  `RE2_DXVK_PRETRANSFORM=current`.
+
+Use this only to test a confirmed surface/current-transform mismatch. It can alter the
+presented image orientation; restart the game after changing it and revert to Identity
+if orientation or scaling is incorrect. The setting is ignored by DXVK 1.9.2.
+
 ## Important measurement boundary
 
 True GPU execution time is **not yet reported** by this profiler. The existing
