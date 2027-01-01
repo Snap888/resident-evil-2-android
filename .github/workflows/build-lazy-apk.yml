@@ -1,6 +1,6 @@
 # Clean-room Lazy JIT ARM64 Android APK builder (ZERO copyrighted game files, ZERO secrets).
 name: Build Lazy JIT APK (Clean-Room)
-# Validate the synchronized Android-surface, render-target telemetry, and PAK-prefetch changes.
+# Build and validate the active launcher_2 performance and diagnostics work.
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'feature/dxvk-269-gplall-backend'
       - 'feature/re2-frame-profiler'
       - 'feature/re2-resource-cache'
+      - 'launcher_2'
     tags:
       - 'v*'
   workflow_dispatch:
