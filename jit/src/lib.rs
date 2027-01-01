@@ -17,8 +17,10 @@ use crate::decoder::MappedPe;
 use core::ffi::{c_char, c_void, CStr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, RwLock};
+use std::time::Instant;
 
 static SERIAL_COMPILE: OnceLock<bool> = OnceLock::new();
+static JIT_PROFILE: OnceLock<bool> = OnceLock::new();
 
 struct JitEngine {
     images: RwLock<Vec<MappedPe>>,
@@ -71,6 +73,11 @@ impl JitEngine {
         let pe = imgs.iter().find(|p| p.contains_code(target))?;
         let has_eh = pe.is_eh_entry(target);
 
+        let profile = *JIT_PROFILE.get_or_init(|| {
+            std::env::var("RE2_JIT_PROFILE").map(|v| v == "1").unwrap_or(false)
+        });
+        let total_start = profile.then(Instant::now);
+        let decode_start = profile.then(Instant::now);
         let decoded = match decoder::decode_function(pe, target, 0) {
             Ok(d) => d,
             Err(e) => {
@@ -79,6 +86,8 @@ impl JitEngine {
             }
         };
 
+        let decode_ms = decode_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
+        let serial_wait_start = profile.then(Instant::now);
         let serial_guard = if *SERIAL_COMPILE.get_or_init(|| {
             std::env::var("RE2_JIT_MAX_PARALLEL").map(|v| v == "1").unwrap_or(false)
         }) {
@@ -86,6 +95,8 @@ impl JitEngine {
         } else {
             None
         };
+        let serial_wait_ms = serial_wait_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
+        let compile_start = profile.then(Instant::now);
         let compiled = match lower::compile_function(&decoded, 0, true) {
             Ok(c) => c,
             Err(e) => {
@@ -94,9 +105,11 @@ impl JitEngine {
             }
         };
 
+        let compile_ms = compile_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
         drop(serial_guard);
 
         // Persist unpatched template bytes + relocs to on-device cache before patching.
+        let cache_start = profile.then(Instant::now);
         if let Ok(cache_guard) = self.cache.read() {
             if let Some(ref dc) = *cache_guard {
                 let flags = if has_eh { FLAG_EH } else { 0 };
@@ -104,13 +117,17 @@ impl JitEngine {
             }
         }
 
+        let cache_ms = cache_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
         let mut patched = compiled.bytes;
+        let patch_start = profile.then(Instant::now);
         if let Err(e) = lower::patch_relocs(&mut patched, &compiled.relocs) {
             eprintln!("[jit] reloc_err target=0x{target:x} err={e}");
             return None;
         }
 
+        let patch_ms = patch_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
         // Concurrent-safe W^X emit: never toggles PROT_EXEC off any page with live code.
+        let emit_start = profile.then(Instant::now);
         let ptr = match self.arena.emit_live(&patched) {
             Ok(p) => p,
             Err(e) => {
@@ -119,6 +136,14 @@ impl JitEngine {
             }
         };
 
+        let emit_ms = emit_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
+        if let Some(start) = total_start {
+            let total_ms = start.elapsed().as_secs_f64() * 1000.0;
+            if total_ms >= 2.0 {
+                eprintln!("[jit-profile] target=0x{target:x} insns={} bytes={} decode_ms={decode_ms:.2} serial_wait_ms={serial_wait_ms:.2} compile_ms={compile_ms:.2} cache_ms={cache_ms:.2} patch_ms={patch_ms:.2} emit_ms={emit_ms:.2} total_ms={total_ms:.2}",
+                    decoded.instructions.len(), patched.len());
+            }
+        }
         let func: SeNtFn64 = unsafe { core::mem::transmute(ptr) };
         self.nt_table.insert_tagged(target, func, has_eh);
         let n = self.compiled_count.fetch_add(1, Ordering::Relaxed) + 1;
