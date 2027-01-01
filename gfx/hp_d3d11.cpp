@@ -1451,6 +1451,12 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                         w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
                 if (d3d11_profile_on()) {
+                    const uint64_t tex_calls = g_d3d11_calls[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t tex_cpu_ns = g_d3d11_ns[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t tex_wall_ns = g_d3d11_wall_ns[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t buf_calls = g_d3d11_calls[NK_BUF].load(std::memory_order_relaxed);
+                    const uint64_t buf_cpu_ns = g_d3d11_ns[NK_BUF].load(std::memory_order_relaxed);
+                    const uint64_t buf_wall_ns = g_d3d11_wall_ns[NK_BUF].load(std::memory_order_relaxed);
                     char detail[768]; size_t used = 0;
                     for (int k = 1; k < 96; ++k) {
                         uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
@@ -1463,12 +1469,6 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         if (used + 48 >= sizeof(detail)) break;
                     }
                     if (used) w64_log("[d3d11-cpu] 150f%s", detail);
-                    const uint64_t tex_calls = g_d3d11_calls[NK_TEX2D].load(std::memory_order_relaxed);
-                    const uint64_t tex_cpu_ns = g_d3d11_ns[NK_TEX2D].load(std::memory_order_relaxed);
-                    const uint64_t tex_wall_ns = g_d3d11_wall_ns[NK_TEX2D].load(std::memory_order_relaxed);
-                    const uint64_t buf_calls = g_d3d11_calls[NK_BUF].load(std::memory_order_relaxed);
-                    const uint64_t buf_cpu_ns = g_d3d11_ns[NK_BUF].load(std::memory_order_relaxed);
-                    const uint64_t buf_wall_ns = g_d3d11_wall_ns[NK_BUF].load(std::memory_order_relaxed);
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
                             (unsigned long long)tex_calls, double(tex_cpu_ns) / 1000000.0, double(tex_wall_ns) / 1000000.0,
