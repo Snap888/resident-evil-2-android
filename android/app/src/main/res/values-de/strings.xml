@@ -108,6 +108,10 @@
     <string name="dxvk_backend_192">1.9.2 (Stabil)</string>
     <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
     <string name="setting_present_mode">Präsentationsmodus: %1$s</string>
+    <string name="setting_surface_transform">Oberflächentransformation (2.6.9): %1$s</string>
+    <string name="surface_transform_identity">Identity (Standard)</string>
+    <string name="surface_transform_current">Aktuelle Oberflächentransformation (A/B)</string>
+    <string name="status_surface_transform_restart">Einstellung geändert. Spiel neu starten; die Bildausrichtung kann sich ändern.</string>
     <string name="present_mode_auto">Auto (Standard)</string>
     <string name="present_mode_mailbox">MAILBOX (geringe Latenz)</string>
     <string name="present_mode_fifo">FIFO (stabile Warteschlange)</string>
