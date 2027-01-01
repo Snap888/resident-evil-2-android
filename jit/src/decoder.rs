@@ -17,6 +17,8 @@ pub struct MappedPe {
     pub ro_ranges: Vec<(u64, u64)>,
     pub code_lo: u64,
     pub code_hi: u64,
+    /// Exact executable PE section ranges; gaps between sections are not code.
+    pub exec_ranges: Vec<(u64, u64)>,
 }
 unsafe impl Send for MappedPe {}
 unsafe impl Sync for MappedPe {}
@@ -27,13 +29,16 @@ impl MappedPe {
         let mut pdata = Vec::new();
         let mut eh_funcs = HashSet::new();
         let mut ro_ranges = Vec::new();
+        let mut exec_ranges = Vec::new();
         let mut code_lo = base.saturating_add(0x1000);
         let mut code_hi = base.saturating_add(size as u64);
 
         let slice = core::slice::from_raw_parts(bytes, size);
         if size >= 0x40 && &slice[0..2] == b"MZ" {
             let e_lfanew = u32::from_le_bytes(slice[0x3c..0x40].try_into().unwrap()) as usize;
-            if e_lfanew + 24 + 240 <= size && &slice[e_lfanew..e_lfanew + 4] == b"PE\0\0" {
+            if e_lfanew.checked_add(24 + 240).is_some_and(|end| end <= size)
+                && e_lfanew.checked_add(4).is_some_and(|end| end <= size)
+                && &slice[e_lfanew..e_lfanew + 4] == b"PE\0\0" {
                 let num_sec = u16::from_le_bytes(slice[e_lfanew + 6..e_lfanew + 8].try_into().unwrap()) as usize;
                 let opt_size = u16::from_le_bytes(slice[e_lfanew + 20..e_lfanew + 22].try_into().unwrap()) as usize;
                 let opt = e_lfanew + 24;
@@ -43,7 +48,7 @@ impl MappedPe {
                     let dd_off = opt + 112 + 3 * 8;
                     let exc_rva = u32::from_le_bytes(slice[dd_off..dd_off + 4].try_into().unwrap()) as usize;
                     let exc_sz = u32::from_le_bytes(slice[dd_off + 4..dd_off + 8].try_into().unwrap()) as usize;
-                    if exc_rva > 0 && exc_rva + exc_sz <= size {
+                    if exc_rva > 0 && exc_rva.checked_add(exc_sz).is_some_and(|end| end <= size) {
                         let count = exc_sz / 12;
                         pdata.reserve(count);
                         for i in 0..count {
@@ -78,8 +83,13 @@ impl MappedPe {
                         let chars = u32::from_le_bytes(slice[o + 36..o + 40].try_into().unwrap());
                         let span = if vsize > 0 { vsize } else { raw_sz };
                         if (chars & 0x2000_0000) != 0 {
-                            min_x = min_x.min(base + rva);
-                            max_x = max_x.max(base + rva + span);
+                            let lo = base.saturating_add(rva);
+                            let hi = lo.saturating_add(span).min(base.saturating_add(size as u64));
+                            if lo < hi {
+                                exec_ranges.push((lo, hi));
+                                min_x = min_x.min(lo);
+                                max_x = max_x.max(hi);
+                            }
                         }
                         // IMAGE_SCN_MEM_WRITE = 0x8000_0000: non-writable sections (.text/.rdata/.pdata)
                         // never change concurrently during execution and need no ARM64 TSO barriers.
@@ -92,6 +102,7 @@ impl MappedPe {
                         }
                     }
                     ro_ranges.sort_unstable_by_key(|&(lo, _)| lo);
+                    exec_ranges.sort_unstable_by_key(|&(lo, _)| lo);
                     if min_x < max_x {
                         code_lo = min_x;
                         code_hi = max_x;
@@ -107,6 +118,7 @@ impl MappedPe {
             pdata,
             eh_funcs,
             ro_ranges,
+            exec_ranges,
             code_lo,
             code_hi,
         }
@@ -114,7 +126,8 @@ impl MappedPe {
 
     #[inline]
     pub fn contains_code(&self, va: u64) -> bool {
-        va >= self.code_lo && va < self.code_hi
+        let idx = self.exec_ranges.partition_point(|&(_, hi)| hi <= va);
+        self.exec_ranges.get(idx).is_some_and(|&(lo, hi)| va >= lo && va < hi)
     }
 
     #[inline]
