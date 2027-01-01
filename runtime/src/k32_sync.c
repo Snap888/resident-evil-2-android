@@ -33,16 +33,22 @@ typedef struct {
     uint64_t guest_tid, start_va;
     uint64_t task_count, task_wall_ns, task_cpu_ns, task_max_ns;
     uint64_t wait_count, wait_wall_ns, wait_cpu_ns, wait_max_ns;
+    uint64_t lifetime_wall_start, lifetime_cpu_start;
 } guest_prof_t;
 static __thread guest_prof_t t_guest_prof;
 static int guest_prof_enabled(void)
 {
-    static int enabled = -1;
-    if (__builtin_expect(enabled < 0, 0)) {
+    static atomic_int enabled = ATOMIC_VAR_INIT(-1);
+    int v = atomic_load_explicit(&enabled, memory_order_relaxed);
+    if (__builtin_expect(v < 0, 0)) {
         const char *e = getenv("HP_GUEST_PROFILE");
-        enabled = e && *e && atoi(e) != 0;
+        int wanted = e && *e && atoi(e) != 0;
+        int expected = -1;
+        atomic_compare_exchange_strong_explicit(&enabled, &expected, wanted,
+                                                memory_order_relaxed, memory_order_relaxed);
+        v = atomic_load_explicit(&enabled, memory_order_relaxed);
     }
-    return enabled;
+    return v;
 }
 static inline uint64_t guest_cpu_ns(void)
 {
@@ -50,22 +56,27 @@ static inline uint64_t guest_cpu_ns(void)
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
-static void guest_prof_task_begin(uint64_t guest_tid, uint64_t start_va)
+void w64_guest_prof_begin(uint64_t guest_tid, uint64_t start_va)
 {
     if (!guest_prof_enabled()) return;
+    memset(&t_guest_prof, 0, sizeof(t_guest_prof));
     t_guest_prof.guest_tid = guest_tid;
     t_guest_prof.start_va = start_va;
+    t_guest_prof.lifetime_wall_start = w64_now_ns();
+    t_guest_prof.lifetime_cpu_start = guest_cpu_ns();
 }
-static void guest_prof_task_end(uint64_t wall_start, uint64_t cpu_start)
+void w64_guest_prof_end(const char *kind)
 {
-    if (!guest_prof_enabled()) return;
-    uint64_t wall = w64_now_ns() - wall_start;
-    uint64_t cpu = guest_cpu_ns() - cpu_start;
+    if (!guest_prof_enabled() || !t_guest_prof.lifetime_wall_start) return;
+    uint64_t wall = w64_now_ns() - t_guest_prof.lifetime_wall_start;
+    uint64_t cpu = guest_cpu_ns() - t_guest_prof.lifetime_cpu_start;
     t_guest_prof.task_count++;
     t_guest_prof.task_wall_ns += wall;
     t_guest_prof.task_cpu_ns += cpu;
     if (wall > t_guest_prof.task_max_ns) t_guest_prof.task_max_ns = wall;
+    guest_prof_dump(kind);
 }
+
 static void guest_prof_dump(const char *kind)
 {
     if (!guest_prof_enabled()) return;
@@ -1599,18 +1610,13 @@ static void *thread_main(void *arg)
     if (apply_nice) setpriority(PRIO_PROCESS, 0, nice_val);
     t_thr = t;
     w64_preset_tid = t->tid;
-    guest_prof_task_begin(t->tid, t->start);
-    uint64_t guest_wall0 = guest_prof_enabled() ? w64_now_ns() : 0;
-    uint64_t guest_cpu0 = guest_prof_enabled() ? guest_cpu_ns() : 0;
     CPU *c = w64_cpu();          /* guest stack, TEB, TLS, DLL_THREAD_ATTACH callbacks */
+    w64_guest_prof_begin(t->tid, t->start);
     if (!_setjmp(t->exit_jb)) {
         uint64_t r = w64_call(c, t->start, 1, t->param);
         t->exit_code = (uint32_t)r;
     }
-    if (guest_prof_enabled()) {
-        guest_prof_task_end(guest_wall0, guest_cpu0);
-        guest_prof_dump("thread-exit");
-    }
+    w64_guest_prof_end("thread-exit");
     fls_run_callbacks(c);
     w64_thread_detach();
     pthread_mutex_lock(&t->obj->mu);
@@ -2228,15 +2234,10 @@ typedef struct { uint64_t cb, ctx; int pending; pthread_mutex_t m; pthread_cond_
 static void *tp_main(void *arg)
 {
     tpw_t *w = arg;
-    guest_prof_task_begin(w64_thread_id(), w->cb);
-    uint64_t task_wall0 = guest_prof_enabled() ? w64_now_ns() : 0;
-    uint64_t task_cpu0 = guest_prof_enabled() ? guest_cpu_ns() : 0;
     CPU *c = w64_cpu();
+    w64_guest_prof_begin(w64_thread_id(), w->cb);
     w64_call(c, w->cb, 3, 0ull, w->ctx, (uint64_t)(uintptr_t)w);
-    if (guest_prof_enabled()) {
-        guest_prof_task_end(task_wall0, task_cpu0);
-        guest_prof_dump("threadpool-work");
-    }
+    w64_guest_prof_end("threadpool-work");
     fls_run_callbacks(c);
     w64_thread_detach();
     pthread_mutex_lock(&w->m); w->pending--; pthread_cond_broadcast(&w->cv); pthread_mutex_unlock(&w->m);
