@@ -193,3 +193,46 @@ atomic increments. При выключенном профайлере остаё
 на обработку гостевого кода, и host-runtime work на том же OS thread; он не
 является чистым счётчиком инструкций RE Engine. Функциональная атрибуция
 внутри гостевого JIT-кода по-прежнему требует call-stack sampling.
+
+
+## Построчный аудит CPU/game-thread по исходникам и логам 02:00
+
+### Границы архитектуры
+
+- `android/native/android_main.c:game_thread()`: это только bootstrap — загрузка PE, настройка PAK cache, затем `w64_run_entry()`. Это не игровой цикл RE Engine. Переписывать эту функцию как «game loop» было бы архитектурно неверно.
+- `runtime/src/core.c:w64_run_entry()`: основной гостевой поток входит в `w64_call(c, w64_entry, 0)`. Реальный frame/update/render loop находится в гостевом PE-коде игры, который выполняется через Lazy JIT; его исходников в этом репозитории нет.
+- `runtime/src/core.c:dispatch()`: маршрутизация sentinel/HLE, native COM, статически lifted функций и Lazy-JIT адресов. Это boundary dispatcher, а не цикл каждого кадра. Переписывание без профиля вызовов может сломать Win64 ABI, SuspendThread safepoints и native COM.
+- `runtime/src/w64_jit.c:w64_jit_dispatch()`: синхронизирует регистры/XMM/flags между C CPU и SeCpu на входе/выходе host-to-guest callback. Эти копирования нужны на границе исполнения; удалять их нельзя без доказательства, что callback не наблюдает регистры/исключения.
+- `runtime/src/k32_sync.c:thread_main()`: создаёт и обслуживает долгоживущий guest thread; создание потока не происходит каждый кадр.
+- `SubmitThreadpoolWork_()/tp_main()`: сейчас один pthread на submit. Это потенциальная цена создания задач, но в имеющихся логах нет доказательства, что этот путь является горячим. Не заменять его пулом без проверки семантики Windows threadpool, reentrancy, FLS/TLS и WaitForThreadpoolWorkCallbacks.
+
+### Разбор важных строк
+
+- `core.c:396-415`: sentinel range check, optional GLSTAT counter, trace, SuspendThread park, HLE call. В release-профиле GLSTAT и W64_TRACE выключены; глобальный atomic GLSTAT не является объяснением текущей нагрузки.
+- `core.c:417-430`: native COM dispatch. Не трогать порядок до отдельного профиля частоты native/guest dispatch: native method pointer должен распознаваться до hash lookup.
+- `core.c:431-450`: hash lookup, indirect import thunk fallback, затем Lazy JIT. Уменьшать hash или менять порядок на основании только frame time нельзя.
+- `w64_jit.c:278-304`: TLS SeCpu reuse, nested callback local frame, ABI callback setup и регистровый sync. Heap allocation только при первом JIT dispatch на OS thread; вложенный callback использует stack frame.
+- `w64_jit.c:312-340`: longjmp/EH recovery и register sync. Любая оптимизация должна сохранить exception state и guest return prediction state.
+- `k32_sync.c:1327-1423`: single semaphore/event fast paths без глобального multi-object lock; generic single wait использует per-object mutex/condvar; multi-wait упорядочивает lock addresses и сериализуется через g_multi_mu. Это correctness-sensitive Win32 wait implementation, не менять алгоритм без stress tests.
+- `k32_sync.c:2253-2286`: threadpool submit создаёт pthread. Пока это только кандидат для отдельного профиля, не доказанный bottleneck.
+
+### Что говорят два захвата
+
+Оба лога относятся к одному устройству SM8550/Adreno 740, 720p render target 1280×564, Balanced, 60 FPS, Turnip V37, Lazy JIT cache 75,619 functions.
+
+- DXVK 1.9.2 (`020251`): поздние окна показывают frame avg примерно 29–39 ms, p95 до 75.8 ms; `thread_cpu_ms` 22–26 ms, при этом `present_call_cpu_ms` около 0.07–0.11 ms. Следовательно, большая часть CPU времени тратится между Present, а не внутри Present.
+- DXVK 2.6.9 (`020009`): поздние окна доходят до 25–39 ms frame avg, `thread_cpu_ms` примерно 13–23 ms; `present_call_cpu_ms` обычно 0.15–0.49 ms. Present wall чаще 6–12 ms и имеет выбросы до десятков миллисекунд. Это отдельный WSI/queue latency компонент, но не объясняет всю CPU работу.
+- В обоих вариантах thread snapshots consistently показывают несколько `g_41ea2020` потоков среди главных потребителей CPU; отдельные worker TID накапливают секунды CPU. Идентификатор start routine один и тот же, но без guest call stacks нельзя утверждать, какой именно RE Engine subsystem выполняется внутри.
+- В обоих логах нет пригодной функции-атрибуции JIT call stack. `W64_PROF` читает mirror `CPU.rip`, который может быть stale во время активного Cranelift JIT блока; использовать его как достоверный per-function CPU profile нельзя.
+- DXVK 2.6.9 показывает более высокие present wall интервалы, тогда как DXVK 1.9.2 показывает больше CPU между Present в тяжёлых поздних окнах. Нельзя объявить один backend универсально быстрее по одному запуску; A/B нужен на одинаковой сцене и после прогрева cache.
+
+### Исправления, сделанные в этом проходе
+
+- Профайлер теперь включает основной guest entry thread, а не только CreateThread workers и threadpool callbacks.
+- Инициализация флага `HP_GUEST_PROFILE` стала атомарной: прежний plain static int мог иметь C data race при одновременном первом входе нескольких гостевых потоков.
+- Жизненный цикл профиля унифицирован через `w64_guest_prof_begin/end`; счётчики TLS сбрасываются в начале конкретного guest thread lifetime.
+- Не менялись порядок dispatch, JIT ABI, TSO, guest worker count, affinity, thread priorities, wait semantics и frame pacing: данные не обосновывают безопасную настройку этих параметров.
+
+### Что пока не является «полной оптимизацией»
+
+Нельзя безопасно переписать закрытый RE Engine game loop без исходников игры или валидных guest function call stacks. Текущий pass оптимизирует наблюдаемую оболочку runtime и исправляет охват профайлера. Следующий технически обоснованный шаг — JIT-aware sampled guest PC collection из активного `SeCpu.rip` на safepoint/dispatch boundary, с TID-local buffers и без чтения несинхронизированного `CPU.rip`; затем hot guest functions можно ранжировать и оптимизировать адресно.
