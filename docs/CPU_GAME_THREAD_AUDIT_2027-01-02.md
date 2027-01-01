@@ -163,3 +163,33 @@ Changing those contracts speculatively risks deadlocks, data races, corrupted gu
 - `runtime/src/modules.c`: per-thread cache of the last matching guest PE module range.
 
 No thread priority, CPU affinity, worker count, guest ABI, JIT semantics, or resource-cache policy was changed.
+
+
+## Встроенный guest-thread profiler (2027-01-02)
+
+Включается вместе с переключателем лаунчера **Full diagnostics** через
+`HP_GUEST_PROFILE=1`; в обычном режиме все новые измерения отключены.
+
+- `[guest-prof] kind=thread-exit`: гостевой TID, адрес стартовой функции,
+  wall duration и CPU duration всего времени жизни гостевого потока, число
+  завершённых интервалов, максимум wall duration.
+- `[guest-prof] kind=threadpool-work`: длительность callback задачи Windows
+  threadpool; CPU time измеряется через `CLOCK_THREAD_CPUTIME_ID`, wall time —
+  через monotonic clock.
+- `wait_wall_ms` и `wait_cpu_ms` агрегируют вызовы Win32 wait API на потоке.
+  `wait_block_est_ms = max(wait_wall - wait_cpu, 0)` — оценка времени, когда
+  поток не исполнялся внутри wait API, а не чистое время kernel sleep.
+- `wait_max_ms` помогает выделить длинные ожидания.
+
+Счётчики thread-local: на горячем пути нет глобального mutex и межпоточных
+atomic increments. При выключенном профайлере остаётся только одна предсказуемая
+проверка закешированного флага. Логи для долгоживущих guest threads появляются
+при завершении потока; threadpool callback агрегируется на callback worker.
+
+Границы измерения: Win32 wait API учитывается, но прямые futex/condvar ожидания
+внутри отдельных реализаций SRW/critical-section, Sleep/yield и внутренние
+ожидания Vulkan/DXVK не входят в wait counters. Они остаются отдельными
+профилями/системными метриками. Потоковый CPU total включает и CPU, потраченный
+на обработку гостевого кода, и host-runtime work на том же OS thread; он не
+является чистым счётчиком инструкций RE Engine. Функциональная атрибуция
+внутри гостевого JIT-кода по-прежнему требует call-stack sampling.
