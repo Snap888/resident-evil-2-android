@@ -277,53 +277,7 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg(
         cpu.r[0] = (cpu.r[0] & !width_mask(n)) | cur;
     }
     unlock_unaligned(guard);
-    return u32::from(exchanged);
-    match n {
-        1 => {
-            let a = &*(p as *const core::sync::atomic::AtomicU8);
-            match a.compare_exchange(expected as u8, desired as u8, Ordering::SeqCst, Ordering::SeqCst) {
-                Ok(_) => 1,
-                Err(cur) => {
-                    cpu.r[0] = (cpu.r[0] & !0xff) | (cur as u64);
-                    0
-                }
-            }
-        }
-        2 => {
-            let a = &*(p as *const core::sync::atomic::AtomicU16);
-            match a.compare_exchange(expected as u16, desired as u16, Ordering::SeqCst, Ordering::SeqCst) {
-                Ok(_) => 1,
-                Err(cur) => {
-                    cpu.r[0] = (cpu.r[0] & !0xffff) | (cur as u64);
-                    0
-                }
-            }
-        }
-        4 => {
-            let a = &*(p as *const core::sync::atomic::AtomicU32);
-            match a.compare_exchange(expected as u32, desired as u32, Ordering::SeqCst, Ordering::SeqCst) {
-                Ok(_) => 1,
-                Err(cur) => {
-                    cpu.r[0] = cur as u64;
-                    0
-                }
-            }
-        }
-        8 => {
-            let a = &*(p as *const core::sync::atomic::AtomicU64);
-            match a.compare_exchange(expected, desired, Ordering::SeqCst, Ordering::SeqCst) {
-                Ok(_) => 1,
-                Err(cur) => {
-                    cpu.r[0] = cur;
-                    0
-                }
-            }
-        }
-        _ => {
-            cpu.error = SE_MEMORY;
-            0
-        }
-    }
+    u32::from(exchanged)
 }
 
 /// Atomic LOCK XADD (1/2/4/8 bytes). Returns the previous memory value.
@@ -343,17 +297,7 @@ pub unsafe extern "C" fn se_jit_lock_xadd(c: *mut SeCpu, addr: u64, addend: u64,
     let old = read_unaligned_width(p, n);
     write_unaligned_width(p, n, old.wrapping_add(addend) & width_mask(n));
     unlock_unaligned(guard);
-    return old;
-    match n {
-        1 => (*(p as *const core::sync::atomic::AtomicU8)).fetch_add(addend as u8, Ordering::SeqCst) as u64,
-        2 => (*(p as *const core::sync::atomic::AtomicU16)).fetch_add(addend as u16, Ordering::SeqCst) as u64,
-        4 => (*(p as *const core::sync::atomic::AtomicU32)).fetch_add(addend as u32, Ordering::SeqCst) as u64,
-        8 => (*(p as *const core::sync::atomic::AtomicU64)).fetch_add(addend, Ordering::SeqCst),
-        _ => {
-            (*c).error = SE_MEMORY;
-            0
-        }
-    }
+    old
 }
 
 /// Generic atomic RMW helper for `LOCK ADD/SUB/AND/OR/XOR/INC/DEC/BTS/BTR/BTC` and `XCHG mem`.
@@ -416,63 +360,8 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
             }
             _ => {}
         }
-        return old;
+        old
     }
-
-    macro_rules! do_rmw {
-        ($aty:ty, $uty:ty) => {{
-            let a = &*(p as *const $aty);
-            let old = match op {
-                0 => a.fetch_add(rhs as $uty, Ordering::SeqCst) as u64,
-                1 => a.fetch_sub(rhs as $uty, Ordering::SeqCst) as u64,
-                2 => a.fetch_and(rhs as $uty, Ordering::SeqCst) as u64,
-                3 => a.fetch_or(rhs as $uty, Ordering::SeqCst) as u64,
-                4 => a.fetch_xor(rhs as $uty, Ordering::SeqCst) as u64,
-                5 => a.fetch_add(1 as $uty, Ordering::SeqCst) as u64,
-                6 => a.fetch_sub(1 as $uty, Ordering::SeqCst) as u64,
-                7 => a.swap(rhs as $uty, Ordering::SeqCst) as u64,
-                8 => a.fetch_or(bit_mask as $uty, Ordering::SeqCst) as u64,
-                9 => a.fetch_and(!(bit_mask as $uty), Ordering::SeqCst) as u64,
-                10 => a.fetch_xor(bit_mask as $uty, Ordering::SeqCst) as u64,
-                _ => 0,
-            };
-            old
-        }};
-    }
-
-    let old = match n {
-        1 => do_rmw!(core::sync::atomic::AtomicU8, u8),
-        2 => do_rmw!(core::sync::atomic::AtomicU16, u16),
-        4 => do_rmw!(core::sync::atomic::AtomicU32, u32),
-        8 => do_rmw!(core::sync::atomic::AtomicU64, u64),
-        _ => {
-            (*c).error = SE_MEMORY;
-            return 0;
-        }
-    };
-
-    let cpu = &mut *c;
-    let keep_df = cpu.flags & FLAG_DF;
-    let old_cf = cpu.flags & FLAG_CF;
-    match op {
-        0 => cpu.flags = compute_add_flags(old, rhs, n) | keep_df,
-        1 => cpu.flags = compute_sub_flags(old, rhs, n) | keep_df,
-        2 => cpu.flags = compute_logic_flags(old & rhs, n) | keep_df,
-        3 => cpu.flags = compute_logic_flags(old | rhs, n) | keep_df,
-        4 => cpu.flags = compute_logic_flags(old ^ rhs, n) | keep_df,
-        5 => cpu.flags = (compute_add_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
-        6 => cpu.flags = (compute_sub_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
-        7 => {} // XCHG does not modify flags
-        8 | 9 | 10 => {
-            if (old & bit_mask) != 0 {
-                cpu.flags |= FLAG_CF;
-            } else {
-                cpu.flags &= !FLAG_CF;
-            }
-        }
-        _ => {}
-    }
-    old
 }
 
 // x86 LOCK operations permit unaligned operands. Native Rust atomics require
