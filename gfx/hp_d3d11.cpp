@@ -664,6 +664,40 @@ static std::atomic<uint64_t> g_tex_insert_calls{0}, g_tex_insert_ns{0};
 /* CreateBuffer host-call cost alone does not identify which resource classes
  * dominate. Record descriptor usage and bytes only while full diagnostics run. */
 static std::atomic<uint64_t> g_buf_calls[4]{}, g_buf_bytes[4]{}, g_buf_initial[4]{};
+/* Per-CreateBuffer diagnostics: fixed logarithmic latency buckets and a bounded
+ * descriptor signature table. No heap allocation and no global mutex on this path. */
+static std::atomic<uint64_t> g_buf_latency[32]{};
+static std::atomic<uint64_t> g_buf_max_ns{0}, g_buf_slow{0};
+static std::atomic<uint64_t> g_buf_repeat_hits{0}, g_buf_repeat_unique{0};
+struct BufferSigSlot { std::atomic<uint64_t> key{0}; std::atomic<uint64_t> count{0}; };
+static BufferSigSlot g_buf_signatures[1024];
+static uint64_t buffer_signature(const D3D11_BUFFER_DESC& d) {
+    uint64_t h = 1469598103934665603ull;
+    const uint32_t fields[] = {d.ByteWidth, uint32_t(d.Usage), d.BindFlags, d.CPUAccessFlags, d.MiscFlags, d.StructureByteStride};
+    for (uint32_t v : fields) { h ^= v; h *= 1099511628211ull; }
+    return h ? h : 1;
+}
+static void buffer_signature_record(const D3D11_BUFFER_DESC& d) {
+    const uint64_t key = buffer_signature(d);
+    size_t slot = size_t(key) & 1023u;
+    for (size_t probe = 0; probe < 8; ++probe, slot = (slot + 1) & 1023u) {
+        uint64_t expected = 0;
+        if (g_buf_signatures[slot].key.compare_exchange_strong(expected, key, std::memory_order_relaxed) || expected == key) {
+            const uint64_t count = g_buf_signatures[slot].count.fetch_add(1, std::memory_order_relaxed) + 1;
+            if (count > 1) g_buf_repeat_hits.fetch_add(1, std::memory_order_relaxed);
+            else g_buf_repeat_unique.fetch_add(1, std::memory_order_relaxed);
+            return;
+        }
+    }
+}
+static void buffer_latency_record(uint64_t ns) {
+    unsigned bucket = 0;
+    uint64_t v = ns;
+    while (v > 1000 && bucket < 31) { v >>= 1; ++bucket; }
+    g_buf_latency[bucket].fetch_add(1, std::memory_order_relaxed);
+    uint64_t old = g_buf_max_ns.load(std::memory_order_relaxed);
+    while (ns > old && !g_buf_max_ns.compare_exchange_weak(old, ns, std::memory_order_relaxed)) {}
+}
 static uint64_t profile_clock_ns() {
     struct timespec ts{};
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
@@ -855,15 +889,29 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     }
     case NK_BUF: {
         auto* d = reinterpret_cast<const D3D11_BUFFER_DESC*>(a[1]);
-        if (d3d11_profile_on() && d) {
+        const bool profile_buffer = d3d11_profile_on() && d;
+        const uint64_t buffer_t0 = profile_buffer ? profile_clock_ns() : 0;
+        if (profile_buffer) {
             const unsigned usage = unsigned(d->Usage);
             if (usage < 4) {
                 g_buf_calls[usage].fetch_add(1, std::memory_order_relaxed);
                 g_buf_bytes[usage].fetch_add(d->ByteWidth, std::memory_order_relaxed);
                 if (a[2]) g_buf_initial[usage].fetch_add(1, std::memory_order_relaxed);
             }
+            buffer_signature_record(*d);
         }
         uint64_t r = call();
+        if (profile_buffer) {
+            const uint64_t elapsed = profile_clock_ns() - buffer_t0;
+            buffer_latency_record(elapsed);
+            if (elapsed >= 2000000ull) {
+                g_buf_slow.fetch_add(1, std::memory_order_relaxed);
+                w64_log("[buffer-slow] frame=%lu cpu_ms=%.3f bytes=%u usage=%u bind=%#x cpu_access=%#x misc=%#x stride=%u initial=%u hr=%#llx",
+                    g_frame, double(elapsed) / 1000000.0, d->ByteWidth, unsigned(d->Usage), d->BindFlags,
+                    d->CPUAccessFlags, d->MiscFlags, d->StructureByteStride, a[2] ? 1u : 0u,
+                    (unsigned long long)r);
+            }
+        }
         if (uint32_t(r) == 0 && d) {
             int k = d->Usage == D3D11_USAGE_STAGING ? RK_STAGING : (d->BindFlags & D3D11_BIND_VERTEX_BUFFER) ? RK_VB
                   : (d->BindFlags & D3D11_BIND_INDEX_BUFFER) ? RK_IB : (d->BindFlags & D3D11_BIND_CONSTANT_BUFFER) ? RK_CB
@@ -1502,6 +1550,22 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         if (n > 0) buffer_used += std::min((size_t)n, sizeof(buffer_detail) - buffer_used - 1);
                     }
                     if (buffer_used) w64_log("[buffer-create] 150f%s", buffer_detail);
+                    uint64_t total_buf_samples = 0;
+                    for (unsigned b = 0; b < 32; ++b) total_buf_samples += g_buf_latency[b].load(std::memory_order_relaxed);
+                    uint64_t p95_target = (total_buf_samples * 95 + 99) / 100, cumulative = 0;
+                    unsigned p95_bucket = 0;
+                    for (; p95_bucket < 32; ++p95_bucket) {
+                        cumulative += g_buf_latency[p95_bucket].load(std::memory_order_relaxed);
+                        if (cumulative >= p95_target) break;
+                    }
+                    const double p95_us = p95_bucket >= 31 ? 2147483.0 : (1000.0 * double(uint64_t(1) << p95_bucket));
+                    w64_log("[buffer-latency] samples=%llu p95_bucket_us<=%.0f max_cpu_ms=%.3f slow_ge2ms=%llu repeated_signature_hits=%llu unique_signatures=%llu",
+                        (unsigned long long)total_buf_samples, p95_us,
+                        double(g_buf_max_ns.exchange(0, std::memory_order_relaxed)) / 1000000.0,
+                        (unsigned long long)g_buf_slow.exchange(0, std::memory_order_relaxed),
+                        (unsigned long long)g_buf_repeat_hits.exchange(0, std::memory_order_relaxed),
+                        (unsigned long long)g_buf_repeat_unique.exchange(0, std::memory_order_relaxed));
+                    for (unsigned b = 0; b < 32; ++b) g_buf_latency[b].store(0, std::memory_order_relaxed);
                 }
                 if (thread_profile_on()) hp_thread_cpu_report();
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
