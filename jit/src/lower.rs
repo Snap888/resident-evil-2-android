@@ -4336,6 +4336,18 @@ mod tests {
     }
 
     #[test]
+    fn test_signed_idiv_i64_min_over_minus_one_traps_without_panicking() {
+        let mut cpu: SeCpu = unsafe { core::mem::zeroed() };
+        cpu.r[0] = 0;
+        cpu.r[2] = 0x8000_0000_0000_0000;
+        let rc = unsafe { se_jit_idiv(&mut cpu, u64::MAX, 8, 1) };
+        assert_eq!(rc, SE_TRAP);
+        assert_eq!(cpu.error, SE_TRAP);
+        assert_eq!(cpu.r[0], 0);
+        assert_eq!(cpu.r[2], 0x8000_0000_0000_0000);
+    }
+
+    #[test]
     fn test_fxsave_fxrstor_live_xmms() {
         #[repr(align(16))]
         struct FxBuf([u8; 512]);
