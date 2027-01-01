@@ -281,6 +281,11 @@ static int range_find(const native_range_t *ranges,
     return 0;
 }
 
+static int range_contains(const native_range_t *ranges, unsigned count, uint64_t va)
+{
+    return range_find(ranges, count, va, NULL);
+}
+
 /* Native COM dispatch is one of the hottest paths in the RE2 runtime:
  * every guest call to a DXVK vtable method reaches w64_native_code().
  * ELF executable ranges are append-only for the lifetime of the backend, so
