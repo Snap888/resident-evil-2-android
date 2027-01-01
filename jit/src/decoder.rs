@@ -126,8 +126,7 @@ impl MappedPe {
 
     #[inline]
     pub fn contains_code(&self, va: u64) -> bool {
-        let idx = self.exec_ranges.partition_point(|&(_, hi)| hi <= va);
-        self.exec_ranges.get(idx).is_some_and(|&(lo, hi)| va >= lo && va < hi)
+        self.exec_ranges.iter().any(|&(lo, hi)| va >= lo && va < hi)
     }
 
     #[inline]
@@ -300,4 +299,31 @@ pub fn decode_function(pe: &MappedPe, entry: u64, stop_pc: u64) -> Result<Decode
         block_starts,
         ro_ranges: pe.ro_ranges.clone(),
     })
+}
+
+
+#[cfg(test)]
+mod executable_range_tests {
+    use super::*;
+
+    #[test]
+    fn contains_code_rejects_gaps_between_executable_sections() {
+        let pe = MappedPe {
+            base: 0x1000,
+            bytes: core::ptr::null(),
+            size: 0x3000,
+            pdata: Vec::new(),
+            eh_funcs: HashSet::new(),
+            ro_ranges: Vec::new(),
+            code_lo: 0x1000,
+            code_hi: 0x3100,
+            exec_ranges: vec![(0x1000, 0x1100), (0x3000, 0x3100)],
+        };
+        assert!(pe.contains_code(0x1000));
+        assert!(pe.contains_code(0x10ff));
+        assert!(!pe.contains_code(0x1100));
+        assert!(!pe.contains_code(0x2000));
+        assert!(pe.contains_code(0x3000));
+        assert!(!pe.contains_code(0x3100));
+    }
 }
