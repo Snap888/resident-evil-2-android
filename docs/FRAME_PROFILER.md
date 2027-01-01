@@ -89,6 +89,8 @@ The launcher also exposes an opt-in **Surface transform (2.6.9)** A/B setting:
 - **Current** sets `preTransform = surfaceCapabilities.currentTransform` through
   `RE2_DXVK_PRETRANSFORM=current`.
 
+The exported launcher diagnostic header records the selected `surface_transform` value so A/B captures can be separated without relying on a transient logcat line.
+
 Use this only to test a confirmed surface/current-transform mismatch. It can alter the
 presented image orientation; restart the game after changing it and revert to Identity
 if orientation or scaling is incorrect. The setting is ignored by DXVK 1.9.2.
