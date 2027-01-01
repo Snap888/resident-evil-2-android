@@ -177,6 +177,9 @@ correction; their large per-call maxima may include scheduler delays.
   diagnostic-only.
 - The app's recommended/default backend remains DXVK 1.9.2. Both DXVK backends are
   configured with one compiler thread; the 2.6.9 backend remains an opt-in comparison.
+- With Full diagnostics enabled, slow JIT misses emit `[jit-profile]` records splitting
+  decode, serial-compile-gate wait, Cranelift compile, disk-cache append, relocation patch
+  and executable-code emission. Only misses taking at least 2 ms are logged.
 - Lazy JIT compilation is synchronous on the guest thread that first reaches a function.
   `RE2_JIT_MAX_PARALLEL=1` serializes concurrent Cranelift compilation misses; it does
   not move compilation to a background thread or prewarm unknown functions. AOT/cache
