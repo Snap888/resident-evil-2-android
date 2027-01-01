@@ -18,6 +18,8 @@ use core::ffi::{c_char, c_void, CStr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, RwLock};
 
+static SERIAL_COMPILE: OnceLock<bool> = OnceLock::new();
+
 struct JitEngine {
     images: RwLock<Vec<MappedPe>>,
     nt_table: CodeTable,
@@ -25,6 +27,8 @@ struct JitEngine {
     // Stripe compilation locks by guest address: duplicate requests for one
     // function stay serialized, while unrelated functions can compile in parallel.
     compile_locks: [Mutex<()>; 64],
+    // Optional global gate limits simultaneous Cranelift compilation on mobile.
+    compile_gate: Mutex<()>,
     cache: RwLock<Option<DiskCache>>,
     compiled_count: AtomicU64,
     cache_loaded_count: AtomicU64,
@@ -37,6 +41,7 @@ impl JitEngine {
             nt_table: CodeTable::new(),
             arena: WxArena::new(),
             compile_locks: std::array::from_fn(|_| Mutex::new(())),
+            compile_gate: Mutex::new(()),
             cache: RwLock::new(None),
             compiled_count: AtomicU64::new(0),
             cache_loaded_count: AtomicU64::new(0),
@@ -74,6 +79,13 @@ impl JitEngine {
             }
         };
 
+        let serial_guard = if *SERIAL_COMPILE.get_or_init(|| {
+            std::env::var("RE2_JIT_MAX_PARALLEL").map(|v| v == "1").unwrap_or(false)
+        }) {
+            Some(self.compile_gate.lock().unwrap())
+        } else {
+            None
+        };
         let compiled = match lower::compile_function(&decoded, 0, true) {
             Ok(c) => c,
             Err(e) => {
@@ -81,6 +93,8 @@ impl JitEngine {
                 return None;
             }
         };
+
+        drop(serial_guard);
 
         // Persist unpatched template bytes + relocs to on-device cache before patching.
         if let Ok(cache_guard) = self.cache.read() {
