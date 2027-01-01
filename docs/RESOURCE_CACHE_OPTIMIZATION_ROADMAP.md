@@ -155,3 +155,32 @@ Two runs on ASUS_AI2205_C / SM8550 / Adreno 740 / Turnip Gen8 V37, 1280x564, Bal
 - WSI timing is valid only for DXVK 2.6.9 in this comparison: its trace reports QueuePresent averages varying from sub-ms to ~14.5 ms, while Acquire and fence waits are usually below 0.1 ms. DXVK 1.9.2 did not emit WSI trace samples, so its Present timings cannot be compared as an equivalent measurement. 2.6.9 reports VK_SUBOPTIMAL_KHR on present in the sampled calls, with acquire/fence successful; the patch treats SUBOPTIMAL as usable. Investigate the present timing separately from D3D11 resource creation and do not infer GPU execution time from it.
 - PAK cache remains a low-value path in these traces: after warm-up the 2.6.9 run serves ~67 MiB from cache against ~1.66 GiB misses; the 1.9.2 run ~67 MiB against ~1.66 GiB misses. Prefetch worker completed only one operation. This is not evidence that readahead is improving traversal stalls. Do not expand PAK cache memory further without a measured byte-hit increase.
 - The logs include very long frame intervals (up to multi-second pauses) with low Present/pipeline wait on some samples. This points to work outside the measured Vulkan wait path, but the existing profiler does not attribute all guest/JIT worker CPU. Keep per-frame spikes and D3D11 creation windows correlated before changing async resource lifetimes.
+
+## 2027-01-01 16:41–16:44 runtime audit (DXVK 1.9.2 vs 2.6.9)
+
+Device/settings in both captures: ASUS_AI2205_C / SM8550 / Adreno 740 / Turnip Gen8 V37 / 2448x1080 / Balanced / 60 FPS / MAILBOX. The logs are not a strict backend A/B: capture duration and runtime phase differ, and only 2.6.9 emits the GPU timestamp and WSI trace stream.
+
+### Findings
+
+- Both runs reach late 150-frame windows with frame interval averages around 29–39 ms. The Present-calling thread CPU average rises to roughly 22–34 ms in those windows. This is CPU-side time between Present calls, not time spent inside Vulkan QueuePresent.
+- DXVK 2.6.9 GPU timestamp averages in later windows are mostly around 7–10 ms, while acquire and fence waits are generally well below 1 ms. Queue backpressure is negligible. This points to a substantial CPU-side bottleneck; do not attribute the full frame loss to GPU execution or Vulkan queue waits.
+- 2.6.9 QueuePresent averages vary by window (sub-ms to around 7 ms), with all sampled results VK_SUBOPTIMAL_KHR; the backend treats this result as usable. DXVK 1.9.2 does not emit the same WSI timing stream, so these measurements are not directly comparable.
+- Texture cache reaches 1.16–1.17 GiB resident. At the end of the captures, 1.9.2 records 1,777 hits / 3,087 misses and 474 MiB hit bytes / 1.19 GiB miss bytes; 2.6.9 records 1,755 hits / 3,109 misses and 469 MiB hit bytes / 1.20 GiB miss bytes. Hit ratio is meaningful, but the content-key pass still costs roughly 39–127 ms per 150-frame window in later samples. Lookup and insertion remain comparatively cheap.
+- PAK cache ends around 247–259 MiB resident, with roughly 67–68 MB hit bytes against 1.66 GB misses. Its measured lock and memcpy costs are low; do not grow the cache or add aggressive readahead based on these captures.
+- Buffer creation is dominated by D3D11_USAGE_DEFAULT, often hundreds to over 2,000 calls per 150 frames. Immutable buffers are only a tiny fraction (typically a few KiB to low hundreds of KiB), so an immutable-buffer cache is not justified by this workload.
+
+### Correctness/performance fix
+
+The D3D11 wrapper called `res_track()` after successful CreateBuffer/CreateTexture1D/CreateTexture3D calls even when `HP_RESLOG=0`. `res_track()` allocates a private COM object and attaches it with `SetPrivateDataInterface`; that work was outside the measured native-call duration (`k50`/other D3D11 kind counters), so the profiler understated wrapper overhead. The texture-2D path also used getenv-presence checks for `HP_TEXLOG`/`HP_RESLOG`, meaning exported string value `"0"` could still enable tracking.
+
+Commit `27b0cec41fe6231dcc93c6f36daaacb1516458d6` adds a single cached nonzero-value gate for resource tracking and a separate nonzero-value gate for large-texture logging. When both resource diagnostics are disabled, resource tracking returns before allocation or COM private-data calls. Explicit diagnostics remain available.
+
+### Next measurement
+
+Repeat the same traversal route with both resource diagnostics disabled and compare:
+1. Present-thread CPU average/p95 and frame_ms p95 in equivalent scene sections.
+2. D3D11 CreateBuffer/CreateTexture2D counts and native-call time.
+3. Whether periodic `[res] live` lines disappear when `HP_RESLOG=0`.
+4. GPU timestamps, QueuePresent, acquire and fence in the 2.6.9 run.
+
+No FPS gain is claimed until a same-route device capture confirms it.
