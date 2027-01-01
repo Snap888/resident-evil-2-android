@@ -785,7 +785,10 @@ int w64_run_entry(void)
     w64_thread_attach(c);
     if (w64_module_attach(&g_mods[0])) w64_fatal(c, "module initialisation failed");
     w64_log("[run] entry %#llx", (unsigned long long)w64_entry);
+    /* The process/main guest thread is a first-class guest thread too. */
+    w64_guest_prof_begin(w64_thread_id(), w64_entry);
     uint64_t r = w64_call(c, w64_entry, 0);
+    w64_guest_prof_end("main-thread-exit");
     w64_log("[run] entry returned %#llx", (unsigned long long)r);
     return (int)r;
 }
