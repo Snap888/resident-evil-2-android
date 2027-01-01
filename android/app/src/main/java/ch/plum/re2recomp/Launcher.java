@@ -392,6 +392,7 @@ public class Launcher extends Activity {
                 .putString(PREF_PRESET, "balanced")
                 .putInt(PREF_FPS, 60)
                 .putBoolean(PREF_DXVK_ASYNC, true)
+                .putString(PREF_DXVK_BACKEND, "1.9.2")
                 .putString(PREF_DXVK_PRESENT_MODE, "fifo")
                 .putInt(PREF_DXVK_FRAME_LATENCY, 2)
                 .putBoolean(PREF_WSI_TRACE, false)
