@@ -525,9 +525,11 @@ static void seed_re2_config(const char *userdir, int sw, int sh, int fps_cap, co
     fclose(f);
     mf = fopen(mp, "wb");
     if (mf) { fputs(want_sig, mf); fclose(mf); }
-    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, preset=%s, %d fps, gpu=%s, mobile_perf=%d, adreno7_mobile_high=%d, rmethod=%d, fsr=%d, tex=%d, mesh=%d, shadow=%d, ao=%d, volume=%d, low_ram=%d)",
-            sw, sh, preset ? preset : "balanced", fps_cap, gpu_name ? gpu_name : "unknown",
+    w64_log("[android] wrote re2_config.ini (DX11 Borderless %dx%d, PCResolution=%d, preset=%s, %d fps, gpu=%s, mobile_perf=%d, adreno7_mobile_high=%d, rmethod=%d, fsr=%d, tex=%d, mesh=%d, shadow=%d, ao=%d, volume=%d, low_ram=%d)",
+            sw, sh, res_idx, preset ? preset : "balanced", fps_cap, gpu_name ? gpu_name : "unknown",
             mobile_perf, adreno7_mobile_high, rmethod, fsr, tex, mesh, shd, ao, vol, low_ram);
+    for (int i = 0, mw = 0, mh = 0; i < 16 && w64_user32_mode(i, &mw, &mh); i++)
+        w64_log("[display-mode] index=%d size=%dx%d selected=%d", i, mw, mh, i == res_idx);
 }
 
 __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
