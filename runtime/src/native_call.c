@@ -500,11 +500,11 @@ static void native_fast_profile_report_if_due(unsigned group, uint64_t call_coun
     if (calls4 || calls8)
         w64_log("[native-fast-cpu] reg4=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms reg8=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms sample_stride=64",
             (unsigned long long)calls4, (unsigned long long)samples4,
-            samples4 ? double(ns4) / samples4 / 1000.0 : 0.0, double(max4) / 1000.0,
-            double(ns4) * 64.0 / 1000000.0,
+            samples4 ? (double)ns4 / samples4 / 1000.0 : 0.0, (double)max4 / 1000.0,
+            (double)ns4 * 64.0 / 1000000.0,
             (unsigned long long)calls8, (unsigned long long)samples8,
-            samples8 ? double(ns8) / samples8 / 1000.0 : 0.0, double(max8) / 1000.0,
-            double(ns8) * 64.0 / 1000000.0);
+            samples8 ? (double)ns8 / samples8 / 1000.0 : 0.0, (double)max8 / 1000.0,
+            (double)ns8 * 64.0 / 1000000.0);
     pthread_mutex_unlock(&g_fast_report_mu);
 }
 static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
@@ -570,7 +570,7 @@ int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
     }
     if (__builtin_expect(kind == NK_REG8, 0)) {
         uint64_t sp = r[4];
-        r[0] = ((ncall8_t)(uintptr_t)fn)(r[1], r[2], r[8], r[9],
+        r[0] = native_fast_call8(fn, r[1], r[2], r[8], r[9],
                                          rd64(sp + 0x28), rd64(sp + 0x30), rd64(sp + 0x38), rd64(sp + 0x40));
         r[4] += 8;
         return 1;
