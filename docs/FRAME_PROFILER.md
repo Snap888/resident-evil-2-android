@@ -34,8 +34,14 @@ One aggregate is emitted per 150 presented frames as `[d3d11-cpu]`; entries
 `kN=count/time_ms` identify dispatcher kinds from `gfx/hp_d3d11.cpp`.
 Kinds 10 and 11 are the fast register-forwarding groups (REG4/REG8), not individual
 D3D11 methods. Kinds 40–50 identify Map, UpdateSubresource, draw, texture and buffer
-creation paths. This is bridge-side CPU time only: it does not include guest-side
-work before dispatch or asynchronous worker work after the call returns.
+creation paths (47=CreateTexture2D, 50=CreateBuffer). Kind 80 is the optional
+render-target telemetry wrapper around OMSetRenderTargets; it is not a fast
+register-forwarding group. A zero-valued environment variable must not enable
+that telemetry. [buffer-create] reports per-150-frame CreateBuffer counts,
+descriptor usage (default/immutable/dynamic/staging), total ByteWidth and
+whether initial data was supplied. This is bridge-side CPU time only: it does
+not include guest-side work before dispatch or asynchronous worker work after
+the call returns.
 The profiler is disabled by default and adds two monotonic clock reads plus atomic
 counter updates to intercepted calls when enabled. Use it for short diagnostic runs,
 then turn it off for performance comparisons.
@@ -92,3 +98,10 @@ Do not interpret Present duration or frame interval as GPU time.
 The clean-room Lazy JIT APK workflow is enabled for this branch. It runs the repository
 clean-tree audit before building and uploads the APK plus SHA256 manifest as an Actions
 artifact. Device performance and stability still require on-device testing.
+
+
+## Render-target trace default and buffer profiling correction (2027-01-01)
+
+- The launcher explicitly sets HP_RE2_RT_TRACE=0 by default, but the native classifier previously enabled the trace using only getenv(...) != nullptr. This treated the string "0" as enabled and ran GetResource, QueryInterface, and GetDesc on every intercepted OMSetRenderTargets call. It also emitted FSR target telemetry even though the user had not enabled it.
+- Changed the flag to parse a nonzero integer. Applied the same explicit boolean parsing to HP_TEXLOG and HP_RESLOG, so zero-valued diagnostic variables no longer activate resource logging.
+- Added opt-in per-150-frame [buffer-create] aggregates to split CreateBuffer calls and bytes by D3D11 usage and initial-data presence. This is measurement-only; no buffer reuse/cache is enabled until the immutable-buffer workload and repeat rate are measured.
