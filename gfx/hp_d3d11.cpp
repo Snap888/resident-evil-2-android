@@ -944,14 +944,24 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         }
         return call();
     }
-    case NK_TR_DI: case NK_TR_D: case NK_TR_DII: case NK_TR_DIN: {
+    case NK_TR_DI: case NK_TR_D: case NK_TR_DII: case NK_TR_DIN:
+    case NK_GPU_DRAW: case NK_GPU_DRAW_INDEXED:
+    case NK_GPU_DRAW_INSTANCED: case NK_GPU_DRAW_INDEXED_INSTANCED: {
+        /* Profiling classifies direct draws even when draw tracing is off.
+         * Keep the trace-only bookkeeping out of that normal profile path. */
+        const bool trace_draw = kind == NK_TR_DI || kind == NK_TR_D ||
+            kind == NK_TR_DII || kind == NK_TR_DIN || trace_on();
+        if (!trace_draw) return call();
         static unsigned long last_frame;
         if (g_frame != last_frame) { last_frame = g_frame; g_draw_no = 0; }
         g_draw_no++;
         if (tr_now()) {
-            if (kind == NK_TR_DI) tr_draw(c, "IDX", uint32_t(a[1]), uint32_t(a[2]), int32_t(a[3]), 1);
-            else if (kind == NK_TR_D) tr_draw(c, "DRW", uint32_t(a[1]), uint32_t(a[2]), 0, 1);
-            else if (kind == NK_TR_DII) tr_draw(c, "IDXI", uint32_t(a[1]), uint32_t(a[3]), int32_t(a[4]), uint32_t(a[2]));
+            if (kind == NK_TR_DI || kind == NK_GPU_DRAW_INDEXED)
+                tr_draw(c, "IDX", uint32_t(a[1]), uint32_t(a[2]), int32_t(a[3]), 1);
+            else if (kind == NK_TR_D || kind == NK_GPU_DRAW)
+                tr_draw(c, "DRW", uint32_t(a[1]), uint32_t(a[2]), 0, 1);
+            else if (kind == NK_TR_DII || kind == NK_GPU_DRAW_INDEXED_INSTANCED)
+                tr_draw(c, "IDXI", uint32_t(a[1]), uint32_t(a[3]), int32_t(a[4]), uint32_t(a[2]));
             else tr_draw(c, "DRWI", uint32_t(a[1]), uint32_t(a[3]), 0, uint32_t(a[2]));
         }
         uint64_t r = call();
