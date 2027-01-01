@@ -99,16 +99,12 @@ The existing optional WSI trace is controlled by the launcher setting
 The existing 2.6.9 preparation patch deliberately treats `VK_SUBOPTIMAL_KHR` as a
 usable image/present result and does not request swapchain recreation for it.
 
-The launcher also exposes an opt-in **Surface transform (2.6.9)** A/B setting:
-- **Identity** (default) keeps `VkSwapchainCreateInfoKHR::preTransform = IDENTITY`.
-- **Current** sets `preTransform = surfaceCapabilities.currentTransform` through
-  `RE2_DXVK_PRETRANSFORM=current`.
-
-The exported launcher diagnostic header records the selected `surface_transform` value so A/B captures can be separated without relying on a transient logcat line.
-
-Use this only to test a confirmed surface/current-transform mismatch. It can alter the
-presented image orientation; restart the game after changing it and revert to Identity
-if orientation or scaling is incorrect. The setting is ignored by DXVK 1.9.2.
+DXVK 2.6.9 currently enforces **Identity** for `VkSwapchainCreateInfoKHR::preTransform`.
+The former `Current` A/B selection is intentionally not applied: changing only
+`preTransform` without rotating the swapchain extent and the presenter's image/viewport
+mapping produced portrait output on landscape Android surfaces. A complete pre-rotation
+path is not enabled yet. Do not interpret a requested `current` preference as an active
+pre-rotation experiment; the safe compositor-rotation path remains in use.
 
 ## Important measurement boundary
 
@@ -157,3 +153,36 @@ with the corrected build before drawing conclusions from per-kind resource-creat
 costs or REG4/REG8 forwarding. Existing 2027-01-01 19:09–19:12 logs predate this
 correction; their large per-call maxima may include scheduler delays.
 
+
+
+## Present, resource and process-thread attribution (2027-01-01)
+
+- `[present-outlier]` records individual DXGI Present calls taking at least 20 ms,
+  separating Android surface gate time, DXVK Present wall time, Present-calling-thread
+  CPU time and post-Present pacer time. This makes a 200+ ms wall-time stall distinguishable
+  from CPU work or a pacing delay.
+- `[wsi-trace]` / `[wsi-slow]` continue to separate DXVK 2.6.9 AcquireNextImage,
+  fence waits and QueuePresent. `[queue-timing]` additionally reports Vulkan queue-submit
+  duration and command-queue backpressure. Correlate the sequence of these records with
+  `[present-outlier]`; small QueuePresent time with a large outer Present time points
+  to another presenter wait/flush path rather than the compositor call itself.
+- `[resource-phase]` separates native DXVK CreateTexture2D/CreateBuffer CPU time from
+  wall time. `[texture-cache-cpu]` separately reports key generation, lookup and insertion.
+  The native wall-minus-CPU gap indicates blocking/descheduling inside the native call;
+  it is not by itself a Vulkan allocator measurement.
+- `[thread-cpu]` is sampled once per 150-frame window, only when Full diagnostics are
+  enabled. It reports process-wide CPU time and top thread CPU deltas from
+  `/proc/self/task/*/stat`, so JIT, DXVK compiler and worker threads are visible in
+  addition to the Present-calling thread. The snapshot performs procfs reads and is
+  diagnostic-only.
+- The app's recommended/default backend remains DXVK 1.9.2. Both DXVK backends are
+  configured with one compiler thread; the 2.6.9 backend remains an opt-in comparison.
+- Lazy JIT compilation is synchronous on the guest thread that first reaches a function.
+  `RE2_JIT_MAX_PARALLEL=1` serializes concurrent Cranelift compilation misses; it does
+  not move compilation to a background thread or prewarm unknown functions. AOT/cache
+  prewarming still requires a verified function list or captured workload.
+
+For clean performance comparisons, turn **Full diagnostics** off. It disables the
+frame, resource, process-thread, pacer and GPU timestamp profilers. Compare the same
+scene, route, graphics preset, driver, resolution and thermal state; keep the render
+resolution and Balanced preset unchanged when evaluating the 1366x604 target.
