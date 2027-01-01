@@ -1,5 +1,6 @@
 name: Launcher 2 APK
 # Build the merged resource-cache runtime with the launcher_2 interface.
+# Validate the DXVK surface-transform A/B control and all launcher locales.
 
 on:
   push:
