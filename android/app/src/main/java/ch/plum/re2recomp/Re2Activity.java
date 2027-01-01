@@ -383,7 +383,7 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("RE2_JIT_MAX_PARALLEL", "1");
         Log.i("RE2Recomp", "Lazy JIT parallel compilation limit: 1");
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
-        String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
+        String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "auto");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
         nativeSetenv("RE2_DXVK_PRETRANSFORM", "identity");
         Log.i("RE2Recomp", "DXVK Android surface preTransform: identity; current-transform A/B disabled until full extent and viewport rotation is implemented");
