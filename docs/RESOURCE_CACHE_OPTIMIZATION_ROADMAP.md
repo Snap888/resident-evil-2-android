@@ -31,6 +31,14 @@ Work is split into independently reviewable workstreams and integrated serially 
 - Added DXVK 2.6.9 graphics/compute `vkCreate*Pipelines` timing hooks to the preparation patch. These are required because the 2.6.9 backend does not inherit the 1.9.2 pipeline profiler patch automatically.
 - These changes improve observability and collision safety; they do not yet prove a reduction in transition stalls. The new APK must build and the next device log must correlate D3D11 CPU time, pipeline compile time, resource misses and frame percentiles before changing cache admission thresholds.
 
+## 2027-01-01 adaptive PAK readahead follow-up
+
+- New device logs show that the game files are read from `/storage/emulated/0/Download/Flud/...`, while the previous speculative PAK readahead path was explicitly disabled for all `/storage/` paths. The prefetch worker therefore never warmed the OS page cache for the actual game location.
+- Enabled a tightly bounded FUSE-path experiment: only after contiguous 128 KiB-or-larger reads from the same guest thread, issue a 128 KiB readahead hint, at most once per 512 KiB of forward progress.
+- The prefetch worker now tracks its in-flight operation as well as queued work; the total outstanding speculative request count remains one. It waits for foreground asynchronous and synchronous PAK demand to finish before starting readahead.
+- Demand reads retain priority. This is an OS page-cache hint only: it does not decompress RE Engine resources, populate the D3D11 texture cache, or guarantee that FUSE honors readahead. Validate on device with matched traces before increasing the hint size or worker count.
+- The new logs also show expensive D3D11 texture creation (dispatcher kind 47) during initial resource loading; the texture-cache hash and actual DXVK CreateTexture2D call are both inside this measured bucket. Buffer creation is kind 50. Keep the existing texture cache unchanged until per-resource timings and hit-size distributions establish whether hashing or DXVK allocation/upload dominates.
+
 ## Stages and completion criteria
 
 ### 0. Isolated implementation branch and CI
