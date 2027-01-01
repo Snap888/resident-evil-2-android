@@ -47,10 +47,26 @@ w64_module_t *w64_module_find(const char *name)
     return NULL;
 }
 
+/* Guest PE images are fixed-address mappings and remain loaded for the
+ * process lifetime. Calls into a hot module are frequent (guest dispatch,
+ * import-thunk resolution and lazy-JIT entry), so keep the last successful
+ * module range in TLS. The fallback scan remains authoritative for transitions
+ * between images; no global lock or mutable shared cache is added to dispatch. */
+static __thread w64_module_t *t_last_module;
+
 w64_module_t *w64_module_by_va(uint64_t va)
 {
-    for (int i = 0; i < g_nmods; i++)
-        if (va >= g_mods[i].base && va < g_mods[i].base + g_mods[i].size) return &g_mods[i];
+    w64_module_t *cached = t_last_module;
+    if (cached && va >= cached->base && va - cached->base < cached->size)
+        return cached;
+
+    for (int i = 0; i < g_nmods; i++) {
+        w64_module_t *m = &g_mods[i];
+        if (va >= m->base && va - m->base < m->size) {
+            t_last_module = m;
+            return m;
+        }
+    }
     return NULL;
 }
 
