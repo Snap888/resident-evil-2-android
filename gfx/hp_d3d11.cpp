@@ -461,17 +461,38 @@ static uint64_t texture_cache_limit_bytes() {
     }();
     return limit;
 }
-/* Update both independent fingerprints while reading each source byte once.
- * The previous implementation walked every texture row twice, doubling the
- * bandwidth and serial FNV work on the resource-creation thread. */
+/* Hash both independent 64-bit fingerprints in one pass. Process full
+ * words instead of a serial multiply for every byte: texture payloads are
+ * large, and this runs synchronously on the D3D11 resource-creation thread.
+ * memcpy keeps unaligned row data safe; the cache is process-local, so the
+ * native little-endian word representation is sufficient on Android arm64. */
+static inline uint64_t texture_hash_rotl(uint64_t x, unsigned r) {
+    return (x << r) | (x >> (64 - r));
+}
+static inline uint64_t texture_hash_avalanche(uint64_t x) {
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdull;
+    x ^= x >> 33;
+    x *= 0xc4ceb9fe1a85ec53ull;
+    return x ^ (x >> 33);
+}
 static void texture_hash_add_pair(uint64_t* h, uint64_t* check, const void* ptr, size_t n) {
     const auto* p = static_cast<const uint8_t*>(ptr);
     uint64_t a = *h, b = *check;
-    for (size_t i = 0; i < n; ++i) {
-        const uint64_t v = p[i];
-        a = (a ^ v) * 1099511628211ull;
-        b = (b ^ v) * 1099511628211ull;
+    size_t i = 0;
+    for (; i + sizeof(uint64_t) <= n; i += sizeof(uint64_t)) {
+        uint64_t word;
+        std::memcpy(&word, p + i, sizeof(word));
+        a = texture_hash_rotl(a ^ (word * 0x9e3779b185ebca87ull), 27) *
+            0xc2b2ae3d27d4eb4full + 0x165667b19e3779f9ull;
+        b = texture_hash_rotl(b ^ (word * 0x165667b19e3779f9ull), 31) *
+            0x9e3779b185ebca87ull + 0xc2b2ae3d27d4eb4full;
     }
+    uint64_t tail = 0;
+    for (unsigned shift = 0; i < n; ++i, shift += 8)
+        tail |= uint64_t(p[i]) << shift;
+    a = texture_hash_avalanche(a ^ tail ^ (uint64_t(n) * 0x9e3779b185ebca87ull));
+    b = texture_hash_avalanche(b ^ (tail + uint64_t(n) * 0xc2b2ae3d27d4eb4full));
     *h = a;
     *check = b;
 }
