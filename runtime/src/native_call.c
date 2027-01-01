@@ -17,6 +17,7 @@
 #include <dlfcn.h>
 #include <link.h>
 #include <pthread.h>
+#include <time.h>
 #ifdef __ANDROID__
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -453,6 +454,97 @@ typedef uint64_t (*ncall8_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, u
 typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
                             uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
+/* Optional sampled timing for the zero-copy REG4/REG8 COM fast paths.
+ * These calls intentionally bypass hp_native_trace(), so the D3D11 bridge
+ * profiler cannot see them. Sample 1/64 calls to keep diagnostic overhead
+ * bounded; report estimated aggregate time in fixed call-count windows. */
+static int native_fast_profile_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char *e = getenv("HP_D3D11_PROFILE");
+        enabled = e && *e && atoi(e) != 0;
+    }
+    return enabled;
+}
+static uint64_t native_fast_now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+static uint64_t g_fast_calls[2], g_fast_samples[2], g_fast_sample_ns[2], g_fast_sample_max_ns[2];
+static pthread_mutex_t g_fast_report_mu = PTHREAD_MUTEX_INITIALIZER;
+static __thread uint32_t g_fast_sample_seq[2];
+static void native_fast_profile_record(unsigned group, uint64_t elapsed_ns)
+{
+    __atomic_fetch_add(&g_fast_samples[group], 1, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&g_fast_sample_ns[group], elapsed_ns, __ATOMIC_RELAXED);
+    uint64_t old = __atomic_load_n(&g_fast_sample_max_ns[group], __ATOMIC_RELAXED);
+    while (old < elapsed_ns &&
+           !__atomic_compare_exchange_n(&g_fast_sample_max_ns[group], &old, elapsed_ns, 1,
+                                        __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+}
+static void native_fast_profile_report_if_due(unsigned group, uint64_t call_count)
+{
+    if ((call_count & 0x3fffull) != 0) return;
+    if (pthread_mutex_trylock(&g_fast_report_mu) != 0) return;
+    uint64_t calls4 = __atomic_exchange_n(&g_fast_calls[0], 0, __ATOMIC_RELAXED);
+    uint64_t samples4 = __atomic_exchange_n(&g_fast_samples[0], 0, __ATOMIC_RELAXED);
+    uint64_t ns4 = __atomic_exchange_n(&g_fast_sample_ns[0], 0, __ATOMIC_RELAXED);
+    uint64_t max4 = __atomic_exchange_n(&g_fast_sample_max_ns[0], 0, __ATOMIC_RELAXED);
+    uint64_t calls8 = __atomic_exchange_n(&g_fast_calls[1], 0, __ATOMIC_RELAXED);
+    uint64_t samples8 = __atomic_exchange_n(&g_fast_samples[1], 0, __ATOMIC_RELAXED);
+    uint64_t ns8 = __atomic_exchange_n(&g_fast_sample_ns[1], 0, __ATOMIC_RELAXED);
+    uint64_t max8 = __atomic_exchange_n(&g_fast_sample_max_ns[1], 0, __ATOMIC_RELAXED);
+    if (calls4 || calls8)
+        w64_log("[native-fast-cpu] reg4=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms reg8=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms sample_stride=64",
+            (unsigned long long)calls4, (unsigned long long)samples4,
+            samples4 ? double(ns4) / samples4 / 1000.0 : 0.0, double(max4) / 1000.0,
+            double(ns4) * 64.0 / 1000000.0,
+            (unsigned long long)calls8, (unsigned long long)samples8,
+            samples8 ? double(ns8) / samples8 / 1000.0 : 0.0, double(max8) / 1000.0,
+            double(ns8) * 64.0 / 1000000.0);
+    pthread_mutex_unlock(&g_fast_report_mu);
+}
+static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
+{
+    if (!native_fast_profile_enabled())
+        return ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
+    const unsigned group = 0;
+    uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
+    if ((++g_fast_sample_seq[group] & 63u) != 0) {
+        uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
+        native_fast_profile_report_if_due(group, count);
+        return result;
+    }
+    uint64_t start = native_fast_now_ns();
+    uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
+    uint64_t end = native_fast_now_ns();
+    native_fast_profile_record(group, end >= start ? end - start : 0);
+    native_fast_profile_report_if_due(group, count);
+    return result;
+}
+static uint64_t native_fast_call8(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3,
+                                  uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7)
+{
+    if (!native_fast_profile_enabled())
+        return ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
+    const unsigned group = 1;
+    uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
+    if ((++g_fast_sample_seq[group] & 63u) != 0) {
+        uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
+        native_fast_profile_report_if_due(group, count);
+        return result;
+    }
+    uint64_t start = native_fast_now_ns();
+    uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
+    uint64_t end = native_fast_now_ns();
+    native_fast_profile_record(group, end >= start ? end - start : 0);
+    native_fast_profile_report_if_due(group, count);
+    return result;
+}
+
 /* Zero-copy fast path for hot DXVK COM calls directly on SeCpu.r[16] (NK_REG4 / NK_REG8),
  * avoiding 768-byte SeCpu<->CPU + XMM copy on thousands of per-frame D3D11 calls. */
 int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
@@ -472,7 +564,7 @@ int w64_native_call_fast_r(uint64_t *r, uint64_t fn)
         }
     }
     if (__builtin_expect(kind == NK_REG4, 1)) {
-        r[0] = ((ncall4_t)(uintptr_t)fn)(r[1], r[2], r[8], r[9]);
+        r[0] = native_fast_call4(fn, r[1], r[2], r[8], r[9]);
         r[4] += 8;
         return 1;
     }
@@ -490,13 +582,13 @@ void w64_native_call(CPU *c, uint64_t fn)
 {
     int kind = kind_of(c, fn);
     if (__builtin_expect(kind == NK_REG4, 1)) {
-        c->rax = ((ncall4_t)(uintptr_t)fn)(c->rcx, c->rdx, c->r8, c->r9);
+        c->rax = native_fast_call4(fn, c->rcx, c->rdx, c->r8, c->r9);
         c->rsp += 8;
         return;
     }
     if (__builtin_expect(kind == NK_REG8, 0)) {
         uint64_t sp = c->rsp;
-        c->rax = ((ncall8_t)(uintptr_t)fn)(c->rcx, c->rdx, c->r8, c->r9,
+        c->rax = native_fast_call8(fn, c->rcx, c->rdx, c->r8, c->r9,
                                            rd64(sp + 0x28), rd64(sp + 0x30), rd64(sp + 0x38), rd64(sp + 0x40));
         c->rsp += 8;
         return;
