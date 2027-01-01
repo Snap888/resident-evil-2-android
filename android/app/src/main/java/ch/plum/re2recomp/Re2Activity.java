@@ -440,7 +440,7 @@ public class Re2Activity extends SDLActivity {
          * interlacing even when the user selects a 720p render surface. */
         nativeSetenv("W64_DISPLAY_SIZE", w + "x" + h);
         if (!"native".equals(resMode)) {
-            int maxW = "540".equals(resMode) ? 960 : "900".equals(resMode) ? 1600 : "1080".equals(resMode) ? 1920 : 1280;
+            int maxW = "540".equals(resMode) ? 960 : "900".equals(resMode) ? 1600 : "1080".equals(resMode) ? 1920 : "1366".equals(resMode) ? 1366 : 1280;
             if (w > maxW) {
                 int sw = maxW, sh = Math.round((float) h * maxW / w / 4f) * 4;
                 Log.i("RE2Recomp", "render surface " + sw + "x" + sh + " (display " + w + "x" + h + ")");
