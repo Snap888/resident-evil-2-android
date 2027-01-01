@@ -1475,9 +1475,12 @@ static void ReadFile_(CPU *c)
         ? (uint64_t)elapsed_sec * 1000000ull + (uint64_t)elapsed_nsec / 1000ull
         : 0;
     int slow_trace = 0;
-    if (elapsed_us >= 100000ull) {
+    /* A 60 FPS frame is only 16.7 ms. Capture occasional PAK reads above 4 ms,
+     * not just catastrophic 100 ms stalls; keep logging bounded because the
+     * logger flushes synchronously on Android. */
+    if (elapsed_us >= 4000ull) {
         unsigned slow_id = __atomic_fetch_add(&slow_io_trace_count, 1, __ATOMIC_RELAXED);
-        slow_trace = full_io_trace || slow_id < 24 || (slow_id % 512u) == 0;
+        slow_trace = full_io_trace || slow_id < 32 || (slow_id % 256u) == 0;
     }
     if (trace || slow_trace)
         w64_log("[io-read] end id=%u tid=%llx result=%lld errno=%d elapsed=%lluus path=%s off=%lld size=%u overlapped=%d event=%#llx%s",
