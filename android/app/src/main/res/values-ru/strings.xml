@@ -74,4 +74,5 @@
     <string name="surface_transform_identity">Identity (по умолчанию)</string>
     <string name="surface_transform_current">Текущее преобразование поверхности (A/B)</string>
     <string name="status_surface_transform_restart">Параметр изменён. Перезапустите игру; ориентация изображения может измениться.</string>
+    <string name="res_1366p">1366×768 (HD+ · 1366 пикс.)</string>
 </resources>
