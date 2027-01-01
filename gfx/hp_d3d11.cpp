@@ -683,6 +683,8 @@ static bool thread_profile_on() {
  * this identifies compiler/worker contention that THREAD_CPUTIME_ID on Present
  * cannot see. */
 static void hp_thread_cpu_report() {
+    static std::mutex snapshot_mu;
+    std::lock_guard<std::mutex> snapshot_lock(snapshot_mu);
     static uint64_t previous_process_ns = 0;
     static std::unordered_map<pid_t, uint64_t> previous_ticks;
     struct timespec process_ts{};
