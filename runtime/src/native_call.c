@@ -512,7 +512,7 @@ static int g_native_fast_profile_enabled;
  * thread-local and merge nothing on the hot path. */
 static void native_fast_profile_init(void)
 {
-    const char *e = getenv("HP_D3D11_PROFILE");
+    const char *e = getenv("HP_NATIVE_FAST_PROFILE");
     g_native_fast_profile_enabled = e && *e && atoi(e) != 0;
 }
 
