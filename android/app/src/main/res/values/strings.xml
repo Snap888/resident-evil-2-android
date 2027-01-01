@@ -108,6 +108,10 @@
     <string name="dxvk_backend_192">1.9.2 (Stable)</string>
     <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
     <string name="setting_present_mode">Present mode: %1$s</string>
+    <string name="setting_surface_transform">Surface transform (2.6.9): %1$s</string>
+    <string name="surface_transform_identity">Identity (default)</string>
+    <string name="surface_transform_current">Current surface transform (A/B)</string>
+    <string name="status_surface_transform_restart">Surface transform changed. Restart the game to apply; orientation may change.</string>
     <string name="present_mode_auto">Auto (default)</string>
     <string name="present_mode_mailbox">MAILBOX (low latency)</string>
     <string name="present_mode_fifo">FIFO (stable queue)</string>
