@@ -331,6 +331,7 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("HP_STUTTER", allLogs ? "1" : "0");
         nativeSetenv("HP_D3D11_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("HP_THREAD_PROFILE", allLogs ? "1" : "0");
+        nativeSetenv("RE2_JIT_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("HP_PACER_TRACE", allLogs ? "1" : "0");
         nativeSetenv("RE2_PAK_PROFILE", allLogs ? "1" : "0");
         Log.i("RE2Recomp", "Full diagnostics: " + (allLogs ? "ON" : "OFF"));
