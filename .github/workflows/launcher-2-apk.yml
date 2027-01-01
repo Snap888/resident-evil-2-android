@@ -1,4 +1,5 @@
 name: Launcher 2 APK
+# Build the merged resource-cache runtime with the launcher_2 interface.
 
 on:
   push:
