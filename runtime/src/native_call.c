@@ -527,7 +527,7 @@ static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_
     uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
     uint64_t end = native_fast_now_ns();
     native_fast_profile_record(group, end >= start ? end - start : 0);
-    native_fast_profile_report_if_due(group, count);
+    native_fast_profile_report_if_due(count);
     return result;
 }
 static uint64_t native_fast_call8(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3,
@@ -539,14 +539,14 @@ static uint64_t native_fast_call8(uint64_t fn, uint64_t a0, uint64_t a1, uint64_
     uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
     if ((++g_fast_sample_seq[group] & 63u) != 0) {
         uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
-        native_fast_profile_report_if_due(group, count);
+        native_fast_profile_report_if_due(count);
         return result;
     }
     uint64_t start = native_fast_now_ns();
     uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
     uint64_t end = native_fast_now_ns();
     native_fast_profile_record(group, end >= start ? end - start : 0);
-    native_fast_profile_report_if_due(group, count);
+    native_fast_profile_report_if_due(count);
     return result;
 }
 
