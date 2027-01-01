@@ -121,6 +121,18 @@ Changes:
 
 This removes the per-call profiler counter/clock work from normal and Full-diagnostics runs. It does not alter the actual COM call ABI or game-thread scheduling. To measure native COM method body time in a targeted run, enable `HP_NATIVE_FAST_PROFILE=1` separately in a developer build.
 
+### Perfetto capture recipe for this app
+
+The manifest already declares `<profileable android:shell="true" />`, so Android shell profiling is supported. The game runs in the secondary process `ch.plum.re2recomp:game`.
+
+On a host with ADB:
+```bash
+curl -LO https://raw.githubusercontent.com/google/perfetto/main/tools/cpu_profile
+python3 cpu_profile -n ch.plum.re2recomp:game -f 100
+```
+
+Start the capture, reproduce one short repeatable route for about 10 seconds, then stop it with Ctrl+C. Inspect the per-thread flamegraph and focus on the hot `g_41ea2020` TIDs. For scheduling/blocking analysis, use a Perfetto config that also enables `sched/sched_switch` and `sched/sched_waking` under `linux.ftrace`; this shows whether a worker was running, preempted, or blocked. Keep sampling below 200 Hz per CPU to limit profiling perturbation.
+
 ### Function-level attribution
 
 The existing thread snapshots are only aggregate CPU time by TID. They cannot tell whether a guest worker is spending time in game simulation, job dispatch, decompression, memory copies, or synchronization. The next useful capture is a Perfetto sampled call-stack profile scoped to the RE2 process, combined with `sched/sched_switch` and `sched/sched_waking`. This distinguishes running time from descheduling and blocking. Keep sampling frequency around 100 Hz and profile a short, repeatable gameplay route; high-frequency unwinding can perturb the workload.
