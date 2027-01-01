@@ -3,7 +3,9 @@
     <string name="setting_dxvk_async">Асинхронная компиляция DXVK: %1$s</string>
     <string name="dxvk_async_on">ВКЛ (быстрее загрузка)</string>
     <string name="dxvk_async_off">ВЫКЛ (проверка стабильности)</string>
-    <string name="btn_run_external">Запуск из папки / SD / USB</string>
+    <string name="btn_import_folder">Выбрать папку</string>
+    <string name="btn_import_pack">Выбрать ZIP-архив</string>
+    <string name="btn_run_external">Выбрать папку для запуска без копирования</string>
     <string name="btn_change_external">Выбрать другую папку памяти / SD / USB (удерживайте для сброса)</string>
     <string name="status_source_external">Папка памяти / SD / USB</string>
     <string name="external_permission_required">Для прямого запуска из внутренней памяти, SD или USB на Android 11+ может потребоваться доступ ко всем файлам. Если доступ не разрешён, импортируйте игру через системный выбор файлов.</string>
@@ -29,10 +31,6 @@
     <string name="dxvk_backend_192">1.9.2 (Стабильный)</string>
     <string name="dxvk_backend_269">2.6.9 (GPLALL)</string>
     <string name="setting_present_mode">Режим презентации: %1$s</string>
-    <string name="setting_surface_transform">Преобразование поверхности (2.6.9): %1$s</string>
-    <string name="surface_transform_identity">Identity (по умолчанию)</string>
-    <string name="surface_transform_current">Текущее преобразование поверхности (A/B)</string>
-    <string name="status_surface_transform_restart">Параметр изменён. Перезапустите игру; ориентация изображения может измениться.</string>
     <string name="present_mode_auto">Авто (по умолчанию)</string>
     <string name="present_mode_mailbox">MAILBOX (низкая задержка)</string>
     <string name="present_mode_fifo">FIFO (стабильная очередь)</string>
@@ -61,4 +59,19 @@
     <string name="all_logs_off">ВЫКЛ (обычный режим)</string>
     <string name="status_all_logs_enabled">Полная диагностика включена. Перезапустите игру для записи логов.</string>
     <string name="status_all_logs_disabled">Полная диагностика выключена. Перезапустите игру для применения.</string>
+    <string name="ui_game_data_description">Импортируйте игровые данные из папки или ZIP либо выберите существующую папку на SD/USB для запуска без копирования.</string>
+    <string name="ui_group_game_data">ДАННЫЕ И ИМПОРТ ИГРЫ</string>
+    <string name="ui_group_dxvk">DXVK И ПРОИЗВОДИТЕЛЬНОСТЬ</string>
+    <string name="ui_group_rendering">РЕНДЕРИНГ И СИНХРОНИЗАЦИЯ КАДРОВ</string>
+    <string name="ui_group_diagnostics">ДИАГНОСТИКА</string>
+    <string name="ui_group_support">ИНФОРМАЦИЯ И ПОДДЕРЖКА</string>
+    <string name="btn_github">GitHub</string>
+    <string name="btn_exit">ВЫХОД</string>
+    <string name="ui_group_graphics">ГРАФИКА И ЭКРАН</string>
+    <string name="ui_group_vulkan">VULKAN И DXVK</string>
+    <string name="ui_group_controls">УПРАВЛЕНИЕ</string>
+    <string name="setting_surface_transform">Преобразование поверхности (2.6.9): %1$s</string>
+    <string name="surface_transform_identity">Identity (по умолчанию)</string>
+    <string name="surface_transform_current">Текущее преобразование поверхности (A/B)</string>
+    <string name="status_surface_transform_restart">Параметр изменён. Перезапустите игру; ориентация изображения может измениться.</string>
 </resources>

@@ -7,6 +7,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -53,7 +56,6 @@ public class Launcher extends Activity {
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
-    static final String PREF_DXVK_SURFACE_TRANSFORM = "dxvk_surface_transform"; // identity default; current is opt-in 2.6.9 WSI A/B and may rotate output
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     static final String PREF_ALL_LOGS = "all_diagnostics"; // one-switch full diagnostic capture
@@ -67,7 +69,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, surfaceTransformBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -203,8 +205,8 @@ public class Launcher extends Activity {
         b.setTextColor(Color.WHITE);
         b.setMinHeight(dp(primary ? 82 : 46));
         b.setPadding(dp(10), dp(7), dp(10), dp(7));
-        b.setBackground(rounded(primary ? Color.rgb(196,30,58) : Color.rgb(42,42,47),
-                primary ? Color.rgb(226,62,84) : Color.rgb(67,67,74), primary ? 14 : 12));
+        b.setBackground(rounded(primary ? Color.argb(174,196,30,58) : Color.argb(28,18,20,25),
+                primary ? Color.argb(210,226,62,84) : Color.argb(78,220,224,232), primary ? 14 : 12));
         b.setElevation(dp(primary ? 7 : 2));
     }
 
@@ -218,11 +220,48 @@ public class Launcher extends Activity {
         return t;
     }
 
+    private void styleTab(Button tab, boolean selected) {
+        tab.setAllCaps(false);
+        tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        tab.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
+        tab.setTextColor(Color.WHITE);
+        tab.setMinHeight(dp(38));
+        tab.setPadding(dp(5), dp(4), dp(5), dp(4));
+        tab.setBackground(rounded(selected ? Color.argb(150,132,25,36) : Color.argb(22,18,20,25),
+                selected ? Color.argb(205,235,75,88) : Color.argb(65,220,224,232), 10));
+    }
+
+    private void styleMenuButton(Button button, boolean selected) {
+        button.setAllCaps(false);
+        button.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.LEFT);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setTextColor(Color.WHITE);
+        button.setPadding(dp(16), dp(8), dp(10), dp(8));
+        button.setMinHeight(dp(46));
+        button.setBackground(rounded(selected ? Color.argb(142,196,25,43) : Color.argb(12,255,255,255),
+                selected ? Color.argb(220,255,72,88) : Color.argb(42,235,238,245), 3));
+    }
+
+    private void showMenuPage(int selected, LinearLayout[] pages, Button[] buttons) {
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisibility(i == selected ? View.VISIBLE : View.GONE);
+            styleMenuButton(buttons[i], i == selected);
+        }
+    }
+
+    private void showSettingsPage(int selected, LinearLayout[] pages, Button[] tabs) {
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisibility(i == selected ? View.VISIBLE : View.GONE);
+            styleTab(tabs[i], i == selected);
+        }
+    }
+
     private LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(14), dp(12), dp(14), dp(12));
-        c.setBackground(rounded(Color.argb(232, 29,29,33), Color.rgb(55,55,61), 16));
+        c.setBackground(rounded(Color.argb(112, 13,15,19), Color.argb(112,190,196,208), 16));
         c.setElevation(dp(3));
         return c;
     }
@@ -327,10 +366,6 @@ public class Launcher extends Activity {
         int frameLatencyLabel = frameLatency == 1 ? R.string.frame_latency_1
                 : frameLatency == 3 ? R.string.frame_latency_3 : frameLatency == 4 ? R.string.frame_latency_4 : R.string.frame_latency_2;
         frameLatencyBtn.setText(getString(R.string.setting_frame_latency, getString(frameLatencyLabel)));
-        String surfaceTransform = p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity");
-        surfaceTransformBtn.setText(getString(R.string.setting_surface_transform,
-                getString("current".equals(surfaceTransform) ? R.string.surface_transform_current : R.string.surface_transform_identity)));
-        surfaceTransformBtn.setEnabled("2.6.9".equals(dxvkBackend));
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
                 getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
@@ -429,7 +464,6 @@ public class Launcher extends Activity {
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
-          .append(" surface_transform=").append(p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity"))
           .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
           .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
@@ -601,11 +635,15 @@ public class Launcher extends Activity {
         userDir(this).mkdirs();
         saveDir(this);
 
-        final int bg = Color.rgb(11,11,11);
+        final int bg = Color.TRANSPARENT;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(12), dp(18), dp(8));
+        root.setPadding(dp(14), dp(10), dp(14), dp(8));
         root.setBackgroundColor(bg);
+
+        final ScrollView settingsScroll = new ScrollView(this);
+        settingsScroll.setFillViewport(false);
+        settingsScroll.setClipToPadding(false);
 
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.HORIZONTAL);
@@ -617,14 +655,21 @@ public class Launcher extends Activity {
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setPadding(dp(14), dp(12), dp(14), dp(12));
-        left.setBackground(rounded(Color.rgb(20,20,23), Color.rgb(48,48,53), 18));
-        main.addView(left, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.MATCH_PARENT, 0.40f));
+        left.setBackground(rounded(Color.argb(112, 8,10,14), Color.argb(105,150,155,166), 18));
+        ScrollView leftScroll = new ScrollView(this);
+        leftScroll.setFillViewport(true);
+        leftScroll.setVerticalScrollBarEnabled(false);
+        leftScroll.addView(left);
+        main.addView(leftScroll, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 0.37f));
 
         TextView title = new TextView(this);
-        title.setText("RESIDENT EVIL 2");
+        SpannableString logoText = new SpannableString("RESIDENT EVIL 2");
+        logoText.setSpan(new ForegroundColorSpan(Color.rgb(190, 34, 45)),
+                9, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(logoText);
         title.setTextColor(Color.rgb(244,241,240));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 27);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         left.addView(title);
 
@@ -651,13 +696,13 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(7)));
 
         FrameLayout playCard = new FrameLayout(this);
-        playCard.setBackgroundColor(Color.rgb(35, 12, 17));
+        playCard.setBackground(rounded(Color.argb(150, 72, 9, 18), Color.argb(130,190,42,56), 0));
         playCard.setClipToOutline(true);
         playCard.setClickable(true);
         playCard.setFocusable(true);
         playCard.setContentDescription(getString(R.string.btn_play));
         ImageView playCover = new ImageView(this);
-        playCover.setImageResource(R.drawable.re2_cover);
+        playCover.setImageResource(R.drawable.re2_background);
         playCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
         playCard.addView(playCover, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -677,11 +722,90 @@ public class Launcher extends Activity {
         playCard.setOnClickListener(v -> startGame());
         play = playCard;
         LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(82));
         playLp.topMargin = dp(10);
         playLp.bottomMargin = dp(10);
         left.addView(playCard, playLp);
 
+        // LEFT: game launch plus the five primary menu destinations.
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.VERTICAL);
+        nav.setPadding(0, dp(5), 0, 0);
+        Button dataNav = new Button(this);
+        Button optionsNav = new Button(this);
+        Button vulkanNav = new Button(this);
+        Button controlsNav = new Button(this);
+        Button supportNav = new Button(this);
+        Button[] menuButtons = new Button[] { dataNav, optionsNav, vulkanNav, controlsNav, supportNav };
+        int[] menuLabels = new int[] {
+                R.string.ui_group_game_data, R.string.ui_group_graphics,
+                R.string.ui_group_vulkan, R.string.ui_group_controls,
+                R.string.ui_group_support
+        };
+        for (int i = 0; i < menuButtons.length; i++) {
+            final int pageIndex = i;
+            Button item = menuButtons[i];
+            item.setText(menuLabels[i]);
+            styleMenuButton(item, i == 0);
+            LinearLayout.LayoutParams itemLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+            if (i > 0) itemLp.topMargin = dp(5);
+            nav.addView(item, itemLp);
+        }
+        left.addView(nav);
+
+        // RIGHT: one content page per left-menu group. No second tab strip.
+        LinearLayout settings = new LinearLayout(this);
+        settings.setOrientation(LinearLayout.VERTICAL);
+        settings.setPadding(dp(12), 0, 0, dp(4));
+        settingsScroll.addView(settings);
+
+        LinearLayout dataPage = new LinearLayout(this);
+        dataPage.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout graphicsPage = new LinearLayout(this);
+        graphicsPage.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout vulkanDxvkPage = new LinearLayout(this);
+        vulkanDxvkPage.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout controlsPage = new LinearLayout(this);
+        controlsPage.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout supportPage = new LinearLayout(this);
+        supportPage.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout[] pages = new LinearLayout[] {
+                dataPage, graphicsPage, vulkanDxvkPage, controlsPage, supportPage
+        };
+        settings.addView(dataPage);
+        settings.addView(graphicsPage);
+        settings.addView(vulkanDxvkPage);
+        settings.addView(controlsPage);
+        settings.addView(supportPage);
+
+        LinearLayout rightPanel = new LinearLayout(this);
+        rightPanel.setOrientation(LinearLayout.VERTICAL);
+        rightPanel.addView(settingsScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 0.63f);
+        rightLp.leftMargin = dp(8);
+        main.addView(rightPanel, rightLp);
+        showMenuPage(0, pages, menuButtons);
+        for (int i = 0; i < menuButtons.length; i++) {
+            final int pageIndex = i;
+            menuButtons[i].setOnClickListener(v -> {
+                showMenuPage(pageIndex, pages, menuButtons);
+                settingsScroll.scrollTo(0, 0);
+            });
+        }
+
+        dataPage.addView(sectionLabel(getString(R.string.ui_group_game_data)));
+        LinearLayout dataCard = card();
+        dataCard.addView(sectionLabel(getString(R.string.ui_group_game_data)));
+        TextView dataDescription = new TextView(this);
+        dataDescription.setText(R.string.ui_game_data_description);
+        dataDescription.setTextColor(Color.rgb(175,175,182));
+        dataDescription.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        dataDescription.setPadding(0, 0, 0, dp(10));
+        dataCard.addView(dataDescription);
         LinearLayout importRow = horizontalRow();
         importBtn = new Button(this);
         importBtn.setText(R.string.btn_import_folder);
@@ -691,26 +815,28 @@ public class Launcher extends Activity {
         packBtn.setText(R.string.btn_import_pack);
         styleButton(packBtn, false);
         packBtn.setOnClickListener(v -> pickPack());
-        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, dp(52), 1f);
         half.rightMargin = dp(5);
         importRow.addView(importBtn, half);
-        LinearLayout.LayoutParams half2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        LinearLayout.LayoutParams half2 = new LinearLayout.LayoutParams(0, dp(52), 1f);
         half2.leftMargin = dp(5);
         importRow.addView(packBtn, half2);
-        left.addView(importRow);
+        dataCard.addView(importRow);
 
         cancelBtn = new Button(this);
         cancelBtn.setText(R.string.btn_cancel);
         styleButton(cancelBtn, false);
         cancelBtn.setVisibility(View.GONE);
         cancelBtn.setOnClickListener(v -> { if (importer != null) importer.cancel(); });
-        left.addView(cancelBtn, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        cancelLp.topMargin = dp(7);
+        dataCard.addView(cancelBtn, cancelLp);
 
         externalGameBtn = new Button(this);
         externalGameBtn.setText(R.string.btn_run_external);
         styleButton(externalGameBtn, false);
-        externalGameBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        externalGameBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         externalGameBtn.setOnClickListener(v -> pickExternalGameFolder());
         externalGameBtn.setOnLongClickListener(v -> {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
@@ -721,33 +847,12 @@ public class Launcher extends Activity {
             return true;
         });
         LinearLayout.LayoutParams extLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
         extLp.topMargin = dp(8);
-        left.addView(externalGameBtn, extLp);
+        dataCard.addView(externalGameBtn, extLp);
+        dataPage.addView(dataCard);
 
-        importAotBtn = new Button(this);
-        importAotBtn.setText(R.string.btn_import_aot_cache);
-        styleButton(importAotBtn, false);
-        importAotBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        importAotBtn.setOnClickListener(v -> pickAotCache());
-        LinearLayout.LayoutParams aotLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        aotLp.topMargin = dp(7);
-        left.addView(importAotBtn, aotLp);
-
-        // RIGHT: compact settings cards, independently scrollable on smaller landscape screens.
-        ScrollView settingsScroll = new ScrollView(this);
-        settingsScroll.setFillViewport(false);
-        settingsScroll.setClipToPadding(false);
-        LinearLayout settings = new LinearLayout(this);
-        settings.setOrientation(LinearLayout.VERTICAL);
-        settings.setPadding(dp(12), 0, 0, dp(4));
-        settingsScroll.addView(settings);
-        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.MATCH_PARENT, 0.60f);
-        rightLp.leftMargin = dp(8);
-        main.addView(settingsScroll, rightLp);
-
+        graphicsPage.addView(sectionLabel(getString(R.string.ui_group_graphics)));
         LinearLayout graphics = card();
         graphics.addView(sectionLabel(getString(R.string.ui_graphics_title)));
         LinearLayout graphicsRow = horizontalRow();
@@ -794,9 +899,9 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
         full.topMargin = dp(8);
         graphics.addView(perfBtn, full);
-        settings.addView(graphics);
+        graphicsPage.addView(graphics);
 
-        addGap(settings, 9);
+        vulkanDxvkPage.addView(sectionLabel(getString(R.string.ui_group_vulkan)));
         LinearLayout driver = card();
         driver.addView(sectionLabel(getString(R.string.ui_driver_title)));
         LinearLayout driverTop = horizontalRow();
@@ -827,29 +932,19 @@ public class Launcher extends Activity {
                 status.setText(R.string.drv_removed);
             }
         });
-        touchBtn = new Button(this);
-        touchBtn.setOnClickListener(v -> {
-            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-            String cur = p.getString(PREF_TOUCH, "auto");
-            p.edit().putString(PREF_TOUCH, "auto".equals(cur) ? "on" : "on".equals(cur) ? "off" : "auto").apply();
-            updateSettingButtons();
-        });
-        styleButton(removeDrvBtn, false); styleButton(touchBtn, false);
+        styleButton(removeDrvBtn, false);
         LinearLayout.LayoutParams driverCell3 = new LinearLayout.LayoutParams(0, dp(48), 1f);
         driverCell3.rightMargin = dp(5);
         driverBottom.addView(removeDrvBtn, driverCell3);
-        LinearLayout.LayoutParams driverCell4 = new LinearLayout.LayoutParams(0, dp(48), 1f);
-        driverCell4.leftMargin = dp(5);
-        driverBottom.addView(touchBtn, driverCell4);
         LinearLayout.LayoutParams driverRowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         driverRowLp.topMargin = dp(7);
         driver.addView(driverBottom, driverRowLp);
-        settings.addView(driver);
+        vulkanDxvkPage.addView(driver);
 
-        addGap(settings, 9);
+        addGap(vulkanDxvkPage, 9);
         LinearLayout extra = card();
-        extra.addView(sectionLabel(getString(R.string.ui_extra_title)));
+        extra.addView(sectionLabel(getString(R.string.ui_group_dxvk)));
         dxvkBackendBtn = new Button(this);
         dxvkBackendBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -885,15 +980,6 @@ public class Launcher extends Activity {
             p.edit().putInt(PREF_DXVK_FRAME_LATENCY, next).apply();
             updateSettingButtons();
         });
-        surfaceTransformBtn = new Button(this);
-        surfaceTransformBtn.setOnClickListener(v -> {
-            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-            String current = p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity");
-            p.edit().putString(PREF_DXVK_SURFACE_TRANSFORM,
-                    "current".equals(current) ? "identity" : "current").apply();
-            updateSettingButtons();
-            status.setText(R.string.status_surface_transform_restart);
-        });
         wsiTraceBtn = new Button(this);
         wsiTraceBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -916,9 +1002,8 @@ public class Launcher extends Activity {
             updateSettingButtons();
             status.setText(enabled ? R.string.status_all_logs_enabled : R.string.status_all_logs_disabled);
         });
-        surfaceTransformBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(surfaceTransformBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -928,6 +1013,7 @@ public class Launcher extends Activity {
         LinearLayout.LayoutParams extraGap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         extraGap.topMargin = dp(6);
+        extra.addView(sectionLabel(getString(R.string.ui_group_rendering)));
         extra.addView(fpsHudBtn, extraGap);
         LinearLayout.LayoutParams presentModeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
@@ -937,10 +1023,6 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         frameLatencyLp.topMargin = dp(6);
         extra.addView(frameLatencyBtn, frameLatencyLp);
-        LinearLayout.LayoutParams surfaceTransformLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
-        surfaceTransformLp.topMargin = dp(6);
-        extra.addView(surfaceTransformBtn, surfaceTransformLp);
         LinearLayout.LayoutParams wsiTraceLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         wsiTraceLp.topMargin = dp(6);
@@ -949,28 +1031,44 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         gpuProfileLp.topMargin = dp(6);
 
+        vulkanDxvkPage.addView(extra);
+
+        LinearLayout diagnostics = card();
+        diagnostics.addView(sectionLabel(getString(R.string.ui_group_diagnostics)));
         LinearLayout.LayoutParams allLogsLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
         allLogsLp.topMargin = dp(8);
-        extra.addView(allLogsBtn, allLogsLp);
+        diagnostics.addView(allLogsBtn, allLogsLp);
         TextView asyncNote = new TextView(this);
         asyncNote.setText(R.string.ui_gpu_profile_note);
         asyncNote.setTextColor(Color.rgb(145,145,152));
         asyncNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         asyncNote.setPadding(dp(3), dp(7), dp(3), 0);
-        extra.addView(asyncNote);
-        settings.addView(extra);
+        diagnostics.addView(asyncNote);
+        LinearLayout.LayoutParams diagnosticsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        diagnosticsLp.topMargin = dp(9);
+        supportPage.addView(diagnostics, diagnosticsLp);
+        controlsPage.addView(sectionLabel(getString(R.string.ui_group_controls)));
+        LinearLayout controlsCard = card();
+        controlsCard.addView(sectionLabel(getString(R.string.ui_group_controls)));
+        touchBtn = new Button(this);
+        touchBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String cur = p.getString(PREF_TOUCH, "auto");
+            p.edit().putString(PREF_TOUCH, "auto".equals(cur) ? "on" : "on".equals(cur) ? "off" : "auto").apply();
+            updateSettingButtons();
+        });
+        styleButton(touchBtn, false);
+        controlsCard.addView(touchBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+        controlsPage.addView(controlsCard);
         updateSettingButtons();
 
-        // Full-width footer: ROG mark and runtime tools.
-        LinearLayout footer = horizontalRow();
-        footer.setPadding(dp(2), dp(7), dp(2), 0);
-        TextView rog = new TextView(this);
-        rog.setText("ROG");
-        rog.setTextColor(Color.rgb(196,30,58));
-        rog.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        rog.setTypeface(Typeface.DEFAULT_BOLD);
-        footer.addView(rog, new LinearLayout.LayoutParams(dp(52), dp(38)));
+        // Support and maintenance controls are isolated on their own tab.
+        LinearLayout support = card();
+        support.addView(sectionLabel(getString(R.string.ui_group_support)));
+        LinearLayout toolsRow = horizontalRow();
         if (BuildConfig.LAZY_JIT) {
             clearJitBtn = new Button(this);
             clearJitBtn.setOnClickListener(v -> {
@@ -990,34 +1088,88 @@ public class Launcher extends Activity {
                 status.setText(R.string.status_jit_cache_cleared);
             });
             styleButton(clearJitBtn, false);
-            footer.addView(clearJitBtn, new LinearLayout.LayoutParams(0, dp(38), 1f));
+            clearJitBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            toolsRow.addView(clearJitBtn, new LinearLayout.LayoutParams(0, dp(42), 1f));
             updateJitCacheButton();
         }
         copyLogBtn = new Button(this);
         copyLogBtn.setText(R.string.btn_copy_log);
         copyLogBtn.setOnClickListener(v -> copyRuntimeLog());
         styleButton(copyLogBtn, false);
-        LinearLayout.LayoutParams toolLp = new LinearLayout.LayoutParams(0, dp(38), 1f);
-        toolLp.leftMargin = dp(6);
-        footer.addView(copyLogBtn, toolLp);
+        copyLogBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(0, dp(42), 1f);
+        copyLp.leftMargin = dp(6);
+        toolsRow.addView(copyLogBtn, copyLp);
         exportLogBtn = new Button(this);
         exportLogBtn.setText(R.string.btn_export_log);
         exportLogBtn.setOnClickListener(v -> exportRuntimeLog());
         styleButton(exportLogBtn, false);
-        LinearLayout.LayoutParams toolLp2 = new LinearLayout.LayoutParams(0, dp(38), 1f);
-        toolLp2.leftMargin = dp(6);
-        footer.addView(exportLogBtn, toolLp2);
-        root.addView(footer, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+        exportLogBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        LinearLayout.LayoutParams exportLp = new LinearLayout.LayoutParams(0, dp(42), 1f);
+        exportLp.leftMargin = dp(6);
+        toolsRow.addView(exportLogBtn, exportLp);
+        support.addView(toolsRow);
+        importAotBtn = new Button(this);
+        importAotBtn.setText(R.string.btn_import_aot_cache);
+        styleButton(importAotBtn, false);
+        importAotBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        importAotBtn.setOnClickListener(v -> pickAotCache());
+        LinearLayout.LayoutParams aotLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        aotLp.topMargin = dp(7);
+        support.addView(importAotBtn, aotLp);
 
         helpView = new TextView(this);
-        helpView.setTextColor(Color.rgb(105,105,112));
+        helpView.setTextColor(Color.rgb(145,145,152));
         helpView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
         helpView.setText(R.string.ui_legal_footer);
-        root.addView(helpView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(15)));
+        helpView.setPadding(0, dp(6), 0, 0);
+        support.addView(helpView);
+        LinearLayout.LayoutParams supportLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        supportLp.topMargin = dp(9);
+        supportPage.addView(support, supportLp);
 
-        setContentView(root);
+        FrameLayout screen = new FrameLayout(this);
+        ImageView backdrop = new ImageView(this);
+        backdrop.setImageResource(R.drawable.re2_background);
+        backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        screen.addView(backdrop, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View backdropShade = new View(this);
+        backdropShade.setBackgroundColor(0x4404080D);
+        screen.addView(backdropShade, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout footer = horizontalRow();
+        footer.setGravity(android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
+        footer.setPadding(0, dp(5), dp(4), dp(3));
+        footer.setBackground(rounded(Color.argb(142, 8,10,14), Color.argb(105,150,155,166), 13));
+        Button githubBtn = new Button(this);
+        githubBtn.setText(R.string.btn_github);
+        styleButton(githubBtn, false);
+        githubBtn.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/Snap888/resident-evil-2-android")));
+            } catch (Exception e) {
+                status.setText("Unable to open GitHub: " + String.valueOf(e.getMessage()));
+            }
+        });
+        Button exitBtn = new Button(this);
+        exitBtn.setText(R.string.btn_exit);
+        styleButton(exitBtn, false);
+        exitBtn.setOnClickListener(v -> finishAffinity());
+        LinearLayout.LayoutParams githubLp = new LinearLayout.LayoutParams(dp(112), dp(38));
+        githubLp.leftMargin = dp(7);
+        footer.addView(githubBtn, githubLp);
+        LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(dp(100), dp(38));
+        exitLp.leftMargin = dp(7);
+        footer.addView(exitBtn, exitLp);
+        root.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+        screen.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(screen);
         refresh();
         if (getIntent().getBooleanExtra("autostart", false) && GameImporter.installed(gameDir(this))) {
             startGame();

@@ -1,0 +1,53 @@
+name: Launcher 2 APK
+
+on:
+  push:
+    branches:
+      - launcher_2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launcher-2-apk-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build-lazy-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Build clean-room Lazy JIT APK
+        run: |
+          chmod +x ./build.sh
+          ./build.sh --lazy
+
+      - name: Verify APK output
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find out -maxdepth 1 -type f -name '*.apk' -print)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "No APK was produced in out/"
+            exit 1
+          fi
+          printf 'Built APKs:\n'
+          printf '%s\n' "${apks[@]}"
+          for apk in "${apks[@]}"; do
+            test -s "$apk"
+          done
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResidentEvil2-Android-launcher_2
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14
