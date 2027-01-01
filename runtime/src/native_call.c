@@ -501,7 +501,7 @@ typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, ui
 /* Optional sampled timing for the zero-copy REG4/REG8 COM fast paths.
  * These calls intentionally bypass hp_native_trace(), so the D3D11 bridge
  * profiler cannot see them. Sample 1/64 calls to keep diagnostic overhead
- * bounded; report estimated aggregate time in fixed 16777216-call windows. */
+ * bounded; report estimated aggregate time in one-million-call windows per thread. */
 static pthread_once_t g_native_fast_profile_once = PTHREAD_ONCE_INIT;
 static int g_native_fast_profile_enabled;
 
@@ -575,7 +575,7 @@ static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_
     if (!native_fast_profile_enabled())
         return ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
     const unsigned group = 0;
-    const uint64_t count = ++t_native_fast_profile.calls[group];
+    ++t_native_fast_profile.calls[group];
     uint64_t result;
     if ((++t_native_fast_profile.sample_seq[group] & 63u) != 0) {
         result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
@@ -585,7 +585,6 @@ static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_
         uint64_t finish = native_fast_now_ns();
         native_fast_profile_record(group, finish >= begin ? finish - begin : 0);
     }
-    (void)count;
     native_fast_profile_report_if_due(group);
     return result;
 }
