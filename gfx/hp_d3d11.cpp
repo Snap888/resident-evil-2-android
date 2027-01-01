@@ -13,6 +13,8 @@
 #include <ctime>
 #include <algorithm>
 #include <sys/stat.h>
+#include <dirent.h>
+#include <unistd.h>
 
 #include <d3d11_4.h>
 #include <dxgi1_6.h>
@@ -652,6 +654,7 @@ using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint6
 // atomic traffic on the normal guest-call path.
 static std::atomic<uint64_t> g_d3d11_calls[96]{};
 static std::atomic<uint64_t> g_d3d11_ns[96]{};
+static std::atomic<uint64_t> g_d3d11_wall_ns[96]{};
 /* Texture-cache work happens before the native CreateTexture2D call and was
  * therefore invisible in the per-kind host-call profiler. Keep separate
  * opt-in counters for hashing, lookup and insertion. */
@@ -666,6 +669,86 @@ static uint64_t profile_clock_ns() {
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
 }
+static uint64_t profile_wall_ns() {
+    struct timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
+}
+static bool thread_profile_on() {
+    static const bool enabled = [] { const char* e = std::getenv("HP_THREAD_PROFILE"); return e && *e && std::atoi(e) != 0; }();
+    return enabled;
+}
+/* Process-wide CPU snapshot is intentionally taken once per 150-frame report,
+ * never on each frame. /proc task stat gives per-thread user+system CPU ticks;
+ * this identifies compiler/worker contention that THREAD_CPUTIME_ID on Present
+ * cannot see. */
+static void hp_thread_cpu_report() {
+    static uint64_t previous_process_ns = 0;
+    static std::unordered_map<pid_t, uint64_t> previous_ticks;
+    struct timespec process_ts{};
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &process_ts);
+    const uint64_t process_ns = uint64_t(process_ts.tv_sec) * 1000000000ull + uint64_t(process_ts.tv_nsec);
+    const uint64_t process_delta = previous_process_ns && process_ns >= previous_process_ns
+        ? process_ns - previous_process_ns : 0;
+    previous_process_ns = process_ns;
+    const long ticks_per_second = std::max<long>(1, sysconf(_SC_CLK_TCK));
+    DIR* dir = opendir("/proc/self/task");
+    if (!dir) {
+        w64_log("[thread-cpu] snapshot unavailable errno=%d process_cpu_ms=%.2f",
+            errno, double(process_delta) / 1000000.0);
+        return;
+    }
+    struct Sample { pid_t tid; uint64_t delta; char name[32]; };
+    std::vector<Sample> samples;
+    uint64_t thread_delta_ticks = 0;
+    unsigned count = 0;
+    while (dirent* ent = readdir(dir)) {
+        if (ent->d_name[0] < '0' || ent->d_name[0] > '9') continue;
+        const pid_t tid = pid_t(std::atoi(ent->d_name));
+        char path[128], stat_line[2048], comm[64] = "?";
+        std::snprintf(path, sizeof(path), "/proc/self/task/%d/stat", int(tid));
+        FILE* fp = std::fopen(path, "r");
+        if (!fp) continue;
+        const bool got = std::fgets(stat_line, sizeof(stat_line), fp) != nullptr;
+        std::fclose(fp);
+        if (!got) continue;
+        char* close = std::strrchr(stat_line, ')');
+        if (!close) continue;
+        uint64_t utime = 0, stime = 0;
+        char* save = nullptr;
+        int field = 3;
+        for (char* tok = std::strtok_r(close + 1, " ", &save); tok; tok = std::strtok_r(nullptr, " ", &save), ++field) {
+            if (field == 14) utime = std::strtoull(tok, nullptr, 10);
+            else if (field == 15) { stime = std::strtoull(tok, nullptr, 10); break; }
+        }
+        const uint64_t ticks = utime + stime;
+        auto old = previous_ticks.find(tid);
+        const uint64_t delta = old != previous_ticks.end() && ticks >= old->second ? ticks - old->second : 0;
+        previous_ticks[tid] = ticks;
+        thread_delta_ticks += delta;
+        std::snprintf(path, sizeof(path), "/proc/self/task/%d/comm", int(tid));
+        fp = std::fopen(path, "r");
+        if (fp) { if (std::fgets(comm, sizeof(comm), fp)) comm[std::strcspn(comm, "\r\n")] = 0; std::fclose(fp); }
+        Sample item{}; item.tid = tid; item.delta = delta;
+        std::snprintf(item.name, sizeof(item.name), "%s", comm);
+        samples.push_back(item);
+        ++count;
+    }
+    closedir(dir);
+    std::sort(samples.begin(), samples.end(), [](const Sample& a, const Sample& b) { return a.delta > b.delta; });
+    char top[512] = {}; size_t used = 0;
+    for (size_t i = 0; i < samples.size() && i < 6; ++i) {
+        const double ms = double(samples[i].delta) * 1000.0 / double(ticks_per_second);
+        if (ms < 0.05) continue;
+        int n = std::snprintf(top + used, sizeof(top) - used, "%s%d:%s:%.2fms",
+            used ? "," : "", int(samples[i].tid), samples[i].name, ms);
+        if (n > 0) used += std::min(size_t(n), sizeof(top) - used - 1);
+        if (used + 48 >= sizeof(top)) break;
+    }
+    const double thread_ms = double(thread_delta_ticks) * 1000.0 / double(ticks_per_second);
+    w64_log("[thread-cpu] snapshot threads=%u process_cpu_ms=%.2f task_sum_ms=%.2f top=[%s]",
+        count, double(process_delta) / 1000000.0, thread_ms, top);
+}
 static bool d3d11_profile_on() {
     static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
     return enabled;
@@ -675,15 +758,18 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         if (!d3d11_profile_on())
             return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
         struct timespec t0{}, t1{};
+        const uint64_t wall0 = profile_wall_ns();
         clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t0);
         uint64_t result = reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
         clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t1);
+        const uint64_t wall1 = profile_wall_ns();
         uint64_t start_ns = (uint64_t)t0.tv_sec * 1000000000ull + (uint64_t)t0.tv_nsec;
         uint64_t end_ns = (uint64_t)t1.tv_sec * 1000000000ull + (uint64_t)t1.tv_nsec;
         uint64_t ns = end_ns >= start_ns ? end_ns - start_ns : 0;
         if (kind >= 0 && kind < 96) {
             g_d3d11_calls[kind].fetch_add(1, std::memory_order_relaxed);
             g_d3d11_ns[kind].fetch_add(ns, std::memory_order_relaxed);
+            g_d3d11_wall_ns[kind].fetch_add(wall1 >= wall0 ? wall1 - wall0 : 0, std::memory_order_relaxed);
         }
         return result;
     };
@@ -1360,9 +1446,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     for (int k = 1; k < 96; ++k) {
                         uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
                         uint64_t ns = g_d3d11_ns[k].exchange(0, std::memory_order_relaxed);
+                        uint64_t wall_ns = g_d3d11_wall_ns[k].exchange(0, std::memory_order_relaxed);
                         if (!calls) continue;
-                        int n = std::snprintf(detail + used, sizeof(detail) - used, " k%d=%llu/%.2fms", k,
-                            (unsigned long long)calls, double(ns) / 1000000.0);
+                        int n = std::snprintf(detail + used, sizeof(detail) - used, " k%d=%llu/cpu%.2f/wall%.2fms", k,
+                            (unsigned long long)calls, double(ns) / 1000000.0, double(wall_ns) / 1000000.0);
                         if (n > 0) used += std::min((size_t)n, sizeof(detail) - used - 1);
                         if (used + 48 >= sizeof(detail)) break;
                     }
@@ -1395,6 +1482,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     }
                     if (buffer_used) w64_log("[buffer-create] 150f%s", buffer_detail);
                 }
+                if (thread_profile_on()) hp_thread_cpu_report();
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
                 w_gp_us = w_cp_us = w_sp_us = 0;
