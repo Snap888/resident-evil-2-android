@@ -703,32 +703,31 @@ replace(
 
 
 # 14. HP pipeline compile timing for DXVK 2.6.9.
-# Instrument the actual vkCreate*Pipelines calls in this fork (VK_NULL_HANDLE
-# cache argument and wrapped call formatting differ from the 1.9.2 backend).
+# Instrument the actual vkCreate*Pipelines calls after the app pipeline-cache hook.
 for _pf in ("src/dxvk/dxvk_graphics.cpp", "src/dxvk/dxvk_compute.cpp"):
-    replace(_pf, "#include <iomanip>", "#include <iomanip>\\n#include <chrono>", optional=True)
+    replace(_pf, "#include <iomanip>", "#include <iomanip>\n#include <chrono>", optional=True)
     replace(
         _pf,
         "namespace dxvk {",
-        'extern "C" __attribute__((weak)) void hp_stutter_add_pipe(int is_compute, uint64_t us);\\n\\nnamespace dxvk {',
+        'extern "C" __attribute__((weak)) void hp_stutter_add_pipe(int is_compute, uint64_t us);\n\nnamespace dxvk {',
     )
 
 replace(
     "src/dxvk/dxvk_graphics.cpp",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
-    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);""",
+    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
     auto hpPipeT0 = std::chrono::steady_clock::now();
-    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);
+    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);
     if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(0, uint64_t(us > 0 ? us : 0)); }""",
 )
 replace(
     "src/dxvk/dxvk_graphics.cpp",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
-    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);""",
+    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
     auto hpPipeT0 = std::chrono::steady_clock::now();
-    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);
+    VkResult vr = vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);
     if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(0, uint64_t(us > 0 ? us : 0)); }""",
     optional=True,
 )
@@ -736,11 +735,11 @@ replace(
     "src/dxvk/dxvk_compute.cpp",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
     VkResult vr = vk->vkCreateComputePipelines(vk->device(),
-          VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);""",
+          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);""",
     """    VkPipeline pipeline = VK_NULL_HANDLE;
     auto hpPipeT0 = std::chrono::steady_clock::now();
     VkResult vr = vk->vkCreateComputePipelines(vk->device(),
-          VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);
+          m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);
     if (hp_stutter_add_pipe) { auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - hpPipeT0).count(); hp_stutter_add_pipe(1, uint64_t(us > 0 ? us : 0)); }""",
 )
 
