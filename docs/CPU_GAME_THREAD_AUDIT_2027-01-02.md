@@ -94,6 +94,37 @@ The Win32 `CreateThread` compatibility path creates one native pthread per guest
 
 The separate `SubmitThreadpoolWork_` compatibility path currently creates a pthread per submitted work item. The supplied logs do not establish that this API is a hot path, so it is not replaced with a fixed worker pool in this change: doing so would alter Windows threadpool concurrency, TLS/FLS lifetime, and callback scheduling semantics without evidence that it affects these captures.
 
+## Follow-up captures — 2027-01-02 02:00
+
+Additional captures:
+- `re2-log-20270102-020251.txt`: DXVK 1.9.2, MAILBOX, 1280x564, Balanced.
+- `re2-log-20270102-020009.txt`: DXVK 2.6.9, MAILBOX, 1280x564, Balanced.
+
+The captures are not a controlled A/B run (backend and scene/cache state differ), but they show the same CPU-side pattern:
+- Frame windows start near 16.7–18 ms, then several windows rise into roughly 25–39 ms average frame time.
+- In the heavier windows, `between_present_cpu_ms` rises into roughly 15–27 ms average, with p95 values around 34–45 ms. `present_call_cpu_ms` remains mostly below 0.5 ms.
+- Therefore the long frame is not primarily the DXGI Present call. The CPU is spending the time before Present.
+- `[thread-cpu]` repeatedly lists four or more `g_41ea2020` guest workers among the highest CPU consumers. This still does not identify their guest function-level work.
+- `[jit-profile]` remains absent; these logs do not justify changing Lazy JIT compilation or its compile gate.
+- Resource phases are intermittent contributors. CreateBuffer samples occasionally reach double-digit milliseconds; this does not establish that reusing arbitrary D3D buffers would be safe.
+- `[native-fast-cpu]` reports very large REG4/REG8 call volumes. These measurements were enabled indirectly because Full diagnostics set `HP_D3D11_PROFILE=1`.
+
+### Diagnostic self-overhead removed from the hot COM path
+
+The previous native fast-call profiler performed a shared atomic increment on every REG4/REG8 COM call and sampled function time using two thread-CPU clock reads per 64 calls. With millions of calls across guest workers, this instrumentation itself contended on shared cache lines and distorted the CPU measurements.
+
+Changes:
+- Per-thread counters and sample accumulators replace shared per-call atomics and the global reporting lock.
+- The profiler enable flag is cached in TLS after its first lookup.
+- Native fast-call sampling now uses a separate `HP_NATIVE_FAST_PROFILE` switch.
+- Android Full diagnostics explicitly leaves `HP_NATIVE_FAST_PROFILE=0`; D3D11 resource profiling remains available through `HP_D3D11_PROFILE`.
+
+This removes the per-call profiler counter/clock work from normal and Full-diagnostics runs. It does not alter the actual COM call ABI or game-thread scheduling. To measure native COM method body time in a targeted run, enable `HP_NATIVE_FAST_PROFILE=1` separately in a developer build.
+
+### Function-level attribution
+
+The existing thread snapshots are only aggregate CPU time by TID. They cannot tell whether a guest worker is spending time in game simulation, job dispatch, decompression, memory copies, or synchronization. The next useful capture is a Perfetto sampled call-stack profile scoped to the RE2 process, combined with `sched/sched_switch` and `sched/sched_waking`. This distinguishes running time from descheduling and blocking. Keep sampling frequency around 100 Hz and profile a short, repeatable gameplay route; high-frequency unwinding can perturb the workload.
+
 ## Why this is not a wholesale rewrite of the game loop
 
 The guest simulation and worker routines are compiled from the game executable. Their instruction bodies are not available as source in this repository. The accessible host-side code can be optimized safely, but a replacement scheduler or rewritten game loop would need to preserve:
@@ -109,14 +140,14 @@ Changing those contracts speculatively risks deadlocks, data races, corrupted gu
 
 1. Build the Lazy JIT APK and verify the new native/runtime files compile.
 2. Run the same route with Full diagnostics disabled for performance measurement.
-3. Repeat with Full diagnostics enabled only for attribution.
+3. Repeat with Full diagnostics enabled only for attribution; native fast-call sampling stays disabled unless explicitly enabled separately.
 4. Compare frame p50/p95/p99, long-frame count, `between_present_cpu_ms`, and CPU per guest TID.
 5. For function attribution, capture an Android Perfetto trace with thread scheduling and sampled native call stacks. Existing `[thread-cpu]` snapshots alone cannot identify guest function hotspots.
 6. Keep resolution, Balanced preset, driver, route, and thermal state fixed. Do not infer performance gains from different scenes or different cache-warm states.
 
 ## Changes made
 
-- `runtime/src/native_call.c`: per-thread cache of the last matching native ELF executable range.
+- `runtime/src/native_call.c`: per-thread cache of the last matching native ELF executable range; low-contention opt-in native COM profiler with no per-call shared atomic.
 - `runtime/src/modules.c`: per-thread cache of the last matching guest PE module range.
 
 No thread priority, CPU affinity, worker count, guest ABI, JIT semantics, or resource-cache policy was changed.
