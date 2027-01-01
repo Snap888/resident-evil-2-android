@@ -705,15 +705,17 @@ replace_all(
     "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
     expected=2,
 )
-replace(
+replace_all(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
     "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    expected=2,
 )
-replace(
+replace_all(
     "src/dxvk/dxvk_shader.cpp",
     "vk->vkCreateComputePipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
     "vk->vkCreateComputePipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    expected=1,
 )
 replace(
     "src/dxvk/dxvk_compute.cpp",
