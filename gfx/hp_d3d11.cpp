@@ -1525,6 +1525,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     const uint64_t buf_wall_ns = g_d3d11_wall_ns[NK_BUF].load(std::memory_order_relaxed);
                     char detail[768]; size_t used = 0;
                     for (int k = 1; k < 96; ++k) {
+                        /* GPU command kinds are emitted in their own named summary below. */
+                        if (k >= NK_GPU_DISPATCH && k <= NK_GPU_CS_UAV) continue;
                         uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
                         uint64_t ns = g_d3d11_ns[k].exchange(0, std::memory_order_relaxed);
                         uint64_t wall_ns = g_d3d11_wall_ns[k].exchange(0, std::memory_order_relaxed);
