@@ -2660,20 +2660,32 @@ impl<'a, 'b> Lowerer<'a, 'b> {
 
             Mnemonic::Bt | Mnemonic::Bts | Mnemonic::Btr | Mnemonic::Btc => {
                 let w = self.op_size(ins, 0);
-                if ins.has_lock_prefix() && ins.op0_kind() == OpKind::Memory && m != Mnemonic::Bt {
-                    let addr = self.effective_addr(ins);
-                    let bit_raw = self.read_op(ins, 1, w);
+                let is_mem = ins.op0_kind() == OpKind::Memory;
+                let bit_raw = self.read_op(ins, 1, w);
+                let bits = w * 8;
+                let mut addr = if is_mem { self.effective_addr(ins) } else { 0 };
+                let bit_index = if is_mem && ins.op1_kind() != OpKind::Immediate8 {
+                    // Register-indexed memory bit strings use a signed index. The
+                    // quotient selects another operand-sized memory element.
+                    let signed = self.sign_extend_from(bit_raw, w);
+                    let element = self.b.ins().sshr_imm(signed, bits.trailing_zeros() as i64);
+                    let byte_delta = self.b.ins().imul_imm(element, w as i64);
+                    addr = self.b.ins().iadd(addr, byte_delta);
+                    bit_raw
+                } else {
+                    bit_raw
+                };
+                let bit = self.b.ins().band_imm(bit_index, (bits - 1) as i64);
+                if ins.has_lock_prefix() && is_mem && m != Mnemonic::Bt {
                     let op_code = match m {
                         Mnemonic::Bts => 8u32,
                         Mnemonic::Btr => 9u32,
                         _ => 10u32,
                     };
-                    let _ = self.emit_lock_rmw(addr, bit_raw, w, op_code);
+                    let _ = self.emit_lock_rmw(addr, bit, w, op_code);
                     return Ok(false);
                 }
-                let a = self.read_op(ins, 0, w);
-                let bit_raw = self.read_op(ins, 1, w);
-                let bit = self.b.ins().band_imm(bit_raw, (w * 8 - 1) as i64);
+                let a = if is_mem { self.mem_load(addr, w) } else { self.read_op(ins, 0, w) };
                 if (self.cur_live_flags & RflagsBits::CF) != 0 {
                     let sh = self.b.ins().ushr(a, bit);
                     let cf1 = self.b.ins().band_imm(sh, 1);
@@ -2689,7 +2701,8 @@ impl<'a, 'b> Lowerer<'a, 'b> {
                         Mnemonic::Btc => self.b.ins().bxor(a, mask),
                         _ => unreachable!(),
                     };
-                    self.write_op(ins, 0, res, w);
+                    if is_mem { self.mem_store(addr, res, w); }
+                    else { self.write_op(ins, 0, res, w); }
                 }
                 return Ok(false);
             }
