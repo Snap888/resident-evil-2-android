@@ -384,11 +384,8 @@ public class Re2Activity extends SDLActivity {
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
-        String surfaceTransform = prefs.getString(Launcher.PREF_DXVK_SURFACE_TRANSFORM, "identity");
-        nativeSetenv("RE2_DXVK_PRETRANSFORM",
-                "2.6.9".equals(dxvkBackend) && "current".equals(surfaceTransform) ? "current" : "identity");
-        Log.i("RE2Recomp", "DXVK Android surface preTransform: "
-                + ("2.6.9".equals(dxvkBackend) && "current".equals(surfaceTransform) ? "currentTransform (A/B)" : "identity"));
+        nativeSetenv("RE2_DXVK_PRETRANSFORM", "identity");
+        Log.i("RE2Recomp", "DXVK Android surface preTransform: identity; current-transform A/B disabled until full extent and viewport rotation is implemented");
         boolean wsiTrace = allLogs || prefs.getBoolean(Launcher.PREF_WSI_TRACE, false);
         nativeSetenv("RE2_WSI_TRACE", wsiTrace ? "1" : "0");
         boolean gpuProfile = "2.6.9".equals(dxvkBackend) && (allLogs || prefs.getBoolean(Launcher.PREF_GPU_PROFILE, false));
