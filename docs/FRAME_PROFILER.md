@@ -46,6 +46,18 @@ The profiler is disabled by default and adds two monotonic clock reads plus atom
 counter updates to intercepted calls when enabled. Use it for short diagnostic runs,
 then turn it off for performance comparisons.
 
+## Native D3D11 fast-call sampling
+
+With `HP_D3D11_PROFILE=1`, the zero-copy `REG4` and `REG8` forwarding paths
+now emit sampled `[native-fast-cpu]` records. These hot calls intentionally
+bypass `hp_native_trace()`, so the older `[d3d11-cpu]` totals do not include
+them. One call in 64 is timed; the record includes total calls, sample count,
+sample average and maximum, and a stride-scaled estimated aggregate duration.
+The estimate is diagnostic only (sampling can miss rare long-tail calls), and
+the clock/counter overhead is present only when full D3D11 profiling is enabled.
+Use these records to decide whether native COM forwarding is a meaningful part
+of the CPU time between Present calls before changing the fast dispatcher.
+
 ## DXVK 2.6.9 pipeline compilation
 
 The 2.6.9 preparation patch now instruments the actual graphics and compute
