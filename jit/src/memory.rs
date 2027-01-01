@@ -264,6 +264,18 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg(
     }
     let cpu = &mut *c;
     let expected = cpu.r[0];
+    if n > 1 && (addr as usize & (n - 1)) != 0 {
+        let guard = lock_unaligned(addr);
+        let cur = read_unaligned_width(p, n);
+        let exchanged = (cur & width_mask(n)) == (expected & width_mask(n));
+        if exchanged {
+            write_unaligned_width(p, n, desired);
+        } else {
+            cpu.r[0] = (cpu.r[0] & !width_mask(n)) | cur;
+        }
+        unlock_unaligned(guard);
+        return u32::from(exchanged);
+    }
     match n {
         1 => {
             let a = &*(p as *const core::sync::atomic::AtomicU8);
@@ -321,6 +333,13 @@ pub unsafe extern "C" fn se_jit_lock_xadd(c: *mut SeCpu, addr: u64, addend: u64,
     if p.is_null() {
         return 0;
     }
+    if n > 1 && (addr as usize & (n - 1)) != 0 {
+        let guard = lock_unaligned(addr);
+        let old = read_unaligned_width(p, n);
+        write_unaligned_width(p, n, old.wrapping_add(addend) & width_mask(n));
+        unlock_unaligned(guard);
+        return old;
+    }
     match n {
         1 => (*(p as *const core::sync::atomic::AtomicU8)).fetch_add(addend as u8, Ordering::SeqCst) as u64,
         2 => (*(p as *const core::sync::atomic::AtomicU16)).fetch_add(addend as u16, Ordering::SeqCst) as u64,
@@ -350,6 +369,48 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
         8 | 9 | 10 => 1u64 << ((rhs as usize) & (n * 8 - 1)),
         _ => 0,
     };
+
+    let unaligned = n > 1 && (addr as usize & (n - 1)) != 0;
+    if unaligned {
+        let guard = lock_unaligned(addr);
+        let old = read_unaligned_width(p, n);
+        let mask = width_mask(n);
+        let new = match op {
+            0 => old.wrapping_add(rhs) & mask,
+            1 => old.wrapping_sub(rhs) & mask,
+            2 => old & rhs,
+            3 => old | rhs,
+            4 => old ^ rhs,
+            5 => old.wrapping_add(1) & mask,
+            6 => old.wrapping_sub(1) & mask,
+            7 => rhs & mask,
+            8 => old | bit_mask,
+            9 => old & !bit_mask,
+            10 => old ^ bit_mask,
+            _ => old,
+        };
+        write_unaligned_width(p, n, new & mask);
+        unlock_unaligned(guard);
+        let cpu = &mut *c;
+        let keep_df = cpu.flags & FLAG_DF;
+        let old_cf = cpu.flags & FLAG_CF;
+        match op {
+            0 => cpu.flags = compute_add_flags(old, rhs, n) | keep_df,
+            1 => cpu.flags = compute_sub_flags(old, rhs, n) | keep_df,
+            2 => cpu.flags = compute_logic_flags(old & rhs, n) | keep_df,
+            3 => cpu.flags = compute_logic_flags(old | rhs, n) | keep_df,
+            4 => cpu.flags = compute_logic_flags(old ^ rhs, n) | keep_df,
+            5 => cpu.flags = (compute_add_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
+            6 => cpu.flags = (compute_sub_flags(old, 1, n) & !FLAG_CF) | old_cf | keep_df,
+            7 => {}
+            8 | 9 | 10 => {
+                if (old & bit_mask) != 0 { cpu.flags |= FLAG_CF; }
+                else { cpu.flags &= !FLAG_CF; }
+            }
+            _ => {}
+        }
+        return old;
+    }
 
     macro_rules! do_rmw {
         ($aty:ty, $uty:ty) => {{
@@ -405,6 +466,55 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
         _ => {}
     }
     old
+}
+
+// x86 LOCK operations permit unaligned operands. Native Rust atomics require
+// natural alignment, so serialize unaligned LOCK accesses through address-striped
+// locks and use unaligned raw loads/stores while holding the stripe.
+static UNALIGNED_LOCKS: [AtomicBool; 64] = [const { AtomicBool::new(false) }; 64];
+
+#[inline]
+fn unaligned_lock_index(addr: u64) -> usize {
+    ((addr >> 2) as usize) & (UNALIGNED_LOCKS.len() - 1)
+}
+
+#[inline]
+fn lock_unaligned(addr: u64) -> usize {
+    let idx = unaligned_lock_index(addr);
+    while UNALIGNED_LOCKS[idx]
+        .compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed)
+        .is_err()
+    {
+        core::hint::spin_loop();
+    }
+    idx
+}
+
+#[inline]
+fn unlock_unaligned(idx: usize) {
+    UNALIGNED_LOCKS[idx].store(false, Ordering::Release);
+}
+
+#[inline]
+unsafe fn read_unaligned_width(p: *mut u8, n: usize) -> u64 {
+    match n {
+        1 => core::ptr::read_unaligned(p) as u64,
+        2 => core::ptr::read_unaligned(p as *const u16) as u64,
+        4 => core::ptr::read_unaligned(p as *const u32) as u64,
+        8 => core::ptr::read_unaligned(p as *const u64),
+        _ => 0,
+    }
+}
+
+#[inline]
+unsafe fn write_unaligned_width(p: *mut u8, n: usize, v: u64) {
+    match n {
+        1 => core::ptr::write_unaligned(p, v as u8),
+        2 => core::ptr::write_unaligned(p as *mut u16, v as u16),
+        4 => core::ptr::write_unaligned(p as *mut u32, v as u32),
+        8 => core::ptr::write_unaligned(p as *mut u64, v),
+        _ => {}
+    }
 }
 
 static CMPXCHG16B_LOCKS: [AtomicBool; 64] = [const { AtomicBool::new(false) }; 64];
