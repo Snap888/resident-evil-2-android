@@ -663,7 +663,7 @@ static std::atomic<uint64_t> g_tex_insert_calls{0}, g_tex_insert_ns{0};
 static std::atomic<uint64_t> g_buf_calls[4]{}, g_buf_bytes[4]{}, g_buf_initial[4]{};
 static uint64_t profile_clock_ns() {
     struct timespec ts{};
-    clock_gettime(CLOCK_MONOTONIC, &ts);
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
 }
 static bool d3d11_profile_on() {
