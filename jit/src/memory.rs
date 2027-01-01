@@ -526,8 +526,6 @@ unsafe fn write_unaligned_width(p: *mut u8, n: usize, v: u64) {
     }
 }
 
-static CMPXCHG16B_LOCKS: [AtomicBool; 64] = [const { AtomicBool::new(false) }; 64];
-
 /// Atomic `LOCK CMPXCHG16B [addr]`: compares RDX:RAX with [addr], swaps RCX:RBX if equal, sets ZF.
 #[no_mangle]
 pub unsafe extern "C" fn se_jit_lock_cmpxchg16b(c: *mut SeCpu, addr: u64, identity: u32) -> u32 {
@@ -539,18 +537,15 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg16b(c: *mut SeCpu, addr: u64, identi
     if p.is_null() {
         return 0;
     }
-    let lock = &CMPXCHG16B_LOCKS[((addr >> 4) as usize) & 63];
-    while lock.compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
-        core::hint::spin_loop();
-    }
-    let lo_a = &*(p as *const core::sync::atomic::AtomicU64);
-    let hi_a = &*(p.add(8) as *const core::sync::atomic::AtomicU64);
-    let cur_lo = lo_a.load(Ordering::SeqCst);
-    let cur_hi = hi_a.load(Ordering::SeqCst);
+    // Share the same serialization domain as all other LOCK helpers so
+    // overlapping CMPXCHG16B and smaller LOCK operations cannot interleave.
+    let guard = lock_unaligned(addr);
+    let cur_lo = core::ptr::read_unaligned(p as *const u64);
+    let cur_hi = core::ptr::read_unaligned(p.add(8) as *const u64);
     let cpu = &mut *c;
     let eq = if cur_lo == cpu.r[0] && cur_hi == cpu.r[2] {
-        lo_a.store(cpu.r[3], Ordering::SeqCst);
-        hi_a.store(cpu.r[1], Ordering::SeqCst);
+        core::ptr::write_unaligned(p as *mut u64, cpu.r[3]);
+        core::ptr::write_unaligned(p.add(8) as *mut u64, cpu.r[1]);
         cpu.flags |= FLAG_ZF;
         1u32
     } else {
@@ -559,7 +554,7 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg16b(c: *mut SeCpu, addr: u64, identi
         cpu.flags &= !FLAG_ZF;
         0u32
     };
-    lock.store(false, Ordering::Release);
+    unlock_unaligned(guard);
     eq
 }
 
@@ -1151,3 +1146,28 @@ pub unsafe extern "C" fn se_jit_x87_op(c: *mut SeCpu, op: u32, addr_or_reg: u64,
     });
     (*c).error
 }
+
+#[cfg(test)]
+mod atomic_alignment_tests {
+    use super::*;
+
+    #[test]
+    fn unaligned_lock_xadd_and_cmpxchg_are_supported() {
+        let mut bytes = [0u8; 24];
+        let addr = unsafe { bytes.as_mut_ptr().add(1) } as u64;
+        let mut cpu: SeCpu = unsafe { core::mem::zeroed() };
+
+        unsafe {
+            core::ptr::write_unaligned(addr as *mut u32, 7);
+            let old = se_jit_lock_xadd(&mut cpu, addr, 5, 4 | 0x100);
+            assert_eq!(old, 7);
+            assert_eq!(core::ptr::read_unaligned(addr as *const u32), 12);
+
+            cpu.r[0] = 12;
+            let exchanged = se_jit_lock_cmpxchg(&mut cpu, addr, 99, 4 | 0x100);
+            assert_eq!(exchanged, 1);
+            assert_eq!(core::ptr::read_unaligned(addr as *const u32), 99);
+        }
+    }
+}
+
