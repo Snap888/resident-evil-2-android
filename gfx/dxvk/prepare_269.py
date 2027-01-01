@@ -366,8 +366,8 @@ def replace_regex(rel, pattern, replacement, flags=0):
 # the build if the upstream presenter no longer exposes the expected assignment.
 replace_regex(
     "src/dxvk/dxvk_presenter.cpp",
-    r"(?m)^(\\s*)swapInfo\\.preTransform\\s*=\\s*VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;[ \\t]*$",
-    r"""\\1swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+    r"(?m)^(\s*)swapInfo\.preTransform\s*=\s*VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;[ \t]*$",
+    r"""\1swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
 #ifdef __ANDROID__
     const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
     if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
