@@ -56,6 +56,7 @@ public class Launcher extends Activity {
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
+    static final String PREF_DXVK_SURFACE_TRANSFORM = "dxvk_surface_transform"; // identity default; current is opt-in 2.6.9 WSI A/B
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     static final String PREF_ALL_LOGS = "all_diagnostics"; // one-switch full diagnostic capture
@@ -69,7 +70,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, surfaceTransformBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -366,6 +367,10 @@ public class Launcher extends Activity {
         int frameLatencyLabel = frameLatency == 1 ? R.string.frame_latency_1
                 : frameLatency == 3 ? R.string.frame_latency_3 : frameLatency == 4 ? R.string.frame_latency_4 : R.string.frame_latency_2;
         frameLatencyBtn.setText(getString(R.string.setting_frame_latency, getString(frameLatencyLabel)));
+        String surfaceTransform = p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity");
+        surfaceTransformBtn.setText(getString(R.string.setting_surface_transform,
+                getString("current".equals(surfaceTransform) ? R.string.surface_transform_current : R.string.surface_transform_identity)));
+        surfaceTransformBtn.setEnabled("2.6.9".equals(dxvkBackend));
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
                 getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
@@ -980,6 +985,15 @@ public class Launcher extends Activity {
             p.edit().putInt(PREF_DXVK_FRAME_LATENCY, next).apply();
             updateSettingButtons();
         });
+        surfaceTransformBtn = new Button(this);
+        surfaceTransformBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String current = p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity");
+            p.edit().putString(PREF_DXVK_SURFACE_TRANSFORM,
+                    "current".equals(current) ? "identity" : "current").apply();
+            updateSettingButtons();
+            status.setText(R.string.status_surface_transform_restart);
+        });
         wsiTraceBtn = new Button(this);
         wsiTraceBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -1003,7 +1017,7 @@ public class Launcher extends Activity {
             status.setText(enabled ? R.string.status_all_logs_enabled : R.string.status_all_logs_disabled);
         });
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
-        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
+        styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(surfaceTransformBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
@@ -1023,6 +1037,10 @@ public class Launcher extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         frameLatencyLp.topMargin = dp(6);
         extra.addView(frameLatencyBtn, frameLatencyLp);
+        LinearLayout.LayoutParams surfaceTransformLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        surfaceTransformLp.topMargin = dp(6);
+        extra.addView(surfaceTransformBtn, surfaceTransformLp);
         LinearLayout.LayoutParams wsiTraceLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         wsiTraceLp.topMargin = dp(6);

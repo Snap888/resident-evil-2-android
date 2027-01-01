@@ -70,4 +70,8 @@
     <string name="ui_group_graphics">ГРАФИКА И ЭКРАН</string>
     <string name="ui_group_vulkan">VULKAN И DXVK</string>
     <string name="ui_group_controls">УПРАВЛЕНИЕ</string>
+    <string name="setting_surface_transform">Преобразование поверхности (2.6.9): %1$s</string>
+    <string name="surface_transform_identity">Identity (по умолчанию)</string>
+    <string name="surface_transform_current">Текущее преобразование поверхности (A/B)</string>
+    <string name="status_surface_transform_restart">Параметр изменён. Перезапустите игру; ориентация изображения может измениться.</string>
 </resources>

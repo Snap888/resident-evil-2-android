@@ -146,4 +146,8 @@
     <string name="ui_group_graphics">GRAFIK &amp; ANZEIGE</string>
     <string name="ui_group_vulkan">VULKAN &amp; DXVK</string>
     <string name="ui_group_controls">STEUERUNG</string>
+    <string name="setting_surface_transform">Oberflächentransformation (2.6.9): %1$s</string>
+    <string name="surface_transform_identity">Identity (Standard)</string>
+    <string name="surface_transform_current">Aktuelle Oberflächentransformation (A/B)</string>
+    <string name="status_surface_transform_restart">Einstellung geändert. Spiel neu starten; die Bildausrichtung kann sich ändern.</string>
 </resources>
