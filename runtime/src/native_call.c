@@ -505,92 +505,108 @@ typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, ui
 static pthread_once_t g_native_fast_profile_once = PTHREAD_ONCE_INIT;
 static int g_native_fast_profile_enabled;
 
+/* Profiling must not serialize the hot COM dispatch path. The previous
+ * implementation performed a shared atomic increment for every native call
+ * and sampled into globally contended counters. RE2 issues millions of these
+ * calls, often from several guest worker threads at once. Keep all counters
+ * thread-local and merge nothing on the hot path. */
 static void native_fast_profile_init(void)
 {
     const char *e = getenv("HP_D3D11_PROFILE");
     g_native_fast_profile_enabled = e && *e && atoi(e) != 0;
 }
 
+static __thread int t_native_fast_profile_enabled = -1;
 static int native_fast_profile_enabled(void)
 {
+    if (__builtin_expect(t_native_fast_profile_enabled >= 0, 1))
+        return t_native_fast_profile_enabled;
     pthread_once(&g_native_fast_profile_once, native_fast_profile_init);
-    return g_native_fast_profile_enabled;
+    t_native_fast_profile_enabled = g_native_fast_profile_enabled;
+    return t_native_fast_profile_enabled;
 }
+
 static uint64_t native_fast_now_ns(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
-static uint64_t g_fast_calls[2], g_fast_samples[2], g_fast_sample_ns[2], g_fast_sample_max_ns[2];
-static pthread_mutex_t g_fast_report_mu = PTHREAD_MUTEX_INITIALIZER;
-static __thread uint32_t g_fast_sample_seq[2];
+
+static __thread struct {
+    uint64_t calls[2];
+    uint64_t samples[2];
+    uint64_t sample_ns[2];
+    uint64_t sample_max_ns[2];
+    uint32_t sample_seq[2];
+} t_native_fast_profile;
+
 static void native_fast_profile_record(unsigned group, uint64_t elapsed_ns)
 {
-    __atomic_fetch_add(&g_fast_samples[group], 1, __ATOMIC_RELAXED);
-    __atomic_fetch_add(&g_fast_sample_ns[group], elapsed_ns, __ATOMIC_RELAXED);
-    uint64_t old = __atomic_load_n(&g_fast_sample_max_ns[group], __ATOMIC_RELAXED);
-    while (old < elapsed_ns &&
-           !__atomic_compare_exchange_n(&g_fast_sample_max_ns[group], &old, elapsed_ns, 1,
-                                        __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+    t_native_fast_profile.samples[group]++;
+    t_native_fast_profile.sample_ns[group] += elapsed_ns;
+    if (elapsed_ns > t_native_fast_profile.sample_max_ns[group])
+        t_native_fast_profile.sample_max_ns[group] = elapsed_ns;
 }
-static void native_fast_profile_report_if_due(uint64_t call_count)
+
+static void native_fast_profile_report_if_due(unsigned group)
 {
-    if ((call_count & 0xffffffull) != 0) return;
-    if (pthread_mutex_trylock(&g_fast_report_mu) != 0) return;
-    uint64_t calls4 = __atomic_exchange_n(&g_fast_calls[0], 0, __ATOMIC_RELAXED);
-    uint64_t samples4 = __atomic_exchange_n(&g_fast_samples[0], 0, __ATOMIC_RELAXED);
-    uint64_t ns4 = __atomic_exchange_n(&g_fast_sample_ns[0], 0, __ATOMIC_RELAXED);
-    uint64_t max4 = __atomic_exchange_n(&g_fast_sample_max_ns[0], 0, __ATOMIC_RELAXED);
-    uint64_t calls8 = __atomic_exchange_n(&g_fast_calls[1], 0, __ATOMIC_RELAXED);
-    uint64_t samples8 = __atomic_exchange_n(&g_fast_samples[1], 0, __ATOMIC_RELAXED);
-    uint64_t ns8 = __atomic_exchange_n(&g_fast_sample_ns[1], 0, __ATOMIC_RELAXED);
-    uint64_t max8 = __atomic_exchange_n(&g_fast_sample_max_ns[1], 0, __ATOMIC_RELAXED);
-    if (calls4 || calls8)
-        w64_log("[native-fast-cpu] reg4=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms reg8=%llu/%llu samples avg=%.2fus max=%.2fus est_total=%.2fms sample_stride=64",
-            (unsigned long long)calls4, (unsigned long long)samples4,
-            samples4 ? (double)ns4 / samples4 / 1000.0 : 0.0, (double)max4 / 1000.0,
-            (double)ns4 * 64.0 / 1000000.0,
-            (unsigned long long)calls8, (unsigned long long)samples8,
-            samples8 ? (double)ns8 / samples8 / 1000.0 : 0.0, (double)max8 / 1000.0,
-            (double)ns8 * 64.0 / 1000000.0);
-    pthread_mutex_unlock(&g_fast_report_mu);
+    uint64_t calls = t_native_fast_profile.calls[group];
+    /* One report per million calls per thread; no global atomics or locks. */
+    if ((calls & 0xfffffull) != 0) return;
+    uint64_t samples = t_native_fast_profile.samples[group];
+    uint64_t ns = t_native_fast_profile.sample_ns[group];
+    uint64_t max_ns = t_native_fast_profile.sample_max_ns[group];
+    w64_log("[native-fast-cpu] kind=reg%u calls=%llu samples=%llu avg=%.2fus max=%.2fus est_total=%.2fms sample_stride=64",
+            group ? 8u : 4u,
+            (unsigned long long)calls,
+            (unsigned long long)samples,
+            samples ? (double)ns / (double)samples / 1000.0 : 0.0,
+            (double)max_ns / 1000.0,
+            (double)ns * 64.0 / 1000000.0);
+    t_native_fast_profile.calls[group] = 0;
+    t_native_fast_profile.samples[group] = 0;
+    t_native_fast_profile.sample_ns[group] = 0;
+    t_native_fast_profile.sample_max_ns[group] = 0;
 }
+
 static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
     if (!native_fast_profile_enabled())
         return ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
     const unsigned group = 0;
-    uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
-    if ((++g_fast_sample_seq[group] & 63u) != 0) {
-        uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
-        native_fast_profile_report_if_due(count);
-        return result;
+    const uint64_t count = ++t_native_fast_profile.calls[group];
+    uint64_t result;
+    if ((++t_native_fast_profile.sample_seq[group] & 63u) != 0) {
+        result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
+    } else {
+        uint64_t begin = native_fast_now_ns();
+        result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
+        uint64_t finish = native_fast_now_ns();
+        native_fast_profile_record(group, finish >= begin ? finish - begin : 0);
     }
-    uint64_t start = native_fast_now_ns();
-    uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
-    uint64_t end = native_fast_now_ns();
-    native_fast_profile_record(group, end >= start ? end - start : 0);
-    native_fast_profile_report_if_due(count);
+    (void)count;
+    native_fast_profile_report_if_due(group);
     return result;
 }
+
 static uint64_t native_fast_call8(uint64_t fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3,
                                   uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7)
 {
     if (!native_fast_profile_enabled())
         return ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
     const unsigned group = 1;
-    uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
-    if ((++g_fast_sample_seq[group] & 63u) != 0) {
-        uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
-        native_fast_profile_report_if_due(count);
-        return result;
+    ++t_native_fast_profile.calls[group];
+    uint64_t result;
+    if ((++t_native_fast_profile.sample_seq[group] & 63u) != 0) {
+        result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
+    } else {
+        uint64_t begin = native_fast_now_ns();
+        result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
+        uint64_t finish = native_fast_now_ns();
+        native_fast_profile_record(group, finish >= begin ? finish - begin : 0);
     }
-    uint64_t start = native_fast_now_ns();
-    uint64_t result = ((ncall8_t)(uintptr_t)fn)(a0, a1, a2, a3, a4, a5, a6, a7);
-    uint64_t end = native_fast_now_ns();
-    native_fast_profile_record(group, end >= start ? end - start : 0);
-    native_fast_profile_report_if_due(count);
+    native_fast_profile_report_if_due(group);
     return result;
 }
 
