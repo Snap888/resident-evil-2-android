@@ -637,9 +637,20 @@ int w64_user32_mode(int i, int *w, int *h)
     screen_init();
     int n = 0, have_screen = 0;
     for (size_t k = 0; k < sizeof g_modes / sizeof *g_modes; k++) {
-        if (g_modes[k][0] > g_sw || g_modes[k][1] > g_sh) continue;
-        if (g_modes[k][0] == g_sw && g_modes[k][1] == g_sh) have_screen = 1;
-        if (n++ == i) { *w = g_modes[k][0]; *h = g_modes[k][1]; return 1; }
+        const int mw = g_modes[k][0], mh = g_modes[k][1];
+        if (mw > g_sw || mh > g_sh) continue;
+        /* Do not expose 4:3/16:9 desktop modes on an ultrawide Android
+         * SurfaceView. The compositor stretches the fixed buffer to the
+         * panel, while RE Engine may persist the first enumerated mode
+         * (often 800x600) as PCResolution. Keep only modes matching the
+         * actual render-surface aspect ratio; append the exact surface below. */
+        const uint64_t lhs = (uint64_t)mw * (uint64_t)g_sh;
+        const uint64_t rhs = (uint64_t)mh * (uint64_t)g_sw;
+        const uint64_t diff = lhs > rhs ? lhs - rhs : rhs - lhs;
+        const uint64_t scale = (uint64_t)g_sw * (uint64_t)g_sh;
+        if (scale && diff * 100u > scale * 2u) continue;
+        if (mw == g_sw && mh == g_sh) have_screen = 1;
+        if (n++ == i) { *w = mw; *h = mh; return 1; }
     }
     if (!have_screen && n == i) { *w = g_sw; *h = g_sh; return 1; }
     return 0;
