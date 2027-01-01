@@ -267,23 +267,62 @@ static void range_refresh(void)
     pthread_mutex_unlock(&g_range_mu);
 }
 
-static int range_contains(const native_range_t *ranges,
-                          unsigned count, uint64_t va)
+static int range_find(const native_range_t *ranges,
+                       unsigned count, uint64_t va, unsigned *index_out)
 {
-    for (unsigned i = 0; i < count; i++)
-        if (va >= ranges[i].lo && va < ranges[i].hi) return 1;
+    for (unsigned i = 0; i < count; i++) {
+        const uint64_t lo = ranges[i].lo;
+        const uint64_t hi = ranges[i].hi;
+        if (va >= lo && va < hi) {
+            if (index_out) *index_out = i;
+            return 1;
+        }
+    }
     return 0;
 }
 
+/* Native COM dispatch is one of the hottest paths in the RE2 runtime:
+ * every guest call to a DXVK vtable method reaches w64_native_code().
+ * ELF executable ranges are append-only for the lifetime of the backend, so
+ * remember the last matching range per host thread. This avoids both the
+ * repeated PE-module scan and the linear ELF-range scan for the overwhelmingly
+ * common case where a thread repeatedly calls methods in the same DXVK image.
+ *
+ * The cache is thread-local and contains only immutable bounds. A newly loaded
+ * ELF image cannot invalidate a hit; misses still consult the published range
+ * snapshot and refresh it once before returning false. */
+static __thread uint64_t t_exec_range_lo;
+static __thread uint64_t t_exec_range_hi;
+
 int w64_native_code(uint64_t va)
 {
-    /* Guest PE dispatch is the hot path; never rescan the dynamic loader for it. */
+    /* Fastest case: a thread is still dispatching into its last native image. */
+    const uint64_t cached_lo = t_exec_range_lo;
+    const uint64_t cached_hi = t_exec_range_hi;
+    if (__builtin_expect(va >= cached_lo && va < cached_hi, 1))
+        return 1;
+
+    /* Guest PE and sentinel targets cannot be native ELF code. */
     if (w64_module_by_va(va) || W64_IS_SENTINEL(va)) return 0;
+
     unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
-    if (range_contains(g_exec_ranges, n, va)) return 1;
-    range_refresh(); /* a library may have been loaded since the previous lookup */
+    unsigned found = 0;
+    if (range_find(g_exec_ranges, n, va, &found)) {
+        t_exec_range_lo = g_exec_ranges[found].lo;
+        t_exec_range_hi = g_exec_ranges[found].hi;
+        return 1;
+    }
+
+    /* A library may have been loaded since the previous lookup. Refresh only
+     * on a miss, then cache the newly published matching range if present. */
+    range_refresh();
     n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
-    return range_contains(g_exec_ranges, n, va);
+    if (range_find(g_exec_ranges, n, va, &found)) {
+        t_exec_range_lo = g_exec_ranges[found].lo;
+        t_exec_range_hi = g_exec_ranges[found].hi;
+        return 1;
+    }
+    return 0;
 }
 
 int w64_native_image(uint64_t va)
