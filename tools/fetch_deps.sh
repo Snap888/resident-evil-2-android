@@ -33,6 +33,7 @@ if [ ! -d dxvk-gplall/.git ]; then
 fi
 git -C dxvk-gplall fetch -q --depth 1 origin "$DXVK_GPLALL_COMMIT"
 git -C dxvk-gplall checkout -q --detach FETCH_HEAD
+[ "$(git -C dxvk-gplall rev-parse HEAD)" = "$DXVK_GPLALL_COMMIT" ] || { echo "ERROR: DXVK-GPLALL source pin mismatch" >&2; exit 1; }
 git -C dxvk-gplall submodule update --init --recursive --depth 1
 echo "dxvk-gplall pinned commit $DXVK_GPLALL_COMMIT"
 
