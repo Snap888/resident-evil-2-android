@@ -1063,6 +1063,13 @@ replace(
 )
 
 
+# Keep the command-buffer queue at its declared hard maximum (not max + 1).
+replace(
+    "src/dxvk/dxvk_queue.cpp",
+    "return m_submitQueue.size() + m_finishQueue.size() <= MaxNumQueuedCommandBuffers;",
+    "return m_submitQueue.size() + m_finishQueue.size() < MaxNumQueuedCommandBuffers;",
+)
+
 # Fail closed if any known pipeline creation path escaped the persistent cache.
 for _rel in ("src/dxvk/dxvk_graphics.cpp", "src/dxvk/dxvk_shader.cpp", "src/dxvk/dxvk_compute.cpp"):
     _text = (dst / _rel).read_text()
