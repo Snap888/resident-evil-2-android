@@ -330,6 +330,9 @@ public class Re2Activity extends SDLActivity {
         nativeSetenv("HP_GPU_TIMESTAMPS", allLogs ? "1" : "0");
         nativeSetenv("HP_STUTTER", allLogs ? "1" : "0");
         nativeSetenv("HP_D3D11_PROFILE", allLogs ? "1" : "0");
+        /* Per-COM-call CPU sampling adds work to millions of hot calls. Keep it
+         * independently opt-in instead of coupling it to Full diagnostics. */
+        nativeSetenv("HP_NATIVE_FAST_PROFILE", "0");
         nativeSetenv("HP_THREAD_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("RE2_JIT_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("HP_PACER_TRACE", allLogs ? "1" : "0");
