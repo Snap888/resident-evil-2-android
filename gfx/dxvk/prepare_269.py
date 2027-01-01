@@ -28,6 +28,15 @@ def replace(rel, old, new, optional=False):
         sys.exit(f"prepare_269.py: pattern not found in {rel}:\n{old[:200]}")
     p.write_text(t.replace(old, new, 1))
 
+def replace_all(rel, old, new, expected=None):
+    """Replace every exact call site and fail if upstream source changed."""
+    p = dst / rel
+    t = p.read_text()
+    count = t.count(old)
+    if count == 0 or (expected is not None and count != expected):
+        sys.exit(f"prepare_269.py: expected {expected if expected is not None else 'at least 1'} matches in {rel}, found {count}:\\n{old[:200]}")
+    p.write_text(t.replace(old, new))
+
 # 1. Generate version.h & buildenv.h
 gen = dst / "generated"
 gen.mkdir(exist_ok=True)
@@ -315,11 +324,12 @@ replace(
     "#include <xmmintrin.h>",
     "#if defined(__x86_64__) || defined(__i386__)\n#include <xmmintrin.h>\n#else\n#define _MM_HINT_T0 3\nstatic inline void _mm_prefetch(const char* p, int) { __builtin_prefetch(p, 0, 3); }\n#endif",
 )
+# Chunk indexing is derived from ChunkPageBits in dxvk_allocator.h.
+# Change the exponent so address-to-chunk mapping remains internally consistent.
 replace(
-    "src/dxvk/dxvk_memory.cpp",
-    "VkDeviceSize chunkSize = MaxChunkSize;",
-    "VkDeviceSize chunkSize = 32u << 20;",
-    optional=True,
+    "src/dxvk/dxvk_allocator.h",
+    "constexpr static uint32_t ChunkPageBits = 12u;",
+    "constexpr static uint32_t ChunkPageBits = 9u;",
 )
 replace(
     "src/dxvk/dxvk_memory.cpp",
@@ -689,10 +699,11 @@ replace(
     }
   }""",
 )
-replace(
+replace_all(
     "src/dxvk/dxvk_graphics.cpp",
     "vk->vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE, 1, &info, nullptr, &pipeline);",
     "vk->vkCreateGraphicsPipelines(vk->device(), m_device->hpPipelineCache(), 1, &info, nullptr, &pipeline);",
+    expected=2,
 )
 replace(
     "src/dxvk/dxvk_shader.cpp",
@@ -1051,6 +1062,12 @@ replace(
           entry.timelines = m_timelines;""",
 )
 
+
+# Fail closed if any known pipeline creation path escaped the persistent cache.
+for _rel in ("src/dxvk/dxvk_graphics.cpp", "src/dxvk/dxvk_shader.cpp", "src/dxvk/dxvk_compute.cpp"):
+    _text = (dst / _rel).read_text()
+    if "vkCreateGraphicsPipelines(vk->device(), VK_NULL_HANDLE" in _text or "vkCreateComputePipelines(vk->device(), VK_NULL_HANDLE" in _text:
+        sys.exit(f"prepare_269.py: uncached pipeline creation remains in {_rel}")
 
 # Record SHA256 of prepare_269.py for incremental builds
 sha = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
