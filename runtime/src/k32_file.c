@@ -448,6 +448,7 @@ typedef struct {
     off_t last_read_end;
     uint64_t last_read_tid;
     int sequential_hint;
+    off_t last_prefetch_end;
 } fobj_t;
 #define STD_IN  0x00000000F0000010ull
 #define STD_OUT 0x00000000F0000014ull
@@ -497,6 +498,7 @@ static pthread_cond_t g_async_read_cv = PTHREAD_COND_INITIALIZER;
 static async_read_req_t *g_async_read_head, *g_async_read_tail;
 static unsigned g_async_read_queued;
 static unsigned g_async_read_prefetch_queued;
+static unsigned g_async_read_prefetch_active;
 static unsigned g_async_read_active;
 static unsigned g_async_prefetch_completed;
 static int g_async_read_ready;
@@ -1009,13 +1011,14 @@ static void *async_prefetch_worker(void *unused)
     (void)unused;
     for (;;) {
         pthread_mutex_lock(&g_async_read_mu);
-        while (g_async_read_active || !g_async_read_head || !g_async_read_head->prefetch_only)
+        while (g_async_read_active || g_async_read_prefetch_active || !g_async_read_head || !g_async_read_head->prefetch_only)
             pthread_cond_wait(&g_async_read_cv, &g_async_read_mu);
         async_read_req_t *r = g_async_read_head;
         g_async_read_head = r->next;
         if (!g_async_read_head) g_async_read_tail = NULL;
         if (g_async_read_queued) g_async_read_queued--;
         if (g_async_read_prefetch_queued) g_async_read_prefetch_queued--;
+        g_async_read_prefetch_active++;
         pthread_cond_broadcast(&g_async_read_cv);
         pthread_mutex_unlock(&g_async_read_mu);
 
@@ -1026,6 +1029,10 @@ static void *async_prefetch_worker(void *unused)
         if (completed == 1u || (completed % 512u) == 0u)
             w64_log("[pak-prefetch] completed=%u offset=%lld bytes=%u readahead=%s",
                 completed, (long long)r->offset, r->size, rc == 0 ? "ok" : "fadvise-fallback");
+        pthread_mutex_lock(&g_async_read_mu);
+        if (g_async_read_prefetch_active) g_async_read_prefetch_active--;
+        pthread_cond_broadcast(&g_async_read_cv);
+        pthread_mutex_unlock(&g_async_read_mu);
         close(r->fd);
         free(r);
     }
@@ -1120,7 +1127,7 @@ static int async_prefetch_submit(int fd, off_t offset, size_t size)
         }
     }
     if (g_async_read_queued >= W64_ASYNC_READ_QUEUE_LIMIT
-        || g_async_read_prefetch_queued >= W64_ASYNC_PREFETCH_QUEUE_LIMIT) {
+        || g_async_read_prefetch_queued + g_async_read_prefetch_active >= W64_ASYNC_PREFETCH_QUEUE_LIMIT) {
         pthread_mutex_unlock(&g_async_read_mu);
         close(r->fd);
         free(r);
@@ -1329,23 +1336,22 @@ static void ReadFile_(CPU *c)
     size_t prefetch_size = 0;
     if (ov && off >= 0 && requested >= (32u << 10)) {
         int package_file = pak_file;
-        /* Android shared/removable storage is commonly FUSE-backed. Repeated
-         * readahead() hints there caused thousands of speculative 256 KiB
-         * cache-warm operations during gameplay, competing with real PAK
-         * demand reads and memory reclaim. Keep demand I/O asynchronous, but
-         * disable speculative PAK readahead on /storage/*; retain it for direct
-         * filesystem paths where kernel readahead is predictable. */
         int storage_fuse_path = !strncmp(o->path, "/storage/", 9);
-        if (package_file && !storage_fuse_path) {
+        if (package_file) {
             uint64_t tid = w64_thread_id();
             off_t previous_end = __atomic_load_n(&o->last_read_end, __ATOMIC_RELAXED);
             uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
-            /* Only prefetch after two consecutive ranges from the same guest
-             * thread. Random PAK seeks must not flood the filesystem cache. */
+            /* Only prefetch after contiguous ranges from one guest thread. On
+             * FUSE-backed /storage, use a smaller 128 KiB hint and at most one
+             * hint per 512 KiB of forward progress; direct files keep 256 KiB. */
             if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
-                prefetch_pending = 1;
                 prefetch_offset = off + (off_t)requested;
-                prefetch_size = requested > (256u << 10) ? (256u << 10) : requested;
+                prefetch_size = requested > ((storage_fuse_path ? 128u : 256u) << 10)
+                    ? ((storage_fuse_path ? 128u : 256u) << 10) : requested;
+                off_t last_prefetch = __atomic_load_n(&o->last_prefetch_end, __ATOMIC_RELAXED);
+                if (!storage_fuse_path || !last_prefetch
+                    || prefetch_offset >= last_prefetch + (512u << 10))
+                    prefetch_pending = 1;
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
             __atomic_store_n(&o->last_read_tid, tid, __ATOMIC_RELAXED);
@@ -1366,8 +1372,8 @@ static void ReadFile_(CPU *c)
             wr64(ov + 8, 0);
             if (async_read_submit(o->fd, AP(1), requested, off, ov, event)) {
                 /* Demand is now visible to its workers before cache warming. */
-                if (prefetch_pending)
-                    (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
+                if (prefetch_pending && async_prefetch_submit(o->fd, prefetch_offset, prefetch_size))
+                    __atomic_store_n(&o->last_prefetch_end, prefetch_offset + (off_t)prefetch_size, __ATOMIC_RELAXED);
                 if (A(3)) wr32(A(3), 0);
                 w64_set_last_error(ERROR_IO_PENDING);
                 RET(0);
@@ -1380,8 +1386,7 @@ static void ReadFile_(CPU *c)
     int pak_cacheable = pak_file && off >= 0
         && requested >= W64_PAK_CACHE_MIN_BLOCK
         && requested <= W64_PAK_CACHE_MAX_BLOCK;
-    int sync_pak_demand = pak_cacheable
-        && strncmp(o->path, "/storage/", 9) != 0;
+    int sync_pak_demand = pak_file && off >= 0;
     if (ov) {
         /* Complete pread synchronously, but preserve Win32 OVERLAPPED
          * completion semantics for callers that wait on hEvent. */
@@ -1415,6 +1420,12 @@ static void ReadFile_(CPU *c)
         if (n >= 0) { wr64(ov, 0); wr64(ov + 8, (uint64_t)n); }
         else { wr64(ov, 0xC0000001u); wr64(ov + 8, 0); }
     } else if (pak_file) {
+        /* Count synchronous PAK demand so the speculative readahead worker
+         * never runs concurrently with a foreground package read. */
+        pthread_mutex_lock(&g_async_read_mu);
+        g_async_read_active++;
+        pthread_cond_broadcast(&g_async_read_cv);
+        pthread_mutex_unlock(&g_async_read_mu);
         /* Serialize every non-OVERLAPPED PAK read on this handle so the
          * pread+lseek cache path cannot race a smaller read on the same fd. */
         pthread_mutex_lock(&o->read_mu);
@@ -1445,11 +1456,15 @@ static void ReadFile_(CPU *c)
             while (n < 0 && errno == EINTR);
         }
         pthread_mutex_unlock(&o->read_mu);
+        pthread_mutex_lock(&g_async_read_mu);
+        if (g_async_read_active) g_async_read_active--;
+        pthread_cond_broadcast(&g_async_read_cv);
+        pthread_mutex_unlock(&g_async_read_mu);
     } else {
         n = read(o->fd, AP(1), requested);
     }
-    if (n >= 0 && prefetch_pending)
-        (void)async_prefetch_submit(o->fd, prefetch_offset, prefetch_size);
+    if (n >= 0 && prefetch_pending && async_prefetch_submit(o->fd, prefetch_offset, prefetch_size))
+        __atomic_store_n(&o->last_prefetch_end, prefetch_offset + (off_t)prefetch_size, __ATOMIC_RELAXED);
     clock_gettime(io_clock, &ts1);
     /* Normalize the nanosecond borrow before converting to unsigned. Casting a
      * negative tv_nsec delta to uint64_t first wraps to ~2^64 and corrupts logs. */
