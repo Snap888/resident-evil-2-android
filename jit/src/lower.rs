@@ -2663,7 +2663,10 @@ impl<'a, 'b> Lowerer<'a, 'b> {
                 let is_mem = ins.op0_kind() == OpKind::Memory;
                 let bit_raw = self.read_op(ins, 1, w);
                 let bits = w * 8;
-                let mut addr = if is_mem { self.effective_addr(ins) } else { 0 };
+                let mut addr = self.b.ins().iconst(types::I64, 0);
+                if is_mem {
+                    addr = self.effective_addr(ins);
+                }
                 let bit_index = if is_mem && ins.op1_kind() != OpKind::Immediate8 {
                     // Register-indexed memory bit strings use a signed index. The
                     // quotient selects another operand-sized memory element.
