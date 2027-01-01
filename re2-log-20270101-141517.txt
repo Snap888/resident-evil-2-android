@@ -1,0 +1,1599 @@
+=== Resident Evil 2 Android Diagnostic Header ===
+App: v0.3.14 (code 24, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=native preset=balanced fps=60 driver=custom:drv_1798665176533 touch=auto dxvk=1.9.2 present=mailbox wsi_trace=true gpu_timestamps=true
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+DXVK backend: 1.9.2 | requested: 1.9.2
+Render: 2448x1080 | physical display: 2448x1080 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x72e9268000..0x72e9550c90)
+[texture-cache] backend=1.9.2 budget=2048 MiB (configured maximum)
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[mobile-perf] display=2448x1080 render=2448x1080 gpu=Adreno740v2 adreno7=1 interlaced=1 override=auto
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] DXVK backend: 1.9.2 | requested: 1.9.2
+[diag] Render: 2448x1080 | physical display: 2448x1080 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x74256d3750
+[android] gamepad GameSir-X4A for Xbox
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] Lazy JIT ready (1 PE images, 74074 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[pak-disk-cache] permanently disabled; reading original PAK files (OS page cache + bounded RAM block cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=2448x1080 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (2448x1080)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x72f4584199
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x72d1a44ad0 (CSteamID)
+[dxvk] hp: loaded VkPipelineCache (3316 KB)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x72e95067b4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x72e9515090 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9514af0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953a164 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x72e953a01c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x72e95410a0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e9541e74 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9539e94 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] db6f6ddb-ac77-4e88-8253-819df9bbf140
+[native] callback target=0x72e953b190 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950dc20 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] c0bfa96c-e089-44fb-8eaf-26f8796190da
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950bf98 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x72e950b9c8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95067c4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9507430 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x72e9507b5c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[res] big vb 32 MB
+[res] live 69 MB (peak 69): vb 34 MB/2 ib 0 MB/1 cb 0 MB/22 sbuf 34 MB/7
+[res] big vb 64 MB
+[res] live 143 MB (peak 143): vb 98 MB/3 ib 10 MB/2 cb 0 MB/22 sbuf 34 MB/7
+[native] callback target=0x72e950b800 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9506cd0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9508040 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95069dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95085a8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x72e95070ac image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x72e953bb4c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[native] callback target=0x72e953c6a8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x72e953d4ac image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e952bad8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d4cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[io-read] end id=1 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=4 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=5 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=12 tid=1054 result=139536 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_003.pak off=-1 size=139536 overlapped=0 event=0
+[io-read] end id=14 tid=1054 result=140304 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=-1 size=140304 overlapped=0 event=0
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[io-read] end id=21 tid=1068 result=64299 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605753649 size=64299 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[io-read] end id=22 tid=1068 result=115277 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605817948 size=115277 overlapped=1 event=0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[io-read] end id=23 tid=1068 result=33480 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17600850094 size=33480 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x72e950984c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95159fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d4dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a46c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=24 tid=1068 result=36 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644158450 size=36 overlapped=1 event=0
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95365fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[native] callback target=0x72e953d4ec image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x72e9516978 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950894c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x72e950b268 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e950ad54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950b00c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[io-read] end id=26 tid=1068 result=3366 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17589161839 size=3366 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[io-read] end id=30 tid=1068 result=209635 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=666962002 size=209635 overlapped=1 event=0
+[native] callback target=0x72e94fd09c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95021bc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94d987c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503438 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94de9f0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94dde70 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94db2ec image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d49c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[io-read] end id=33 tid=1068 result=74547 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603014764 size=74547 overlapped=1 event=0
+[io-read] end id=40 tid=1068 result=7480 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17588248418 size=7480 overlapped=1 event=0
+[native] callback target=0x72e950aae0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[native] callback target=0x72e951807c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x72e9537fe8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x72e953515c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a688 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9517124 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a8c4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95178d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5254 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e97d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e65cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e768c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e8728 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ea890 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb1bc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb444 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e3c3c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9509d40 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e95161b0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=58 tid=1068 result=28070 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4743290 size=28070 overlapped=1 event=0
+[wasapi] MMDeviceEnumerator created
+[io-read] end id=73 tid=1068 result=179240 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4771360 size=179240 overlapped=1 event=0
+[xaudio2.9] XAudio2Create -> 0x72f55c2e78
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x72b35beb98
+[io-read] end id=81 tid=1068 result=48497 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669128311 size=48497 overlapped=1 event=0
+[io-read] end id=86 tid=1068 result=65802 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4950600 size=65802 overlapped=1 event=0
+[io-read] end id=88 tid=1068 result=179135 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17639041645 size=179135 overlapped=1 event=0
+[pak-prefetch] completed=1 offset=17639220780 bytes=131072 readahead=ok
+[io-read] end id=92 tid=1068 result=78011 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669636381 size=78011 overlapped=1 event=0
+[io-read] end id=93 tid=1068 result=156098 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669714392 size=156098 overlapped=1 event=0
+[io-read] end id=96 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3492412 size=262144 overlapped=1 event=0
+[io-read] end id=100 tid=1068 result=170782 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4278844 size=170782 overlapped=1 event=0
+[io-read] end id=110 tid=1068 result=14240 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17640562200 size=14240 overlapped=1 event=0
+[io-read] end id=143 tid=1068 result=28074 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3399364 size=28074 overlapped=1 event=0
+[io-read] end id=197 tid=1068 result=23618 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1859490 size=23618 overlapped=1 event=0 sampled
+[io-read] end id=211 tid=1068 result=51358 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=2614582 size=51358 overlapped=1 event=0 sampled
+[io-read] end id=238 tid=1068 result=21608 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=227058 size=21608 overlapped=1 event=0 sampled
+[io-read] end id=249 tid=1068 result=10032 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=384306 size=10032 overlapped=1 event=0 sampled
+[io-read] end id=277 tid=1068 result=2657 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17643566656 size=2657 overlapped=1 event=0 sampled
+[io-read] end id=294 tid=1068 result=4791 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644471834 size=4791 overlapped=1 event=0 sampled
+[io-read] end id=377 tid=1068 result=24 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18439661833 size=24 overlapped=1 event=0 sampled
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[io-read] end id=468 tid=1068 result=60784 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17668194200 size=60784 overlapped=1 event=0 sampled
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[frame-profiler] 150f sync=0 frame_ms avg=16.78 p50=16.7 p95=16.7 p99=21.2 max=33.3 | present_thread_cpu_ms avg=0.65 p50=0.49 p95=1.07 p99=4.78 max=11.25 scope=Present-calling-thread-only | present_ms avg=0.16 p50=0.1 p95=0.4 p99=0.9 max=2.0 | gate_avg=0.00 pace_avg=15.29 | buckets(<20,20-30,30-45,45-80,80-150,>150)=148,1,1,0,0,0 | pipeline gp=135(6ms) cp=69(1ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=305/148.11ms k48=1/0.01ms k49=37/7.31ms k50=198/98.38ms
+[texture-cache-cpu] 150f key=309/240.83ms find=184/0.25ms hits=4 insert=180/0.19ms
+[user32] resize 0x10010: 2448x1080 -> 1920x1080 (at 0,0)
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b378914
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[native] callback target=0x72e952ba84 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ded50 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ead90 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94dfbe4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x72e94ea104 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95035cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f57b3010 size=1536x864 fmt=13 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=162 draw=0 role=depth index=0 resource=0x75f57b2170 size=1536x864 fmt=19 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94efd54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94efec4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eeac4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eef64 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ef770 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e4414 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e4074 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e9cd0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e2e8c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb33c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f56d2c70 size=1536x864 fmt=26 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94ea28c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5754 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5b88 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f57b4210 size=1920x1080 fmt=26 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=162 draw=0 role=depth index=0 resource=0x75f57b50b0 size=1920x1080 fmt=39 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[spike] f163 dt=708.4ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=15.9ms sync=0 | gp=1(0.1ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e953d4fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x72e94e465c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e49dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e306c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95396b8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94d87e4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=183 draw=0 role=color index=0 resource=0x75f56f28f0 size=1920x1080 fmt=28 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[spike] f184 dt=2737.2ms gate=0.0ms present=0.1ms pace=8.4ms thread_cpu=104.6ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=5 misses=251 hit_bytes=65616 miss_bytes=112123801 evictions=0 entries=251 resident=109495 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=8.62/0.15/3.76/0.04 max_us=699.17/4.53/81.82/17.34
+[pak-cache] reads=1024 hits=11 misses=1013 hit_bytes=396300 miss_bytes=205988901 admissions=1 probationary=120 stores=121 stored_bytes=5741170 evictions=0 evicted_bytes=0 invalidations=0 resident=5606 KiB hot_resident=160 KiB hot_admissions=3 hot_invalidations=0 size_reads=131/140/128/625/0 size_hits=11/0/0/0/0 size_read_bytes=6043356/12482920/24018925/163840000/0 size_hit_bytes=396300/0/0/0/0
+[frame-profiler] 150f sync=0 frame_ms avg=22.98 p50=16.7 p95=28.5 p99=162.0 max=708.4 | present_thread_cpu_ms avg=2.76 p50=2.68 p95=5.15 p99=6.11 max=15.94 scope=Present-calling-thread-only | present_ms avg=0.21 p50=0.2 p95=0.5 p99=1.6 max=1.6 | gate_avg=0.00 pace_avg=5.86 | buckets(<20,20-30,30-45,45-80,80-150,>150)=134,9,5,0,0,2 | pipeline gp=13(2ms) cp=8(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=192/1196.43ms k49=2/0.02ms k50=273/31.52ms k80=1402/30.88ms
+[texture-cache-cpu] 150f key=194/214.98ms find=139/0.27ms hits=2 insert=137/0.20ms
+[io-read] end id=3091 tid=1068 result=180 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22480759898 size=180 overlapped=1 event=0 sampled
+[spike] f366 dt=533.3ms gate=0.0ms present=0.1ms pace=10.5ms thread_cpu=59.0ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[frame-profiler] 150f sync=0 frame_ms avg=17.21 p50=16.7 p95=17.1 p99=33.3 max=33.3 | present_thread_cpu_ms avg=3.17 p50=3.14 p95=3.86 p99=5.58 max=6.32 scope=Present-calling-thread-only | present_ms avg=0.10 p50=0.1 p95=0.2 p99=0.3 max=0.4 | gate_avg=0.00 pace_avg=10.31 | buckets(<20,20-30,30-45,45-80,80-150,>150)=144,1,5,0,0,0 | pipeline gp=2(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=65/11.04ms k50=24/0.71ms k80=1643/9.80ms
+[texture-cache-cpu] 150f key=65/134.01ms find=65/0.07ms hits=0 insert=65/0.09ms
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x72f4589ea1
+[spike] f532 dt=1033.3ms gate=0.0ms present=0.1ms pace=1.6ms thread_cpu=108.1ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e94fd5c8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94fdf68 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[frame-profiler] 150f sync=0 frame_ms avg=17.33 p50=16.7 p95=18.2 p99=39.3 max=60.7 | present_thread_cpu_ms avg=3.18 p50=3.08 p95=4.22 p99=5.23 max=6.10 scope=Present-calling-thread-only | present_ms avg=0.10 p50=0.1 p95=0.2 p99=0.7 max=1.8 | gate_avg=0.00 pace_avg=8.06 | buckets(<20,20-30,30-45,45-80,80-150,>150)=143,3,3,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=12/9.24ms k80=2171/6.61ms
+[texture-cache-cpu] 150f key=12/48.11ms find=12/0.02ms hits=0 insert=12/0.02ms
+[xaudio2] last 10.0s: peak 0.075 frames 484096 (48.4kHz) cbs 472 q 0..4096 qlow 2 underruns 0
+[texture-cache] hits=8 misses=504 hit_bytes=131184 miss_bytes=295556281 evictions=0 entries=504 resident=288629 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=16.84 p50=16.7 p95=17.1 p99=18.2 max=43.0 | present_thread_cpu_ms avg=2.92 p50=2.83 p95=4.09 p99=6.44 max=14.95 scope=Present-calling-thread-only | present_ms avg=0.25 p50=0.1 p95=0.7 p99=0.9 max=1.2 | gate_avg=0.00 pace_avg=9.47 | buckets(<20,20-30,30-45,45-80,80-150,>150)=149,0,1,0,0,0 | pipeline gp=13(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=121/31.23ms k50=240/11.97ms k80=1736/1.75ms
+[texture-cache-cpu] 150f key=123/188.84ms find=122/0.16ms hits=2 insert=120/0.19ms
+[native] callback target=0x72e94e367c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503728 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e3460 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=1 resource=0x75f57b36d0 size=1536x864 fmt=29 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=2 resource=0x75f57b1f30 size=1536x864 fmt=24 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94e5d10 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=1 resource=0x75f57b4f90 size=1536x864 fmt=61 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=777 draw=0 role=color index=0 resource=0x75f5700c30 size=1024x1024 fmt=65 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=778 draw=0 role=color index=0 resource=0x75f583c890 size=1920x1080 fmt=65 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94d8790 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9502544 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503078 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[frame-profiler] 150f sync=0 frame_ms avg=20.06 p50=19.9 p95=23.3 p99=35.1 max=43.7 | present_thread_cpu_ms avg=7.31 p50=6.57 p95=12.01 p99=32.92 max=37.98 scope=Present-calling-thread-only | present_ms avg=10.26 p50=11.6 p95=15.5 p99=19.2 max=19.7 | gate_avg=0.00 pace_avg=0.89 | buckets(<20,20-30,30-45,45-80,80-150,>150)=80,67,3,0,0,0 | pipeline gp=13(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=62/1.06ms k49=1/0.01ms k50=119/0.45ms k80=14858/5.87ms
+[texture-cache-cpu] 150f key=63/15.69ms find=61/0.08ms hits=1 insert=60/0.03ms
+[dxgi] 1000 presents
+[frame-profiler] 150f sync=0 frame_ms avg=20.28 p50=20.0 p95=22.4 p99=24.1 max=56.2 | present_thread_cpu_ms avg=7.47 p50=7.03 p95=11.46 p99=12.51 max=14.21 scope=Present-calling-thread-only | present_ms avg=11.04 p50=11.6 p95=14.3 p99=15.9 max=16.0 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=75,74,0,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=3/0.13ms k80=15538/7.24ms
+[texture-cache-cpu] 150f key=3/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.305 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=20.19 p50=19.9 p95=23.1 p99=27.6 max=35.8 | present_thread_cpu_ms avg=12.03 p50=12.77 p95=16.37 p99=18.93 max=33.81 scope=Present-calling-thread-only | present_ms avg=6.19 p50=5.6 p95=12.9 p99=16.0 max=16.8 | gate_avg=0.00 pace_avg=0.03 | buckets(<20,20-30,30-45,45-80,80-150,>150)=80,69,1,0,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.05ms k50=135/0.35ms k80=34996/10.59ms
+[texture-cache-cpu] 150f key=1/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x72e95169cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9515a50 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e951c7b4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95180d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e952bcc0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=6.32/0.16/4.12/0.02 max_us=248.49/2.97/89.74/6.30
+[pak-cache] reads=2048 hits=15 misses=2033 hit_bytes=595908 miss_bytes=417099201 admissions=4 probationary=239 stores=243 stored_bytes=12204156 evictions=0 evicted_bytes=0 invalidations=0 resident=11918 KiB hot_resident=945 KiB hot_admissions=10 hot_invalidations=0 size_reads=254/264/266/1264/0 size_hits=15/0/0/0/0 size_read_bytes=12101478/23826783/50416832/331350016/0 size_hit_bytes=595908/0/0/0/0
+[frame-profiler] 150f sync=0 frame_ms avg=18.45 p50=16.8 p95=25.2 p99=38.3 max=39.7 | present_thread_cpu_ms avg=7.06 p50=4.60 p95=14.88 p99=19.31 max=22.09 scope=Present-calling-thread-only | present_ms avg=1.19 p50=0.2 p95=5.4 p99=8.3 max=9.0 | gate_avg=0.00 pace_avg=3.06 | buckets(<20,20-30,30-45,45-80,80-150,>150)=108,36,6,0,0,0 | pipeline gp=45(3ms) cp=2(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=115/23.44ms k50=131/7.52ms k80=16841/7.90ms
+[texture-cache-cpu] 150f key=119/85.04ms find=110/0.27ms hits=4 insert=106/0.11ms
+[spike] f1370 dt=58.5ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=9.9ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=15 misses=753 hit_bytes=580720 miss_bytes=363496217 evictions=0 entries=753 resident=354976 KiB limit=2097152 KiB
+[io-read] end id=5293 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=21448457711 size=262144 overlapped=1 event=0 sampled
+[frame-profiler] 150f sync=0 frame_ms avg=18.85 p50=16.7 p95=32.0 p99=60.5 max=64.2 | present_thread_cpu_ms avg=4.25 p50=4.01 p95=8.53 p99=10.61 max=12.38 scope=Present-calling-thread-only | present_ms avg=0.21 p50=0.1 p95=0.5 p99=1.0 max=3.8 | gate_avg=0.00 pace_avg=6.82 | buckets(<20,20-30,30-45,45-80,80-150,>150)=131,10,5,4,0,0 | pipeline gp=8(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=194/51.37ms k49=15/0.36ms k50=319/11.92ms k80=4228/22.21ms
+[texture-cache-cpu] 150f key=200/321.47ms find=196/2.99ms hits=6 insert=190/0.68ms
+[spike] f1525 dt=55.8ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=11.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[res] live 359 MB (peak 359): uav-tex 0 MB/4 tex3d 6 MB/51 staging 0 MB/4 vb 192 MB/256 ib 52 MB/249 cb 0 MB/764 sbuf 99 MB/270 buf 6 MB/14
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.75/0.17/3.45/0.06 max_us=44.11/3.33/86.41/19.32
+[pak-cache] reads=3072 hits=28 misses=3044 hit_bytes=1111738 miss_bytes=615942185 admissions=27 probationary=399 stores=426 stored_bytes=23989605 evictions=0 evicted_bytes=0 invalidations=0 resident=23427 KiB hot_resident=5392 KiB hot_admissions=40 hot_invalidations=0 size_reads=428/386/420/1838/0 size_hits=28/0/0/0/0 size_read_bytes=20206732/34936900/80089619/481820672/0 size_hit_bytes=1111738/0/0/0/0
+[xaudio2] last 10.0s: peak 0.199 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=19.64 p50=16.8 p95=38.7 p99=55.8 max=62.6 | present_thread_cpu_ms avg=6.34 p50=5.89 p95=9.79 p99=21.22 max=27.29 scope=Present-calling-thread-only | present_ms avg=0.32 p50=0.3 p95=0.7 p99=1.4 max=2.5 | gate_avg=0.00 pace_avg=2.48 | buckets(<20,20-30,30-45,45-80,80-150,>150)=124,13,7,6,0,0 | pipeline gp=6(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=57/26.88ms k50=1795/55.90ms k80=4883/2.85ms
+[texture-cache-cpu] 150f key=62/69.09ms find=61/3.45ms hits=5 insert=56/0.09ms
+[texture-cache] hits=35 misses=989 hit_bytes=10736240 miss_bytes=508214553 evictions=0 entries=989 resident=496303 KiB limit=2097152 KiB
+[texture-cache] hits=92 misses=1188 hit_bytes=23589488 miss_bytes=530939161 evictions=0 entries=1188 resident=518495 KiB limit=2097152 KiB
+[texture-cache] hits=178 misses=1358 hit_bytes=37143152 miss_bytes=564563225 evictions=0 entries=1358 resident=551331 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=17.57 p50=16.7 p95=23.6 p99=33.5 max=39.2 | present_thread_cpu_ms avg=6.67 p50=6.67 p95=8.17 p99=11.04 max=11.72 scope=Present-calling-thread-only | present_ms avg=0.23 p50=0.1 p95=0.6 p99=1.0 max=1.5 | gate_avg=0.00 pace_avg=0.51 | buckets(<20,20-30,30-45,45-80,80-150,>150)=135,13,2,0,0,0 | pipeline gp=16(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=470/39.57ms k49=1/0.06ms k80=4800/3.04ms
+[texture-cache-cpu] 150f key=624/331.02ms find=624/42.75ms hits=154 insert=470/0.49ms
+[io-read] end id=8423 tid=1068 result=208814 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18624514874 size=208814 overlapped=1 event=0 sampled
+[texture-cache] hits=179 misses=1613 hit_bytes=37208688 miss_bytes=615520537 evictions=0 entries=1613 resident=601094 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.50/0.18/3.45/0.23 max_us=38.54/4.90/66.93/20.94
+[pak-cache] reads=4096 hits=61 misses=4035 hit_bytes=2739611 miss_bytes=777875971 admissions=118 probationary=588 stores=706 stored_bytes=49791194 evictions=0 evicted_bytes=0 invalidations=0 resident=48624 KiB hot_resident=22951 KiB hot_admissions=164 hot_invalidations=0 size_reads=649/646/574/2227/0 size_hits=61/0/0/0/0 size_read_bytes=31224161/56113310/109483423/583794688/0 size_hit_bytes=2739611/0/0/0/0
+[texture-cache] hits=183 misses=1865 hit_bytes=38150768 miss_bytes=669479193 evictions=0 entries=1865 resident=653788 KiB limit=2097152 KiB
+[spike] f1929 dt=66.1ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=10.3ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[res] live 488 MB (peak 488): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/4 vb 247 MB/601 ib 64 MB/594 cb 0 MB/2023 sbuf 140 MB/291 buf 29 MB/40
+[spike] f1963 dt=90.8ms gate=0.0ms present=0.5ms pace=0.0ms thread_cpu=29.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=24.92 p50=17.8 p95=57.6 p99=75.8 max=90.8 | present_thread_cpu_ms avg=8.27 p50=6.83 p95=15.85 p99=29.42 max=36.13 scope=Present-calling-thread-only | present_ms avg=0.34 p50=0.2 p95=1.1 p99=2.4 max=3.2 | gate_avg=0.00 pace_avg=0.98 | buckets(<20,20-30,30-45,45-80,80-150,>150)=91,25,16,17,1,0 | pipeline gp=2(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=644/70.03ms k49=1/0.04ms k50=855/5.97ms k80=6332/3.70ms
+[texture-cache-cpu] 150f key=654/510.79ms find=653/6.22ms hits=10 insert=643/1.58ms
+[spike] f1977 dt=85.8ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=23.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f1982 dt=59.8ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=30.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=190 misses=2114 hit_bytes=41583216 miss_bytes=805274329 evictions=0 entries=2114 resident=786400 KiB limit=2097152 KiB
+[spike] f2004 dt=60.4ms gate=0.0ms present=1.0ms pace=0.0ms thread_cpu=24.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.50/0.19/1.88/0.00 max_us=343.70/3.44/87.60/0.00
+[pak-cache] reads=5120 hits=61 misses=5059 hit_bytes=2739611 miss_bytes=972418667 admissions=121 probationary=726 stores=847 stored_bytes=57226146 evictions=0 evicted_bytes=0 invalidations=0 resident=55884 KiB hot_resident=23488 KiB hot_admissions=167 hot_invalidations=0 size_reads=788/834/751/2747/0 size_hits=61/0/0/0/0 size_read_bytes=38161941/72575465/144311304/720109568/0 size_hit_bytes=2739611/0/0/0/0
+[spike] f2039 dt=58.3ms gate=0.0ms present=0.6ms pace=0.0ms thread_cpu=9.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[fsr-telemetry] target_bind frame=2043 draw=0 role=color index=0 resource=0x75f5701410 size=1024x1024 fmt=2 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2043 draw=0 role=color index=1 resource=0x75f5701e30 size=1024x1024 fmt=24 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[spike] f2045 dt=3840.4ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=1119.7ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=197 misses=2363 hit_bytes=44335728 miss_bytes=899991161 evictions=0 entries=2363 resident=878897 KiB limit=2097152 KiB
+[res] live 606 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/4 vb 348 MB/729 ib 80 MB/692 cb 0 MB/3705 sbuf 140 MB/345 buf 29 MB/42
+[fsr-telemetry] target_bind frame=2109 draw=0 role=color index=0 resource=0x75f5962a70 size=1440x1088 fmt=28 samples=1 display=2448x1080 scale_to_display=1.700x0.993 aspect_ratio=0.584 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2109 draw=0 role=color index=0 resource=0x75f5987010 size=1440x1088 fmt=65 samples=1 display=2448x1080 scale_to_display=1.700x0.993 aspect_ratio=0.584 config_mode=1 pass_invocation=unverified
+[io-read] end id=11476 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22147894786 size=262144 overlapped=1 event=0 sampled
+[spike] f2111 dt=115.9ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=112.1ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e94e6c54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e7d0c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[spike] f2115 dt=75.6ms gate=0.0ms present=0.0ms pace=0.0ms thread_cpu=72.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=36.66 p50=28.5 p95=77.6 p99=115.9 max=235.8 | present_thread_cpu_ms avg=16.98 p50=11.11 p95=50.71 p99=112.12 max=153.01 scope=Present-calling-thread-only | present_ms avg=0.30 p50=0.1 p95=1.0 p99=2.0 max=3.9 | gate_avg=0.00 pace_avg=0.13 | buckets(<20,20-30,30-45,45-80,80-150,>150)=24,56,33,30,6,1 | pipeline gp=22(8ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=395/85.10ms k50=2466/128.69ms k80=32544/7.81ms
+[texture-cache-cpu] 150f key=405/496.14ms find=399/5.22ms hits=10 insert=389/0.47ms
+[spike] f2257 dt=61.4ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=60.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=31.86 p50=30.0 p95=42.5 p99=72.6 max=77.1 | present_thread_cpu_ms avg=30.19 p50=28.34 p95=41.13 p99=70.39 max=74.91 scope=Present-calling-thread-only | present_ms avg=0.05 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,75,68,7,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=2/0.06ms k80=151742/23.29ms
+[texture-cache-cpu] 150f key=2/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.077 frames 479744 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=35.52 p50=35.4 p95=43.3 p99=46.9 max=56.1 | present_thread_cpu_ms avg=33.71 p50=33.35 p95=41.73 p99=44.59 max=53.74 scope=Present-calling-thread-only | present_ms avg=0.05 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,19,126,5,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=8/0.09ms k80=180598/26.92ms
+[spike] f2472 dt=88.0ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=85.3ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f2483 dt=85.7ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=84.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f2538 dt=86.0ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=83.6ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=34.31 p50=30.7 p95=68.8 p99=106.9 max=152.7 | present_thread_cpu_ms avg=31.77 p50=28.52 p95=65.05 p99=104.63 max=128.73 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.4 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,69,70,4,6,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=78/16.74ms k50=262/2.61ms k80=159092/23.73ms
+[texture-cache-cpu] 150f key=86/87.07ms find=85/2.62ms hits=8 insert=77/0.09ms
+[spike] f2623 dt=66.7ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=61.7ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.204 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=259 misses=2557 hit_bytes=59493488 miss_bytes=981341305 evictions=0 entries=2557 resident=958341 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.55/0.19/1.67/0.14 max_us=43.18/3.65/116.09/17.39
+[pak-cache] reads=6144 hits=83 misses=6061 hit_bytes=3804425 miss_bytes=1167084347 admissions=196 probationary=840 stores=1036 stored_bytes=77020365 evictions=0 evicted_bytes=0 invalidations=0 resident=75215 KiB hot_resident=38387 KiB hot_admissions=264 hot_invalidations=0 size_reads=923/1029/890/3302/0 size_hits=83/0/0/0/0 size_read_bytes=44776458/89125094/171387732/865599488/0 size_hit_bytes=3804425/0/0/0/0
+[res] live 577 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/16 vb 330 MB/658 ib 78 MB/632 cb 0 MB/2897 sbuf 134 MB/346 buf 27 MB/38
+[frame-profiler] 150f sync=0 frame_ms avg=37.37 p50=32.3 p95=72.2 p99=80.0 max=82.7 | present_thread_cpu_ms avg=29.87 p50=24.43 p95=59.64 p99=71.02 max=72.06 scope=Present-calling-thread-only | present_ms avg=0.08 p50=0.1 p95=0.2 p99=0.7 max=0.8 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=8,63,38,39,2,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=143/32.11ms k50=1991/17.92ms k80=110271/18.75ms
+[texture-cache-cpu] 150f key=249/266.80ms find=249/35.97ms hits=106 insert=143/0.16ms
+[texture-cache] hits=403 misses=2669 hit_bytes=101125744 miss_bytes=1041634937 evictions=0 entries=2669 resident=1017221 KiB limit=2097152 KiB
+[fsr-telemetry] target_bind frame=2783 draw=0 role=color index=0 resource=0x75f57b6bb0 size=768x432 fmt=26 samples=1 display=2448x1080 scale_to_display=3.188x2.500 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2783 draw=0 role=depth index=0 resource=0x75f57b7930 size=768x432 fmt=39 samples=1 display=2448x1080 scale_to_display=3.188x2.500 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[frame-profiler] 150f sync=0 frame_ms avg=41.19 p50=31.5 p95=83.5 p99=105.7 max=155.2 | present_thread_cpu_ms avg=36.87 p50=29.79 p95=74.34 p99=86.92 max=130.35 scope=Present-calling-thread-only | present_ms avg=0.83 p50=0.1 p95=3.9 p99=5.4 max=5.8 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,34,78,28,9,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=23/12.39ms k49=1/0.06ms k50=1006/7.97ms k80=177294/28.47ms
+[texture-cache-cpu] 150f key=335/304.94ms find=333/132.82ms hits=312 insert=21/0.05ms
+[xaudio2] last 10.0s: peak 0.207 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=20.30 p50=18.5 p95=30.7 p99=51.1 max=64.7 | present_thread_cpu_ms avg=16.43 p50=15.23 p95=25.92 p99=48.45 max=55.58 scope=Present-calling-thread-only | present_ms avg=2.56 p50=2.3 p95=5.4 p99=5.9 max=6.9 | gate_avg=0.00 pace_avg=0.14 | buckets(<20,20-30,30-45,45-80,80-150,>150)=127,11,9,3,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.06ms k80=67629/15.57ms
+[texture-cache-cpu] 150f key=1/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[res] live 544 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/16 vb 320 MB/629 ib 77 MB/609 cb 0 MB/2822 sbuf 114 MB/344 buf 24 MB/37
+[frame-profiler] 150f sync=0 frame_ms avg=25.92 p50=18.7 p95=61.8 p99=84.8 max=111.4 | present_thread_cpu_ms avg=22.02 p50=14.77 p95=57.80 p99=83.20 max=109.53 scope=Present-calling-thread-only | present_ms avg=2.72 p50=3.1 p95=5.8 p99=8.6 max=12.1 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=89,28,21,9,3,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=163/0.63ms k80=102951/19.56ms
+[io-read] end id=14125 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17777307756 size=262144 overlapped=1 event=0 sampled
+[texture-cache] hits=630 misses=2698 hit_bytes=173731952 miss_bytes=1051771001 evictions=0 entries=2698 resident=1027120 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.276 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=32.13 p50=29.4 p95=50.1 p99=78.8 max=103.5 | present_thread_cpu_ms avg=29.19 p50=26.94 p95=47.05 p99=70.59 max=81.52 scope=Present-calling-thread-only | present_ms avg=1.11 p50=0.1 p95=4.3 p99=5.3 max=5.7 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,98,36,15,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=95/2.68ms k50=756/4.34ms k80=146965/23.22ms
+[texture-cache-cpu] 150f key=138/63.85ms find=138/6.82ms hits=43 insert=95/0.08ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.55/0.18/3.88/2.89 max_us=168.65/34.01/132.24/129.27
+[pak-cache] reads=7168 hits=292 misses=6876 hit_bytes=29732483 miss_bytes=1326739993 admissions=456 probationary=1052 stores=1373 stored_bytes=133725862 evictions=0 evicted_bytes=0 invalidations=0 resident=130591 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1103/1215/1060/3790/0 size_hits=185/30/23/54/0 size_read_bytes=53512543/105069218/204364955/993525760/0 size_hit_bytes=8842888/2448173/4285646/14155776/0
+[frame-profiler] 150f sync=0 frame_ms avg=37.83 p50=33.4 p95=66.0 p99=110.7 max=136.1 | present_thread_cpu_ms avg=35.07 p50=31.56 p95=62.48 p99=105.87 max=130.65 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=2,34,87,23,4,0 | pipeline gp=7(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=64/2.38ms k50=676/10.78ms k80=178345/27.34ms
+[texture-cache-cpu] 150f key=133/131.03ms find=132/35.08ms hits=69 insert=63/0.05ms
+[texture-cache] hits=742 misses=2842 hit_bytes=204598896 miss_bytes=1089371097 evictions=0 entries=2842 resident=1063838 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=35.24 p50=30.3 p95=68.2 p99=90.7 max=137.0 | present_thread_cpu_ms avg=30.67 p50=26.93 p95=57.47 p99=83.83 max=93.99 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,71,62,14,3,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=76/12.89ms k50=374/3.80ms k80=138496/22.65ms
+[texture-cache-cpu] 150f key=111/75.78ms find=111/10.60ms hits=35 insert=76/0.07ms
+[res] live 519 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 301 MB/611 ib 73 MB/585 cb 0 MB/2649 sbuf 114 MB/342 buf 22 MB/36
+[texture-cache] hits=847 misses=2993 hit_bytes=228947408 miss_bytes=1127363033 evictions=0 entries=2993 resident=1100940 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=39.44 p50=34.9 p95=75.3 p99=85.0 max=87.8 | present_thread_cpu_ms avg=35.73 p50=33.13 p95=63.06 p99=71.46 max=77.29 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,36,81,29,4,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=135/16.65ms k50=1032/7.00ms k80=162832/27.88ms
+[texture-cache-cpu] 150f key=236/188.89ms find=231/30.84ms hits=101 insert=130/0.11ms
+[xaudio2] last 10.0s: peak 0.929 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=31.68 p50=30.8 p95=38.6 p99=47.8 max=48.4 | present_thread_cpu_ms avg=29.16 p50=28.65 p95=33.32 p99=39.59 max=40.86 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,43,104,3,0,0 | pipeline gp=6(310ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=122/0.73ms k80=129036/22.87ms
+[texture-cache-cpu] 150f key=5/8.17ms find=5/3.88ms hits=5 insert=0/0.00ms
+[frame-profiler] 150f sync=0 frame_ms avg=31.26 p50=30.7 p95=35.1 p99=41.0 max=43.8 | present_thread_cpu_ms avg=29.19 p50=28.94 p95=31.72 p99=33.30 max=35.24 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,40,110,0,0,0 | pipeline gp=1(39ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=4/0.02ms k80=132899/23.79ms
+[xaudio2] last 10.0s: peak 0.660 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=35.24 p50=31.6 p95=44.4 p99=97.0 max=332.5 | present_thread_cpu_ms avg=30.84 p50=29.34 p95=38.18 p99=43.05 max=142.96 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,24,120,4,1,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=8/0.06ms k80=124512/23.72ms
+[frame-profiler] 150f sync=0 frame_ms avg=31.17 p50=29.5 p95=46.5 p99=60.8 max=100.2 | present_thread_cpu_ms avg=25.69 p50=26.87 p95=31.73 p99=37.43 max=40.91 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.5 max=0.5 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=4,87,48,10,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=2/0.39ms k50=228/1.83ms k80=96669/18.60ms
+[texture-cache-cpu] 150f key=81/109.60ms find=81/46.62ms hits=79 insert=2/0.00ms
+[spike] f4441 dt=30617.6ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=19512.5ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.682 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[io-read] end id=16568 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18689737002 size=262144 overlapped=1 event=0 sampled
+[frame-profiler] 150f sync=0 frame_ms avg=27.36 p50=24.4 p95=40.6 p99=70.3 max=97.9 | present_thread_cpu_ms avg=22.31 p50=20.95 p95=32.74 p99=49.57 max=54.13 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=3,124,18,4,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=179/2.18ms k80=82648/16.18ms
+[texture-cache-cpu] 150f key=37/26.78ms find=37/13.33ms hits=37 insert=0/0.00ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.93/0.16/2.33/1.30 max_us=226.41/1.25/100.52/97.50
+[pak-cache] reads=8192 hits=404 misses=7788 hit_bytes=39182060 miss_bytes=1503645386 admissions=741 probationary=1421 stores=1742 stored_bytes=194342622 evictions=0 evicted_bytes=0 invalidations=0 resident=189787 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1270/1426/1198/4298/0 size_hits=268/41/27/68/0 size_read_bytes=61722637/123650171/230759726/1126694912/0 size_hit_bytes=12954671/3318190/5083407/17825792/0
+[frame-profiler] 150f sync=0 frame_ms avg=26.87 p50=24.5 p95=41.6 p99=51.4 max=54.2 | present_thread_cpu_ms avg=22.92 p50=21.67 p95=35.23 p99=39.38 max=46.72 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.3 max=0.4 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=8,109,31,2,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=172/9.61ms k80=80242/16.59ms
+[texture-cache-cpu] 150f key=53/47.65ms find=53/24.14ms hits=53 insert=0/0.00ms
+[frame-profiler] 150f sync=0 frame_ms avg=23.39 p50=22.3 p95=30.7 p99=41.0 max=50.8 | present_thread_cpu_ms avg=18.69 p50=17.91 p95=23.88 p99=30.93 max=34.34 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=15,127,7,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=394/1.51ms k80=61643/11.99ms
+[xaudio2] last 10.0s: peak 0.195 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[res] live 520 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 308 MB/513 ib 73 MB/488 cb 0 MB/2380 sbuf 114 MB/306 buf 15 MB/25
+[frame-profiler] 150f sync=0 frame_ms avg=24.53 p50=24.7 p95=29.5 p99=39.6 max=48.5 | present_thread_cpu_ms avg=21.00 p50=19.65 p95=25.81 p99=32.02 max=45.37 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=17,126,6,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=64/0.67ms k80=76660/14.91ms
+[texture-cache] hits=1061 misses=3035 hit_bytes=300141520 miss_bytes=1154249177 evictions=0 entries=3035 resident=1127196 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=34.18 p50=31.7 p95=53.7 p99=74.6 max=95.1 | present_thread_cpu_ms avg=32.35 p50=29.80 p95=49.68 p99=70.96 max=80.44 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,64,69,16,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=909/8.43ms k80=155725/26.58ms
+[texture-cache-cpu] 150f key=49/46.83ms find=49/22.77ms hits=49 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=1286 misses=3066 hit_bytes=346500560 miss_bytes=1178472409 evictions=0 entries=3066 resident=1150851 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=44.06 p50=32.9 p95=81.4 p99=105.2 max=121.6 | present_thread_cpu_ms avg=38.70 p50=30.21 p95=68.80 p99=82.57 max=103.05 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.2 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,57,38,47,8,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=34/8.64ms k50=670/11.41ms k80=168763/27.95ms
+[texture-cache-cpu] 150f key=269/196.16ms find=266/63.61ms hits=235 insert=31/0.03ms
+[res] live 565 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 321 MB/606 ib 76 MB/569 cb 0 MB/3357 sbuf 135 MB/411 buf 24 MB/36
+[frame-profiler] 150f sync=0 frame_ms avg=36.88 p50=32.1 p95=60.8 p99=66.1 max=74.1 | present_thread_cpu_ms avg=33.24 p50=30.78 p95=47.62 p99=51.72 max=51.83 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,3,120,27,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=22/9.36ms k50=495/6.69ms k80=134777/25.30ms
+[texture-cache-cpu] 150f key=118/119.90ms find=118/44.04ms hits=96 insert=22/0.03ms
+[xaudio2] last 10.0s: peak 0.196 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=31.80 p50=31.8 p95=34.4 p99=37.1 max=38.3 | present_thread_cpu_ms avg=30.04 p50=30.05 p95=32.78 p99=33.34 max=33.63 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,21,129,0,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=48/0.30ms k80=140019/23.57ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.69/0.17/5.01/4.05 max_us=129.48/3.75/652.08/650.94
+[pak-cache] reads=9216 hits=632 misses=8584 hit_bytes=63992773 miss_bytes=1668486227 admissions=1139 probationary=1852 stores=2173 stored_bytes=274114002 evictions=121 evicted_bytes=5709277 invalidations=0 resident=262113 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1431/1621/1339/4825/0 size_hits=396/78/42/116/0 size_read_bytes=69668091/140024685/257941424/1264844800/0 size_hit_bytes=19290051/6368989/7925029/30408704/0
+[texture-cache] hits=1520 misses=3088 hit_bytes=405795632 miss_bytes=1187975129 evictions=0 entries=3088 resident=1160131 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.708 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=38.78 p50=32.1 p95=74.4 p99=118.2 max=145.3 | present_thread_cpu_ms avg=34.44 p50=28.92 p95=68.61 p99=114.66 max=115.48 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,32,92,21,5,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.03ms k50=1209/7.93ms k80=145068/23.13ms
+[texture-cache-cpu] 150f key=130/91.57ms find=129/45.19ms hits=129 insert=0/0.00ms
+[res] live 571 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 345 MB/647 ib 79 MB/604 cb 0 MB/3437 sbuf 115 MB/462 buf 24 MB/36
+[texture-cache] hits=1776 misses=3088 hit_bytes=482474800 miss_bytes=1187975129 evictions=0 entries=3088 resident=1160131 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=42.57 p50=36.0 p95=85.6 p99=97.0 max=155.9 | present_thread_cpu_ms avg=39.00 p50=33.99 p95=77.71 p99=94.21 max=137.90 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.2 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,16,97,29,7,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.03ms k49=1/0.03ms k50=921/8.03ms k80=168912/28.08ms
+[texture-cache-cpu] 150f key=281/240.96ms find=280/116.13ms hits=280 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.207 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[android] orderly exit requested from in-game menu
+[android] orderly shutdown requested
+[android] exit 0
+[export-log] filtered 76 noisy lines
+
+=== stderr.log ===
+[perf] DXVK GPU timestamp query ring disabled; render-latency HUD disabled
+[perf] DXVK compiler threads=2 (override RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK minSwapchainLatency=False; queue target=2 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[perf] DXVK WSI timing trace enabled (Acquire / fence / QueuePresent)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x72e9268000..0x72e9550c90)
+[texture-cache] backend=1.9.2 budget=2048 MiB (configured maximum)
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[mobile-perf] display=2448x1080 render=2448x1080 gpu=Adreno740v2 adreno7=1 interlaced=1 override=auto
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] DXVK backend: 1.9.2 | requested: 1.9.2
+[diag] Render: 2448x1080 | physical display: 2448x1080 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x74256d3750
+[android] gamepad GameSir-X4A for Xbox
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-5118e72ea821d68f.bin loaded=74074 bytes=241066944
+[jit] init base=0x140000000 size=0x7731000 code=0x140001000..0x143e10b47 pdata=253362 eh=6235 cached=74074 sha16=5118e72ea821d68f
+[jit] Lazy JIT ready (1 PE images, 74074 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[pak-disk-cache] permanently disabled; reading original PAK files (OS page cache + bounded RAM block cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=2448x1080 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (2448x1080)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x72f4584199
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x72d1a44ad0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.floatControls = False
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (3316 KB)
+[dxvk] hp: loaded VkPipelineCache (3316 KB)
+info:  DXVK: Read 325 valid state cache entries
+info:  DXVK: Using 2 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (2 threads)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x72e95067b4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x72e9515090 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9514af0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953a164 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x72e953a01c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x72e95410a0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e9541e74 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9539e94 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  db6f6ddb-ac77-4e88-8253-819df9bbf140
+[dxvk] db6f6ddb-ac77-4e88-8253-819df9bbf140
+[native] callback target=0x72e953b190 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950dc20 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  c0bfa96c-e089-44fb-8eaf-26f8796190da
+[dxvk] c0bfa96c-e089-44fb-8eaf-26f8796190da
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950bf98 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x72e950b9c8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95067c4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9507430 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x72e9507b5c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[res] big vb 32 MB
+[res] live 69 MB (peak 69): vb 34 MB/2 ib 0 MB/1 cb 0 MB/22 sbuf 34 MB/7
+[res] big vb 64 MB
+[res] live 143 MB (peak 143): vb 98 MB/3 ib 10 MB/2 cb 0 MB/22 sbuf 34 MB/7
+[native] callback target=0x72e950b800 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9506cd0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9508040 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95069dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95085a8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x72e95070ac image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x72e953bb4c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  5
+info:    Exclusive FS: 1
+[native] callback target=0x72e953c6a8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x72e953d4ac image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e952bad8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d4cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[io-read] end id=1 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=4 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=5 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=12 tid=1054 result=139536 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_003.pak off=-1 size=139536 overlapped=0 event=0
+[io-read] end id=14 tid=1054 result=140304 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=-1 size=140304 overlapped=0 event=0
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[io-read] end id=21 tid=1068 result=64299 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605753649 size=64299 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[io-read] end id=22 tid=1068 result=115277 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605817948 size=115277 overlapped=1 event=0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[io-read] end id=23 tid=1068 result=33480 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17600850094 size=33480 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x72e950984c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95159fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d4dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a46c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=24 tid=1068 result=36 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644158450 size=36 overlapped=1 event=0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95365fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[native] callback target=0x72e953d4ec image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x72e9516978 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950894c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x72e950b268 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e950ad54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e950b00c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[io-read] end id=26 tid=1068 result=3366 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17589161839 size=3366 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[io-read] end id=30 tid=1068 result=209635 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=666962002 size=209635 overlapped=1 event=0
+[native] callback target=0x72e94fd09c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95021bc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94d987c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503438 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94de9f0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94dde70 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94db2ec image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e953d49c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[io-read] end id=33 tid=1068 result=74547 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603014764 size=74547 overlapped=1 event=0
+[io-read] end id=40 tid=1068 result=7480 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17588248418 size=7480 overlapped=1 event=0
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  6
+info:    Exclusive FS: 1
+[native] callback target=0x72e950aae0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[native] callback target=0x72e951807c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x72e9537fe8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x72e953515c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a688 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e9517124 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e950a8c4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x72e95178d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5254 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e97d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e65cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e768c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e8728 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ea890 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb1bc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb444 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e3c3c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9509d40 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x72e95161b0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=58 tid=1068 result=28070 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4743290 size=28070 overlapped=1 event=0
+[wasapi] MMDeviceEnumerator created
+[io-read] end id=73 tid=1068 result=179240 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4771360 size=179240 overlapped=1 event=0
+[xaudio2.9] XAudio2Create -> 0x72f55c2e78
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x72b35beb98
+Low latency audio enabled
+[io-read] end id=81 tid=1068 result=48497 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669128311 size=48497 overlapped=1 event=0
+[io-read] end id=86 tid=1068 result=65802 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4950600 size=65802 overlapped=1 event=0
+[io-read] end id=88 tid=1068 result=179135 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17639041645 size=179135 overlapped=1 event=0
+[pak-prefetch] completed=1 offset=17639220780 bytes=131072 readahead=ok
+[io-read] end id=92 tid=1068 result=78011 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669636381 size=78011 overlapped=1 event=0
+[io-read] end id=93 tid=1068 result=156098 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669714392 size=156098 overlapped=1 event=0
+[io-read] end id=96 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3492412 size=262144 overlapped=1 event=0
+[io-read] end id=100 tid=1068 result=170782 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4278844 size=170782 overlapped=1 event=0
+[io-read] end id=110 tid=1068 result=14240 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17640562200 size=14240 overlapped=1 event=0
+[io-read] end id=143 tid=1068 result=28074 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3399364 size=28074 overlapped=1 event=0
+[io-read] end id=197 tid=1068 result=23618 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1859490 size=23618 overlapped=1 event=0 sampled
+[io-read] end id=211 tid=1068 result=51358 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=2614582 size=51358 overlapped=1 event=0 sampled
+[io-read] end id=238 tid=1068 result=21608 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=227058 size=21608 overlapped=1 event=0 sampled
+[io-read] end id=249 tid=1068 result=10032 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=384306 size=10032 overlapped=1 event=0 sampled
+[io-read] end id=277 tid=1068 result=2657 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17643566656 size=2657 overlapped=1 event=0 sampled
+[io-read] end id=294 tid=1068 result=4791 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644471834 size=4791 overlapped=1 event=0 sampled
+[io-read] end id=377 tid=1068 result=24 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18439661833 size=24 overlapped=1 event=0 sampled
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[io-read] end id=468 tid=1068 result=60784 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17668194200 size=60784 overlapped=1 event=0 sampled
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[frame-profiler] 150f sync=0 frame_ms avg=16.78 p50=16.7 p95=16.7 p99=21.2 max=33.3 | present_thread_cpu_ms avg=0.65 p50=0.49 p95=1.07 p99=4.78 max=11.25 scope=Present-calling-thread-only | present_ms avg=0.16 p50=0.1 p95=0.4 p99=0.9 max=2.0 | gate_avg=0.00 pace_avg=15.29 | buckets(<20,20-30,30-45,45-80,80-150,>150)=148,1,1,0,0,0 | pipeline gp=135(6ms) cp=69(1ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=305/148.11ms k48=1/0.01ms k49=37/7.31ms k50=198/98.38ms
+[texture-cache-cpu] 150f key=309/240.83ms find=184/0.25ms hits=4 insert=180/0.19ms
+[user32] resize 0x10010: 2448x1080 -> 1920x1080 (at 0,0)
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b378914
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[native] callback target=0x72e952ba84 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ded50 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ead90 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94dfbe4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[native] callback target=0x72e94ea104 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95035cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f57b3010 size=1536x864 fmt=13 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=162 draw=0 role=depth index=0 resource=0x75f57b2170 size=1536x864 fmt=19 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94efd54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94efec4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eeac4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eef64 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94ef770 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e4414 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e4074 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e9cd0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e2e8c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94eb33c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f56d2c70 size=1536x864 fmt=26 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94ea28c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5754 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e5b88 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=162 draw=0 role=color index=0 resource=0x75f57b4210 size=1920x1080 fmt=26 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=162 draw=0 role=depth index=0 resource=0x75f57b50b0 size=1920x1080 fmt=39 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[spike] f163 dt=708.4ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=15.9ms sync=0 | gp=1(0.1ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e953d4fc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x72e94e465c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e49dc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e306c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95396b8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94d87e4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=183 draw=0 role=color index=0 resource=0x75f56f28f0 size=1920x1080 fmt=28 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[spike] f184 dt=2737.2ms gate=0.0ms present=0.1ms pace=8.4ms thread_cpu=104.6ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=5 misses=251 hit_bytes=65616 miss_bytes=112123801 evictions=0 entries=251 resident=109495 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=8.62/0.15/3.76/0.04 max_us=699.17/4.53/81.82/17.34
+[pak-cache] reads=1024 hits=11 misses=1013 hit_bytes=396300 miss_bytes=205988901 admissions=1 probationary=120 stores=121 stored_bytes=5741170 evictions=0 evicted_bytes=0 invalidations=0 resident=5606 KiB hot_resident=160 KiB hot_admissions=3 hot_invalidations=0 size_reads=131/140/128/625/0 size_hits=11/0/0/0/0 size_read_bytes=6043356/12482920/24018925/163840000/0 size_hit_bytes=396300/0/0/0/0
+[frame-profiler] 150f sync=0 frame_ms avg=22.98 p50=16.7 p95=28.5 p99=162.0 max=708.4 | present_thread_cpu_ms avg=2.76 p50=2.68 p95=5.15 p99=6.11 max=15.94 scope=Present-calling-thread-only | present_ms avg=0.21 p50=0.2 p95=0.5 p99=1.6 max=1.6 | gate_avg=0.00 pace_avg=5.86 | buckets(<20,20-30,30-45,45-80,80-150,>150)=134,9,5,0,0,2 | pipeline gp=13(2ms) cp=8(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=192/1196.43ms k49=2/0.02ms k50=273/31.52ms k80=1402/30.88ms
+[texture-cache-cpu] 150f key=194/214.98ms find=139/0.27ms hits=2 insert=137/0.20ms
+[io-read] end id=3091 tid=1068 result=180 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22480759898 size=180 overlapped=1 event=0 sampled
+[spike] f366 dt=533.3ms gate=0.0ms present=0.1ms pace=10.5ms thread_cpu=59.0ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[frame-profiler] 150f sync=0 frame_ms avg=17.21 p50=16.7 p95=17.1 p99=33.3 max=33.3 | present_thread_cpu_ms avg=3.17 p50=3.14 p95=3.86 p99=5.58 max=6.32 scope=Present-calling-thread-only | present_ms avg=0.10 p50=0.1 p95=0.2 p99=0.3 max=0.4 | gate_avg=0.00 pace_avg=10.31 | buckets(<20,20-30,30-45,45-80,80-150,>150)=144,1,5,0,0,0 | pipeline gp=2(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=65/11.04ms k50=24/0.71ms k80=1643/9.80ms
+[texture-cache-cpu] 150f key=65/134.01ms find=65/0.07ms hits=0 insert=65/0.09ms
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x72f4589ea1
+[spike] f532 dt=1033.3ms gate=0.0ms present=0.1ms pace=1.6ms thread_cpu=108.1ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e94fd5c8 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94fdf68 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[frame-profiler] 150f sync=0 frame_ms avg=17.33 p50=16.7 p95=18.2 p99=39.3 max=60.7 | present_thread_cpu_ms avg=3.18 p50=3.08 p95=4.22 p99=5.23 max=6.10 scope=Present-calling-thread-only | present_ms avg=0.10 p50=0.1 p95=0.2 p99=0.7 max=1.8 | gate_avg=0.00 pace_avg=8.06 | buckets(<20,20-30,30-45,45-80,80-150,>150)=143,3,3,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=12/9.24ms k80=2171/6.61ms
+[texture-cache-cpu] 150f key=12/48.11ms find=12/0.02ms hits=0 insert=12/0.02ms
+[xaudio2] last 10.0s: peak 0.075 frames 484096 (48.4kHz) cbs 472 q 0..4096 qlow 2 underruns 0
+[texture-cache] hits=8 misses=504 hit_bytes=131184 miss_bytes=295556281 evictions=0 entries=504 resident=288629 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=16.84 p50=16.7 p95=17.1 p99=18.2 max=43.0 | present_thread_cpu_ms avg=2.92 p50=2.83 p95=4.09 p99=6.44 max=14.95 scope=Present-calling-thread-only | present_ms avg=0.25 p50=0.1 p95=0.7 p99=0.9 max=1.2 | gate_avg=0.00 pace_avg=9.47 | buckets(<20,20-30,30-45,45-80,80-150,>150)=149,0,1,0,0,0 | pipeline gp=13(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=121/31.23ms k50=240/11.97ms k80=1736/1.75ms
+[texture-cache-cpu] 150f key=123/188.84ms find=122/0.16ms hits=2 insert=120/0.19ms
+[native] callback target=0x72e94e367c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503728 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e3460 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=1 resource=0x75f57b36d0 size=1536x864 fmt=29 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=2 resource=0x75f57b1f30 size=1536x864 fmt=24 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94e5d10 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[fsr-telemetry] target_bind frame=775 draw=0 role=color index=1 resource=0x75f57b4f90 size=1536x864 fmt=61 samples=1 display=2448x1080 scale_to_display=1.594x1.250 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=777 draw=0 role=color index=0 resource=0x75f5700c30 size=1024x1024 fmt=65 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=778 draw=0 role=color index=0 resource=0x75f583c890 size=1920x1080 fmt=65 samples=1 display=2448x1080 scale_to_display=1.275x1.000 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[native] callback target=0x72e94d8790 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9502544 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9503078 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[frame-profiler] 150f sync=0 frame_ms avg=20.06 p50=19.9 p95=23.3 p99=35.1 max=43.7 | present_thread_cpu_ms avg=7.31 p50=6.57 p95=12.01 p99=32.92 max=37.98 scope=Present-calling-thread-only | present_ms avg=10.26 p50=11.6 p95=15.5 p99=19.2 max=19.7 | gate_avg=0.00 pace_avg=0.89 | buckets(<20,20-30,30-45,45-80,80-150,>150)=80,67,3,0,0,0 | pipeline gp=13(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=62/1.06ms k49=1/0.01ms k50=119/0.45ms k80=14858/5.87ms
+[texture-cache-cpu] 150f key=63/15.69ms find=61/0.08ms hits=1 insert=60/0.03ms
+[dxgi] 1000 presents
+[frame-profiler] 150f sync=0 frame_ms avg=20.28 p50=20.0 p95=22.4 p99=24.1 max=56.2 | present_thread_cpu_ms avg=7.47 p50=7.03 p95=11.46 p99=12.51 max=14.21 scope=Present-calling-thread-only | present_ms avg=11.04 p50=11.6 p95=14.3 p99=15.9 max=16.0 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=75,74,0,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=3/0.13ms k80=15538/7.24ms
+[texture-cache-cpu] 150f key=3/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.305 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=20.19 p50=19.9 p95=23.1 p99=27.6 max=35.8 | present_thread_cpu_ms avg=12.03 p50=12.77 p95=16.37 p99=18.93 max=33.81 scope=Present-calling-thread-only | present_ms avg=6.19 p50=5.6 p95=12.9 p99=16.0 max=16.8 | gate_avg=0.00 pace_avg=0.03 | buckets(<20,20-30,30-45,45-80,80-150,>150)=80,69,1,0,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.05ms k50=135/0.35ms k80=34996/10.59ms
+[texture-cache-cpu] 150f key=1/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x72e95169cc image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e9515a50 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e951c7b4 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e95180d0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e952bcc0 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=6.32/0.16/4.12/0.02 max_us=248.49/2.97/89.74/6.30
+[pak-cache] reads=2048 hits=15 misses=2033 hit_bytes=595908 miss_bytes=417099201 admissions=4 probationary=239 stores=243 stored_bytes=12204156 evictions=0 evicted_bytes=0 invalidations=0 resident=11918 KiB hot_resident=945 KiB hot_admissions=10 hot_invalidations=0 size_reads=254/264/266/1264/0 size_hits=15/0/0/0/0 size_read_bytes=12101478/23826783/50416832/331350016/0 size_hit_bytes=595908/0/0/0/0
+[frame-profiler] 150f sync=0 frame_ms avg=18.45 p50=16.8 p95=25.2 p99=38.3 max=39.7 | present_thread_cpu_ms avg=7.06 p50=4.60 p95=14.88 p99=19.31 max=22.09 scope=Present-calling-thread-only | present_ms avg=1.19 p50=0.2 p95=5.4 p99=8.3 max=9.0 | gate_avg=0.00 pace_avg=3.06 | buckets(<20,20-30,30-45,45-80,80-150,>150)=108,36,6,0,0,0 | pipeline gp=45(3ms) cp=2(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=115/23.44ms k50=131/7.52ms k80=16841/7.90ms
+[texture-cache-cpu] 150f key=119/85.04ms find=110/0.27ms hits=4 insert=106/0.11ms
+[spike] f1370 dt=58.5ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=9.9ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=15 misses=753 hit_bytes=580720 miss_bytes=363496217 evictions=0 entries=753 resident=354976 KiB limit=2097152 KiB
+[io-read] end id=5293 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=21448457711 size=262144 overlapped=1 event=0 sampled
+[frame-profiler] 150f sync=0 frame_ms avg=18.85 p50=16.7 p95=32.0 p99=60.5 max=64.2 | present_thread_cpu_ms avg=4.25 p50=4.01 p95=8.53 p99=10.61 max=12.38 scope=Present-calling-thread-only | present_ms avg=0.21 p50=0.1 p95=0.5 p99=1.0 max=3.8 | gate_avg=0.00 pace_avg=6.82 | buckets(<20,20-30,30-45,45-80,80-150,>150)=131,10,5,4,0,0 | pipeline gp=8(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=194/51.37ms k49=15/0.36ms k50=319/11.92ms k80=4228/22.21ms
+[texture-cache-cpu] 150f key=200/321.47ms find=196/2.99ms hits=6 insert=190/0.68ms
+[spike] f1525 dt=55.8ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=11.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[res] live 359 MB (peak 359): uav-tex 0 MB/4 tex3d 6 MB/51 staging 0 MB/4 vb 192 MB/256 ib 52 MB/249 cb 0 MB/764 sbuf 99 MB/270 buf 6 MB/14
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.75/0.17/3.45/0.06 max_us=44.11/3.33/86.41/19.32
+[pak-cache] reads=3072 hits=28 misses=3044 hit_bytes=1111738 miss_bytes=615942185 admissions=27 probationary=399 stores=426 stored_bytes=23989605 evictions=0 evicted_bytes=0 invalidations=0 resident=23427 KiB hot_resident=5392 KiB hot_admissions=40 hot_invalidations=0 size_reads=428/386/420/1838/0 size_hits=28/0/0/0/0 size_read_bytes=20206732/34936900/80089619/481820672/0 size_hit_bytes=1111738/0/0/0/0
+[xaudio2] last 10.0s: peak 0.199 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=19.64 p50=16.8 p95=38.7 p99=55.8 max=62.6 | present_thread_cpu_ms avg=6.34 p50=5.89 p95=9.79 p99=21.22 max=27.29 scope=Present-calling-thread-only | present_ms avg=0.32 p50=0.3 p95=0.7 p99=1.4 max=2.5 | gate_avg=0.00 pace_avg=2.48 | buckets(<20,20-30,30-45,45-80,80-150,>150)=124,13,7,6,0,0 | pipeline gp=6(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=57/26.88ms k50=1795/55.90ms k80=4883/2.85ms
+[texture-cache-cpu] 150f key=62/69.09ms find=61/3.45ms hits=5 insert=56/0.09ms
+[texture-cache] hits=35 misses=989 hit_bytes=10736240 miss_bytes=508214553 evictions=0 entries=989 resident=496303 KiB limit=2097152 KiB
+[texture-cache] hits=92 misses=1188 hit_bytes=23589488 miss_bytes=530939161 evictions=0 entries=1188 resident=518495 KiB limit=2097152 KiB
+[texture-cache] hits=178 misses=1358 hit_bytes=37143152 miss_bytes=564563225 evictions=0 entries=1358 resident=551331 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=17.57 p50=16.7 p95=23.6 p99=33.5 max=39.2 | present_thread_cpu_ms avg=6.67 p50=6.67 p95=8.17 p99=11.04 max=11.72 scope=Present-calling-thread-only | present_ms avg=0.23 p50=0.1 p95=0.6 p99=1.0 max=1.5 | gate_avg=0.00 pace_avg=0.51 | buckets(<20,20-30,30-45,45-80,80-150,>150)=135,13,2,0,0,0 | pipeline gp=16(1ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=470/39.57ms k49=1/0.06ms k80=4800/3.04ms
+[texture-cache-cpu] 150f key=624/331.02ms find=624/42.75ms hits=154 insert=470/0.49ms
+[io-read] end id=8423 tid=1068 result=208814 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18624514874 size=208814 overlapped=1 event=0 sampled
+[texture-cache] hits=179 misses=1613 hit_bytes=37208688 miss_bytes=615520537 evictions=0 entries=1613 resident=601094 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.50/0.18/3.45/0.23 max_us=38.54/4.90/66.93/20.94
+[pak-cache] reads=4096 hits=61 misses=4035 hit_bytes=2739611 miss_bytes=777875971 admissions=118 probationary=588 stores=706 stored_bytes=49791194 evictions=0 evicted_bytes=0 invalidations=0 resident=48624 KiB hot_resident=22951 KiB hot_admissions=164 hot_invalidations=0 size_reads=649/646/574/2227/0 size_hits=61/0/0/0/0 size_read_bytes=31224161/56113310/109483423/583794688/0 size_hit_bytes=2739611/0/0/0/0
+[texture-cache] hits=183 misses=1865 hit_bytes=38150768 miss_bytes=669479193 evictions=0 entries=1865 resident=653788 KiB limit=2097152 KiB
+[spike] f1929 dt=66.1ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=10.3ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[res] live 488 MB (peak 488): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/4 vb 247 MB/601 ib 64 MB/594 cb 0 MB/2023 sbuf 140 MB/291 buf 29 MB/40
+[spike] f1963 dt=90.8ms gate=0.0ms present=0.5ms pace=0.0ms thread_cpu=29.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=24.92 p50=17.8 p95=57.6 p99=75.8 max=90.8 | present_thread_cpu_ms avg=8.27 p50=6.83 p95=15.85 p99=29.42 max=36.13 scope=Present-calling-thread-only | present_ms avg=0.34 p50=0.2 p95=1.1 p99=2.4 max=3.2 | gate_avg=0.00 pace_avg=0.98 | buckets(<20,20-30,30-45,45-80,80-150,>150)=91,25,16,17,1,0 | pipeline gp=2(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=644/70.03ms k49=1/0.04ms k50=855/5.97ms k80=6332/3.70ms
+[texture-cache-cpu] 150f key=654/510.79ms find=653/6.22ms hits=10 insert=643/1.58ms
+[spike] f1977 dt=85.8ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=23.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f1982 dt=59.8ms gate=0.0ms present=0.2ms pace=0.0ms thread_cpu=30.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[texture-cache] hits=190 misses=2114 hit_bytes=41583216 miss_bytes=805274329 evictions=0 entries=2114 resident=786400 KiB limit=2097152 KiB
+[spike] f2004 dt=60.4ms gate=0.0ms present=1.0ms pace=0.0ms thread_cpu=24.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.50/0.19/1.88/0.00 max_us=343.70/3.44/87.60/0.00
+[pak-cache] reads=5120 hits=61 misses=5059 hit_bytes=2739611 miss_bytes=972418667 admissions=121 probationary=726 stores=847 stored_bytes=57226146 evictions=0 evicted_bytes=0 invalidations=0 resident=55884 KiB hot_resident=23488 KiB hot_admissions=167 hot_invalidations=0 size_reads=788/834/751/2747/0 size_hits=61/0/0/0/0 size_read_bytes=38161941/72575465/144311304/720109568/0 size_hit_bytes=2739611/0/0/0/0
+[spike] f2039 dt=58.3ms gate=0.0ms present=0.6ms pace=0.0ms thread_cpu=9.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[fsr-telemetry] target_bind frame=2043 draw=0 role=color index=0 resource=0x75f5701410 size=1024x1024 fmt=2 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2043 draw=0 role=color index=1 resource=0x75f5701e30 size=1024x1024 fmt=24 samples=1 display=2448x1080 scale_to_display=2.391x1.055 aspect_ratio=0.441 config_mode=1 pass_invocation=unverified
+[spike] f2045 dt=3840.4ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=1119.7ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=197 misses=2363 hit_bytes=44335728 miss_bytes=899991161 evictions=0 entries=2363 resident=878897 KiB limit=2097152 KiB
+[res] live 606 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/4 vb 348 MB/729 ib 80 MB/692 cb 0 MB/3705 sbuf 140 MB/345 buf 29 MB/42
+[fsr-telemetry] target_bind frame=2109 draw=0 role=color index=0 resource=0x75f5962a70 size=1440x1088 fmt=28 samples=1 display=2448x1080 scale_to_display=1.700x0.993 aspect_ratio=0.584 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2109 draw=0 role=color index=0 resource=0x75f5987010 size=1440x1088 fmt=65 samples=1 display=2448x1080 scale_to_display=1.700x0.993 aspect_ratio=0.584 config_mode=1 pass_invocation=unverified
+[io-read] end id=11476 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22147894786 size=262144 overlapped=1 event=0 sampled
+[spike] f2111 dt=115.9ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=112.1ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[native] callback target=0x72e94e6c54 image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x72e94e7d0c image=/data/app/~~oNJDlArlv23chDjtFJGEog==/ch.plum.re2recomp-sAHPb315iOAapAybullB9A==/lib/arm64/libhp_dxvk_192.so symbol=?
+[spike] f2115 dt=75.6ms gate=0.0ms present=0.0ms pace=0.0ms thread_cpu=72.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=36.66 p50=28.5 p95=77.6 p99=115.9 max=235.8 | present_thread_cpu_ms avg=16.98 p50=11.11 p95=50.71 p99=112.12 max=153.01 scope=Present-calling-thread-only | present_ms avg=0.30 p50=0.1 p95=1.0 p99=2.0 max=3.9 | gate_avg=0.00 pace_avg=0.13 | buckets(<20,20-30,30-45,45-80,80-150,>150)=24,56,33,30,6,1 | pipeline gp=22(8ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=395/85.10ms k50=2466/128.69ms k80=32544/7.81ms
+[texture-cache-cpu] 150f key=405/496.14ms find=399/5.22ms hits=10 insert=389/0.47ms
+[spike] f2257 dt=61.4ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=60.4ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=31.86 p50=30.0 p95=42.5 p99=72.6 max=77.1 | present_thread_cpu_ms avg=30.19 p50=28.34 p95=41.13 p99=70.39 max=74.91 scope=Present-calling-thread-only | present_ms avg=0.05 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,75,68,7,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=2/0.06ms k80=151742/23.29ms
+[texture-cache-cpu] 150f key=2/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.077 frames 479744 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=35.52 p50=35.4 p95=43.3 p99=46.9 max=56.1 | present_thread_cpu_ms avg=33.71 p50=33.35 p95=41.73 p99=44.59 max=53.74 scope=Present-calling-thread-only | present_ms avg=0.05 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,19,126,5,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=8/0.09ms k80=180598/26.92ms
+[spike] f2472 dt=88.0ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=85.3ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f2483 dt=85.7ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=84.2ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[spike] f2538 dt=86.0ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=83.6ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[frame-profiler] 150f sync=0 frame_ms avg=34.31 p50=30.7 p95=68.8 p99=106.9 max=152.7 | present_thread_cpu_ms avg=31.77 p50=28.52 p95=65.05 p99=104.63 max=128.73 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.4 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,69,70,4,6,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=78/16.74ms k50=262/2.61ms k80=159092/23.73ms
+[texture-cache-cpu] 150f key=86/87.07ms find=85/2.62ms hits=8 insert=77/0.09ms
+[spike] f2623 dt=66.7ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=61.7ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.204 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=259 misses=2557 hit_bytes=59493488 miss_bytes=981341305 evictions=0 entries=2557 resident=958341 KiB limit=2097152 KiB
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.55/0.19/1.67/0.14 max_us=43.18/3.65/116.09/17.39
+[pak-cache] reads=6144 hits=83 misses=6061 hit_bytes=3804425 miss_bytes=1167084347 admissions=196 probationary=840 stores=1036 stored_bytes=77020365 evictions=0 evicted_bytes=0 invalidations=0 resident=75215 KiB hot_resident=38387 KiB hot_admissions=264 hot_invalidations=0 size_reads=923/1029/890/3302/0 size_hits=83/0/0/0/0 size_read_bytes=44776458/89125094/171387732/865599488/0 size_hit_bytes=3804425/0/0/0/0
+[res] live 577 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/16 vb 330 MB/658 ib 78 MB/632 cb 0 MB/2897 sbuf 134 MB/346 buf 27 MB/38
+[frame-profiler] 150f sync=0 frame_ms avg=37.37 p50=32.3 p95=72.2 p99=80.0 max=82.7 | present_thread_cpu_ms avg=29.87 p50=24.43 p95=59.64 p99=71.02 max=72.06 scope=Present-calling-thread-only | present_ms avg=0.08 p50=0.1 p95=0.2 p99=0.7 max=0.8 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=8,63,38,39,2,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=143/32.11ms k50=1991/17.92ms k80=110271/18.75ms
+[texture-cache-cpu] 150f key=249/266.80ms find=249/35.97ms hits=106 insert=143/0.16ms
+[texture-cache] hits=403 misses=2669 hit_bytes=101125744 miss_bytes=1041634937 evictions=0 entries=2669 resident=1017221 KiB limit=2097152 KiB
+[fsr-telemetry] target_bind frame=2783 draw=0 role=color index=0 resource=0x75f57b6bb0 size=768x432 fmt=26 samples=1 display=2448x1080 scale_to_display=3.188x2.500 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[fsr-telemetry] target_bind frame=2783 draw=0 role=depth index=0 resource=0x75f57b7930 size=768x432 fmt=39 samples=1 display=2448x1080 scale_to_display=3.188x2.500 aspect_ratio=0.784 config_mode=1 pass_invocation=unverified
+[frame-profiler] 150f sync=0 frame_ms avg=41.19 p50=31.5 p95=83.5 p99=105.7 max=155.2 | present_thread_cpu_ms avg=36.87 p50=29.79 p95=74.34 p99=86.92 max=130.35 scope=Present-calling-thread-only | present_ms avg=0.83 p50=0.1 p95=3.9 p99=5.4 max=5.8 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,34,78,28,9,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=23/12.39ms k49=1/0.06ms k50=1006/7.97ms k80=177294/28.47ms
+[texture-cache-cpu] 150f key=335/304.94ms find=333/132.82ms hits=312 insert=21/0.05ms
+[xaudio2] last 10.0s: peak 0.207 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=20.30 p50=18.5 p95=30.7 p99=51.1 max=64.7 | present_thread_cpu_ms avg=16.43 p50=15.23 p95=25.92 p99=48.45 max=55.58 scope=Present-calling-thread-only | present_ms avg=2.56 p50=2.3 p95=5.4 p99=5.9 max=6.9 | gate_avg=0.00 pace_avg=0.14 | buckets(<20,20-30,30-45,45-80,80-150,>150)=127,11,9,3,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.06ms k80=67629/15.57ms
+[texture-cache-cpu] 150f key=1/0.00ms find=0/0.00ms hits=0 insert=0/0.00ms
+[jit] compiled count=1 target=0x141e8be9c insns=137 bytes=2180 eh=0
+[res] live 544 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/16 vb 320 MB/629 ib 77 MB/609 cb 0 MB/2822 sbuf 114 MB/344 buf 24 MB/37
+[frame-profiler] 150f sync=0 frame_ms avg=25.92 p50=18.7 p95=61.8 p99=84.8 max=111.4 | present_thread_cpu_ms avg=22.02 p50=14.77 p95=57.80 p99=83.20 max=109.53 scope=Present-calling-thread-only | present_ms avg=2.72 p50=3.1 p95=5.8 p99=8.6 max=12.1 | gate_avg=0.00 pace_avg=0.01 | buckets(<20,20-30,30-45,45-80,80-150,>150)=89,28,21,9,3,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=163/0.63ms k80=102951/19.56ms
+[io-read] end id=14125 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17777307756 size=262144 overlapped=1 event=0 sampled
+[texture-cache] hits=630 misses=2698 hit_bytes=173731952 miss_bytes=1051771001 evictions=0 entries=2698 resident=1027120 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.276 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=32.13 p50=29.4 p95=50.1 p99=78.8 max=103.5 | present_thread_cpu_ms avg=29.19 p50=26.94 p95=47.05 p99=70.59 max=81.52 scope=Present-calling-thread-only | present_ms avg=1.11 p50=0.1 p95=4.3 p99=5.3 max=5.7 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,98,36,15,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=95/2.68ms k50=756/4.34ms k80=146965/23.22ms
+[texture-cache-cpu] 150f key=138/63.85ms find=138/6.82ms hits=43 insert=95/0.08ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.55/0.18/3.88/2.89 max_us=168.65/34.01/132.24/129.27
+[pak-cache] reads=7168 hits=292 misses=6876 hit_bytes=29732483 miss_bytes=1326739993 admissions=456 probationary=1052 stores=1373 stored_bytes=133725862 evictions=0 evicted_bytes=0 invalidations=0 resident=130591 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1103/1215/1060/3790/0 size_hits=185/30/23/54/0 size_read_bytes=53512543/105069218/204364955/993525760/0 size_hit_bytes=8842888/2448173/4285646/14155776/0
+[frame-profiler] 150f sync=0 frame_ms avg=37.83 p50=33.4 p95=66.0 p99=110.7 max=136.1 | present_thread_cpu_ms avg=35.07 p50=31.56 p95=62.48 p99=105.87 max=130.65 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=2,34,87,23,4,0 | pipeline gp=7(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=64/2.38ms k50=676/10.78ms k80=178345/27.34ms
+[texture-cache-cpu] 150f key=133/131.03ms find=132/35.08ms hits=69 insert=63/0.05ms
+[texture-cache] hits=742 misses=2842 hit_bytes=204598896 miss_bytes=1089371097 evictions=0 entries=2842 resident=1063838 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=35.24 p50=30.3 p95=68.2 p99=90.7 max=137.0 | present_thread_cpu_ms avg=30.67 p50=26.93 p95=57.47 p99=83.83 max=93.99 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,71,62,14,3,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=76/12.89ms k50=374/3.80ms k80=138496/22.65ms
+[texture-cache-cpu] 150f key=111/75.78ms find=111/10.60ms hits=35 insert=76/0.07ms
+[res] live 519 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 301 MB/611 ib 73 MB/585 cb 0 MB/2649 sbuf 114 MB/342 buf 22 MB/36
+[texture-cache] hits=847 misses=2993 hit_bytes=228947408 miss_bytes=1127363033 evictions=0 entries=2993 resident=1100940 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=39.44 p50=34.9 p95=75.3 p99=85.0 max=87.8 | present_thread_cpu_ms avg=35.73 p50=33.13 p95=63.06 p99=71.46 max=77.29 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,36,81,29,4,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=135/16.65ms k50=1032/7.00ms k80=162832/27.88ms
+[texture-cache-cpu] 150f key=236/188.89ms find=231/30.84ms hits=101 insert=130/0.11ms
+[xaudio2] last 10.0s: peak 0.929 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=31.68 p50=30.8 p95=38.6 p99=47.8 max=48.4 | present_thread_cpu_ms avg=29.16 p50=28.65 p95=33.32 p99=39.59 max=40.86 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,43,104,3,0,0 | pipeline gp=6(310ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=122/0.73ms k80=129036/22.87ms
+[texture-cache-cpu] 150f key=5/8.17ms find=5/3.88ms hits=5 insert=0/0.00ms
+[frame-profiler] 150f sync=0 frame_ms avg=31.26 p50=30.7 p95=35.1 p99=41.0 max=43.8 | present_thread_cpu_ms avg=29.19 p50=28.94 p95=31.72 p99=33.30 max=35.24 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,40,110,0,0,0 | pipeline gp=1(39ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=4/0.02ms k80=132899/23.79ms
+[xaudio2] last 10.0s: peak 0.660 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[jit] compiled count=2 target=0x1403a4ff0 insns=21 bytes=1104 eh=0
+[jit] compiled count=3 target=0x1403a503e insns=22 bytes=960 eh=0
+[jit] compiled count=4 target=0x1403a509b insns=22 bytes=1592 eh=0
+[jit] compiled count=5 target=0x140b76780 insns=81 bytes=1392 eh=0
+[jit] compiled count=6 target=0x140effb90 insns=68 bytes=1160 eh=0
+[jit] compiled count=7 target=0x141150470 insns=8 bytes=172 eh=0
+[jit] compiled count=8 target=0x140506910 insns=15 bytes=420 eh=0
+[jit] compiled count=16 target=0x1404e8e29 insns=172 bytes=5844 eh=0
+[jit] compiled count=32 target=0x141d14480 insns=136 bytes=2736 eh=0
+[jit] compiled count=64 target=0x14175a210 insns=36 bytes=980 eh=0
+[jit] compiled count=128 target=0x14158d230 insns=25 bytes=636 eh=0
+[frame-profiler] 150f sync=0 frame_ms avg=35.24 p50=31.6 p95=44.4 p99=97.0 max=332.5 | present_thread_cpu_ms avg=30.84 p50=29.34 p95=38.18 p99=43.05 max=142.96 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,24,120,4,1,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=8/0.06ms k80=124512/23.72ms
+[jit] compiled count=256 target=0x141b363a0 insns=17 bytes=660 eh=0
+[frame-profiler] 150f sync=0 frame_ms avg=31.17 p50=29.5 p95=46.5 p99=60.8 max=100.2 | present_thread_cpu_ms avg=25.69 p50=26.87 p95=31.73 p99=37.43 max=40.91 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.5 max=0.5 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=4,87,48,10,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=2/0.39ms k50=228/1.83ms k80=96669/18.60ms
+[texture-cache-cpu] 150f key=81/109.60ms find=81/46.62ms hits=79 insert=2/0.00ms
+[spike] f4441 dt=30617.6ms gate=0.0ms present=0.1ms pace=0.0ms thread_cpu=19512.5ms sync=0 | gp=0(0.0ms) cp=0(0.0ms) susp=0(0.0ms)
+[xaudio2] last 10.0s: peak 0.682 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[io-read] end id=16568 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18689737002 size=262144 overlapped=1 event=0 sampled
+[frame-profiler] 150f sync=0 frame_ms avg=27.36 p50=24.4 p95=40.6 p99=70.3 max=97.9 | present_thread_cpu_ms avg=22.31 p50=20.95 p95=32.74 p99=49.57 max=54.13 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=3,124,18,4,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=179/2.18ms k80=82648/16.18ms
+[texture-cache-cpu] 150f key=37/26.78ms find=37/13.33ms hits=37 insert=0/0.00ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.93/0.16/2.33/1.30 max_us=226.41/1.25/100.52/97.50
+[pak-cache] reads=8192 hits=404 misses=7788 hit_bytes=39182060 miss_bytes=1503645386 admissions=741 probationary=1421 stores=1742 stored_bytes=194342622 evictions=0 evicted_bytes=0 invalidations=0 resident=189787 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1270/1426/1198/4298/0 size_hits=268/41/27/68/0 size_read_bytes=61722637/123650171/230759726/1126694912/0 size_hit_bytes=12954671/3318190/5083407/17825792/0
+[frame-profiler] 150f sync=0 frame_ms avg=26.87 p50=24.5 p95=41.6 p99=51.4 max=54.2 | present_thread_cpu_ms avg=22.92 p50=21.67 p95=35.23 p99=39.38 max=46.72 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.3 max=0.4 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=8,109,31,2,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=172/9.61ms k80=80242/16.59ms
+[texture-cache-cpu] 150f key=53/47.65ms find=53/24.14ms hits=53 insert=0/0.00ms
+[frame-profiler] 150f sync=0 frame_ms avg=23.39 p50=22.3 p95=30.7 p99=41.0 max=50.8 | present_thread_cpu_ms avg=18.69 p50=17.91 p95=23.88 p99=30.93 max=34.34 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=15,127,7,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=394/1.51ms k80=61643/11.99ms
+[xaudio2] last 10.0s: peak 0.195 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[res] live 520 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 308 MB/513 ib 73 MB/488 cb 0 MB/2380 sbuf 114 MB/306 buf 15 MB/25
+[frame-profiler] 150f sync=0 frame_ms avg=24.53 p50=24.7 p95=29.5 p99=39.6 max=48.5 | present_thread_cpu_ms avg=21.00 p50=19.65 p95=25.81 p99=32.02 max=45.37 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=17,126,6,1,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=64/0.67ms k80=76660/14.91ms
+[texture-cache] hits=1061 misses=3035 hit_bytes=300141520 miss_bytes=1154249177 evictions=0 entries=3035 resident=1127196 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=34.18 p50=31.7 p95=53.7 p99=74.6 max=95.1 | present_thread_cpu_ms avg=32.35 p50=29.80 p95=49.68 p99=70.96 max=80.44 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,64,69,16,1,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=909/8.43ms k80=155725/26.58ms
+[texture-cache-cpu] 150f key=49/46.83ms find=49/22.77ms hits=49 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=1286 misses=3066 hit_bytes=346500560 miss_bytes=1178472409 evictions=0 entries=3066 resident=1150851 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=44.06 p50=32.9 p95=81.4 p99=105.2 max=121.6 | present_thread_cpu_ms avg=38.70 p50=30.21 p95=68.80 p99=82.57 max=103.05 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.2 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,57,38,47,8,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=34/8.64ms k50=670/11.41ms k80=168763/27.95ms
+[texture-cache-cpu] 150f key=269/196.16ms find=266/63.61ms hits=235 insert=31/0.03ms
+[res] live 565 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 321 MB/606 ib 76 MB/569 cb 0 MB/3357 sbuf 135 MB/411 buf 24 MB/36
+[frame-profiler] 150f sync=0 frame_ms avg=36.88 p50=32.1 p95=60.8 p99=66.1 max=74.1 | present_thread_cpu_ms avg=33.24 p50=30.78 p95=47.62 p99=51.72 max=51.83 scope=Present-calling-thread-only | present_ms avg=0.07 p50=0.1 p95=0.1 p99=0.1 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,3,120,27,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=22/9.36ms k50=495/6.69ms k80=134777/25.30ms
+[texture-cache-cpu] 150f key=118/119.90ms find=118/44.04ms hits=96 insert=22/0.03ms
+[xaudio2] last 10.0s: peak 0.196 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=31.80 p50=31.8 p95=34.4 p99=37.1 max=38.3 | present_thread_cpu_ms avg=30.04 p50=30.05 p95=32.78 p99=33.34 max=33.63 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.3 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,21,129,0,0,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k50=48/0.30ms k80=140019/23.57ms
+[pak-profile] calls=1024 avg_us(fstat,lock_wait,lock_hold,memcpy)=2.69/0.17/5.01/4.05 max_us=129.48/3.75/652.08/650.94
+[pak-cache] reads=9216 hits=632 misses=8584 hit_bytes=63992773 miss_bytes=1668486227 admissions=1139 probationary=1852 stores=2173 stored_bytes=274114002 evictions=121 evicted_bytes=5709277 invalidations=0 resident=262113 KiB hot_resident=65534 KiB hot_admissions=420 hot_invalidations=0 size_reads=1431/1621/1339/4825/0 size_hits=396/78/42/116/0 size_read_bytes=69668091/140024685/257941424/1264844800/0 size_hit_bytes=19290051/6368989/7925029/30408704/0
+[texture-cache] hits=1520 misses=3088 hit_bytes=405795632 miss_bytes=1187975129 evictions=0 entries=3088 resident=1160131 KiB limit=2097152 KiB
+[xaudio2] last 10.0s: peak 0.708 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[frame-profiler] 150f sync=0 frame_ms avg=38.78 p50=32.1 p95=74.4 p99=118.2 max=145.3 | present_thread_cpu_ms avg=34.44 p50=28.92 p95=68.61 p99=114.66 max=115.48 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.1 max=0.1 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,32,92,21,5,0 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.03ms k50=1209/7.93ms k80=145068/23.13ms
+[texture-cache-cpu] 150f key=130/91.57ms find=129/45.19ms hits=129 insert=0/0.00ms
+[res] live 571 MB (peak 606): uav-tex 0 MB/4 tex3d 6 MB/53 staging 0 MB/24 vb 345 MB/647 ib 79 MB/604 cb 0 MB/3437 sbuf 115 MB/462 buf 24 MB/36
+[texture-cache] hits=1776 misses=3088 hit_bytes=482474800 miss_bytes=1187975129 evictions=0 entries=3088 resident=1160131 KiB limit=2097152 KiB
+[frame-profiler] 150f sync=0 frame_ms avg=42.57 p50=36.0 p95=85.6 p99=97.0 max=155.9 | present_thread_cpu_ms avg=39.00 p50=33.99 p95=77.71 p99=94.21 max=137.90 scope=Present-calling-thread-only | present_ms avg=0.06 p50=0.1 p95=0.1 p99=0.2 max=0.2 | gate_avg=0.00 pace_avg=0.00 | buckets(<20,20-30,30-45,45-80,80-150,>150)=0,16,97,29,7,1 | pipeline gp=0(0ms) cp=0(0ms) suspend=0(0ms)
+[d3d11-cpu] 150f k47=1/0.03ms k49=1/0.03ms k50=921/8.03ms k80=168912/28.08ms
+[texture-cache-cpu] 150f key=281/240.96ms find=280/116.13ms hits=280 insert=0/0.00ms
+[xaudio2] last 10.0s: peak 0.207 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[android] orderly exit requested from in-game menu
+[android] orderly shutdown requested
+[android] exit 0
+[export-log] filtered 152 noisy lines
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    d3d11.disableMsaa = True
+info:    dxvk.numCompilerThreads = 2
+info:    d3d11.relaxedBarriers = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:    d3d11.floatControls = False
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (3316 KB)
+info:  DXVK: Read 325 valid state cache entries
+info:  DXVK: Using 2 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (2 threads)
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  db6f6ddb-ac77-4e88-8253-819df9bbf140
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  c0bfa96c-e089-44fb-8eaf-26f8796190da
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  5
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  2448x1080
+info:    Image count:  6
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[export-log] filtered 76 noisy lines
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+01-01 14:15:15.013 23036 23036 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+01-01 14:15:15.013 23036 23036 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+01-01 14:15:15.011 23036 23036 W .plum.re2recomp: type=1400 audit(0.0:305291): avc:  denied  { read } for  name="u:object_r:vendor_display_prop:s0" dev="tmpfs" ino=465 scontext=u:r:untrusted_app:s0:c18,c261,c512,c768 tcontext=u:object_r:vendor_display_prop:s0 tclass=file permissive=0 app=ch.plum.re2recomp
+01-01 14:15:18.330 23036 23036 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+01-01 14:15:19.842 23036 23036 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+01-01 14:15:19.842 23036 23036 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+01-01 14:15:19.839 23036 23036 W .plum.re2recomp: type=1400 audit(0.0:305329): avc:  denied  { read } for  name="u:object_r:vendor_display_prop:s0" dev="tmpfs" ino=465 scontext=u:r:untrusted_app:s0:c18,c261,c512,c768 tcontext=u:object_r:vendor_display_prop:s0 tclass=file permissive=0 app=ch.plum.re2recomp
