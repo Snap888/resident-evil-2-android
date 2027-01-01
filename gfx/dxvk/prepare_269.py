@@ -296,24 +296,7 @@ replace(
         " imageCount=", swapInfo.minImageCount));""",
 )
 
-# 9a. Optional Android surface-transform A/B. Identity remains the safe default:
-# switching to currentTransform changes presentation orientation unless the
-# renderer also compensates its viewport/scissor and shader coordinates.
-replace(
-    "src/dxvk/dxvk_presenter.cpp",
-    "    swapInfo.preTransform            = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;",
-    """    swapInfo.preTransform            = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-#ifdef __ANDROID__
-    const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
-    if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
-        && (caps.supportedTransforms & caps.currentTransform))
-      swapInfo.preTransform = caps.currentTransform;
-    Logger::info(str::format("[wsi-transform] current=", caps.currentTransform,
-      " supported=", caps.supportedTransforms, " selected=", swapInfo.preTransform,
-      " override=", hpPreTransform ? hpPreTransform : "identity"));
-#endif""",
-    optional=True,
-)
+# 9a. Android surface transform is patched below with whitespace-tolerant matching.
 
 # 9b. Explicit swapchain recreation diagnostics, gated by HP_WSI_TRACE.
 replace(
@@ -379,6 +362,23 @@ def replace_regex(rel, pattern, replacement, flags=0):
         sys.exit(f"prepare_269.py: regex did not match exactly once in {rel}: {pattern}")
     p.write_text(updated)
 
+# 9a. Android surface-transform A/B. Use whitespace-tolerant matching and fail
+# the build if the upstream presenter no longer exposes the expected assignment.
+replace_regex(
+    "src/dxvk/dxvk_presenter.cpp",
+    r"(?m)^(\\s*)swapInfo\\.preTransform\\s*=\\s*VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;[ \\t]*$",
+    r"""\\1swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+#ifdef __ANDROID__
+    const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
+    if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
+        && (caps.supportedTransforms & caps.currentTransform))
+      swapInfo.preTransform = caps.currentTransform;
+    Logger::info(str::format("[wsi-transform] current=", caps.currentTransform,
+      " supported=", caps.supportedTransforms, " selected=", swapInfo.preTransform,
+      " override=", hpPreTransform ? hpPreTransform : "identity"));
+#endif""",
+)
+
 replace_regex(
     "src/dxvk/dxvk_context.h",
     r"(?m)^([ \t]*)([^\n;]*\bm_cmd\s*;)[ \t]*$",
@@ -403,18 +403,28 @@ replace(
       std::atomic<uint64_t> totalNs { 0u };
       std::atomic<uint64_t> maxNs { 0u };
     };
+    static std::atomic<uint32_t> ge8ms { 0u }, ge16ms { 0u }, ge33ms { 0u }, ge50ms { 0u };
     static Stats stats;
     uint64_t ns = uint64_t(ms * 1000000.0);
     stats.totalNs.fetch_add(ns, std::memory_order_relaxed);
     uint64_t oldMax = stats.maxNs.load(std::memory_order_relaxed);
     while (oldMax < ns && !stats.maxNs.compare_exchange_weak(oldMax, ns, std::memory_order_relaxed)) { }
+    if (ns >= 8000000ull) ge8ms.fetch_add(1u, std::memory_order_relaxed);
+    if (ns >= 16000000ull) ge16ms.fetch_add(1u, std::memory_order_relaxed);
+    if (ns >= 33000000ull) ge33ms.fetch_add(1u, std::memory_order_relaxed);
+    if (ns >= 50000000ull) ge50ms.fetch_add(1u, std::memory_order_relaxed);
     if (stats.count.fetch_add(1u, std::memory_order_relaxed) + 1u >= 150u) {
       uint32_t count = stats.count.exchange(0u, std::memory_order_relaxed);
       uint64_t total = stats.totalNs.exchange(0u, std::memory_order_relaxed);
       uint64_t maximum = stats.maxNs.exchange(0u, std::memory_order_relaxed);
+      uint32_t over8 = ge8ms.exchange(0u, std::memory_order_relaxed);
+      uint32_t over16 = ge16ms.exchange(0u, std::memory_order_relaxed);
+      uint32_t over33 = ge33ms.exchange(0u, std::memory_order_relaxed);
+      uint32_t over50 = ge50ms.exchange(0u, std::memory_order_relaxed);
       if (count) Logger::info(str::format("[gpu-timestamp] samples=", count,
         " execution_ms avg=", double(total) / double(count) / 1000000.0,
-        " max=", double(maximum) / 1000000.0));
+        " max=", double(maximum) / 1000000.0,
+        " ge8ms=", over8, " ge16ms=", over16, " ge33ms=", over33, " ge50ms=", over50));
     }
   }
   static bool hpGpuTimestampEnabled() {
