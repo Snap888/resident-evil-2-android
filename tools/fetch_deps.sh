@@ -24,14 +24,18 @@ if [ ! -d dxvk-native/.git ]; then
   echo "dxvk-native $DXVK_TAG"
 fi
 
+# Pin GPLALL to the exact audited source commit; branch names are mutable.
+DXVK_GPLALL_COMMIT=e9a8af02fa6412a4cd30d7abb7cc8c99c3c228b4
 if [ ! -d dxvk-gplall/.git ]; then
-  git clone -q --depth 1 --recurse-submodules --shallow-submodules \
-    --branch GPLALL-master-2.6.9 https://github.com/Digger1955/dxvk-gplall.git dxvk-gplall
-  echo "dxvk-gplall GPLALL-master-2.6.9"
-else
-  # DXVK's DirectX/Vulkan/SPIR-V headers are git submodules, not part of the main clone.
-  git -C dxvk-gplall submodule update --init --recursive --depth 1
+  mkdir dxvk-gplall
+  git -C dxvk-gplall init -q
+  git -C dxvk-gplall remote add origin https://github.com/Digger1955/dxvk-all.git
 fi
+git -C dxvk-gplall fetch -q --depth 1 origin "$DXVK_GPLALL_COMMIT"
+git -C dxvk-gplall checkout -q --detach FETCH_HEAD
+git -C dxvk-gplall submodule update --init --recursive --depth 1
+echo "dxvk-gplall pinned commit $DXVK_GPLALL_COMMIT"
+
 [ -f dxvk-gplall/include/native/directx/d3dcommon.h ] || {
   echo "ERROR: DXVK-GPLALL DirectX-Headers submodule is missing (d3dcommon.h)" >&2
   exit 1
