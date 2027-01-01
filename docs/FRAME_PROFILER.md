@@ -28,8 +28,9 @@ This is a presentation interval estimate, not a GPU execution measurement.
 
 ## D3D11 CPU-call profiling
 
-Set `HP_D3D11_PROFILE=1` in the app process environment to collect CPU wall-time
-and call counts for the D3D11 bridge methods intercepted by the native dispatcher.
+Set `HP_D3D11_PROFILE=1` in the app process environment to collect calling-thread CPU
+time and call counts for the D3D11 bridge methods intercepted by the native dispatcher.
+Durations use `CLOCK_THREAD_CPUTIME_ID`, so time while the thread is descheduled is excluded.
 One aggregate is emitted per 150 presented frames as `[d3d11-cpu]`; entries
 `kN=count/time_ms` identify dispatcher kinds from `gfx/hp_d3d11.cpp`.
 Kinds 10 and 11 are the fast register-forwarding groups (REG4/REG8), not individual
@@ -55,6 +56,8 @@ them. One call in 64 is timed; the record includes total calls, sample count,
 sample average and maximum, and a stride-scaled estimated aggregate duration.
 The estimate is diagnostic only (sampling can miss rare long-tail calls), and
 the clock/counter overhead is present only when full D3D11 profiling is enabled.
+Durations use `CLOCK_THREAD_CPUTIME_ID`, not wall-clock time, so scheduler preemption
+does not inflate the estimated CPU cost.
 Use these records to decide whether native COM forwarding is a meaningful part
 of the CPU time between Present calls before changing the fast dispatcher.
 
@@ -141,3 +144,16 @@ The frame profiler now separates three CPU measurements when stutter diagnostics
 The `[spike]` record reports the same split for sampled long frames. This distinguishes active CPU work outside Present from CPU consumed by the WSI/driver call. Compare `present_wall_ms` with `present_call_cpu_ms`: a large wall time with small CPU time indicates blocking/waiting rather than active CPU execution. A large `between_present_cpu_ms` points to work elsewhere on the Present-calling thread and should be correlated with D3D11 per-kind counters and a system trace.
 
 These values do not measure CPU work on other threads. Use Android Performance Analyzer / Perfetto or AGI to inspect all process threads and Adreno GPU queue slices; GPU timestamps should be read asynchronously and not with a blocking wait in the render loop.
+
+
+## Timing-clock correction (2027-01-01)
+
+The first versions of `[d3d11-cpu]`, `[texture-cache-cpu]` and `[native-fast-cpu]`
+used `CLOCK_MONOTONIC`. Those values were elapsed wall time around the calls and could
+include time when the render thread was descheduled. They must not be interpreted as
+CPU execution cost. The latest implementation uses `CLOCK_THREAD_CPUTIME_ID` for all
+three groups, matching the frame profiler's calling-thread CPU accounting. Re-capture
+with the corrected build before drawing conclusions from per-kind resource-creation
+costs or REG4/REG8 forwarding. Existing 2027-01-01 19:09–19:12 logs predate this
+correction; their large per-call maxima may include scheduler delays.
+
