@@ -39,6 +39,14 @@ Work is split into independently reviewable workstreams and integrated serially 
 - Demand reads retain priority. This is an OS page-cache hint only: it does not decompress RE Engine resources, populate the D3D11 texture cache, or guarantee that FUSE honors readahead. Validate on device with matched traces before increasing the hint size or worker count.
 - The new logs also show expensive D3D11 texture creation (dispatcher kind 47) during initial resource loading; the texture-cache hash and actual DXVK CreateTexture2D call are both inside this measured bucket. Buffer creation is kind 50. Keep the existing texture cache unchanged until per-resource timings and hit-size distributions establish whether hashing or DXVK allocation/upload dominates.
 
+## 2027-01-01 traversal profiling follow-up
+
+- The 13:34 DXVK 1.9.2 and 13:37 DXVK 2.6.9 captures both show CPU-bound frame pacing during traversal: frame windows reach roughly 33–42 ms average with p95 up to 83 ms, while GPU timestamp averages are mostly 6–8 ms and Vulkan queue backpressure remains near zero.
+- The PAK readahead worker completed only one hint in each capture. The current sequential/event-backed heuristic is therefore too narrow to materially warm the actual traversal stream; do not increase prefetch depth blindly.
+- Texture-cache counters show reuse, but the cache still processes many first-seen resources. Existing D3D11 kind-47 timings cover the native CreateTexture2D call only; hashing, lookup and insertion occur outside that timing and were previously invisible.
+- Added opt-in per-150-frame timings for texture key generation, cache lookup and insertion, plus cache-hit count. Also lowered bounded slow-read sampling from 100 ms to 4 ms (first 32 samples, then one in 256) to catch storage stalls large enough to consume a meaningful portion of a 60 Hz frame.
+- Next decision must be based on these new subphase timings: optimize cache hashing/lookup only if it is material; optimize storage scheduling only if sampled PAK reads correlate with spikes. GPU pipeline prewarm is not the leading target in these captures.
+
 ## Stages and completion criteria
 
 ### 0. Isolated implementation branch and CI
