@@ -227,3 +227,17 @@ Two new captures were inspected on ASUS_AI2205_C / SM8550 / Adreno 740 / Turnip 
 - No fatal, Vulkan error, allocation failure or OOM marker was found in the captured runtime/logcat tails.
 
 Next step: collect a short traversal capture with `HP_D3D11_PROFILE=1` and inspect `[native-fast-cpu]` alongside `[frame-profiler]`, then use Perfetto/AGI to identify which guest/render thread work dominates if the sampled COM forwarding cost is small. Keep graphics quality and resolution unchanged.
+
+
+## Runtime log audit: 2027-01-01 19:09–19:12 and profiler clock correction
+
+Captures: ASUS_AI2205_C / SM8550 / Adreno 740 / Turnip Gen8 V37 / 2448x1080 / Balanced / 60 FPS / MAILBOX. 19:09 used DXVK 1.9.2; 19:12 used DXVK 2.6.9. They are separate captures, not a matched scene A/B.
+
+- The reliable frame-thread CPU split again points away from Present: in the heavy late windows `between_present_cpu_ms` is approximately 24–35 ms average, while `present_call_cpu_ms` is usually ~0.05–0.32 ms. The 2.6.9 GPU timestamp averages are mostly ~7.5–10.5 ms, with occasional higher maxima. This is consistent with substantial CPU work on the Present-calling thread outside Present, but it does not identify which guest code path or other thread is responsible.
+- The 2.6.9 capture still reports `VK_SUBOPTIMAL_KHR` on all sampled QueuePresent calls, but acquire/fence calls succeed and are short. QueuePresent averages vary from <1 ms to ~3.2 ms in the shown windows. This is not enough to attribute the sustained 24–35 ms thread CPU interval to WSI.
+- PAK cache reaches ~262 MiB resident and 608 hits / 9,216 reads (~60.8 MB hit bytes vs ~1.67 GB misses). Lock wait averages remain around 0.14–0.15 µs. Increasing the cache budget is not supported by this evidence.
+- Important measurement correction: the 19:09–19:12 `[d3d11-cpu]`, `[native-fast-cpu]` and `[texture-cache-cpu]` records were generated with `CLOCK_MONOTONIC`. Their durations included scheduler descheduling and therefore are elapsed wall durations, not pure CPU execution. In particular, large CreateTexture2D aggregates (including 194 calls / 2,054 ms in one 150-frame window) and native REG8 sample maxima cannot be used as proof of CPU cost. The frame-profiler `thread_cpu_ms` / `between_present_cpu_ms` values are separate and use thread CPU time.
+- Corrected all D3D11 bridge and texture-cache phase timers, plus REG4/REG8 sampled timers, to use `CLOCK_THREAD_CPUTIME_ID`. New captures are required before ranking CreateTexture2D, CreateBuffer, texture hashing or native fast forwarding by CPU cost. The diagnostic itself remains opt-in; do not use `HP_D3D11_PROFILE=1` for final FPS comparisons because its atomic counters and sampled clocks add overhead.
+- The app manifest already contains `<profileable android:shell="true" />`. This allows shell-side CPU profiling on supported Android builds without changing app debuggability. Next useful evidence is a 10–15 second Perfetto CPU callstack sample of `ch.plum.re2recomp:game` during a repeatable heavy traversal, with CPU scheduling and frequency tracks. This can identify guest/JIT hotspots and distinguish running time from runnable-but-unscheduled delays.
+
+No resource cache policy or graphics defaults were changed from these logs. No measured FPS gain is claimed.
