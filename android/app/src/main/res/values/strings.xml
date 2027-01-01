@@ -151,4 +151,5 @@
     <string name="surface_transform_identity">Identity (default)</string>
     <string name="surface_transform_current">Current surface transform (A/B)</string>
     <string name="status_surface_transform_restart">Surface transform changed. Restart the game to apply; orientation may change.</string>
+    <string name="res_1366p">1366×768 (HD+ · 1366 px)</string>
 </resources>
