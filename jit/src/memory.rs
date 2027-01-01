@@ -258,24 +258,26 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg(
 ) -> u32 {
     let identity = (size_flags & 0x100) != 0;
     let n = (size_flags & 0xff) as usize;
+    if !matches!(n, 1 | 2 | 4 | 8) {
+        (*c).error = SE_MEMORY;
+        return 0;
+    }
     let p = mem_ptr_flex(c, addr, n, true, identity);
     if p.is_null() {
         return 0;
     }
+    let guard = lock_unaligned(addr);
     let cpu = &mut *c;
     let expected = cpu.r[0];
-    if n > 1 && (p as usize & (n - 1)) != 0 {
-        let guard = lock_unaligned(addr);
-        let cur = read_unaligned_width(p, n);
-        let exchanged = (cur & width_mask(n)) == (expected & width_mask(n));
-        if exchanged {
-            write_unaligned_width(p, n, desired);
-        } else {
-            cpu.r[0] = (cpu.r[0] & !width_mask(n)) | cur;
-        }
-        unlock_unaligned(guard);
-        return u32::from(exchanged);
+    let cur = read_unaligned_width(p, n);
+    let exchanged = (cur & width_mask(n)) == (expected & width_mask(n));
+    if exchanged {
+        write_unaligned_width(p, n, desired);
+    } else {
+        cpu.r[0] = (cpu.r[0] & !width_mask(n)) | cur;
     }
+    unlock_unaligned(guard);
+    return u32::from(exchanged);
     match n {
         1 => {
             let a = &*(p as *const core::sync::atomic::AtomicU8);
@@ -329,17 +331,19 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg(
 pub unsafe extern "C" fn se_jit_lock_xadd(c: *mut SeCpu, addr: u64, addend: u64, size_flags: u32) -> u64 {
     let identity = (size_flags & 0x100) != 0;
     let n = (size_flags & 0xff) as usize;
+    if !matches!(n, 1 | 2 | 4 | 8) {
+        (*c).error = SE_MEMORY;
+        return 0;
+    }
     let p = mem_ptr_flex(c, addr, n, true, identity);
     if p.is_null() {
         return 0;
     }
-    if n > 1 && (addr as usize & (n - 1)) != 0 {
-        let guard = lock_unaligned(addr);
-        let old = read_unaligned_width(p, n);
-        write_unaligned_width(p, n, old.wrapping_add(addend) & width_mask(n));
-        unlock_unaligned(guard);
-        return old;
-    }
+    let guard = lock_unaligned(addr);
+    let old = read_unaligned_width(p, n);
+    write_unaligned_width(p, n, old.wrapping_add(addend) & width_mask(n));
+    unlock_unaligned(guard);
+    return old;
     match n {
         1 => (*(p as *const core::sync::atomic::AtomicU8)).fetch_add(addend as u8, Ordering::SeqCst) as u64,
         2 => (*(p as *const core::sync::atomic::AtomicU16)).fetch_add(addend as u16, Ordering::SeqCst) as u64,
@@ -361,6 +365,10 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
     let n = (op_size & 0xff) as usize;
     let identity = (op_size & 0x100) != 0;
     let op = (op_size >> 16) & 0xff;
+    if !matches!(n, 1 | 2 | 4 | 8) {
+        (*c).error = SE_MEMORY;
+        return 0;
+    }
     let p = mem_ptr_flex(c, addr, n, true, identity);
     if p.is_null() {
         return 0;
@@ -370,8 +378,7 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
         _ => 0,
     };
 
-    let unaligned = n > 1 && (addr as usize & (n - 1)) != 0;
-    if unaligned {
+    {
         let guard = lock_unaligned(addr);
         let old = read_unaligned_width(p, n);
         let mask = width_mask(n);
@@ -474,8 +481,10 @@ pub unsafe extern "C" fn se_jit_lock_rmw(c: *mut SeCpu, addr: u64, rhs: u64, op_
 static UNALIGNED_LOCKS: [AtomicBool; 64] = [const { AtomicBool::new(false) }; 64];
 
 #[inline]
-fn unaligned_lock_index(addr: u64) -> usize {
-    ((addr >> 2) as usize) & (UNALIGNED_LOCKS.len() - 1)
+fn unaligned_lock_index(_addr: u64) -> usize {
+    // One shared lock is intentional: an unaligned access can overlap an aligned
+    // access at a different address, so address-striped locks are not sufficient.
+    0
 }
 
 #[inline]
