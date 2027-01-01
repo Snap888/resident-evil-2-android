@@ -100,7 +100,9 @@ int  w64_load(const char *gamedir);
 int  w64_run_entry(void);
 void w64_thread_attach(CPU *c);      /* TEB + TLS for the calling host thread */
 void w64_thread_detach(void);        /* free them again when a guest thread ends */
-uint64_t w64_thread_id(void);        /* guest thread id (TEB) */
+uint64_t w64_thread_id(void);
+void w64_guest_prof_begin(uint64_t guest_tid, uint64_t start_va);
+void w64_guest_prof_end(const char *kind);        /* guest thread id (TEB) */
 
 /* ---- printf with Win64 argument passing (fmt.c): the remaining register/stack arguments of the
  * current host-function call, or a Win64 va_list (a pointer to consecutive 8-byte slots) ---- */
