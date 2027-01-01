@@ -575,25 +575,13 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
 // Both independent fingerprints are produced in one content pass above.
 static ID3D11Texture2D* texture_cache_find(uint64_t key,
     uint64_t first_verify, uint64_t bytes) {
-    uint64_t expected = 0;
-    {
-        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-        auto it = g_texture_cache.find(key);
-        if (it == g_texture_cache.end()) {
-            g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
-            g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
-            return nullptr;
-        }
-        expected = it->second.verify_hash;
-    }
-    if (first_verify != expected) {
-        g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
-        g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
-        return nullptr;
-    }
+    // The key and verification fingerprint are already computed before entering
+    // this function. Keep lookup, validation, LRU promotion and AddRef under one
+    // lock: the former unlock/relock sequence added contention and required a
+    // second hash-table lookup without protecting any external work.
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
-    if (it == g_texture_cache.end() || it->second.verify_hash != expected || first_verify != expected) {
+    if (it == g_texture_cache.end() || it->second.verify_hash != first_verify) {
         g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
         g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
         return nullptr;
