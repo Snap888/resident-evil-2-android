@@ -1238,11 +1238,22 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
     uint64_t gate0 = st ? mono_us() : 0;
     hp_wsi_present_begin();
     uint64_t gate1 = st ? mono_us() : 0;
+    uint64_t present_cpu_before_ns = 0, present_cpu_after_ns = 0;
+    if (st) {
+        struct timespec ts = { 0, 0 };
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+        present_cpu_before_ns = uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
+    }
     HRESULT hr;
     if (kind == NK_PRESENT1)
         hr = reinterpret_cast<HRESULT (*)(void*, UINT, UINT, const void*)>(fn)(self, sync, flags, params);
     else
         hr = reinterpret_cast<HRESULT (*)(void*, UINT, UINT)>(fn)(self, sync, flags);
+    if (st) {
+        struct timespec ts = { 0, 0 };
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+        present_cpu_after_ns = uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
+    }
     hp_wsi_present_end();
     uint64_t present1 = st ? mono_us() : 0;
     if (!(flags & DXGI_PRESENT_TEST)) {
@@ -1277,7 +1288,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
     __atomic_store_n(&g_frame, frame_no, __ATOMIC_RELAXED);
     if (st && !(flags & DXGI_PRESENT_TEST)) {
         static thread_local uint64_t prev_t = 0;
-        static thread_local float dts[150], presents[150], thread_cpu[150];
+        static thread_local float dts[150], presents[150], thread_cpu[150], present_cpu[150], work_cpu[150];
         static thread_local int dti = 0;
         static thread_local uint64_t prev_thread_cpu_ns = 0;
         static thread_local uint32_t bkt[6], w_gp_n, w_cp_n, w_sp_n;
@@ -1302,6 +1313,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                                 + (uint64_t)thread_cpu_ts.tv_nsec;
         float thread_cpu_ms = prev_thread_cpu_ns && thread_cpu_now >= prev_thread_cpu_ns
             ? (float)(thread_cpu_now - prev_thread_cpu_ns) / 1000000.0f : 0.0f;
+        const float present_cpu_ms = present_cpu_after_ns >= present_cpu_before_ns
+            ? (float)(present_cpu_after_ns - present_cpu_before_ns) / 1000000.0f : 0.0f;
+        const float work_cpu_ms = thread_cpu_ms > present_cpu_ms
+            ? thread_cpu_ms - present_cpu_ms : 0.0f;
         prev_thread_cpu_ns = thread_cpu_now;
         if (prev_t) {
             float dt = (float)(pt1 - prev_t) / 1000.0f;
@@ -1318,27 +1333,36 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 static thread_local uint32_t spike_seq = 0;
                 uint32_t sample = spike_seq++;
                 if (sample < 64u && (sample & 3u) == 0u)
-                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
-                            frame_no, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
+                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms present_cpu=%.1fms work_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
+                            frame_no, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, present_cpu_ms, work_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
             dts[dti] = dt;
             presents[dti] = present_ms;
             thread_cpu[dti] = thread_cpu_ms;
+            present_cpu[dti] = present_cpu_ms;
+            work_cpu[dti] = work_cpu_ms;
             dti++;
             if (dti == 150) {
                 double frame_sum = 0.0, present_sum = 0.0, thread_cpu_sum = 0.0;
+                double present_cpu_sum = 0.0, work_cpu_sum = 0.0;
                 for (int k = 0; k < 150; k++) {
                     frame_sum += dts[k];
                     present_sum += presents[k];
                     thread_cpu_sum += thread_cpu[k];
+                    present_cpu_sum += present_cpu[k];
+                    work_cpu_sum += work_cpu[k];
                 }
                 const double thread_cpu_avg = thread_cpu_sum / 150.0;
                 std::sort(dts, dts + 150);
                 std::sort(presents, presents + 150);
                 std::sort(thread_cpu, thread_cpu + 150);
-                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | present_thread_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f scope=Present-calling-thread-only | present_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
+                std::sort(present_cpu, present_cpu + 150);
+                std::sort(work_cpu, work_cpu + 150);
+                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | thread_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_call_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | between_present_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_wall_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
                         sync, frame_sum / 150.0, dts[75], dts[142], dts[148], dts[149],
                         thread_cpu_avg, thread_cpu[75], thread_cpu[142], thread_cpu[148], thread_cpu[149],
+                        present_cpu_sum / 150.0, present_cpu[75], present_cpu[142], present_cpu[148], present_cpu[149],
+                        work_cpu_sum / 150.0, work_cpu[75], work_cpu[142], work_cpu[148], work_cpu[149],
                         present_sum / 150.0, presents[75], presents[142], presents[148], presents[149],
                         w_gate_us / 150000.0, w_pace_us / 150000.0,
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
