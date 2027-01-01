@@ -717,7 +717,7 @@ static void hp_thread_cpu_report() {
         uint64_t utime = 0, stime = 0;
         char* save = nullptr;
         int field = 3;
-        for (char* tok = std::strtok_r(close + 1, " ", &save); tok; tok = std::strtok_r(nullptr, " ", &save), ++field) {
+        for (char* tok = ::strtok_r(close + 1, " ", &save); tok; tok = ::strtok_r(nullptr, " ", &save), ++field) {
             if (field == 14) utime = std::strtoull(tok, nullptr, 10);
             else if (field == 15) { stime = std::strtoull(tok, nullptr, 10); break; }
         }
