@@ -369,13 +369,14 @@ replace_regex(
     r"(?m)^(\s*)swapInfo\.preTransform\s*=\s*VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;[ \t]*$",
     r"""\1swapInfo.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
 #ifdef __ANDROID__
-    const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
-    if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
-        && (caps.surfaceCapabilities.supportedTransforms & caps.surfaceCapabilities.currentTransform))
-      swapInfo.preTransform = caps.surfaceCapabilities.currentTransform;
-    Logger::info(str::format("[wsi-transform] current=", caps.surfaceCapabilities.currentTransform,
-      " supported=", caps.surfaceCapabilities.supportedTransforms, " selected=", swapInfo.preTransform,
-      " override=", hpPreTransform ? hpPreTransform : "identity"));
+    /* Keep identity until DXVK also rotates its viewport/projection and
+     * swaps the swapchain extent for 90/270 degree transforms. Merely
+     * selecting currentTransform here makes the presentation engine treat
+     * unrotated DXVK output as pre-rotated (portrait on landscape panels). */
+    Logger::info(str::format("[wsi-transform] current=",
+      caps.surfaceCapabilities.currentTransform,
+      " supported=", caps.surfaceCapabilities.supportedTransforms,
+      " selected=", swapInfo.preTransform, " policy=identity-compositor-rotation"));
 #endif""",
 )
 
