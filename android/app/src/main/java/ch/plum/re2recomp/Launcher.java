@@ -429,6 +429,7 @@ public class Launcher extends Activity {
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
+          .append(" surface_transform=").append(p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity"))
           .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
           .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
@@ -915,6 +916,7 @@ public class Launcher extends Activity {
             updateSettingButtons();
             status.setText(enabled ? R.string.status_all_logs_enabled : R.string.status_all_logs_disabled);
         });
+        surfaceTransformBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
         styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(surfaceTransformBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
