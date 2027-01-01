@@ -366,16 +366,20 @@ public class Re2Activity extends SDLActivity {
                     + "dxvk.zeroMappedMemory=False;"
                     + "dxgi.maxFrameLatency=" + dxvkFrameLatency + ";"
                     + "dxvk.enableGraphicsPipelineLibrary=Auto;"
-                    + "dxvk.numCompilerThreads=2;"
+                    + "dxvk.numCompilerThreads=1;"
                     + "dxvk.gplAsyncCache=True";
             nativeSetenv("DXVK_CONFIG", dxvkConfig);
             Log.i("RE2Recomp", "DXVK 2.6.9 config applied: MSAA=off, relaxed barriers=off, "
-                    + "GPL=Auto, GPL compiler threads=2, GPL async cache=on, frame latency="
+                    + "GPL=Auto, GPL compiler threads=1, GPL async cache=on, frame latency="
                     + dxvkFrameLatency + ", async=" + (dxvkAsync ? "on" : "off"));
         } else {
-            nativeSetenv("DXVK_CONFIG", "");
-            Log.i("RE2Recomp", "DXVK 1.9.2 uses its own backend defaults; GPLALL config skipped");
+            /* Keep the lean 1.9.2 backend as the default and cap its shader
+             * compiler fan-out as well; this is a per-process config only. */
+            nativeSetenv("DXVK_CONFIG", "dxvk.numCompilerThreads=1");
+            Log.i("RE2Recomp", "DXVK 1.9.2 selected: compiler threads=1; GPLALL config skipped");
         }
+        nativeSetenv("RE2_JIT_MAX_PARALLEL", "1");
+        Log.i("RE2Recomp", "Lazy JIT parallel compilation limit: 1");
         Log.i("RE2Recomp", "DXVK async pipeline compilation: " + (dxvkAsync ? "ON" : "OFF"));
         String presentMode = prefs.getString(Launcher.PREF_DXVK_PRESENT_MODE, "mailbox");
         nativeSetenv("RE2_DXVK_PRESENT_MODE", presentMode != null ? presentMode : "auto");
