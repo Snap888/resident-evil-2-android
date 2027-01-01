@@ -110,7 +110,7 @@ extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
 
 namespace {
 enum { NK_GENERIC = 1, NK_CLEAR_DSV, NK_SET_MINLOD, NK_GET_MINLOD, NK_PRESENT, NK_PRESENT1, NK_CREATE_SC, NK_CREATE_SC_HWND, NK_RESIZE_BUFFERS, NK_REG4, NK_REG8, NK_DESC_FIRST = 16,
-       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_GPU_DISPATCH = 60, NK_GPU_DISPATCH_INDIRECT, NK_GPU_DRAW_INDEXED_INDIRECT, NK_GPU_DRAW_INDIRECT, NK_GPU_COPY_STRUCTURE_COUNT, NK_GPU_CS_UAV, NK_RTTRACE = 80 };
+       NK_TR_MAP = 40, NK_TR_UPD, NK_TR_UPD1, NK_TR_DI, NK_TR_D, NK_TR_DII, NK_TR_DIN, NK_TEX2D, NK_TEX1D, NK_TEX3D, NK_BUF, NK_GPU_DISPATCH = 60, NK_GPU_DISPATCH_INDIRECT, NK_GPU_DRAW_INDEXED_INDIRECT, NK_GPU_DRAW_INDIRECT, NK_GPU_COPY_STRUCTURE_COUNT, NK_GPU_CS_UAV, NK_GPU_DRAW, NK_GPU_DRAW_INDEXED, NK_GPU_DRAW_INSTANCED, NK_GPU_DRAW_INDEXED_INSTANCED, NK_RTTRACE = 80 };
 enum { D_ADAPTER, D_ADAPTER1, D_ADAPTER2, D_ADAPTER3, D_OUTPUT, D_OUTPUT1 };
 
 // vtable index of a virtual method from its pointer-to-member (Itanium C++ ABI; AArch64 uses the
@@ -1037,6 +1037,10 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
             { vidx(&ID3D11DeviceContext::DrawInstancedIndirect), NK_GPU_DRAW_INDIRECT },
             { vidx(&ID3D11DeviceContext::CopyStructureCount), NK_GPU_COPY_STRUCTURE_COUNT },
             { vidx(&ID3D11DeviceContext::CSSetUnorderedAccessViews), NK_GPU_CS_UAV },
+            { vidx(&ID3D11DeviceContext::Draw), NK_GPU_DRAW },
+            { vidx(&ID3D11DeviceContext::DrawIndexed), NK_GPU_DRAW_INDEXED },
+            { vidx(&ID3D11DeviceContext::DrawInstanced), NK_GPU_DRAW_INSTANCED },
+            { vidx(&ID3D11DeviceContext::DrawIndexedInstanced), NK_GPU_DRAW_INDEXED_INSTANCED },
         };
         if ((k = probe<ID3D11DeviceContext>(self, fn, gpu_commands,
                 int(sizeof(gpu_commands) / sizeof(gpu_commands[0]))))) return k;
@@ -1526,7 +1530,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     char detail[768]; size_t used = 0;
                     for (int k = 1; k < 96; ++k) {
                         /* GPU command kinds are emitted in their own named summary below. */
-                        if (k >= NK_GPU_DISPATCH && k <= NK_GPU_CS_UAV) continue;
+                        if (k >= NK_GPU_DISPATCH && k <= NK_GPU_DRAW_INDEXED_INSTANCED) continue;
                         uint64_t calls = g_d3d11_calls[k].exchange(0, std::memory_order_relaxed);
                         uint64_t ns = g_d3d11_ns[k].exchange(0, std::memory_order_relaxed);
                         uint64_t wall_ns = g_d3d11_wall_ns[k].exchange(0, std::memory_order_relaxed);
@@ -1540,14 +1544,17 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     static const int gpu_kinds[] = {
                         NK_GPU_DISPATCH, NK_GPU_DISPATCH_INDIRECT,
                         NK_GPU_DRAW_INDEXED_INDIRECT, NK_GPU_DRAW_INDIRECT,
-                        NK_GPU_COPY_STRUCTURE_COUNT, NK_GPU_CS_UAV
+                        NK_GPU_COPY_STRUCTURE_COUNT, NK_GPU_CS_UAV,
+                        NK_GPU_DRAW, NK_GPU_DRAW_INDEXED,
+                        NK_GPU_DRAW_INSTANCED, NK_GPU_DRAW_INDEXED_INSTANCED
                     };
                     static const char* const gpu_names[] = {
                         "dispatch", "dispatch_indirect", "draw_indexed_indirect",
-                        "draw_indirect", "copy_structure_count", "cs_uav_bind"
+                        "draw_indirect", "copy_structure_count", "cs_uav_bind",
+                        "draw", "draw_indexed", "draw_instanced", "draw_indexed_instanced"
                     };
-                    char gpu_detail[512] = {}; size_t gpu_used = 0;
-                    uint64_t gpu_dispatches = 0, gpu_indirect_draws = 0;
+                    char gpu_detail[768] = {}; size_t gpu_used = 0;
+                    uint64_t gpu_dispatches = 0, gpu_indirect_draws = 0, gpu_direct_draws = 0;
                     for (size_t gi = 0; gi < sizeof(gpu_kinds) / sizeof(gpu_kinds[0]); ++gi) {
                         const int kind = gpu_kinds[gi];
                         const uint64_t calls = g_d3d11_calls[kind].exchange(0, std::memory_order_relaxed);
@@ -1555,6 +1562,9 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         const uint64_t wall_ns = g_d3d11_wall_ns[kind].exchange(0, std::memory_order_relaxed);
                         if (kind == NK_GPU_DISPATCH || kind == NK_GPU_DISPATCH_INDIRECT) gpu_dispatches += calls;
                         if (kind == NK_GPU_DRAW_INDEXED_INDIRECT || kind == NK_GPU_DRAW_INDIRECT) gpu_indirect_draws += calls;
+                        if (kind == NK_GPU_DRAW || kind == NK_GPU_DRAW_INDEXED ||
+                            kind == NK_GPU_DRAW_INSTANCED || kind == NK_GPU_DRAW_INDEXED_INSTANCED)
+                            gpu_direct_draws += calls;
                         if (!calls) continue;
                         const int n = std::snprintf(gpu_detail + gpu_used, sizeof(gpu_detail) - gpu_used,
                             " %s=%llu/cpu%.2f/wall%.2fms", gpu_names[gi],
@@ -1562,9 +1572,10 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                             double(wall_ns) / 1000000.0);
                         if (n > 0) gpu_used += std::min(size_t(n), sizeof(gpu_detail) - gpu_used - 1);
                     }
-                    w64_log("[gpu-driven-d3d11] 150f dispatch_total=%llu indirect_draw_total=%llu%s",
-                        (unsigned long long)gpu_dispatches, (unsigned long long)gpu_indirect_draws,
-                        gpu_used ? gpu_detail : " (no compute/indirect/UAV calls observed)");
+                    w64_log("[gpu-driven-d3d11] 150f dispatch_total=%llu direct_draw_total=%llu indirect_draw_total=%llu%s",
+                        (unsigned long long)gpu_dispatches, (unsigned long long)gpu_direct_draws,
+                        (unsigned long long)gpu_indirect_draws,
+                        gpu_used ? gpu_detail : " (no compute/indirect/draw/UAV calls observed)");
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
                             (unsigned long long)tex_calls, double(tex_cpu_ns) / 1000000.0, double(tex_wall_ns) / 1000000.0,
