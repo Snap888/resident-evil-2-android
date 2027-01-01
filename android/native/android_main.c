@@ -685,9 +685,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
-    /* Use the full requested 2 GiB runtime budget for both supported DXVK backends.
-     * The cache remains bounded by the global 2048 MiB parser ceiling and LRU. */
-    const char *texture_budget_mb = "2048";
+    /* Bound the reusable D3D11 texture cache on unified-memory Android devices. */
+    const char *texture_budget_mb = "256";
     setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
     w64_log("[texture-cache] backend=%s budget=%s MiB (configured maximum)",
         hp_dxvk_backend_name(), texture_budget_mb);
