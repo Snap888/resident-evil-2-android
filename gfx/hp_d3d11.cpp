@@ -655,6 +655,17 @@ using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint6
 // atomic traffic on the normal guest-call path.
 static std::atomic<uint64_t> g_d3d11_calls[96]{};
 static std::atomic<uint64_t> g_d3d11_ns[96]{};
+/* Texture-cache work happens before the native CreateTexture2D call and was
+ * therefore invisible in the per-kind host-call profiler. Keep separate
+ * opt-in counters for hashing, lookup and insertion. */
+static std::atomic<uint64_t> g_tex_key_calls{0}, g_tex_key_ns{0};
+static std::atomic<uint64_t> g_tex_find_calls{0}, g_tex_find_ns{0}, g_tex_cache_hits{0};
+static std::atomic<uint64_t> g_tex_insert_calls{0}, g_tex_insert_ns{0};
+static uint64_t profile_clock_ns() {
+    struct timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return uint64_t(ts.tv_sec) * 1000000000ull + uint64_t(ts.tv_nsec);
+}
 static bool d3d11_profile_on() {
     static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
     return enabled;
@@ -690,8 +701,22 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         auto* d = reinterpret_cast<const D3D11_TEXTURE2D_DESC*>(a[1]);
         uint64_t texture_key = 0, texture_verify = 0, texture_bytes = 0;
         const auto* initial = reinterpret_cast<const D3D11_SUBRESOURCE_DATA*>(a[2]);
-        if (immutable_texture_key(d, initial, &texture_key, &texture_verify, &texture_bytes)) {
-            if (ID3D11Texture2D* cached = texture_cache_find(texture_key, d, initial, texture_verify, texture_bytes)) {
+        const bool profile_texture = d3d11_profile_on();
+        uint64_t profile_t0 = profile_texture ? profile_clock_ns() : 0;
+        const bool cacheable = immutable_texture_key(d, initial, &texture_key, &texture_verify, &texture_bytes);
+        if (profile_texture) {
+            g_tex_key_calls.fetch_add(1, std::memory_order_relaxed);
+            g_tex_key_ns.fetch_add(profile_clock_ns() - profile_t0, std::memory_order_relaxed);
+        }
+        if (cacheable) {
+            profile_t0 = profile_texture ? profile_clock_ns() : 0;
+            ID3D11Texture2D* cached = texture_cache_find(texture_key, d, initial, texture_verify, texture_bytes);
+            if (profile_texture) {
+                g_tex_find_calls.fetch_add(1, std::memory_order_relaxed);
+                g_tex_find_ns.fetch_add(profile_clock_ns() - profile_t0, std::memory_order_relaxed);
+            }
+            if (cached) {
+                if (profile_texture) g_tex_cache_hits.fetch_add(1, std::memory_order_relaxed);
                 if (a[3]) *reinterpret_cast<ID3D11Texture2D**>(a[3]) = cached;
                 texture_cache_report();
                 return S_OK;
@@ -717,7 +742,12 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             if (reslog) res_track(a[3], k, b);
             if (texture_key && a[3]) {
                 auto* created = *reinterpret_cast<ID3D11Texture2D**>(a[3]);
+                const uint64_t insert_t0 = profile_texture ? profile_clock_ns() : 0;
                 texture_cache_insert(texture_key, texture_verify, texture_bytes, created);
+                if (profile_texture) {
+                    g_tex_insert_calls.fetch_add(1, std::memory_order_relaxed);
+                    g_tex_insert_ns.fetch_add(profile_clock_ns() - insert_t0, std::memory_order_relaxed);
+                }
                 texture_cache_report();
             }
         }
@@ -1296,6 +1326,19 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         if (used + 48 >= sizeof(detail)) break;
                     }
                     if (used) w64_log("[d3d11-cpu] 150f%s", detail);
+                    const uint64_t key_n = g_tex_key_calls.exchange(0, std::memory_order_relaxed);
+                    const uint64_t key_ns = g_tex_key_ns.exchange(0, std::memory_order_relaxed);
+                    const uint64_t find_n = g_tex_find_calls.exchange(0, std::memory_order_relaxed);
+                    const uint64_t find_ns = g_tex_find_ns.exchange(0, std::memory_order_relaxed);
+                    const uint64_t cache_hits = g_tex_cache_hits.exchange(0, std::memory_order_relaxed);
+                    const uint64_t insert_n = g_tex_insert_calls.exchange(0, std::memory_order_relaxed);
+                    const uint64_t insert_ns = g_tex_insert_ns.exchange(0, std::memory_order_relaxed);
+                    if (key_n || find_n || insert_n)
+                        w64_log("[texture-cache-cpu] 150f key=%llu/%.2fms find=%llu/%.2fms hits=%llu insert=%llu/%.2fms",
+                            (unsigned long long)key_n, double(key_ns) / 1000000.0,
+                            (unsigned long long)find_n, double(find_ns) / 1000000.0,
+                            (unsigned long long)cache_hits,
+                            (unsigned long long)insert_n, double(insert_ns) / 1000000.0);
                 }
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
