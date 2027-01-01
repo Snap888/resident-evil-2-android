@@ -446,6 +446,20 @@ static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
     for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
     return h;
 }
+/* Update both independent fingerprints while reading each source byte once.
+ * The previous implementation walked every texture row twice, doubling the
+ * bandwidth and serial FNV work on the resource-creation thread. */
+static void texture_hash_add_pair(uint64_t* h, uint64_t* check, const void* ptr, size_t n) {
+    const auto* p = static_cast<const uint8_t*>(ptr);
+    uint64_t a = *h, b = *check;
+    for (size_t i = 0; i < n; ++i) {
+        const uint64_t v = p[i];
+        a = (a ^ v) * 1099511628211ull;
+        b = (b ^ v) * 1099511628211ull;
+    }
+    *h = a;
+    *check = b;
+}
 static bool texture_cache_format_layout(DXGI_FORMAT format, uint32_t* bits, bool* block_compressed) {
     *block_compressed = false;
     if ((format >= DXGI_FORMAT_BC1_TYPELESS && format <= DXGI_FORMAT_BC1_UNORM_SRGB) ||
@@ -488,17 +502,12 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         !(d->BindFlags & D3D11_BIND_SHADER_RESOURCE) || (d->MiscFlags & D3D11_RESOURCE_MISC_GENERATE_MIPS))
         return false;
     uint64_t h = 1469598103934665603ull;
-#define TEX_HASH_FIELD(field) h = texture_hash_add(h, &d->field, sizeof(d->field))
+    uint64_t check = 0x84222325cbf29ce4ull;
+#define TEX_HASH_FIELD(field) texture_hash_add_pair(&h, &check, &d->field, sizeof(d->field))
     TEX_HASH_FIELD(Width); TEX_HASH_FIELD(Height); TEX_HASH_FIELD(MipLevels); TEX_HASH_FIELD(ArraySize);
     TEX_HASH_FIELD(Format); TEX_HASH_FIELD(SampleDesc); TEX_HASH_FIELD(Usage); TEX_HASH_FIELD(BindFlags);
     TEX_HASH_FIELD(CPUAccessFlags); TEX_HASH_FIELD(MiscFlags);
 #undef TEX_HASH_FIELD
-    uint64_t check = 0x84222325cbf29ce4ull;
-#define TEX_CHECK_FIELD(field) check = texture_hash_add(check, &d->field, sizeof(d->field))
-    TEX_CHECK_FIELD(Width); TEX_CHECK_FIELD(Height); TEX_CHECK_FIELD(MipLevels); TEX_CHECK_FIELD(ArraySize);
-    TEX_CHECK_FIELD(Format); TEX_CHECK_FIELD(SampleDesc); TEX_CHECK_FIELD(Usage); TEX_CHECK_FIELD(BindFlags);
-    TEX_CHECK_FIELD(CPUAccessFlags); TEX_CHECK_FIELD(MiscFlags);
-#undef TEX_CHECK_FIELD
     uint64_t total = 0;
     const uint32_t count = d->MipLevels * d->ArraySize;
     for (uint32_t i = 0; i < count; ++i) {
@@ -518,53 +527,18 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         const uint64_t n = uint64_t(init[i].SysMemPitch) * rows;
         if (UINT64_MAX - total < n) return false;
         total += n;
-        h = texture_hash_add(h, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
-        check = texture_hash_add(check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
+        texture_hash_add_pair(&h, &check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
         const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
-        for (uint64_t y = 0; y < rows; ++y) {
-            h = texture_hash_add(h, row + y * init[i].SysMemPitch, (size_t)row_bytes);
-            check = texture_hash_add(check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
-        }
+        for (uint64_t y = 0; y < rows; ++y)
+            texture_hash_add_pair(&h, &check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
     }
     *key = h; *verify = check; *bytes = total;
     return total && total <= texture_cache_limit_bytes();
 }
 
-// Expensive secondary fingerprint is computed only after a primary-key candidate
-// exists. Cache misses therefore pay one content pass; hits pay a second pass to
-// reject accidental 64-bit collisions before returning an existing COM object.
-static uint64_t immutable_texture_verify_hash(const D3D11_TEXTURE2D_DESC* d,
-    const D3D11_SUBRESOURCE_DATA* init) {
-    uint64_t check = 0x84222325cbf29ce4ull;
-    check = texture_hash_add(check, &d->Width, sizeof(d->Width));
-    check = texture_hash_add(check, &d->Height, sizeof(d->Height));
-    check = texture_hash_add(check, &d->MipLevels, sizeof(d->MipLevels));
-    check = texture_hash_add(check, &d->ArraySize, sizeof(d->ArraySize));
-    check = texture_hash_add(check, &d->Format, sizeof(d->Format));
-    check = texture_hash_add(check, &d->SampleDesc, sizeof(d->SampleDesc));
-    check = texture_hash_add(check, &d->Usage, sizeof(d->Usage));
-    check = texture_hash_add(check, &d->BindFlags, sizeof(d->BindFlags));
-    check = texture_hash_add(check, &d->CPUAccessFlags, sizeof(d->CPUAccessFlags));
-    check = texture_hash_add(check, &d->MiscFlags, sizeof(d->MiscFlags));
-    const uint32_t count = d->MipLevels * d->ArraySize;
-    for (uint32_t i = 0; i < count; ++i) {
-        const uint32_t mip = i % d->MipLevels;
-        const uint32_t width = std::max(1u, d->Width >> mip);
-        const uint32_t height = std::max(1u, d->Height >> mip);
-        bool compressed = false; uint32_t bpp = 0;
-        if (!texture_cache_format_layout(d->Format, &bpp, &compressed)) return 0;
-        const uint64_t row_bytes = compressed ? uint64_t((width + 3) / 4) * bpp * 2 : uint64_t(width) * bpp / 8;
-        const uint64_t rows = compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
-        check = texture_hash_add(check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
-        const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
-        for (uint64_t y = 0; y < rows; ++y)
-            check = texture_hash_add(check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
-    }
-    return check;
-}
-
+// Both independent fingerprints are produced in one content pass above.
 static ID3D11Texture2D* texture_cache_find(uint64_t key,
-    const D3D11_TEXTURE2D_DESC* desc, const D3D11_SUBRESOURCE_DATA* init, uint64_t first_verify, uint64_t bytes) {
+    uint64_t first_verify, uint64_t bytes) {
     uint64_t expected = 0;
     {
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
@@ -581,10 +555,9 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key,
         g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
         return nullptr;
     }
-    const uint64_t verify = immutable_texture_verify_hash(desc, init);
     std::lock_guard<std::mutex> lock(g_texture_cache_mu);
     auto it = g_texture_cache.find(key);
-    if (it == g_texture_cache.end() || it->second.verify_hash != expected || first_verify != expected || verify != expected) {
+    if (it == g_texture_cache.end() || it->second.verify_hash != expected || first_verify != expected) {
         g_texture_cache_misses.fetch_add(1, std::memory_order_relaxed);
         g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
         return nullptr;
@@ -710,7 +683,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         }
         if (cacheable) {
             profile_t0 = profile_texture ? profile_clock_ns() : 0;
-            ID3D11Texture2D* cached = texture_cache_find(texture_key, d, initial, texture_verify, texture_bytes);
+            ID3D11Texture2D* cached = texture_cache_find(texture_key, texture_verify, texture_bytes);
             if (profile_texture) {
                 g_tex_find_calls.fetch_add(1, std::memory_order_relaxed);
                 g_tex_find_ns.fetch_add(profile_clock_ns() - profile_t0, std::memory_order_relaxed);
