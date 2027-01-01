@@ -629,6 +629,9 @@ static std::atomic<uint64_t> g_d3d11_ns[96]{};
 static std::atomic<uint64_t> g_tex_key_calls{0}, g_tex_key_ns{0};
 static std::atomic<uint64_t> g_tex_find_calls{0}, g_tex_find_ns{0}, g_tex_cache_hits{0};
 static std::atomic<uint64_t> g_tex_insert_calls{0}, g_tex_insert_ns{0};
+/* CreateBuffer host-call cost alone does not identify which resource classes
+ * dominate. Record descriptor usage and bytes only while full diagnostics run. */
+static std::atomic<uint64_t> g_buf_calls[4]{}, g_buf_bytes[4]{}, g_buf_initial[4]{};
 static uint64_t profile_clock_ns() {
     struct timespec ts{};
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -735,6 +738,14 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     }
     case NK_BUF: {
         auto* d = reinterpret_cast<const D3D11_BUFFER_DESC*>(a[1]);
+        if (d3d11_profile_on() && d) {
+            const unsigned usage = unsigned(d->Usage);
+            if (usage < 4) {
+                g_buf_calls[usage].fetch_add(1, std::memory_order_relaxed);
+                g_buf_bytes[usage].fetch_add(d->ByteWidth, std::memory_order_relaxed);
+                if (a[2]) g_buf_initial[usage].fetch_add(1, std::memory_order_relaxed);
+            }
+        }
         uint64_t r = call();
         if (uint32_t(r) == 0 && d) {
             int k = d->Usage == D3D11_USAGE_STAGING ? RK_STAGING : (d->BindFlags & D3D11_BIND_VERTEX_BUFFER) ? RK_VB
@@ -822,9 +833,18 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     /* Environment lookups may take libc locks. These switches are immutable
      * for the process lifetime, so resolve them once instead of on every
      * guest D3D11 call (the classifier is on the render-thread hot path). */
-    static const bool rt_trace_enabled = getenv("HP_RE2_RT_TRACE") != nullptr;
-    static const bool resource_log_enabled =
-        getenv("HP_TEXLOG") != nullptr || getenv("HP_RESLOG") != nullptr;
+    /* getenv() only tests presence: launcher deliberately exports "0" for
+     * disabled diagnostics. Treat "0" as off or NK_RTTRACE performs GetResource,
+     * QueryInterface and GetDesc on every OMSetRenderTargets hot-path call. */
+    static const bool rt_trace_enabled = [] {
+        const char* e = getenv("HP_RE2_RT_TRACE");
+        return e && *e && atoi(e) != 0;
+    }();
+    static const bool resource_log_enabled = [] {
+        const char* tex = getenv("HP_TEXLOG");
+        const char* res = getenv("HP_RESLOG");
+        return (tex && *tex && atoi(tex) != 0) || (res && *res && atoi(res) != 0);
+    }();
     if (rt_trace_enabled) {
         static const Slot rt_trace[] = { { vidx(&ID3D11DeviceContext::OMSetRenderTargets), NK_RTTRACE } };
         if ((k = probe<ID3D11DeviceContext>(self, fn, rt_trace, 1))) return k;
@@ -1307,6 +1327,20 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                             (unsigned long long)find_n, double(find_ns) / 1000000.0,
                             (unsigned long long)cache_hits,
                             (unsigned long long)insert_n, double(insert_ns) / 1000000.0);
+                    static const char* const usage_name[4] = { "default", "immutable", "dynamic", "staging" };
+                    char buffer_detail[512]; size_t buffer_used = 0;
+                    for (unsigned u = 0; u < 4; ++u) {
+                        const uint64_t calls = g_buf_calls[u].exchange(0, std::memory_order_relaxed);
+                        const uint64_t bytes = g_buf_bytes[u].exchange(0, std::memory_order_relaxed);
+                        const uint64_t initial = g_buf_initial[u].exchange(0, std::memory_order_relaxed);
+                        if (!calls) continue;
+                        const int n = std::snprintf(buffer_detail + buffer_used, sizeof(buffer_detail) - buffer_used,
+                            " %s=%llu/%lluKiB/init%llu", usage_name[u],
+                            (unsigned long long)calls, (unsigned long long)(bytes >> 10),
+                            (unsigned long long)initial);
+                        if (n > 0) buffer_used += std::min((size_t)n, sizeof(buffer_detail) - buffer_used - 1);
+                    }
+                    if (buffer_used) w64_log("[buffer-create] 150f%s", buffer_detail);
                 }
                 dti = 0; std::memset(bkt, 0, sizeof bkt);
                 w_gp_n = w_cp_n = w_sp_n = 0;
