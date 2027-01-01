@@ -151,4 +151,5 @@
     <string name="surface_transform_current">Aktuelle Oberflächentransformation (A/B)</string>
     <string name="status_surface_transform_restart">Einstellung geändert. Spiel neu starten; die Bildausrichtung kann sich ändern.</string>
     <string name="ui_game_data_description">Importiere das Spiel aus einem Ordner oder ZIP-Archiv oder wähle einen vorhandenen SD-/USB-Ordner, um es ohne Kopieren zu starten.</string>
+    <string name="res_1366p">1366×768 (HD+ · 1366 px)</string>
 </resources>
