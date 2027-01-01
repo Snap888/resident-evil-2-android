@@ -53,7 +53,7 @@ public class Launcher extends Activity {
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
-    static final String PREF_DXVK_SURFACE_TRANSFORM = "dxvk_surface_transform"; // identity | current (2.6.9 WSI A/B)
+    static final String PREF_DXVK_SURFACE_TRANSFORM = "dxvk_surface_transform"; // identity default; current is opt-in 2.6.9 WSI A/B and may rotate output
     static final String PREF_WSI_TRACE = "wsi_trace"; // optional Acquire / Fence / QueuePresent timings
     static final String PREF_GPU_PROFILE = "gpu_profile"; // GPU timestamp diagnostics
     static final String PREF_ALL_LOGS = "all_diagnostics"; // one-switch full diagnostic capture
