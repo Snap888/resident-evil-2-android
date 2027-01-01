@@ -346,6 +346,7 @@ public class Re2Activity extends SDLActivity {
                 ? in.getBooleanExtra("dxvk_async", true)
                 : prefs.getBoolean(Launcher.PREF_DXVK_ASYNC, true);
         nativeSetenv("DXVK_ASYNC", dxvkAsync ? "1" : "0");
+        nativeSetenv("RE2_DXVK_COMPILER_THREADS", "1");
         int dxvkFrameLatency = (in != null && in.hasExtra("dxvk_frame_latency"))
                 ? in.getIntExtra("dxvk_frame_latency", 2)
                 : prefs.getInt(Launcher.PREF_DXVK_FRAME_LATENCY, 2);
@@ -375,8 +376,8 @@ public class Re2Activity extends SDLActivity {
         } else {
             /* Keep the lean 1.9.2 backend as the default and cap its shader
              * compiler fan-out as well; this is a per-process config only. */
-            nativeSetenv("DXVK_CONFIG", "dxvk.numCompilerThreads=1");
-            Log.i("RE2Recomp", "DXVK 1.9.2 selected: compiler threads=1; GPLALL config skipped");
+            nativeSetenv("DXVK_CONFIG", "");
+            Log.i("RE2Recomp", "DXVK 1.9.2 selected: compiler threads=1 via dxvk.conf; GPLALL config skipped");
         }
         nativeSetenv("RE2_JIT_MAX_PARALLEL", "1");
         Log.i("RE2Recomp", "Lazy JIT parallel compilation limit: 1");
