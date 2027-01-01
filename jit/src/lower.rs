@@ -722,6 +722,12 @@ pub unsafe extern "C" fn se_jit_idiv(c: *mut SeCpu, divisor: u64, size: u32, sig
             let num = (((cpu.r[2] as u128) << 64) | (cpu.r[0] as u128)) as i128;
             let den = (divisor as i64) as i128;
             if den == 0 { cpu.error = SE_TRAP; return SE_TRAP; }
+            // x86 IDIV raises #DE for MIN / -1. Rust's signed division
+            // overflows for this pair, so guard it before evaluating / or %.
+            if num == i128::MIN && den == -1 {
+                cpu.error = SE_TRAP;
+                return SE_TRAP;
+            }
             let q = num / den;
             let r = num % den;
             if q < i64::MIN as i128 || q > i64::MAX as i128 { cpu.error = SE_TRAP; return SE_TRAP; }
