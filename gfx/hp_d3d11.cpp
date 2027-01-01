@@ -1361,6 +1361,15 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
     const unsigned long frame_no = global_present_count.fetch_add(1, std::memory_order_relaxed) + 1;
     __atomic_store_n(&g_frame, frame_no, __ATOMIC_RELAXED);
     if (st && !(flags & DXGI_PRESENT_TEST)) {
+        if (present1 >= gate1 && present1 - gate1 >= 20000ull) {
+            static thread_local uint32_t outlier_logs = 0;
+            if (outlier_logs++ < 32u)
+                w64_log("[present-outlier] frame=%lu result=%#x flags=%#x gate_ms=%.2f dxvk_present_wall_ms=%.2f dxvk_present_cpu_ms=%.2f pacer_ms=%.2f sync=%u",
+                    frame_no, unsigned(hr), flags, double(gate_us) / 1000.0,
+                    double(present1 - gate1) / 1000.0,
+                    double(present_cpu_after_ns >= present_cpu_before_ns ? present_cpu_after_ns - present_cpu_before_ns : 0) / 1000000.0,
+                    double(pt1 >= present1 ? pt1 - present1 : 0) / 1000.0, sync);
+        }
         static thread_local uint64_t prev_t = 0;
         static thread_local float dts[150], presents[150], thread_cpu[150], present_cpu[150], work_cpu[150];
         static thread_local int dti = 0;
@@ -1454,6 +1463,16 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         if (used + 48 >= sizeof(detail)) break;
                     }
                     if (used) w64_log("[d3d11-cpu] 150f%s", detail);
+                    const uint64_t tex_calls = g_d3d11_calls[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t tex_cpu_ns = g_d3d11_ns[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t tex_wall_ns = g_d3d11_wall_ns[NK_TEX2D].load(std::memory_order_relaxed);
+                    const uint64_t buf_calls = g_d3d11_calls[NK_BUF].load(std::memory_order_relaxed);
+                    const uint64_t buf_cpu_ns = g_d3d11_ns[NK_BUF].load(std::memory_order_relaxed);
+                    const uint64_t buf_wall_ns = g_d3d11_wall_ns[NK_BUF].load(std::memory_order_relaxed);
+                    if (tex_calls || buf_calls)
+                        w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
+                            (unsigned long long)tex_calls, double(tex_cpu_ns) / 1000000.0, double(tex_wall_ns) / 1000000.0,
+                            (unsigned long long)buf_calls, double(buf_cpu_ns) / 1000000.0, double(buf_wall_ns) / 1000000.0);
                     const uint64_t key_n = g_tex_key_calls.exchange(0, std::memory_order_relaxed);
                     const uint64_t key_ns = g_tex_key_ns.exchange(0, std::memory_order_relaxed);
                     const uint64_t find_n = g_tex_find_calls.exchange(0, std::memory_order_relaxed);
