@@ -1367,7 +1367,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
             static thread_local uint32_t outlier_logs = 0;
             if (outlier_logs++ < 32u)
                 w64_log("[present-outlier] frame=%lu result=%#x flags=%#x gate_ms=%.2f dxvk_present_wall_ms=%.2f dxvk_present_cpu_ms=%.2f pacer_ms=%.2f sync=%u",
-                    frame_no, unsigned(hr), flags, double(gate_us) / 1000.0,
+                    frame_no, unsigned(hr), flags, double(gate1 >= gate0 ? gate1 - gate0 : 0) / 1000.0,
                     double(present1 - gate1) / 1000.0,
                     double(present_cpu_after_ns >= present_cpu_before_ns ? present_cpu_after_ns - present_cpu_before_ns : 0) / 1000000.0,
                     double(pt1 >= present1 ? pt1 - present1 : 0) / 1000.0, sync);
