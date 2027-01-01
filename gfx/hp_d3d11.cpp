@@ -898,7 +898,6 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
                 g_buf_bytes[usage].fetch_add(d->ByteWidth, std::memory_order_relaxed);
                 if (a[2]) g_buf_initial[usage].fetch_add(1, std::memory_order_relaxed);
             }
-            buffer_signature_record(*d);
         }
         uint64_t r = call();
         if (profile_buffer) {
@@ -913,6 +912,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             }
         }
         if (uint32_t(r) == 0 && d) {
+            if (profile_buffer) buffer_signature_record(*d);
             int k = d->Usage == D3D11_USAGE_STAGING ? RK_STAGING : (d->BindFlags & D3D11_BIND_VERTEX_BUFFER) ? RK_VB
                   : (d->BindFlags & D3D11_BIND_INDEX_BUFFER) ? RK_IB : (d->BindFlags & D3D11_BIND_CONSTANT_BUFFER) ? RK_CB
                   : (d->MiscFlags & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) || (d->BindFlags & D3D11_BIND_UNORDERED_ACCESS) ? RK_SBUF : RK_BUF;
