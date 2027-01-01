@@ -371,10 +371,10 @@ replace_regex(
 #ifdef __ANDROID__
     const char* hpPreTransform = std::getenv("RE2_DXVK_PRETRANSFORM");
     if (hpPreTransform && std::strcmp(hpPreTransform, "current") == 0
-        && (caps.supportedTransforms & caps.currentTransform))
-      swapInfo.preTransform = caps.currentTransform;
-    Logger::info(str::format("[wsi-transform] current=", caps.currentTransform,
-      " supported=", caps.supportedTransforms, " selected=", swapInfo.preTransform,
+        && (caps.surfaceCapabilities.supportedTransforms & caps.surfaceCapabilities.currentTransform))
+      swapInfo.preTransform = caps.surfaceCapabilities.currentTransform;
+    Logger::info(str::format("[wsi-transform] current=", caps.surfaceCapabilities.currentTransform,
+      " supported=", caps.surfaceCapabilities.supportedTransforms, " selected=", swapInfo.preTransform,
       " override=", hpPreTransform ? hpPreTransform : "identity"));
 #endif""",
 )
