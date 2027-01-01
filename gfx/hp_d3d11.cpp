@@ -441,11 +441,6 @@ static uint64_t texture_cache_limit_bytes() {
     }();
     return limit;
 }
-static uint64_t texture_hash_add(uint64_t h, const void* ptr, size_t n) {
-    const auto* p = static_cast<const uint8_t*>(ptr);
-    for (size_t i = 0; i < n; ++i) { h ^= p[i]; h *= 1099511628211ull; }
-    return h;
-}
 /* Update both independent fingerprints while reading each source byte once.
  * The previous implementation walked every texture row twice, doubling the
  * bandwidth and serial FNV work on the resource-creation thread. */
