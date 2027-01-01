@@ -26,6 +26,62 @@
 
 uint64_t w64_thread_id(void);
 
+/* Low-overhead guest-thread telemetry. All counters are TLS: no shared hot-path
+ * atomics or locks. Wall wait minus thread CPU estimates time blocked/descheduled
+ * inside the Win32 wait API; it is not a pure kernel-blocked measurement. */
+typedef struct {
+    uint64_t guest_tid, start_va;
+    uint64_t task_count, task_wall_ns, task_cpu_ns, task_max_ns;
+    uint64_t wait_count, wait_wall_ns, wait_cpu_ns, wait_max_ns;
+} guest_prof_t;
+static __thread guest_prof_t t_guest_prof;
+static int guest_prof_enabled(void)
+{
+    static int enabled = -1;
+    if (__builtin_expect(enabled < 0, 0)) {
+        const char *e = getenv("HP_GUEST_PROFILE");
+        enabled = e && *e && atoi(e) != 0;
+    }
+    return enabled;
+}
+static inline uint64_t guest_cpu_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+static void guest_prof_task_begin(uint64_t guest_tid, uint64_t start_va)
+{
+    if (!guest_prof_enabled()) return;
+    t_guest_prof.guest_tid = guest_tid;
+    t_guest_prof.start_va = start_va;
+}
+static void guest_prof_task_end(uint64_t wall_start, uint64_t cpu_start)
+{
+    if (!guest_prof_enabled()) return;
+    uint64_t wall = w64_now_ns() - wall_start;
+    uint64_t cpu = guest_cpu_ns() - cpu_start;
+    t_guest_prof.task_count++;
+    t_guest_prof.task_wall_ns += wall;
+    t_guest_prof.task_cpu_ns += cpu;
+    if (wall > t_guest_prof.task_max_ns) t_guest_prof.task_max_ns = wall;
+}
+static void guest_prof_dump(const char *kind)
+{
+    if (!guest_prof_enabled()) return;
+    w64_log("[guest-prof] kind=%s tid=%llu start=%#llx tasks=%llu task_wall_ms=%.3f task_cpu_ms=%.3f task_max_ms=%.3f waits=%llu wait_wall_ms=%.3f wait_cpu_ms=%.3f wait_block_est_ms=%.3f wait_max_ms=%.3f",
+        kind, (unsigned long long)t_guest_prof.guest_tid,
+        (unsigned long long)t_guest_prof.start_va,
+        (unsigned long long)t_guest_prof.task_count,
+        t_guest_prof.task_wall_ns / 1e6, t_guest_prof.task_cpu_ns / 1e6,
+        t_guest_prof.task_max_ns / 1e6,
+        (unsigned long long)t_guest_prof.wait_count,
+        t_guest_prof.wait_wall_ns / 1e6, t_guest_prof.wait_cpu_ns / 1e6,
+        (t_guest_prof.wait_wall_ns > t_guest_prof.wait_cpu_ns ?
+         t_guest_prof.wait_wall_ns - t_guest_prof.wait_cpu_ns : 0) / 1e6,
+        t_guest_prof.wait_max_ns / 1e6);
+}
+
 /* ------------------------------------------------------------------ heap */
 /* 16-byte header holding the size, so HeapSize/HeapReAlloc are exact and the
  * returned block stays 16-aligned like the Win64 heap. */
@@ -1268,7 +1324,7 @@ static int w_try_take(wobj_t *o, uint64_t me)
     return 1;
 }
 
-uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
+static uint32_t w64_wait_objs_impl(int n, const uint64_t *hs, int all, uint32_t ms)
 {
     wobj_t *o[64];
     if (n <= 0 || n > 64) return WAIT_FAILED;
@@ -1478,6 +1534,21 @@ int w64_close_waitable(uint64_t h)
     return 1;
 }
 
+/* Public wait wrapper records aggregate elapsed and calling-thread CPU time.
+ * Fast-success waits are included; this makes wait-call overhead visible too. */
+uint32_t w64_wait_objs(int n, const uint64_t *hs, int all, uint32_t ms)
+{
+    if (!guest_prof_enabled()) return w64_wait_objs_impl(n, hs, all, ms);
+    uint64_t wall0 = w64_now_ns(), cpu0 = guest_cpu_ns();
+    uint32_t result = w64_wait_objs_impl(n, hs, all, ms);
+    uint64_t wall = w64_now_ns() - wall0, cpu = guest_cpu_ns() - cpu0;
+    t_guest_prof.wait_count++;
+    t_guest_prof.wait_wall_ns += wall;
+    t_guest_prof.wait_cpu_ns += cpu;
+    if (wall > t_guest_prof.wait_max_ns) t_guest_prof.wait_max_ns = wall;
+    return result;
+}
+
 /* ------------------------------------------------------------------ threads */
 extern __thread uint64_t w64_preset_tid;
 uint64_t w64_alloc_tid(void);
@@ -1528,10 +1599,17 @@ static void *thread_main(void *arg)
     if (apply_nice) setpriority(PRIO_PROCESS, 0, nice_val);
     t_thr = t;
     w64_preset_tid = t->tid;
+    guest_prof_task_begin(t->tid, t->start);
+    uint64_t guest_wall0 = guest_prof_enabled() ? w64_now_ns() : 0;
+    uint64_t guest_cpu0 = guest_prof_enabled() ? guest_cpu_ns() : 0;
     CPU *c = w64_cpu();          /* guest stack, TEB, TLS, DLL_THREAD_ATTACH callbacks */
     if (!_setjmp(t->exit_jb)) {
         uint64_t r = w64_call(c, t->start, 1, t->param);
         t->exit_code = (uint32_t)r;
+    }
+    if (guest_prof_enabled()) {
+        guest_prof_task_end(guest_wall0, guest_cpu0);
+        guest_prof_dump("thread-exit");
     }
     fls_run_callbacks(c);
     w64_thread_detach();
@@ -2150,8 +2228,15 @@ typedef struct { uint64_t cb, ctx; int pending; pthread_mutex_t m; pthread_cond_
 static void *tp_main(void *arg)
 {
     tpw_t *w = arg;
+    guest_prof_task_begin(w64_thread_id(), w->cb);
+    uint64_t task_wall0 = guest_prof_enabled() ? w64_now_ns() : 0;
+    uint64_t task_cpu0 = guest_prof_enabled() ? guest_cpu_ns() : 0;
     CPU *c = w64_cpu();
     w64_call(c, w->cb, 3, 0ull, w->ctx, (uint64_t)(uintptr_t)w);
+    if (guest_prof_enabled()) {
+        guest_prof_task_end(task_wall0, task_cpu0);
+        guest_prof_dump("threadpool-work");
+    }
     fls_run_callbacks(c);
     w64_thread_detach();
     pthread_mutex_lock(&w->m); w->pending--; pthread_cond_broadcast(&w->cv); pthread_mutex_unlock(&w->m);
