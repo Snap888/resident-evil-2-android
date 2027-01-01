@@ -105,3 +105,16 @@ artifact. Device performance and stability still require on-device testing.
 - The launcher explicitly sets HP_RE2_RT_TRACE=0 by default, but the native classifier previously enabled the trace using only getenv(...) != nullptr. This treated the string "0" as enabled and ran GetResource, QueryInterface, and GetDesc on every intercepted OMSetRenderTargets call. It also emitted FSR target telemetry even though the user had not enabled it.
 - Changed the flag to parse a nonzero integer. Applied the same explicit boolean parsing to HP_TEXLOG and HP_RESLOG, so zero-valued diagnostic variables no longer activate resource logging.
 - Added opt-in per-150-frame [buffer-create] aggregates to split CreateBuffer calls and bytes by D3D11 usage and initial-data presence. This is measurement-only; no buffer reuse/cache is enabled until the immutable-buffer workload and repeat rate are measured.
+
+
+## Present CPU attribution (2027-01-01)
+
+The frame profiler now separates three CPU measurements when stutter diagnostics are enabled:
+
+- `thread_cpu_ms`: CPU time consumed by the Present-calling thread between consecutive Present completion samples.
+- `present_call_cpu_ms`: CPU time consumed inside the native DXGI Present/Present1 call itself, sampled with `CLOCK_THREAD_CPUTIME_ID` immediately before and after the call.
+- `between_present_cpu_ms`: the non-Present remainder of the per-thread CPU interval. It includes guest/render work between presents and small host-side work such as pacing/telemetry; it is not a pure game-thread metric.
+
+The `[spike]` record reports the same split for sampled long frames. This distinguishes active CPU work outside Present from CPU consumed by the WSI/driver call. Compare `present_wall_ms` with `present_call_cpu_ms`: a large wall time with small CPU time indicates blocking/waiting rather than active CPU execution. A large `between_present_cpu_ms` points to work elsewhere on the Present-calling thread and should be correlated with D3D11 per-kind counters and a system trace.
+
+These values do not measure CPU work on other threads. Use Android Performance Analyzer / Perfetto or AGI to inspect all process threads and Adreno GPU queue slices; GPU timestamps should be read asynchronously and not with a blocking wait in the render loop.
