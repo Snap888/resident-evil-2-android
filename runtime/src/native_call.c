@@ -458,14 +458,19 @@ typedef uint64_t (*ncall_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, ui
  * These calls intentionally bypass hp_native_trace(), so the D3D11 bridge
  * profiler cannot see them. Sample 1/64 calls to keep diagnostic overhead
  * bounded; report estimated aggregate time in fixed call-count windows. */
+static pthread_once_t g_native_fast_profile_once = PTHREAD_ONCE_INIT;
+static int g_native_fast_profile_enabled;
+
+static void native_fast_profile_init(void)
+{
+    const char *e = getenv("HP_D3D11_PROFILE");
+    g_native_fast_profile_enabled = e && *e && atoi(e) != 0;
+}
+
 static int native_fast_profile_enabled(void)
 {
-    static int enabled = -1;
-    if (enabled < 0) {
-        const char *e = getenv("HP_D3D11_PROFILE");
-        enabled = e && *e && atoi(e) != 0;
-    }
-    return enabled;
+    pthread_once(&g_native_fast_profile_once, native_fast_profile_init);
+    return g_native_fast_profile_enabled;
 }
 static uint64_t native_fast_now_ns(void)
 {
@@ -485,7 +490,7 @@ static void native_fast_profile_record(unsigned group, uint64_t elapsed_ns)
            !__atomic_compare_exchange_n(&g_fast_sample_max_ns[group], &old, elapsed_ns, 1,
                                         __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
 }
-static void native_fast_profile_report_if_due(unsigned group, uint64_t call_count)
+static void native_fast_profile_report_if_due(uint64_t call_count)
 {
     if ((call_count & 0x3fffull) != 0) return;
     if (pthread_mutex_trylock(&g_fast_report_mu) != 0) return;
@@ -515,7 +520,7 @@ static uint64_t native_fast_call4(uint64_t fn, uint64_t a0, uint64_t a1, uint64_
     uint64_t count = __atomic_add_fetch(&g_fast_calls[group], 1, __ATOMIC_RELAXED);
     if ((++g_fast_sample_seq[group] & 63u) != 0) {
         uint64_t result = ((ncall4_t)(uintptr_t)fn)(a0, a1, a2, a3);
-        native_fast_profile_report_if_due(group, count);
+        native_fast_profile_report_if_due(count);
         return result;
     }
     uint64_t start = native_fast_now_ns();
