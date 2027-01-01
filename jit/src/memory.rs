@@ -264,7 +264,7 @@ pub unsafe extern "C" fn se_jit_lock_cmpxchg(
     }
     let cpu = &mut *c;
     let expected = cpu.r[0];
-    if n > 1 && (addr as usize & (n - 1)) != 0 {
+    if n > 1 && (p as usize & (n - 1)) != 0 {
         let guard = lock_unaligned(addr);
         let cur = read_unaligned_width(p, n);
         let exchanged = (cur & width_mask(n)) == (expected & width_mask(n));
