@@ -56,6 +56,8 @@ static inline uint64_t guest_cpu_ns(void)
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
+static void guest_prof_dump(const char *kind);
+
 void w64_guest_prof_begin(uint64_t guest_tid, uint64_t start_va)
 {
     if (!guest_prof_enabled()) return;
