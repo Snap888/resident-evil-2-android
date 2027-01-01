@@ -147,8 +147,4 @@
     <string name="ui_group_graphics">GRAPHICS &amp; DISPLAY</string>
     <string name="ui_group_vulkan">VULKAN &amp; DXVK</string>
     <string name="ui_group_controls">CONTROLS</string>
-    <string name="setting_surface_transform">Surface transform (2.6.9): %1$s</string>
-    <string name="surface_transform_identity">Identity (default)</string>
-    <string name="surface_transform_current">Current surface transform (A/B)</string>
-    <string name="status_surface_transform_restart">Surface transform changed. Restart the game to apply; orientation may change.</string>
 </resources>
