@@ -368,10 +368,12 @@ public class Launcher extends Activity {
         int frameLatencyLabel = frameLatency == 1 ? R.string.frame_latency_1
                 : frameLatency == 3 ? R.string.frame_latency_3 : frameLatency == 4 ? R.string.frame_latency_4 : R.string.frame_latency_2;
         frameLatencyBtn.setText(getString(R.string.setting_frame_latency, getString(frameLatencyLabel)));
-        String surfaceTransform = p.getString(PREF_DXVK_SURFACE_TRANSFORM, "identity");
+        /* Current-transform pre-rotation is not safe until the presenter also
+         * rotates swapchain extent and image/viewport mapping. Keep the UI on
+         * the verified identity path rather than exposing a non-functional A/B. */
         surfaceTransformBtn.setText(getString(R.string.setting_surface_transform,
-                getString("current".equals(surfaceTransform) ? R.string.surface_transform_current : R.string.surface_transform_identity)));
-        surfaceTransformBtn.setEnabled("2.6.9".equals(dxvkBackend));
+                getString(R.string.surface_transform_identity)));
+        surfaceTransformBtn.setEnabled(false);
         wsiTraceBtn.setText(getString(R.string.setting_wsi_trace,
                 getString(p.getBoolean(PREF_WSI_TRACE, false) ? R.string.wsi_trace_on : R.string.wsi_trace_off)));
         gpuProfileBtn.setText(getString(R.string.setting_gpu_profile,
