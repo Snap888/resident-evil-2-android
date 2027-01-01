@@ -342,7 +342,27 @@ extern "C" void hp_reslog_report(void) {
     if (tot > g_rk_peak) g_rk_peak = tot;
     w64_log("[res] live %lld MB (peak %lld):%s", (long long)(tot >> 20), (long long)(g_rk_peak >> 20), line);
 }
+static bool resource_tracking_enabled() {
+    /* The resource tracker allocates a COM private-data object per resource.
+     * Do not pay that cost in normal gameplay when both diagnostics are off.
+     * Parse values, not just getenv() presence: the launcher exports "0". */
+    static const bool enabled = [] {
+        const char* tex = std::getenv("HP_TEXLOG");
+        const char* res = std::getenv("HP_RESLOG");
+        return (tex && *tex && std::atoi(tex) != 0)
+            || (res && *res && std::atoi(res) != 0);
+    }();
+    return enabled;
+}
+static bool texture_log_enabled() {
+    static const bool enabled = [] {
+        const char* e = std::getenv("HP_TEXLOG");
+        return e && *e && std::atoi(e) != 0;
+    }();
+    return enabled;
+}
 static void res_track(uint64_t out, int kind, int64_t bytes) {
+    if (!resource_tracking_enabled()) return;
     auto* r = out ? *reinterpret_cast<ID3D11Resource**>(out) : nullptr;
     if (!r) return;
     g_rk_bytes[kind] += bytes; g_rk_count[kind]++;
@@ -694,7 +714,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             }
         }
         static unsigned long n, bytes;
-        if (d && d->Width * d->Height >= 512 * 512 && getenv("HP_TEXLOG")) {
+        if (d && d->Width * d->Height >= 512 * 512 && texture_log_enabled()) {
             n++; bytes += (unsigned long)d->Width * d->Height * d->ArraySize / 1024;
             if (n <= 60 || n % 100 == 0)
                 w64_log("[tex] #%lu %ux%u mips %u arr %u fmt %u bind %#x  (sum ~%lu MB of px)", n, d->Width, d->Height, d->MipLevels,
@@ -709,7 +729,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             if (verbose && b >= (2 << 20) && k != RK_TEX)
                 w64_log("[res] %s %ux%u mips %u arr %u fmt %u ms %u bind %#x misc %#x: %lld KB", rk_name[k], d->Width, d->Height, d->MipLevels,
                         d->ArraySize, unsigned(d->Format), d->SampleDesc.Count, d->BindFlags, d->MiscFlags, (long long)(b >> 10));
-            static const bool reslog = getenv("HP_TEXLOG") != nullptr || getenv("HP_RESLOG") != nullptr;
+            static const bool reslog = resource_tracking_enabled();
             if (reslog) res_track(a[3], k, b);
             if (texture_key && a[3]) {
                 auto* created = *reinterpret_cast<ID3D11Texture2D**>(a[3]);
