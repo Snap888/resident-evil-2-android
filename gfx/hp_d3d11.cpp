@@ -1037,7 +1037,7 @@ extern "C" int hp_native_classify(void* self, uint64_t fn) {
     }
     /* GPU-driven command telemetry is opt-in with the D3D11 profiler. These
      * are classified separately from the generic fast path so reports can tell
-     * whether the game already submits compute/indirect work. No extra probes
+     * whether the game submits direct draws, compute, and indirect work. No extra probes
      * or clocks are used when HP_D3D11_PROFILE is disabled. */
     if (d3d11_profile_on()) {
         static const Slot gpu_commands[] = {
