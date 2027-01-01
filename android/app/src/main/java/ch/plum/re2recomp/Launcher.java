@@ -47,7 +47,7 @@ import java.util.Locale;
 public class Launcher extends Activity {
     private static final int PICK_FOLDER = 1, PICK_PACK = 2, PICK_DRIVER = 3, EXPORT_LOG = 4, PICK_EXTERNAL_GAME = 5, PICK_AOT_CACHE = 6;
     static final String PREFS = "re2recomp";
-    static final String PREF_RES = "res_mode";     // 540 | 720 | 900 | native
+    static final String PREF_RES = "res_mode";     // 540 | 720 | 900 | 1080 | 1366 | native
     static final String PREF_PRESET = "gfx_preset"; // low | balanced | high
     static final String PREF_FPS = "fps_cap";      // 30 | 60
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
@@ -339,6 +339,7 @@ public class Launcher extends Activity {
         if ("540".equals(res)) resStr = R.string.res_540p;
         else if ("900".equals(res)) resStr = R.string.res_900p;
         else if ("1080".equals(res)) resStr = R.string.res_1080p;
+        else if ("1366".equals(res)) resStr = R.string.res_1366p;
         else if ("native".equals(res)) resStr = R.string.res_native;
         resBtn.setText(getString(R.string.setting_res, getString(resStr)));
 
@@ -874,7 +875,8 @@ public class Launcher extends Activity {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
             String cur = p.getString(PREF_RES, defaultRes());
             String next = "720".equals(cur) ? "900" : "900".equals(cur) ? "1080"
-                    : "1080".equals(cur) ? "native" : "native".equals(cur) ? "540" : "720";
+                    : "1080".equals(cur) ? "1366" : "1366".equals(cur) ? "native"
+                    : "native".equals(cur) ? "540" : "720";
             p.edit().putString(PREF_RES, next).apply();
             updateSettingButtons();
         });
