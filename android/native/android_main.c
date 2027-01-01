@@ -626,8 +626,8 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         if (cf) {
             fprintf(cf,
                 "d3d11.disableMsaa = True\n"
-                "d3d11.relaxedBarriers = True\n"
-                "d3d11.floatControls = False\n"
+                "d3d11.relaxedBarriers = False\n"
+                
                 "dxvk.numCompilerThreads = %d\n"
                 /* GPLALL documents unstable frame pacing with minimum
                  * swapchain latency under VSync/FIFO on GPU-bound workloads. */
