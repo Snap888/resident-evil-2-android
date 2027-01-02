@@ -247,7 +247,7 @@ const char *w64_hostfn_name(uint64_t va)
 
 static __thread uint64_t t_cur_slot;
 /* thread registry for the watchdog (W64_WATCH=<seconds>) */
-typedef struct { CPU *c; uint8_t *teb; volatile int64_t slot; uint64_t tid, host_tid, start_va, prof_total; uint64_t prof_va[64], prof_n[64]; volatile int suspend, parked; } treg_t;
+typedef struct { CPU *c; uint8_t *teb; volatile int64_t slot; uint64_t tid, host_tid, start_va, prof_total; uint64_t prof_va[64], prof_n[64]; uint64_t prof_pc_va[64], prof_pc_n[64]; volatile int suspend, parked; } treg_t;
 static treg_t g_threads[256];
 static int g_nthreads, g_live_threads;
 static __thread treg_t *t_reg;
@@ -543,7 +543,7 @@ void w64_thread_attach(CPU *c)
     t_reg = NULL;
     for (int i = 0; i < g_nthreads && !t_reg; i++) if (!g_threads[i].c) t_reg = &g_threads[i];   /* entry of an exited thread */
     if (!t_reg && g_nthreads < 256) t_reg = &g_threads[g_nthreads++];
-    if (t_reg) { t_reg->c = c; t_reg->teb = teb; t_reg->slot = -1; t_reg->tid = tid; t_reg->host_tid = (uint64_t)syscall(SYS_gettid); t_reg->start_va = 0; t_reg->prof_total = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
+    if (t_reg) { t_reg->c = c; t_reg->teb = teb; t_reg->slot = -1; t_reg->tid = tid; t_reg->host_tid = (uint64_t)syscall(SYS_gettid); t_reg->start_va = 0; t_reg->prof_total = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); memset(t_reg->prof_pc_va, 0, sizeof t_reg->prof_pc_va); memset(t_reg->prof_pc_n, 0, sizeof t_reg->prof_pc_n); }
     g_live_threads++;
     pthread_mutex_unlock(&g_slot_mu);
 }
@@ -574,7 +574,7 @@ void w64_thread_detach(void)
     uint8_t *teb = w64_teb;
     if (!c || !teb) return;
     pthread_mutex_lock(&g_slot_mu);
-    if (t_reg) { t_reg->c = NULL; t_reg->teb = NULL; t_reg->slot = -1; t_reg->tid = 0; t_reg->host_tid = 0; t_reg->start_va = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
+    if (t_reg) { t_reg->c = NULL; t_reg->teb = NULL; t_reg->slot = -1; t_reg->tid = 0; t_reg->host_tid = 0; t_reg->start_va = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); memset(t_reg->prof_pc_va, 0, sizeof t_reg->prof_pc_va); memset(t_reg->prof_pc_n, 0, sizeof t_reg->prof_pc_n); }
     g_live_threads--;
     pthread_mutex_unlock(&g_slot_mu);
     t_reg = NULL;
@@ -789,6 +789,18 @@ static void prof_thread_add(treg_t *t, uint64_t f)
         if (!t->prof_va[h]) { t->prof_va[h] = f; t->prof_n[h] = 1; return; }
     }
 }
+/* Keep exact guest RIPs alongside .pdata function buckets. This reveals
+ * whether samples are distributed through a hot function or pinned to one
+ * dispatch-boundary PC, without changing guest execution. */
+static void prof_thread_add_pc(treg_t *t, uint64_t pc)
+{
+    if (!pc) return;
+    uint32_t h = (uint32_t)((pc * 0x9E3779B97F4A7C15ull) >> 58) & 63u;
+    for (unsigned k = 0; k < 64; k++, h = (h + 1) & 63u) {
+        if (t->prof_pc_va[h] == pc) { t->prof_pc_n[h]++; return; }
+        if (!t->prof_pc_va[h]) { t->prof_pc_va[h] = pc; t->prof_pc_n[h] = 1; return; }
+    }
+}
 static void *profiler(void *arg)
 {
     /* every 20 s: top guest functions and host imports (by name) of that window, per mille of
@@ -822,6 +834,7 @@ static void *profiler(void *arg)
             prof_add(sample);
             prof_guest_add(sample);
             prof_thread_add(t, sample);
+            prof_thread_add_pc(t, rip);
             total++;
         }
         pthread_mutex_unlock(&g_slot_mu);
@@ -861,7 +874,7 @@ static void *profiler(void *arg)
 
             /* Snapshot per-thread guest hot PCs while the registry lock protects
              * slot reuse. Logging/sorting happens after releasing the lock. */
-            struct { uint64_t tid, host_tid, start, total, va[3], n[3]; } thread_top[256];
+            struct { uint64_t tid, host_tid, start, total, va[3], n[3], pc[3], pc_n[3]; } thread_top[256];
             int thread_count = 0;
             pthread_mutex_lock(&g_slot_mu);
             for (int i = 0; i < g_nthreads; i++) {
@@ -874,6 +887,8 @@ static void *profiler(void *arg)
                 thread_top[out].total = t->prof_total;
                 memset(thread_top[out].va, 0, sizeof thread_top[out].va);
                 memset(thread_top[out].n, 0, sizeof thread_top[out].n);
+                memset(thread_top[out].pc, 0, sizeof thread_top[out].pc);
+                memset(thread_top[out].pc_n, 0, sizeof thread_top[out].pc_n);
                 for (int h = 0; h < 64; h++) {
                     if (!t->prof_va[h]) continue;
                     for (int k = 0; k < 3; k++) if (t->prof_n[h] > thread_top[out].n[k]) {
@@ -885,10 +900,23 @@ static void *profiler(void *arg)
                         thread_top[out].va[k] = t->prof_va[h];
                         break;
                     }
+                    if (t->prof_pc_va[h]) {
+                        for (int k = 0; k < 3; k++) if (t->prof_pc_n[h] > thread_top[out].pc_n[k]) {
+                            for (int j = 2; j > k; j--) {
+                                thread_top[out].pc_n[j] = thread_top[out].pc_n[j - 1];
+                                thread_top[out].pc[j] = thread_top[out].pc[j - 1];
+                            }
+                            thread_top[out].pc_n[k] = t->prof_pc_n[h];
+                            thread_top[out].pc[k] = t->prof_pc_va[h];
+                            break;
+                        }
+                    }
                 }
                 t->prof_total = 0;
                 memset(t->prof_va, 0, sizeof t->prof_va);
                 memset(t->prof_n, 0, sizeof t->prof_n);
+                memset(t->prof_pc_va, 0, sizeof t->prof_pc_va);
+                memset(t->prof_pc_n, 0, sizeof t->prof_pc_n);
             }
             int live_snapshot = g_live_threads;
             pthread_mutex_unlock(&g_slot_mu);
@@ -899,10 +927,15 @@ static void *profiler(void *arg)
                     (unsigned long long)thread_top[i].start,
                     (unsigned long long)thread_top[i].total, live_snapshot);
                 for (int k = 0; k < 3 && thread_top[i].va[k]; k++)
-                    w64_log("[prof-thread]   %5.1f%% pc=%#llx",
+                    w64_log("[prof-thread]   %5.1f%% function=%#llx",
                         100.0 * (double)thread_top[i].n[k] /
                         (double)(thread_top[i].total ? thread_top[i].total : 1),
                         (unsigned long long)thread_top[i].va[k]);
+                for (int k = 0; k < 3 && thread_top[i].pc[k]; k++)
+                    w64_log("[prof-thread-pc] %5.1f%% rip=%#llx",
+                        100.0 * (double)thread_top[i].pc_n[k] /
+                        (double)(thread_top[i].total ? thread_top[i].total : 1),
+                        (unsigned long long)thread_top[i].pc[k]);
             }
 
             w64_log("[prof-guest] %llu guest samples (wait/import samples excluded)",
