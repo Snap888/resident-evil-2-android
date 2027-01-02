@@ -719,6 +719,33 @@ static uint64_t func_of(uint64_t rip)
         }
         if (best >= 0) return t[best].va;
     }
+
+    /* Lazy-JIT functions are not necessarily present in the static dispatch
+     * table. Group those samples by the PE exception-directory function range
+     * (.pdata) instead of emitting a different raw PC for every sample. The
+     * directory is a sorted array of IMAGE_RUNTIME_FUNCTION_ENTRY records. */
+    w64_module_t *module = w64_module_by_va(rip);
+    if (module && module->pdata_rva && module->pdata_size >= 12) {
+        const uint32_t count = module->pdata_size / 12;
+        const uint32_t rva = (uint32_t)(rip - module->base);
+        const uint8_t *pdata = (const uint8_t *)(uintptr_t)(module->base + module->pdata_rva);
+        uint32_t lo = 0, hi = count;
+        while (lo < hi) {
+            uint32_t mid = lo + (hi - lo) / 2;
+            uint32_t begin;
+            memcpy(&begin, pdata + (size_t)mid * 12, sizeof(begin));
+            if (begin <= rva) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo) {
+            uint32_t begin, end;
+            const uint8_t *entry = pdata + (size_t)(lo - 1) * 12;
+            memcpy(&begin, entry, sizeof(begin));
+            memcpy(&end, entry + 4, sizeof(end));
+            if (begin < end && rva >= begin && rva < end)
+                return module->base + begin;
+        }
+    }
     return 0;
 }
 #define PROF_N 8192
