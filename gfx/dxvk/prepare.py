@@ -76,7 +76,7 @@ replace("src/d3d11/d3d11_context.h",
 # DXVK Native 1.9.2 has a direct indexed-indirect recording path (no generic
 # unroll/barrier branch). Count only calls with Vulkan drawCount > 1.
 replace("src/dxvk/dxvk_context.cpp", "#include <cstring>\n",
-        "#include <cstring>\n#include <atomic>\n")
+        "#include <cstring>\n#include <atomic>\n#include <cstdlib>\n")
 replace("src/dxvk/dxvk_context.cpp",
         """      m_cmd->cmdDrawIndexedIndirect(
         descriptor.buffer.buffer,
@@ -86,7 +86,8 @@ replace("src/dxvk/dxvk_context.cpp",
         descriptor.buffer.buffer,
         descriptor.buffer.offset + offset,
         count, stride);
-      if (count > 1u) {
+      static const bool hpMultiDrawTrace = [] { const char* e = std::getenv("HP_DXVK_MULTIDRAW_TRACE"); return e && *e && std::atoi(e) != 0; }();
+      if (hpMultiDrawTrace && count > 1u) {
         static std::atomic<uint64_t> hpMultiDrawCalls { 0 };
         static std::atomic<uint64_t> hpMultiDrawDraws { 0 };
         const uint64_t calls = hpMultiDrawCalls.fetch_add(1, std::memory_order_relaxed) + 1;
