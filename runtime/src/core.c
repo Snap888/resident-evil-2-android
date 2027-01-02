@@ -722,13 +722,14 @@ static uint64_t func_of(uint64_t rip)
     return 0;
 }
 #define PROF_N 8192
-static struct { uint64_t va; uint64_t n; } g_prof[PROF_N];
+typedef struct { uint64_t va; uint64_t n; } prof_entry_t;
+static prof_entry_t g_prof[PROF_N];
 /* Keep a second histogram for guest execution only. The all-thread profile
  * intentionally includes time spent inside Win32 waits; that is useful for
  * thread-state diagnosis but can hide the hottest guest code behind idle
  * WaitForSingleObject / condition-variable samples. */
-static struct { uint64_t va; uint64_t n; } g_prof_guest[PROF_N];
-static void prof_add_to(struct { uint64_t va; uint64_t n; } *table, uint64_t f)
+static prof_entry_t g_prof_guest[PROF_N];
+static void prof_add_to(prof_entry_t *table, uint64_t f)
 {
     uint32_t h = (uint32_t)((f * 0x9E3779B97F4A7C15ull) >> 51) & (PROF_N - 1);
     for (int k = 0; k < PROF_N; k++, h = (h + 1) & (PROF_N - 1)) {
