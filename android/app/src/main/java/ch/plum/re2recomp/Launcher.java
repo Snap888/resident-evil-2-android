@@ -53,6 +53,7 @@ public class Launcher extends Activity {
     static final String PREF_TOUCH = "touch_mode"; // auto | on | off
     static final String PREF_DXVK_ASYNC = "dxvk_async"; // async pipeline compilation toggle
     static final String PREF_DXVK_BACKEND = "dxvk_backend"; // 1.9.2 | 2.6.9
+    static final String PREF_TEXTURE_CACHE_MB = "texture_cache_mb"; // 64 | 128 | 256 | 512 | 1024 | 2048
     static final String PREF_FPS_HUD = "fps_hud"; // in-game present-based FPS overlay
     static final String PREF_DXVK_PRESENT_MODE = "dxvk_present_mode"; // auto | mailbox | fifo
     static final String PREF_DXVK_FRAME_LATENCY = "dxvk_frame_latency"; // 1..4 frames; lower latency vs throughput
@@ -70,7 +71,7 @@ public class Launcher extends Activity {
     private ProgressBar bar;
     private View play;
     private Button importBtn, packBtn, cancelBtn, importAotBtn;
-    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, surfaceTransformBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
+    private Button presetBtn, resBtn, fpsBtn, touchBtn, drvBtn, importDrvBtn, removeDrvBtn, clearJitBtn, copyLogBtn, exportLogBtn, externalGameBtn, dxvkAsyncBtn, dxvkBackendBtn, textureCacheBtn, perfBtn, fpsHudBtn, presentModeBtn, frameLatencyBtn, surfaceTransformBtn, wsiTraceBtn, gpuProfileBtn, allLogsBtn;
     private android.os.ParcelFileDescriptor packFd;
     private GameImporter importer;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -360,6 +361,9 @@ public class Launcher extends Activity {
         String dxvkBackend = p.getString(PREF_DXVK_BACKEND, "1.9.2");
         dxvkBackendBtn.setText(getString(R.string.setting_dxvk_backend,
                 getString("2.6.9".equals(dxvkBackend) ? R.string.dxvk_backend_269 : R.string.dxvk_backend_192)));
+        int textureCacheMb = p.getInt(PREF_TEXTURE_CACHE_MB, 256);
+        if (textureCacheMb != 64 && textureCacheMb != 128 && textureCacheMb != 256 && textureCacheMb != 512 && textureCacheMb != 1024 && textureCacheMb != 2048) textureCacheMb = 256;
+        textureCacheBtn.setText(getString(R.string.setting_texture_cache, textureCacheMb));
         String presentMode = p.getString(PREF_DXVK_PRESENT_MODE, "auto");
         int presentModeLabel = "fifo".equals(presentMode) ? R.string.present_mode_fifo
                 : "mailbox".equals(presentMode) ? R.string.present_mode_mailbox : R.string.present_mode_auto;
@@ -962,6 +966,14 @@ public class Launcher extends Activity {
             p.edit().putString(PREF_DXVK_BACKEND, "2.6.9".equals(current) ? "1.9.2" : "2.6.9").apply();
             updateSettingButtons();
         });
+        textureCacheBtn = new Button(this);
+        textureCacheBtn.setOnClickListener(v -> {
+            SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int current = p.getInt(PREF_TEXTURE_CACHE_MB, 256);
+            int next = current == 64 ? 128 : current == 128 ? 256 : current == 256 ? 512 : current == 512 ? 1024 : current == 1024 ? 2048 : 64;
+            p.edit().putInt(PREF_TEXTURE_CACHE_MB, next).apply();
+            updateSettingButtons();
+        });
         dxvkAsyncBtn = new Button(this);
         dxvkAsyncBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -1021,10 +1033,14 @@ public class Launcher extends Activity {
             updateSettingButtons();
             status.setText(enabled ? R.string.status_all_logs_enabled : R.string.status_all_logs_disabled);
         });
-        styleButton(dxvkBackendBtn, false); styleButton(dxvkAsyncBtn, false);
+        styleButton(dxvkBackendBtn, false); styleButton(textureCacheBtn, false); styleButton(dxvkAsyncBtn, false);
         styleButton(fpsHudBtn, false); styleButton(presentModeBtn, false); styleButton(frameLatencyBtn, false); styleButton(surfaceTransformBtn, false); styleButton(wsiTraceBtn, false); styleButton(gpuProfileBtn, false); styleButton(allLogsBtn, false);
         extra.addView(dxvkBackendBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout.LayoutParams textureCacheLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        textureCacheLp.topMargin = dp(6);
+        extra.addView(textureCacheBtn, textureCacheLp);
         LinearLayout.LayoutParams dxvkAsyncLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
         dxvkAsyncLp.topMargin = dp(6);
@@ -1319,6 +1335,7 @@ public class Launcher extends Activity {
         i.putExtra("touch_mode", p.getString(PREF_TOUCH, "auto"));
         i.putExtra("dxvk_async", p.getBoolean(PREF_DXVK_ASYNC, true));
         i.putExtra("dxvk_backend", p.getString(PREF_DXVK_BACKEND, "1.9.2"));
+        i.putExtra("texture_cache_mb", p.getInt(PREF_TEXTURE_CACHE_MB, 256));
         i.putExtra("dxvk_frame_latency", Math.max(1, Math.min(4, p.getInt(PREF_DXVK_FRAME_LATENCY, 2))));
         i.putExtra("fps_hud", p.getBoolean(PREF_FPS_HUD, false));
         VulkanDriverManager.CustomDriver cd = VulkanDriverManager.findSelected(this, p);
