@@ -148,6 +148,87 @@ replace("src/d3d11/d3d11_initializer.cpp",
         if (pendingMemory && pendingMemory + alignedSize > MaxMemoryPerSubmission)
           ExecuteFlushLocked();""")
 
+
+# ---- Staging allocator phase profiler (diagnostic-only) -------------------
+# Measure queue serialization, pre-flush, GPU retirement and Vulkan allocation.
+# Exact anchors match the pinned Digger1955/dxvk-all revision e9a8af02.
+replace("src/d3d11/d3d11_initializer.cpp",
+        "#include \\"d3d11_initializer.h\\"",
+        "#include \\"d3d11_initializer.h\\"\\n#include <chrono>\\n#include <cstdlib>")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    VkDeviceSize alignedSize = dxvk::align(Size, StagingBufferAlignment);
+    VkDeviceSize maxPending = std::max<VkDeviceSize>(alignedSize, MaxMemoryInFlight);""",
+        """    VkDeviceSize alignedSize = dxvk::align(Size, StagingBufferAlignment);
+    VkDeviceSize maxPending = std::max<VkDeviceSize>(alignedSize, MaxMemoryInFlight);
+    static const bool hpStagingTrace = [] {
+      const char* e = std::getenv("HP_DXVK_STAGING_TRACE");
+      return e && *e && std::atoi(e) != 0;
+    }();
+    using HpClock = std::chrono::steady_clock;
+    const auto hpTotalStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+    uint64_t hpTicketWaitNs = 0, hpPreFlushNs = 0, hpGpuWaitNs = 0;""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """      uint64_t ticket = ++m_ticketNext;
+
+      m_ticketCond.wait(lock, [&] () {
+        return m_ticketDone + 1u == ticket;
+      });""",
+        """      uint64_t ticket = ++m_ticketNext;
+      const auto hpTicketStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+
+      m_ticketCond.wait(lock, [&] () {
+        return m_ticketDone + 1u == ticket;
+      });
+      if (hpStagingTrace)
+        hpTicketWaitNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+          HpClock::now() - hpTicketStart).count());""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """        const VkDeviceSize pendingMemory = m_memoryRecorded - m_memorySignaled;
+        if (pendingMemory && pendingMemory + alignedSize > MaxMemoryPerSubmission)
+          ExecuteFlushLocked();""",
+        """        const VkDeviceSize pendingMemory = m_memoryRecorded - m_memorySignaled;
+        if (pendingMemory && pendingMemory + alignedSize > MaxMemoryPerSubmission) {
+          const auto hpFlushStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+          ExecuteFlushLocked();
+          if (hpStagingTrace)
+            hpPreFlushNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+              HpClock::now() - hpFlushStart).count());
+        }""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """        lock.unlock();
+        m_memorySignal->wait(targetValue);
+        lock.lock();""",
+        """        lock.unlock();
+        const auto hpGpuWaitStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+        m_memorySignal->wait(targetValue);
+        if (hpStagingTrace)
+          hpGpuWaitNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            HpClock::now() - hpGpuWaitStart).count());
+        lock.lock();""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    info.debugName = "Staging buffer";
+
+    return DxvkBufferSlice(m_device->createBuffer(info,
+      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT));""",
+        """    info.debugName = "Staging buffer";
+
+    const auto hpAllocStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+    auto hpBuffer = m_device->createBuffer(info,
+      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    if (hpStagingTrace) {
+      const uint64_t hpAllocNs = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        HpClock::now() - hpAllocStart).count());
+      const uint64_t hpTotalNs = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        HpClock::now() - hpTotalStart).count());
+      if (hpTotalNs >= 1000000ull)
+        Logger::info(str::format("[staging-alloc] size=", Size,
+          " ticket_wait_ms=", double(hpTicketWaitNs) / 1.0e6,
+          " preflush_ms=", double(hpPreFlushNs) / 1.0e6,
+          " gpu_retire_wait_ms=", double(hpGpuWaitNs) / 1.0e6,
+          " vk_buffer_alloc_ms=", double(hpAllocNs) / 1.0e6,
+          " total_ms=", double(hpTotalNs) / 1.0e6));
+    }
+    return DxvkBufferSlice(std::move(hpBuffer));""")
 # 1. Generate version.h & buildenv.h
 gen = dst / "generated"
 gen.mkdir(exist_ok=True)
