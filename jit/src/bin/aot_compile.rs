@@ -13,7 +13,6 @@ use re2jit::lower::{
     aarch64_android_isa_with_caps, compile_function_for_isa_with_tso, CompiledCode,
 };
 use re2jit::sha256::sha256_hex_prefix;
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -236,16 +235,22 @@ fn main() {
     let pe_size = img.len() as u64;
     let pe = unsafe { MappedPe::from_memory(RE2_BASE, img.as_ptr(), img.len()) };
 
-    let mut target_set: BTreeSet<u64> = BTreeSet::new();
+    // .pdata is already sorted by begin RVA in MappedPe::from_memory().
+    // Build a compact vector directly instead of inserting every function into a
+    // node-allocated BTreeSet (hundreds of thousands of allocations for full RE2).
+    let mut targets: Vec<u64> = Vec::with_capacity(pe.pdata.len().saturating_add(1));
     for &(lo, _) in &pe.pdata {
         if pe.contains_code(lo) {
-            target_set.insert(lo);
+            targets.push(lo);
         }
     }
     if entry_va != 0 && pe.contains_code(entry_va) {
-        target_set.insert(entry_va);
+        match targets.binary_search(&entry_va) {
+            Ok(_) => {}
+            Err(at) => targets.insert(at, entry_va),
+        }
     }
-    let mut targets: Vec<u64> = target_set.into_iter().collect();
+    targets.dedup();
     if let Some(lim) = limit {
         targets.truncate(lim);
     }
