@@ -518,6 +518,8 @@ static int g_async_prefetch_ready;
  * tier. Only small blocks observed at least twice are admitted; hot entries
  * survive streaming pressure until their PAK file generation changes.
  * Keep the total bounded because this memory competes with DXVK and the game. */
+extern void hp_texture_cache_trim_to(uint64_t max_bytes) __attribute__((weak));
+#define W64_UNIFIED_CACHE_BUDGET (768ull << 20)
 #define W64_PAK_CACHE_LIMIT (256u << 20)
 #define W64_PAK_CACHE_HOT_LIMIT (64u << 20)
 #define W64_PAK_CACHE_HOT_MAX_BLOCK (256u << 10)
@@ -564,6 +566,14 @@ static pak_cache_entry_t *g_pak_cache_buckets[W64_PAK_CACHE_BUCKETS];
 static pak_cache_ghost_t g_pak_cache_ghosts[W64_PAK_CACHE_BUCKETS * W64_PAK_CACHE_GHOST_WAYS];
 static uint8_t g_pak_cache_ghost_cursor[W64_PAK_CACHE_BUCKETS];
 static size_t g_pak_cache_bytes, g_pak_cache_hot_bytes;
+uint64_t w64_pak_cache_resident_bytes(void)
+{
+    uint64_t bytes;
+    pthread_mutex_lock(&g_pak_cache_mu);
+    bytes = g_pak_cache_bytes;
+    pthread_mutex_unlock(&g_pak_cache_mu);
+    return bytes;
+}
 /* Remember the current metadata generation per PAK inode. Without this small
  * bounded index, every cache admission scanned the complete LRU to look for
  * stale generations, making streaming inserts O(resident entries). */
@@ -990,7 +1000,16 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     }
     g_pak_cache_stores++;
     g_pak_cache_stored_bytes += size;
+    const uint64_t pak_resident = g_pak_cache_bytes;
     pthread_mutex_unlock(&g_pak_cache_mu);
+
+    /* PAK and immutable textures share one CPU-cache budget. Trim texture
+     * entries after releasing the PAK mutex; COM Release may enter DXVK. */
+    if (hp_texture_cache_trim_to) {
+        const uint64_t texture_budget = pak_resident < W64_UNIFIED_CACHE_BUDGET
+            ? W64_UNIFIED_CACHE_BUDGET - pak_resident : 0;
+        hp_texture_cache_trim_to(texture_budget);
+    }
 }
 
 static void *async_read_worker(void *unused)
