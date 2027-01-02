@@ -1212,9 +1212,11 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         return call();
     }
     case NK_GPU_COPY_STRUCTURE_COUNT:
-        g_gpu_flow_copy_structure.fetch_add(1, std::memory_order_relaxed);
-        if (gpu_flow_trace_on()) gpu_flow_copy_structure_count(c, reinterpret_cast<ID3D11Buffer*>(a[1]),
-            reinterpret_cast<ID3D11UnorderedAccessView*>(a[3]));
+        if (gpu_flow_trace_on()) {
+            g_gpu_flow_copy_structure.fetch_add(1, std::memory_order_relaxed);
+            gpu_flow_copy_structure_count(c, reinterpret_cast<ID3D11Buffer*>(a[1]),
+                reinterpret_cast<ID3D11UnorderedAccessView*>(a[3]));
+        }
         return call();
     case NK_GPU_CLEAR_STATE:
         if (gpu_flow_trace_on()) gpu_flow_clear_context(c);
