@@ -1155,6 +1155,15 @@ static bool d3d11_profile_on() {
     static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
     return enabled;
 }
+
+/* GPU-flow correlation is substantially more invasive than the timing
+ * counters: it performs COM identity queries, reference management, mutex
+ * locking and resource-set searches on indirect draws. Keep it opt-in even
+ * when Full D3D11 profiling is enabled. */
+static bool gpu_flow_trace_on() {
+    static const bool enabled = [] { const char* e = std::getenv("HP_GPU_FLOW_TRACE"); return e && *e && std::atoi(e) != 0; }();
+    return enabled;
+}
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     if (d3d11_profile_on()) gpu_flow_note_indirect_call(kind, a);
     auto call = [&]() {
@@ -1182,20 +1191,20 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         const UINT start = UINT(a[1]);
         const UINT count = UINT(a[2]);
         ID3D11UnorderedAccessView* const* views = reinterpret_cast<ID3D11UnorderedAccessView* const*>(a[3]);
-        gpu_flow_set_uavs(c, start, count, views);
+        if (gpu_flow_trace_on()) gpu_flow_set_uavs(c, start, count, views);
         return call();
     }
     case NK_GPU_DISPATCH:
-        gpu_flow_record_dispatch(c);
+        if (gpu_flow_trace_on()) gpu_flow_record_dispatch(c);
         return call();
     case NK_GPU_DISPATCH_INDIRECT: {
-        if (gpu_flow_indirect_match(c, reinterpret_cast<void*>(a[1])))
+        if (gpu_flow_trace_on() && gpu_flow_indirect_match(c, reinterpret_cast<void*>(a[1])))
             g_gpu_flow_dispatch_indirect_match.fetch_add(1, std::memory_order_relaxed);
         return call();
     }
     case NK_GPU_DRAW_INDEXED_INDIRECT:
     case NK_GPU_DRAW_INDIRECT: {
-        const int match = gpu_flow_indirect_match(c, reinterpret_cast<void*>(a[1]));
+        const int match = gpu_flow_trace_on() ? gpu_flow_indirect_match(c, reinterpret_cast<void*>(a[1])) : 0;
         if (match == 1) g_gpu_flow_indirect_uav_match.fetch_add(1, std::memory_order_relaxed);
         else if (match == 2) g_gpu_flow_indirect_copy_match.fetch_add(1, std::memory_order_relaxed);
         else if (match == 3 || match == 4)
@@ -1204,11 +1213,11 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     }
     case NK_GPU_COPY_STRUCTURE_COUNT:
         g_gpu_flow_copy_structure.fetch_add(1, std::memory_order_relaxed);
-        gpu_flow_copy_structure_count(c, reinterpret_cast<ID3D11Buffer*>(a[1]),
+        if (gpu_flow_trace_on()) gpu_flow_copy_structure_count(c, reinterpret_cast<ID3D11Buffer*>(a[1]),
             reinterpret_cast<ID3D11UnorderedAccessView*>(a[3]));
         return call();
     case NK_GPU_CLEAR_STATE:
-        gpu_flow_clear_context(c);
+        if (gpu_flow_trace_on()) gpu_flow_clear_context(c);
         return call();
     case NK_RTTRACE: {
         uint64_t result = call();
@@ -1313,7 +1322,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         if (uint32_t(r) == 0 && d) {
             if ((d->MiscFlags & D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS) && a[3]) {
                 ID3D11Buffer* created = *reinterpret_cast<ID3D11Buffer**>(a[3]);
-                gpu_flow_mark_indirect_args(created, d);
+                if (gpu_flow_trace_on()) gpu_flow_mark_indirect_args(created, d);
             }
             if (profile_buffer) buffer_signature_record(*d);
             int k = d->Usage == D3D11_USAGE_STAGING ? RK_STAGING : (d->BindFlags & D3D11_BIND_VERTEX_BUFFER) ? RK_VB
@@ -2001,14 +2010,18 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         (unsigned long long)gpu_dispatches, (unsigned long long)gpu_direct_draws,
                         (unsigned long long)gpu_indirect_draws,
                         gpu_used ? gpu_detail : " (no compute/indirect/draw/UAV calls observed)");
-                    w64_log("[gpu-flow] 150f dispatch_with_bound_uav=%llu dispatch_written_resources=%llu dispatch_indirect_args_match=%llu draw_indirect_args_match_confirmed_dispatch_uav=%llu draw_indirect_args_match_confirmed_copy_count=%llu draw_indirect_args_match_unverified=%llu indirect_args_buffers_created=%llu indirect_args_uav_buffers_created=%llu cs_uav_resource_binds=%llu copy_structure_count=%llu copy_from_dispatched_uav=%llu",
-                        (unsigned long long)flow_dispatch, (unsigned long long)flow_written,
-                        (unsigned long long)flow_dispatch_indirect_match,
-                        (unsigned long long)flow_match, (unsigned long long)flow_copy_match,
-                        (unsigned long long)flow_unverified,
-                        (unsigned long long)flow_args_created, (unsigned long long)flow_args_uav,
-                        (unsigned long long)flow_uav, (unsigned long long)flow_copy,
-                        (unsigned long long)flow_copy_source);
+                    if (gpu_flow_trace_on()) {
+                        w64_log("[gpu-flow] 150f dispatch_with_bound_uav=%llu dispatch_written_resources=%llu dispatch_indirect_args_match=%llu draw_indirect_args_match_confirmed_dispatch_uav=%llu draw_indirect_args_match_confirmed_copy_count=%llu draw_indirect_args_match_unverified=%llu indirect_args_buffers_created=%llu indirect_args_uav_buffers_created=%llu cs_uav_resource_binds=%llu copy_structure_count=%llu copy_from_dispatched_uav=%llu",
+                            (unsigned long long)flow_dispatch, (unsigned long long)flow_written,
+                            (unsigned long long)flow_dispatch_indirect_match,
+                            (unsigned long long)flow_match, (unsigned long long)flow_copy_match,
+                            (unsigned long long)flow_unverified,
+                            (unsigned long long)flow_args_created, (unsigned long long)flow_args_uav,
+                            (unsigned long long)flow_uav, (unsigned long long)flow_copy,
+                            (unsigned long long)flow_copy_source);
+                    } else {
+                        w64_log("[gpu-flow] disabled (set HP_GPU_FLOW_TRACE=1 to enable invasive COM/resource correlation)");
+                    }
                     const uint64_t ir2=g_indirect_run2.exchange(0,std::memory_order_relaxed);
                     const uint64_t ir3=g_indirect_run3.exchange(0,std::memory_order_relaxed);
                     const uint64_t ir4=g_indirect_run4plus.exchange(0,std::memory_order_relaxed);
@@ -2017,7 +2030,7 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     w64_log("[indirect-batch-candidates] 150f runs2=%llu runs3=%llu runs4plus=%llu candidate_draws=%llu max_run=%llu state_compatibility=not_proven",
                         (unsigned long long)ir2,(unsigned long long)ir3,(unsigned long long)ir4,
                         (unsigned long long)idraw,(unsigned long long)imax);
-                    gpu_flow_reset_window();
+                    if (gpu_flow_trace_on()) gpu_flow_reset_window();
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
                             (unsigned long long)tex_calls, double(tex_cpu_ns) / 1000000.0, double(tex_wall_ns) / 1000000.0,
