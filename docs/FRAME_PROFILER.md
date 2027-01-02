@@ -61,6 +61,18 @@ does not inflate the estimated CPU cost.
 Use these records to decide whether native COM forwarding is a meaningful part
 of the CPU time between Present calls before changing the fast dispatcher.
 
+## Guest-only CPU hotspot profile
+
+With Full diagnostics / `W64_PROF=1`, the runtime emits both the existing
+all-thread `[prof]` histogram and a separate `[prof-guest]` histogram every
+20 seconds. The guest-only view excludes samples inside host Win32 imports
+(including waits and condition-variable sleeps), so idle worker threads do not
+dilute the relative distribution of guest instruction pointers. Addresses are
+guest virtual addresses, not host/JIT machine-code addresses; they are useful
+for grouping hot guest code and correlating it with the PE image or a symbol
+map. This remains a 1 ms sampling profile, not an exact instruction counter
+or call-stack profile.
+
 ## DXVK 2.6.9 pipeline compilation
 
 The 2.6.9 preparation patch now instruments the actual graphics and compute
