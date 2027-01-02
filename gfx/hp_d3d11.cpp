@@ -104,6 +104,7 @@ void w64_sem_release(uint64_t h);
 }
 #endif
 
+extern "C" uint64_t w64_pak_cache_resident_bytes(void) __attribute__((weak));
 extern "C" HRESULT WINAPI D3D11CreateDevice(IDXGIAdapter*, D3D_DRIVER_TYPE, HMODULE, UINT,
     const D3D_FEATURE_LEVEL*, UINT, UINT, ID3D11Device**, D3D_FEATURE_LEVEL*, ID3D11DeviceContext**);
 extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID, void**);
@@ -475,6 +476,17 @@ static uint64_t texture_cache_limit_bytes() {
     }();
     return limit;
 }
+/* One shared CPU-resident budget for the PAK block cache and immutable
+ * texture cache. This coordinates cache residency only; it does not claim
+ * Vulkan device-local memory is CPU-visible or that optimal images are zero-copy. */
+static uint64_t texture_cache_effective_limit_bytes() {
+    const uint64_t configured = texture_cache_limit_bytes();
+    const uint64_t pak_bytes = w64_pak_cache_resident_bytes
+        ? w64_pak_cache_resident_bytes() : 0;
+    const uint64_t shared_budget = uint64_t(768) << 20;
+    const uint64_t remaining = pak_bytes < shared_budget ? shared_budget - pak_bytes : 0;
+    return std::min(configured, remaining);
+}
 /* Hash both independent 64-bit fingerprints in one pass. Process full
  * words instead of a serial multiply for every byte: texture payloads are
  * large, and this runs synchronously on the D3D11 resource-creation thread.
@@ -660,14 +672,15 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key,
     return it->second.texture;
 }
 static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, ID3D11Texture2D* texture) {
-    if (!texture_cache_enabled() || !texture || !bytes || bytes > texture_cache_limit_bytes()) return;
+    const uint64_t effective_limit = texture_cache_effective_limit_bytes();
+    if (!texture_cache_enabled() || !texture || !bytes || bytes > effective_limit) return;
     std::vector<ID3D11Texture2D*> release;
     {
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
         auto existing = g_texture_cache.find(key);
         if (existing != g_texture_cache.end()) return;
 
-        while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes()) {
+        while (g_texture_cache_bytes + bytes > effective_limit) {
             const bool evict_probation = !g_texture_cache_probation_lru.empty();
             auto& lru = evict_probation
                 ? g_texture_cache_probation_lru : g_texture_cache_protected_lru;
@@ -685,7 +698,7 @@ static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, 
             g_texture_cache.erase(victim);
             g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
         }
-        if (g_texture_cache_bytes + bytes <= texture_cache_limit_bytes()) {
+        if (g_texture_cache_bytes + bytes <= effective_limit) {
             texture->AddRef();
             g_texture_cache_probation_lru.push_front(key);
             g_texture_cache.emplace(key, RuntimeTextureEntry{
@@ -725,13 +738,40 @@ static void texture_cache_report() {
         w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB probation=%llu KiB protected=%llu KiB promotions=%llu demotions=%llu",
             (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)hit_bytes, (unsigned long long)miss_bytes,
             (unsigned long long)evictions, g_texture_cache.size(),
-            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10),
+            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_effective_limit_bytes() >> 10),
             (unsigned long long)(g_texture_cache_probation_bytes >> 10),
             (unsigned long long)(g_texture_cache_protected_bytes >> 10),
             (unsigned long long)promotions, (unsigned long long)demotions);
     }
 }
 } // namespace
+
+extern "C" void hp_texture_cache_trim_to(uint64_t max_bytes) {
+    max_bytes = std::min(max_bytes, texture_cache_limit_bytes());
+    std::vector<ID3D11Texture2D*> release;
+    {
+        std::lock_guard<std::mutex> lock(g_texture_cache_mu);
+        while (g_texture_cache_bytes > max_bytes) {
+            const bool evict_probation = !g_texture_cache_probation_lru.empty();
+            auto& lru = evict_probation
+                ? g_texture_cache_probation_lru : g_texture_cache_protected_lru;
+            if (lru.empty()) break;
+            const uint64_t victim_key = lru.back();
+            auto victim = g_texture_cache.find(victim_key);
+            lru.pop_back();
+            if (victim == g_texture_cache.end()) continue;
+            g_texture_cache_bytes -= victim->second.bytes;
+            if (victim->second.protected_entry)
+                g_texture_cache_protected_bytes -= victim->second.bytes;
+            else
+                g_texture_cache_probation_bytes -= victim->second.bytes;
+            if (victim->second.texture) release.push_back(victim->second.texture);
+            g_texture_cache.erase(victim);
+            g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
+        }
+    }
+    for (auto* texture : release) texture->Release();
+}
 
 using NFn = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 // Optional per-kind D3D11 CPU profiler. Disabled by default: no clock reads or
