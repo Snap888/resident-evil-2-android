@@ -21,9 +21,31 @@ pub static NT_DIRECT_LOOKUP: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_
 /// Host-architecture spin-loop hint used to lower the x86 PAUSE instruction.
 /// AArch64 uses the architectural YIELD hint directly; other targets use Rust's
 /// target-specific spin_loop implementation. Neither path is a memory fence.
+///
+/// Android additionally yields the host scheduler once per 1024 guest PAUSE
+/// instructions on each thread. This is a bounded backoff for guest producer /
+/// consumer polling loops: it gives a runnable producer or lock owner a chance
+/// to run without sleeping on every iteration or changing guest memory ordering.
+#[cfg(all(target_arch = "aarch64", target_os = "android"))]
+std::thread_local! {
+    static SE_JIT_PAUSE_COUNT: core::cell::Cell<u32> =
+        const { core::cell::Cell::new(0) };
+}
+
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn se_jit_pause() {
+    #[cfg(all(target_arch = "aarch64", target_os = "android"))]
+    SE_JIT_PAUSE_COUNT.with(|count| {
+        let next = count.get().wrapping_add(1);
+        count.set(next);
+        if next & 0x3ff == 0 {
+            unsafe {
+                libc::sched_yield();
+            }
+        }
+    });
+
     #[cfg(target_arch = "aarch64")]
     unsafe {
         core::arch::asm!("yield", options(nomem, nostack, preserves_flags));
