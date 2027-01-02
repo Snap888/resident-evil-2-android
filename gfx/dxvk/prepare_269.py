@@ -261,7 +261,16 @@ replace("src/d3d11/d3d11_initializer.cpp",
     }();
     using HpClock = std::chrono::steady_clock;
     const auto hpTotalStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
-    uint64_t hpTicketWaitNs = 0, hpPreFlushNs = 0, hpGpuWaitNs = 0;""")
+    uint64_t hpMutexWaitNs = 0, hpTicketWaitNs = 0, hpPreFlushNs = 0;
+    uint64_t hpGpuWaitNs = 0, hpRelockWaitNs = 0;""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    { std::unique_lock lock(m_mutex);""",
+        """    {
+      const auto hpMutexStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+      std::unique_lock lock(m_mutex);
+      if (hpStagingTrace)
+        hpMutexWaitNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+          HpClock::now() - hpMutexStart).count());""")
 replace("src/d3d11/d3d11_initializer.cpp",
         """      uint64_t ticket = ++m_ticketNext;
 
@@ -299,7 +308,11 @@ replace("src/d3d11/d3d11_initializer.cpp",
         if (hpStagingTrace)
           hpGpuWaitNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
             HpClock::now() - hpGpuWaitStart).count());
-        lock.lock();""")
+        const auto hpRelockStart = hpStagingTrace ? HpClock::now() : HpClock::time_point{};
+        lock.lock();
+        if (hpStagingTrace)
+          hpRelockWaitNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            HpClock::now() - hpRelockStart).count());""")
 replace("src/d3d11/d3d11_initializer.cpp",
         """    info.debugName = "Staging buffer";
 
@@ -317,9 +330,11 @@ replace("src/d3d11/d3d11_initializer.cpp",
         HpClock::now() - hpTotalStart).count());
       if (hpTotalNs >= 1000000ull)
         Logger::info(str::format("[staging-alloc] size=", Size,
+          " mutex_wait_ms=", double(hpMutexWaitNs) / 1.0e6,
           " ticket_wait_ms=", double(hpTicketWaitNs) / 1.0e6,
           " preflush_ms=", double(hpPreFlushNs) / 1.0e6,
           " gpu_retire_wait_ms=", double(hpGpuWaitNs) / 1.0e6,
+          " relock_wait_ms=", double(hpRelockWaitNs) / 1.0e6,
           " vk_buffer_alloc_ms=", double(hpAllocNs) / 1.0e6,
           " total_ms=", double(hpTotalNs) / 1.0e6));
     }
