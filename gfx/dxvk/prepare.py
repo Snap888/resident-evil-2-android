@@ -57,9 +57,12 @@ replace("src/d3d11/d3d11_context.h",
     }""",
         """    static uint32_t GetIndirectCommandStride(const D3D11CmdDrawIndirectData* cmdData, uint32_t offset, uint32_t minStride) {
       if (likely(cmdData->stride)) {
+        const uint32_t stride = cmdData->stride;
+        if (stride < minStride || (stride & 3u))
+          return 0;
         const uint64_t nextOffset = uint64_t(cmdData->offset)
-          + uint64_t(cmdData->count) * uint64_t(cmdData->stride);
-        return nextOffset == uint64_t(offset) ? cmdData->stride : 0;
+          + uint64_t(cmdData->count) * uint64_t(stride);
+        return nextOffset == uint64_t(offset) ? stride : 0;
       }
 
       if (offset <= cmdData->offset)
@@ -68,6 +71,33 @@ replace("src/d3d11/d3d11_context.h",
       const uint32_t stride = offset - cmdData->offset;
       return stride >= minStride && (stride & 3u) == 0u ? stride : 0;
     }""")
+
+# ---- Actual Vulkan multi-draw telemetry ----------------------------------
+# Count only the branch that records one vkCmdDrawIndexedIndirect with drawCount > 1.
+# This is deliberately separate from D3D11 candidate-run counters.
+replace("src/dxvk/dxvk_context.cpp", "#include <algorithm>\\n",
+        "#include <algorithm>\\n#include <atomic>\\n")
+replace("src/dxvk/dxvk_context.cpp",
+        """        m_cmd->addStatCtr(DxvkStatCounter::CmdDrawCalls, 1u);
+
+        if (unroll) {
+          // Assume this is an automatically merged draw, if the app
+          // explicitly uses multidraw then don't count it as merged.""",
+        """        if (Indexed && count > 1u) {
+          static std::atomic<uint64_t> hpMultiDrawCalls { 0 };
+          static std::atomic<uint64_t> hpMultiDrawDraws { 0 };
+          const uint64_t calls = hpMultiDrawCalls.fetch_add(1, std::memory_order_relaxed) + 1;
+          const uint64_t draws = hpMultiDrawDraws.fetch_add(count, std::memory_order_relaxed) + count;
+          if ((calls & 4095u) == 0u)
+            Logger::info(str::format("[dxvk-multidraw] indexed_vk_calls=", calls,
+              " draws=", draws, " merged_draws=", draws - calls));
+        }
+
+        m_cmd->addStatCtr(DxvkStatCounter::CmdDrawCalls, 1u);
+
+        if (unroll) {
+          // Assume this is an automatically merged draw, if the app
+          // explicitly uses multidraw then don't count it as merged.""")
 
 # ---- ARM64: no x86 intrinsics -------------------------------------------
 replace("src/util/util_bit.h", "#pragma once", "#pragma once\n#include <cstdint>")
