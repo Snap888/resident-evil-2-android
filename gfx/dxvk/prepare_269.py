@@ -34,7 +34,7 @@ def replace_all(rel, old, new, expected=None):
     t = p.read_text()
     count = t.count(old)
     if count == 0 or (expected is not None and count != expected):
-        sys.exit(f"prepare_269.py: expected {expected if expected is not None else 'at least 1'} matches in {rel}, found {count}:\\n{old[:200]}")
+        sys.exit(f"prepare_269.py: expected {expected if expected is not None else 'at least 1'} matches in {rel}, found {count}:\n{old[:200]}")
     p.write_text(t.replace(old, new))
 
 # ---- Indirect draw batching: allow padded argument records ----------------
@@ -78,8 +78,8 @@ replace("src/d3d11/d3d11_context.h",
 
 # ---- Actual Vulkan multi-draw telemetry ----------------------------------
 # Count only the branch that records one vkCmdDrawIndexedIndirect with drawCount > 1.
-replace("src/dxvk/dxvk_context.cpp", "#include <algorithm>\\n",
-        "#include <algorithm>\\n#include <atomic>\\n")
+replace("src/dxvk/dxvk_context.cpp", "#include <algorithm>\n",
+        "#include <algorithm>\n#include <atomic>\n")
 replace("src/dxvk/dxvk_context.cpp",
         """        m_cmd->addStatCtr(DxvkStatCounter::CmdDrawCalls, 1u);
 
