@@ -756,6 +756,11 @@ static void *profiler(void *arg)
             if (sl >= 0) { prof_add(HLE_SENTINEL(sl)); total++; continue; }   /* inside an import */
             uint64_t rip = t->c->rip;
             if (!rip) continue;
+            /* CPU contexts can temporarily point into host-side helper code while
+             * a guest thread is executing an import implementation. Such addresses
+             * are not guest virtual PCs and must not contaminate the guest-only
+             * histogram. Keep only addresses owned by a loaded guest PE module. */
+            if (!w64_module_by_va(rip)) continue;
             /* Keep unmapped guest instruction pointers instead of folding them
              * into slot zero (which is indistinguishable from an empty hash entry).
              * This exposes hot JIT PCs even when no static dispatch symbol exists. */
