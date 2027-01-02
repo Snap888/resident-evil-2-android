@@ -43,9 +43,12 @@ descriptor usage (default/immutable/dynamic/staging), total ByteWidth and
 whether initial data was supplied. This is bridge-side CPU time only: it does
 not include guest-side work before dispatch or asynchronous worker work after
 the call returns.
-The profiler is disabled by default and adds two monotonic clock reads plus atomic
-counter updates to intercepted calls when enabled. Use it for short diagnostic runs,
-then turn it off for performance comparisons.
+The profiler is disabled by default. When enabled, it keeps exact per-kind call counts
+but samples CPU/wall duration for one in every 32 calls per thread; sampled durations
+are stride-scaled estimates. This avoids four clock reads around every high-frequency
+draw call. The remaining exact call counter still adds one relaxed atomic update per
+intercepted call. Use it for short diagnostic runs, then turn it off for final performance
+comparisons. Logs announce the sampling rate with [d3d11-profiler].
 
 ## Native D3D11 fast-call sampling
 
@@ -83,13 +86,13 @@ profile, not an exact instruction counter or call-stack profile.
 ## GPU-flow correlation overhead
 
 The D3D11 command timing counters remain controlled by `HP_D3D11_PROFILE`.
-The deeper Compute/UAV-to-indirect-draw resource correlation is separate and
-disabled by default. It performs COM identity queries, reference management,
-mutex operations and resource-set searches on command calls, so it can perturb
-the CPU workload being measured. Set `HP_GPU_FLOW_TRACE=1` only when collecting
-a dedicated GPU-flow diagnostic log. Without it, ordinary D3D11 timing and
-indirect-batch candidate telemetry remain available without the COM correlation
-work.
+The deeper Compute/UAV-to-indirect-draw resource correlation and sequential
+indirect-run candidate tracking are separate and disabled by default. They can
+perform COM identity queries, reference management, mutex operations, resource-set
+searches, and per-call thread-local run tracking. Set `HP_GPU_FLOW_TRACE=1` only
+when collecting a dedicated GPU-flow diagnostic log. Without it, ordinary sampled
+D3D11 timing and DXVK's native multi-draw counters remain available; the bridge
+does not walk every indirect draw to estimate additional batching candidates.
 
 ## DXVK 2.6.9 pipeline compilation
 

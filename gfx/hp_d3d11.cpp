@@ -2043,14 +2043,18 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     } else {
                         w64_log("[gpu-flow] disabled (set HP_GPU_FLOW_TRACE=1 to enable invasive COM/resource correlation)");
                     }
-                    const uint64_t ir2=g_indirect_run2.exchange(0,std::memory_order_relaxed);
-                    const uint64_t ir3=g_indirect_run3.exchange(0,std::memory_order_relaxed);
-                    const uint64_t ir4=g_indirect_run4plus.exchange(0,std::memory_order_relaxed);
-                    const uint64_t idraw=g_indirect_candidate_draws.exchange(0,std::memory_order_relaxed);
-                    const uint64_t imax=g_indirect_max_run.exchange(0,std::memory_order_relaxed);
-                    w64_log("[indirect-batch-candidates] 150f runs2=%llu runs3=%llu runs4plus=%llu candidate_draws=%llu max_run=%llu state_compatibility=not_proven",
-                        (unsigned long long)ir2,(unsigned long long)ir3,(unsigned long long)ir4,
-                        (unsigned long long)idraw,(unsigned long long)imax);
+                    if (gpu_flow_trace_on()) {
+                        const uint64_t ir2=g_indirect_run2.exchange(0,std::memory_order_relaxed);
+                        const uint64_t ir3=g_indirect_run3.exchange(0,std::memory_order_relaxed);
+                        const uint64_t ir4=g_indirect_run4plus.exchange(0,std::memory_order_relaxed);
+                        const uint64_t idraw=g_indirect_candidate_draws.exchange(0,std::memory_order_relaxed);
+                        const uint64_t imax=g_indirect_max_run.exchange(0,std::memory_order_relaxed);
+                        w64_log("[indirect-batch-candidates] 150f runs2=%llu runs3=%llu runs4plus=%llu candidate_draws=%llu max_run=%llu state_compatibility=not_proven",
+                            (unsigned long long)ir2,(unsigned long long)ir3,(unsigned long long)ir4,
+                            (unsigned long long)idraw,(unsigned long long)imax);
+                    } else {
+                        w64_log("[indirect-batch-candidates] disabled with GPU-flow tracing; DXVK multi-draw counters remain available");
+                    }
                     if (gpu_flow_trace_on()) gpu_flow_reset_window();
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
