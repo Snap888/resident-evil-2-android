@@ -153,8 +153,8 @@ replace("src/d3d11/d3d11_initializer.cpp",
 # Measure queue serialization, pre-flush, GPU retirement and Vulkan allocation.
 # Exact anchors match the pinned Digger1955/dxvk-all revision e9a8af02.
 replace("src/d3d11/d3d11_initializer.cpp",
-        "#include \\"d3d11_initializer.h\\"",
-        "#include \\"d3d11_initializer.h\\"\\n#include <chrono>\\n#include <cstdlib>")
+        "#include \"d3d11_initializer.h\"",
+        "#include \"d3d11_initializer.h\"\n#include <chrono>\n#include <cstdlib>")
 replace("src/d3d11/d3d11_initializer.cpp",
         """    VkDeviceSize alignedSize = dxvk::align(Size, StagingBufferAlignment);
     VkDeviceSize maxPending = std::max<VkDeviceSize>(alignedSize, MaxMemoryInFlight);""",
