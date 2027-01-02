@@ -60,11 +60,11 @@ static void guest_prof_dump(const char *kind);
 
 void w64_guest_prof_begin(uint64_t guest_tid, uint64_t start_va)
 {
+    w64_thread_prof_set_start(guest_tid, start_va);
     if (!guest_prof_enabled()) return;
     memset(&t_guest_prof, 0, sizeof(t_guest_prof));
     t_guest_prof.guest_tid = guest_tid;
     t_guest_prof.start_va = start_va;
-    w64_thread_prof_set_start(guest_tid, start_va);
     t_guest_prof.lifetime_wall_start = w64_now_ns();
     t_guest_prof.lifetime_cpu_start = guest_cpu_ns();
 }
