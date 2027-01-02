@@ -91,41 +91,8 @@ replace("src/dxvk/dxvk_context.cpp",
           // Assume this is an automatically merged draw, if the app
           // explicitly uses multidraw then don't count it as merged.""")
 
-# ---- Fast path for unchanged compute UAV bindings ------------------------
-# The common repeated binding of the same UAV pointers cannot introduce a new
-# hazard: conflicting RTV/SRV/UAV transitions are resolved when those states
-# change. Preserve explicit counter resets and maxCount bookkeeping.
-replace("src/d3d11/d3d11_context.cpp",
-        """    D3D10DeviceLock lock = LockContext();
-
-    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))""",
-        """    D3D10DeviceLock lock = LockContext();
-
-    bool hpSameUavs = true;
-    for (uint32_t i = 0; i < NumUAVs; i++) {
-      auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
-      if (m_state.uav.views[StartSlot + i] != uav) {
-        hpSameUavs = false;
-        break;
-      }
-    }
-
-    if (hpSameUavs) {
-      if (pUAVInitialCounts) {
-        for (uint32_t i = 0; i < NumUAVs; i++) {
-          auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
-          auto ctr = pUAVInitialCounts[i];
-          if (ctr != ~0u && uav && uav->HasCounter())
-            UpdateUnorderedAccessViewCounter(uav, ctr);
-        }
-      }
-
-      m_state.uav.maxCount = std::clamp(StartSlot + NumUAVs,
-        m_state.uav.maxCount, uint32_t(m_state.uav.views.size()));
-      return;
-    }
-
-    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))""")
+# Repeated UAV binding optimization deferred: this DXVK fork has no matching
+# D3D11ContextState::uav interface; keep upstream hazard/counter handling intact.
 
 # ---- Avoid an empty pre-flush for a single oversized staging upload ------
 # An upload larger than MaxMemoryPerSubmission must still be flushed after it
