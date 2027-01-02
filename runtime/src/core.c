@@ -900,16 +900,17 @@ static void *profiler(void *arg)
                         thread_top[out].va[k] = t->prof_va[h];
                         break;
                     }
-                    if (t->prof_pc_va[h]) {
-                        for (int k = 0; k < 3; k++) if (t->prof_pc_n[h] > thread_top[out].pc_n[k]) {
-                            for (int j = 2; j > k; j--) {
-                                thread_top[out].pc_n[j] = thread_top[out].pc_n[j - 1];
-                                thread_top[out].pc[j] = thread_top[out].pc[j - 1];
-                            }
-                            thread_top[out].pc_n[k] = t->prof_pc_n[h];
-                            thread_top[out].pc[k] = t->prof_pc_va[h];
-                            break;
+                }
+                for (int h = 0; h < 64; h++) {
+                    if (!t->prof_pc_va[h]) continue;
+                    for (int k = 0; k < 3; k++) if (t->prof_pc_n[h] > thread_top[out].pc_n[k]) {
+                        for (int j = 2; j > k; j--) {
+                            thread_top[out].pc_n[j] = thread_top[out].pc_n[j - 1];
+                            thread_top[out].pc[j] = thread_top[out].pc[j - 1];
                         }
+                        thread_top[out].pc_n[k] = t->prof_pc_n[h];
+                        thread_top[out].pc[k] = t->prof_pc_va[h];
+                        break;
                     }
                 }
                 t->prof_total = 0;
