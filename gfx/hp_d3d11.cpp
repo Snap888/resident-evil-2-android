@@ -663,13 +663,14 @@ static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, 
             g_texture_cache.erase(victim);
             g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
         }
-        if (g_texture_cache_bytes + bytes > texture_cache_limit_bytes()) return;
-        texture->AddRef();
-        g_texture_cache_probation_lru.push_front(key);
-        g_texture_cache.emplace(key, RuntimeTextureEntry{
-            texture, bytes, verify, false, g_texture_cache_probation_lru.begin()});
-        g_texture_cache_bytes += bytes;
-        g_texture_cache_probation_bytes += bytes;
+        if (g_texture_cache_bytes + bytes <= texture_cache_limit_bytes()) {
+            texture->AddRef();
+            g_texture_cache_probation_lru.push_front(key);
+            g_texture_cache.emplace(key, RuntimeTextureEntry{
+                texture, bytes, verify, false, g_texture_cache_probation_lru.begin()});
+            g_texture_cache_bytes += bytes;
+            g_texture_cache_probation_bytes += bytes;
+        }
     }
     // COM Release can enter DXVK destruction paths; never call it under the cache mutex.
     for (auto* victim : release) victim->Release();
