@@ -104,7 +104,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
         // to retire yet; EmitCs will flush it after recording the upload.
         const VkDeviceSize pendingMemory = m_memoryRecorded - m_memorySignaled;
         if (pendingMemory && pendingMemory + alignedSize > MaxMemoryPerSubmission)
-          ExecuteFlushLocked();")
+          ExecuteFlushLocked();""")
 
 # 1. Generate version.h & buildenv.h
 gen = dst / "generated"
