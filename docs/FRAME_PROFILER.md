@@ -50,6 +50,18 @@ draw call. The remaining exact call counter still adds one relaxed atomic update
 intercepted call. Use it for short diagnostic runs, then turn it off for final performance
 comparisons. Logs announce the sampling rate with [d3d11-profiler].
 
+## D3D11 command forwarding fast path
+
+When both `HP_D3D11_PROFILE` and `HP_GPU_FLOW_TRACE` are disabled, the
+high-frequency GPU command kinds (Dispatch, indirect/direct Draw, CS UAV bind,
+CopyStructureCount and ClearState) now forward directly to the native DXVK
+method. They bypass the bridge profiling lambda and command-kind switch.
+Texture/buffer creation, render-target tracing and all opt-in diagnostic paths
+retain their specialized handling. This is a CPU-side dispatch-overhead
+reduction only; it does not merge guest draw calls, alter command ordering or
+claim GPU culling. Validate its effect with Full diagnostics disabled and
+identical scene/settings.
+
 ## Native D3D11 fast-call sampling
 
 With `HP_D3D11_PROFILE=1`, the zero-copy `REG4` and `REG8` forwarding paths
