@@ -1808,8 +1808,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
         if (present1 >= gate1 && present1 - gate1 >= 20000ull) {
             static thread_local uint32_t outlier_logs = 0;
             if (outlier_logs++ < 32u)
-                w64_log("[present-outlier] frame=%lu result=%#x flags=%#x gate_ms=%.2f dxvk_present_wall_ms=%.2f dxvk_present_cpu_ms=%.2f pacer_ms=%.2f sync=%u",
-                    frame_no, unsigned(hr), flags, double(gate1 >= gate0 ? gate1 - gate0 : 0) / 1000.0,
+                w64_log("[present-outlier] tid=%ld frame=%lu result=%#x flags=%#x gate_ms=%.2f dxvk_present_wall_ms=%.2f dxvk_present_cpu_ms=%.2f pacer_ms=%.2f sync=%u",
+                    (long)gettid(), frame_no, unsigned(hr), flags, double(gate1 >= gate0 ? gate1 - gate0 : 0) / 1000.0,
                     double(present1 - gate1) / 1000.0,
                     double(present_cpu_after_ns >= present_cpu_before_ns ? present_cpu_after_ns - present_cpu_before_ns : 0) / 1000000.0,
                     double(pt1 >= present1 ? pt1 - present1 : 0) / 1000.0, sync);
@@ -1860,8 +1860,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 static thread_local uint32_t spike_seq = 0;
                 uint32_t sample = spike_seq++;
                 if (sample < 64u && (sample & 3u) == 0u)
-                    w64_log("[spike] f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms present_cpu=%.1fms work_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
-                            frame_no, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, present_cpu_ms, work_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
+                    w64_log("[spike] tid=%ld f%lu dt=%.1fms gate=%.1fms present=%.1fms pace=%.1fms thread_cpu=%.1fms present_cpu=%.1fms work_cpu=%.1fms sync=%u | gp=%u(%.1fms) cp=%u(%.1fms) susp=%u(%.1fms)",
+                            (long)gettid(), frame_no, dt, gate_ms, present_ms, pace_ms, thread_cpu_ms, present_cpu_ms, work_cpu_ms, sync, gp_n, gp_us / 1000.0, cp_n, cp_us / 1000.0, sp_n, sp_us / 1000.0);
             }
             dts[dti] = dt;
             presents[dti] = present_ms;
@@ -1885,8 +1885,8 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                 std::sort(thread_cpu, thread_cpu + 150);
                 std::sort(present_cpu, present_cpu + 150);
                 std::sort(work_cpu, work_cpu + 150);
-                w64_log("[frame-profiler] 150f sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | thread_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_call_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | between_present_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_wall_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
-                        sync, frame_sum / 150.0, dts[75], dts[142], dts[148], dts[149],
+                w64_log("[frame-profiler] 150f tid=%ld sync=%u frame_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | thread_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_call_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | between_present_cpu_ms avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f | present_wall_ms avg=%.2f p50=%.1f p95=%.1f p99=%.1f max=%.1f | gate_avg=%.2f pace_avg=%.2f | buckets(<20,20-30,30-45,45-80,80-150,>150)=%u,%u,%u,%u,%u,%u | pipeline gp=%u(%.0fms) cp=%u(%.0fms) suspend=%u(%.0fms)",
+                        (long)gettid(), sync, frame_sum / 150.0, dts[75], dts[142], dts[148], dts[149],
                         thread_cpu_avg, thread_cpu[75], thread_cpu[142], thread_cpu[148], thread_cpu[149],
                         present_cpu_sum / 150.0, present_cpu[75], present_cpu[142], present_cpu[148], present_cpu[149],
                         work_cpu_sum / 150.0, work_cpu[75], work_cpu[142], work_cpu[148], work_cpu[149],
