@@ -449,9 +449,16 @@ struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes 
 static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
 static std::list<uint64_t> g_texture_cache_lru;
+// Direct-mapped ghost history: admit an immutable texture only after its exact
+// content key is observed twice. This prevents one-shot streaming textures from
+// evicting reusable entries while keeping the probation path allocation-free.
+static constexpr size_t kTextureCacheGhostSlots = 8192;
+struct RuntimeTextureGhost { uint64_t key = 0; uint64_t verify_hash = 0; bool seen = false; };
+static RuntimeTextureGhost g_texture_cache_ghost[kTextureCacheGhostSlots];
 static uint64_t g_texture_cache_bytes = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0}, g_texture_cache_evictions{0};
 static std::atomic<uint64_t> g_texture_cache_hit_bytes{0}, g_texture_cache_miss_bytes{0};
+static std::atomic<uint64_t> g_texture_cache_probationary{0}, g_texture_cache_promoted{0};
 static uint64_t texture_cache_limit_bytes() {
     static const uint64_t limit = [] {
         const char* value = std::getenv("HP_TEXTURE_CACHE_LIMIT_MB");
@@ -602,6 +609,19 @@ static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, 
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
         auto existing = g_texture_cache.find(key);
         if (existing != g_texture_cache.end()) return;
+
+        const size_t ghost_index = size_t(key ^ (key >> 32)) & (kTextureCacheGhostSlots - 1);
+        RuntimeTextureGhost& ghost = g_texture_cache_ghost[ghost_index];
+        if (!ghost.seen || ghost.key != key || ghost.verify_hash != verify) {
+            ghost.key = key;
+            ghost.verify_hash = verify;
+            ghost.seen = true;
+            g_texture_cache_probationary.fetch_add(1, std::memory_order_relaxed);
+            return;
+        }
+        ghost.seen = false;
+        g_texture_cache_promoted.fetch_add(1, std::memory_order_relaxed);
+
         while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache_lru.empty()) {
             const uint64_t victim_key = g_texture_cache_lru.back();
             auto victim = g_texture_cache.find(victim_key);
@@ -629,6 +649,7 @@ static void texture_cache_clear() {
         for (auto& item : g_texture_cache) if (item.second.texture) release.push_back(item.second.texture);
         g_texture_cache.clear();
         g_texture_cache_lru.clear();
+        std::memset(g_texture_cache_ghost, 0, sizeof(g_texture_cache_ghost));
         g_texture_cache_bytes = 0;
     }
     for (auto* texture : release) texture->Release();
@@ -640,11 +661,15 @@ static void texture_cache_report() {
     const uint64_t hit_bytes = g_texture_cache_hit_bytes.load(std::memory_order_relaxed);
     const uint64_t miss_bytes = g_texture_cache_miss_bytes.load(std::memory_order_relaxed);
     if ((hits + misses) && ((hits + misses) % 256 == 0)) {
+        const uint64_t probationary = g_texture_cache_probationary.exchange(0, std::memory_order_relaxed);
+        const uint64_t promoted = g_texture_cache_promoted.exchange(0, std::memory_order_relaxed);
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-        w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB",
+        w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB probationary=%llu promoted=%llu ghost_slots=%llu",
             (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)hit_bytes, (unsigned long long)miss_bytes,
             (unsigned long long)evictions, g_texture_cache.size(),
-            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10));
+            (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10),
+            (unsigned long long)probationary, (unsigned long long)promoted,
+            (unsigned long long)kTextureCacheGhostSlots);
     }
 }
 } // namespace
