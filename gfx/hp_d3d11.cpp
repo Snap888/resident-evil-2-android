@@ -583,11 +583,8 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         if (total > texture_cache_limit_bytes()) return false;
     }
 
-    // Only cache-sized resources reach the content hash. Include the complete
-    // descriptor and all logical texel bytes; row padding remains excluded.
-    TEX_HASH_FIELD(Width); TEX_HASH_FIELD(Height); TEX_HASH_FIELD(MipLevels); TEX_HASH_FIELD(ArraySize);
-    TEX_HASH_FIELD(Format); TEX_HASH_FIELD(SampleDesc); TEX_HASH_FIELD(Usage); TEX_HASH_FIELD(BindFlags);
-    TEX_HASH_FIELD(CPUAccessFlags); TEX_HASH_FIELD(MiscFlags);
+    // Only cache-sized resources reach the content hash. Descriptor fields
+    // were hashed above; row padding remains excluded from the payload hash.
     for (uint32_t i = 0; i < count; ++i) {
         const uint32_t mip = i % d->MipLevels;
         const uint32_t width = std::max(1u, d->Width >> mip);
