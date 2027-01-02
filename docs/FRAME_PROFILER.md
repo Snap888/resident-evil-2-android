@@ -80,6 +80,17 @@ They can be correlated with the executable's unwind/function-range inventory,
 but do not provide private PDB symbol names. This remains a 1 ms sampling
 profile, not an exact instruction counter or call-stack profile.
 
+## GPU-flow correlation overhead
+
+The D3D11 command timing counters remain controlled by `HP_D3D11_PROFILE`.
+The deeper Compute/UAV-to-indirect-draw resource correlation is separate and
+disabled by default. It performs COM identity queries, reference management,
+mutex operations and resource-set searches on command calls, so it can perturb
+the CPU workload being measured. Set `HP_GPU_FLOW_TRACE=1` only when collecting
+a dedicated GPU-flow diagnostic log. Without it, ordinary D3D11 timing and
+indirect-batch candidate telemetry remain available without the COM correlation
+work.
+
 ## DXVK 2.6.9 pipeline compilation
 
 The 2.6.9 preparation patch now instruments the actual graphics and compute
