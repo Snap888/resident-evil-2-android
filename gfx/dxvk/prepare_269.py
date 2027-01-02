@@ -94,6 +94,45 @@ replace("src/dxvk/dxvk_context.cpp",
 # Repeated UAV binding optimization deferred: this DXVK fork has no matching
 # D3D11ContextState::uav interface; keep upstream hazard/counter handling intact.
 
+# ---- Fast path for unchanged compute UAV ranges -------------------------
+# The exact same UAV views were validated on the previous bind. No new
+# overlap can be introduced; retain counter-reset and maxCount semantics.
+replace("src/d3d11/d3d11_context.cpp",
+        """    D3D10DeviceLock lock = LockContext();
+
+    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))
+      return;
+
+    // Unbind previously bound conflicting UAVs""",
+        """    D3D10DeviceLock lock = LockContext();
+
+    const uint32_t uavSlotCount = uint32_t(m_state.uav.views.size());
+    bool hpSameUavs = StartSlot <= uavSlotCount
+      && NumUAVs <= uavSlotCount - StartSlot;
+    for (uint32_t i = 0; hpSameUavs && i < NumUAVs; i++) {
+      auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
+      if (m_state.uav.views[StartSlot + i] != uav)
+        hpSameUavs = false;
+    }
+
+    if (hpSameUavs) {
+      for (uint32_t i = 0; i < NumUAVs; i++) {
+        auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
+        auto ctr = pUAVInitialCounts ? pUAVInitialCounts[i] : ~0u;
+        if (ctr != ~0u && uav && uav->HasCounter())
+          UpdateUnorderedAccessViewCounter(uav, ctr);
+      }
+
+      m_state.uav.maxCount = std::clamp(StartSlot + NumUAVs,
+        m_state.uav.maxCount, uavSlotCount);
+      return;
+    }
+
+    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))
+      return;
+
+    // Unbind previously bound conflicting UAVs""")
+
 # ---- Avoid an empty pre-flush for a single oversized staging upload ------
 # An upload larger than MaxMemoryPerSubmission must still be flushed after it
 # is recorded (EmitCs enforces that). Flushing before allocation when there is
