@@ -201,7 +201,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
 
       EmitCs(stagingSize, [""",
         """      std::memcpy(stagingSlice.mapPtr(0), pInitialData->pSysMem, stagingSlice.length());
-      hpRecordUploadBytes(false, true, stagingSize);
+      hpRecordUploadBytes(false, false, stagingSize);
 
       EmitCs(stagingSize, [""")
 replace("src/d3d11/d3d11_initializer.cpp",
@@ -217,7 +217,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
 
         EmitCs(stagingSize, [""",
         """        auto stagingSize = stagingSlice.length();
-        hpRecordUploadBytes(false, stagingSize);
+        hpRecordUploadBytes(false, true, stagingSize);
 
         EmitCs(stagingSize, [""")
 replace("src/d3d11/d3d11_initializer.cpp",
