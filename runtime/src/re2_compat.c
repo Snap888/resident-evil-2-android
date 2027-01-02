@@ -545,6 +545,10 @@ static void mf_vid_destroy(mf_vid_t *v)
 }
 
 #ifdef __ANDROID__
+/* Remember only after the platform extractor actually rejects an ASF stream.
+ * This preserves first-attempt compatibility on devices with an ASF extractor. */
+static int g_mf_asf_extractor_unsupported = 0;
+
 static void mf_vid_update_format(mf_vid_t *v, AMediaFormat *ofmt)
 {
     if (!v || !ofmt) return;
@@ -1437,7 +1441,8 @@ static void mf_CreateSourceReader_(CPU *c)
                         int32_t probe_hr = (int32_t)w64_call(c, read_fn, 4, guest_obj,
                             (uint64_t)(uintptr_t)hdr, 16ull, (uint64_t)(uintptr_t)got_out);
                         if (probe_hr >= 0 && *got_out == sizeof(kAsfHeaderGuid)
-                         && memcmp(hdr, kAsfHeaderGuid, sizeof(kAsfHeaderGuid)) == 0)
+                         && memcmp(hdr, kAsfHeaderGuid, sizeof(kAsfHeaderGuid)) == 0
+                         && __atomic_load_n(&g_mf_asf_extractor_unsupported, __ATOMIC_ACQUIRE))
                             unsupported_asf = 1;
 
                         /* Restore stream position before normal extraction or
@@ -1469,7 +1474,7 @@ static void mf_CreateSourceReader_(CPU *c)
                 }
                 free(chunk); free(pos_out); free(got_out);
                 if (unsupported_asf) {
-                    w64_log("[mf-codec] reader %p: ASF/WMV container detected; skipping full %s staging copy and using existing shim fallback",
+                    w64_log("[mf-codec] reader %p: ASF/WMV was already rejected by this device's NDK extractor; skipping repeat %s staging copy and using existing shim fallback",
                             (void *)sr, is_istream ? "IStream" : "IMFByteStream");
                     close(fd);
                 } else if (total > 64) {
@@ -1481,7 +1486,11 @@ static void mf_CreateSourceReader_(CPU *c)
                             isprint(hdr[4]) ? hdr[4] : '.', isprint(hdr[5]) ? hdr[5] : '.',
                             isprint(hdr[6]) ? hdr[6] : '.', isprint(hdr[7]) ? hdr[7] : '.');
                     sr->vid = mf_vid_open_fd(fd, total, sr);
-                    if (!sr->vid) close(fd);
+                    if (!sr->vid) {
+                        if (memcmp(hdr, kAsfHeaderGuid, sizeof(kAsfHeaderGuid)) == 0)
+                            __atomic_store_n(&g_mf_asf_extractor_unsupported, 1, __ATOMIC_RELEASE);
+                        close(fd);
+                    }
                 } else {
                     w64_log("[mf-codec] reader %p: stream empty/short (%llu bytes), using shim fallback",
                             (void *)sr, (unsigned long long)total);
