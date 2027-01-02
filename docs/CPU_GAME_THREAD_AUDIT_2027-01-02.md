@@ -327,3 +327,47 @@ atomic increments. При выключенном профайлере остаё
 2. В следующем логе проверить, снизилась ли нагрузка профайлера и сохранился ли стабильный per-thread профиль при 500 Hz.
 3. Отдельно исследовать источник постоянного VK_SUBOPTIMAL_KHR в WSI; не подавлять статус и не пересоздавать swapchain на каждый кадр.
 4. Для реального прироста FPS сравнить одинаковую сцену после прогрева с Full diagnostics OFF: frame p50/p95, CPU между Present, GPU timestamp и частоты/температуры устройства.
+
+
+## Лог 22:49 (2027-01-02) — CPU worker / PAK streaming
+
+Источник: `re2-log-20270102-224938.txt`, App v0.3.14 code 24, Lazy JIT `re2jit-v4`, SM8550 / Adreno 740, Turnip Gen8 V37, DXVK 2.6.9-gplall, 1280x564, Balanced, MAILBOX, 512 MiB texture cache.
+
+### Frame / CPU / GPU
+
+- Всего 50 окон по 150 кадров. Первые 12 окон: frame avg в среднем 21.95 ms, p50 18.53 ms, p95 30.67 ms; main-thread CPU 5.50 ms/frame. Последние 12 окон: frame avg 42.01 ms, p50 35.40 ms, p95 82.55 ms; main-thread CPU 20.03 ms/frame. Это сравнение разных участков одного запуска, но в логе нет scene marker: нельзя заключить, что это утечка/троттлинг или что одна и та же сцена постепенно деградирует.
+- В последних окнах main thread `tid=11499`: `between_present_cpu_ms` 17.69–31.01 ms, `present_call_cpu_ms` обычно 0.21–0.40 ms. CPU работа до Present доминирует над собственно CPU вызовом Present.
+- Последние 12 GPU timestamp окон: среднее execution time около 12.2 ms, максимумы в соседних окнах до 64.5 ms. Есть GPU длинные выбросы, но среднее GPU время не объясняет само по себе 20–31 ms CPU работы main thread.
+- В первых окнах frame avg около 16.7–20 ms, затем в более поздних окнах появляется рост CPU и frame time. Без одинаковой сцены/маршрута и повторяемого теста нельзя приписывать разницу только оптимизациям или регрессии.
+
+### Host TID ↔ guest TID
+
+- Frame thread: host TID 11499 ↔ guest TID 4132. В последнем профиле 3927 samples; top PCs: `0x1424b1814` 9.4%, `0x141dc5c4b` 8.0%, `0x14248e95c` 7.3%. Ни одна функция не доминирует на main thread.
+- host TID 11512 ↔ guest TID 4184: 7357 samples; `0x141e5a713` 58.6%, `0x141e5a670` 36.8%.
+- host TID 11516 ↔ guest TID 4200: 4747 samples; `0x141e5ac00` 99.9%.
+- host TID 11517 ↔ guest TID 4204: 2117 samples; `0x141e5b0b0` 70.4%, `0x141e59f2e` 27.2%.
+- host TID 11511 ↔ guest TID 4180: 4608 samples; `0x141e49fb0` 26.7%, `0x141ddb9d0` 10.5%.
+- host TID 11500 ↔ guest TID 4136: 3582 samples; `0x141dc5c4b` 16.8%, `0x141e49fb0` 12.2%, `0x141ddb9d0` 11.4%.
+
+### PE disassembly observations
+
+- `0x141e5a713` lies inside a function beginning at `0x141e5a670`. The code repeatedly reads two global cursors (`0x1471090b0` / `0x1471090b8`), tests empty state, calls a wait/helper path, copies bounded chunks, and advances ring-buffer cursors. This is strong evidence for a queue/ring-buffer consumer path. Its owning subsystem is not proven; the nearby symbol label printed by llvm-objdump is not trustworthy for naming this function.
+- `0x141e5ac00` begins with a helper call, then uses a Win32 wait with an infinite timeout and processes a linked queue/list. It is likely a worker/event dispatch loop, but ownership and exact wait semantics require tracing its arguments and call sites.
+- `0x141dc5c4b` contains a `LOCK CMPXCHG` retry loop followed by event/condition wait logic. This is a contended reference/state transition candidate, not enough evidence to call it a global spinlock.
+- Per-thread samples are mapped through PE `.pdata` to function starts. They are function-level statistical samples, not exact instruction counts. A hot function entry can represent the function's full body; percentages must not be interpreted as time spent on the first instruction.
+- The main thread profile is spread across several functions, while the strongest worker concentration is on the queue/dispatch candidates above. Do not patch the guest PE or alter atomic ordering without ownership, invariants, and a controlled test.
+
+### PAK and texture I/O
+
+- PAK cache at 8192 reads: 1068 hits / 7124 misses (13.0% requests); hit bytes 153.8 MB / miss bytes 1.392 GB (10.0% bytes). Resident 180034 KiB of 256 MiB limit, no evictions. The largest 256 KiB request class accounts for 4,305 reads and about 1.129 GB requested; only 359 hits / 94.1 MB hit bytes in this class. The low hit ratio mostly reflects streaming/one-pass data rather than cache eviction pressure.
+- Texture cache: 1425 hits / 2671 misses (34.8% requests), hit bytes 437.8 MB / miss bytes 1.036 GB; resident 524211 KiB / 524288 KiB. `texture-cache-cpu key` latest 150-frame windows 14–39 ms, roughly 0.09–0.26 ms/frame. It is measurable but not the dominant 18–31 ms/frame main-thread cost.
+- 78 sampled `[io-read]` slow-read lines are present, mostly 4 ms according to `CLOCK_MONOTONIC_COARSE`, with four 5–10 ms readings and no repeated >10 ms stalls. Coarse clock granularity means these are threshold buckets, not precise 4 ms timings. Only two `[pak-prefetch]` completions occurred; storage is under `/storage/.../Download/Flud/...` (FUSE/removable-direct path), where prefetch is intentionally capped at 64 KiB and one hint per MiB.
+- PAK cache and texture cache are not the current first optimization target: cache is not evicting under pressure, PAK hit bytes are low because most large streaming reads are one-pass, and measured key-hash cost is small relative to frame CPU.
+
+### Decisions
+
+1. Do not increase PAK or texture cache limits: PAK cache has substantial unused capacity and texture cache is already full under the shared budget.
+2. Do not increase prefetch aggressively: current log has too few sequential prefetch candidates to justify more speculative reads from FUSE storage.
+3. Do not alter `LOCK CMPXCHG`, event waits, or guest ring-buffer code without call-site/ownership analysis. The `CPU.rip` sampler reports PE function buckets, not instruction-level cycle attribution.
+4. Next useful test: replay the same fixed route/scene for 3–5 minutes after shader/asset warmup, capture one run with Full diagnostics OFF and one with it ON. Compare frame p50/p95, main-thread CPU, GPU timestamps, process CPU, and Android thermal/frequency telemetry. The current log contains no thermal/frequency data, so it cannot distinguish scene complexity from thermal throttling.
+5. For deeper guest attribution, add a low-overhead call-site/caller histogram around the three hot worker functions or use a symbolized engine build; do not inject speculative guest patches.
