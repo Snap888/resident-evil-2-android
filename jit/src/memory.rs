@@ -19,11 +19,16 @@ pub static NT_BRIDGE_FN: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut(
 pub static NT_DIRECT_LOOKUP: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
 
 /// Host-architecture spin-loop hint used to lower the x86 PAUSE instruction.
-/// Rust emits YIELD on AArch64 and PAUSE on x86; unlike a memory fence this
-/// does not impose ordering that x86 PAUSE itself does not provide.
+/// AArch64 uses the architectural YIELD hint directly; other targets use Rust's
+/// target-specific spin_loop implementation. Neither path is a memory fence.
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn se_jit_pause() {
+    #[cfg(target_arch = "aarch64")]
+    unsafe {
+        core::arch::asm!("yield", options(nomem, nostack, preserves_flags));
+    }
+    #[cfg(not(target_arch = "aarch64"))]
     core::hint::spin_loop();
 }
 
