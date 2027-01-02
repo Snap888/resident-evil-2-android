@@ -414,9 +414,15 @@ void dispatch(CPU *c, uint64_t target)
         } else s->fn(c);
         return;
     }
+    /* Resolve the guest module once. The old path looked it up in
+     * w64_native_code() and then repeated the same lookup below for thunk/JIT
+     * dispatch. Guest PE mappings are fixed for the process lifetime. */
+    w64_module_t *tm = w64_module_by_va(target);
+
     /* Fast path for native COM methods (DXVK D3D11/DXGI): host code never overlaps
      * guest PE VAs, so check before probing the 16 MB guest function hash table. */
-    if (w64_native_code(target)) {
+    extern int w64_native_code_host(uint64_t va);
+    if (!tm && w64_native_code_host(target)) {
         static uint32_t ncslot = (uint32_t)-1;
         if (ncslot == (uint32_t)-1) ncslot = w64_import_slot("native", "COM method");
         t_cur_slot = ncslot;
@@ -432,7 +438,6 @@ void dispatch(CPU *c, uint64_t target)
     if (fn) { fn(c); return; }
     /* An import/dynapi thunk (`jmp [rip+disp]`) that is only ever used through
      * its address never made it into the catalog: follow the pointer. */
-    w64_module_t *tm = w64_module_by_va(target);
     if (tm && target + 7 < tm->base + tm->size) {
         const uint8_t *b = (const uint8_t *)(uintptr_t)target;
         int rex = b[0] == 0x48;
