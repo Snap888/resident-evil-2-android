@@ -2139,10 +2139,7 @@ impl<'a, 'b> Lowerer<'a, 'b> {
                 // x86 PAUSE is a spin-loop hint, not a memory-ordering fence.
                 // Emit the host architecture's spin hint (YIELD on AArch64)
                 // instead of a full Cranelift fence (DMB ISH on ARM64).
-                let fn_addr = self.b.ins().symbol_value(
-                    types::I64,
-                    self.helper_ptr(HelperId::Pause),
-                );
+                let fn_addr = self.helper_ptr(HelperId::Pause);
                 self.b.ins().call_indirect(self.sig_pause, fn_addr, &[]);
                 return Ok(false);
             }
