@@ -50,6 +50,19 @@ draw call. The remaining exact call counter still adds one relaxed atomic update
 intercepted call. Use it for short diagnostic runs, then turn it off for final performance
 comparisons. Logs announce the sampling rate with [d3d11-profiler].
 
+## Immutable texture hash throughput
+
+The immutable texture cache computes two independent 64-bit content fingerprints
+before lookup. The byte loop processes 16-byte blocks through independent
+accumulator lanes, allowing the CPU to overlap multiply/rotate dependency
+chains. The exact byte count and tail bytes are included in both final
+fingerprints; row padding remains excluded by the existing row-layout logic.
+Keys are process-local and are not persisted, so the implementation change
+does not alter a disk-cache format. This is a CPU throughput optimization,
+not a weaker descriptor/content validation. Compare `texture-cache-cpu key`
+with the prior build on the same scene; do not infer a win from cache hit rate
+alone.
+
 ## D3D11 command forwarding fast path
 
 When both `HP_D3D11_PROFILE` and `HP_GPU_FLOW_TRACE` are disabled, the
