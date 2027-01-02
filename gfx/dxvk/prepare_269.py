@@ -792,7 +792,7 @@ once("""        allocation = allocateMemory(requirements.memoryRequirements, fal
         allocation = allocateMemory(requirements.memoryRequirements, fallbackInfo);
         if (hpTrace)
           hpMemoryAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
-            HpVkAllocClock::now() - hpMemoryStart).count());""", "dedicated fallback allocation")
+            HpVkAllocClock::now() - hpMemoryStart).count());""", "dedicated fallback allocation", expected=2)
 once("""      vr = vk->vkBindBufferMemory(vk->device(), allocation->m_buffer,
         allocation->m_memory, allocation->m_address & DxvkPageAllocator::ChunkAddressMask);""",
 """      const auto hpBindStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
