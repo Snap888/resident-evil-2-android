@@ -153,6 +153,14 @@ static void ucrt_strdup_(CPU *c) { RET(A(0) ? (uint64_t)(uintptr_t)strdup(AS(0))
 static void ucrt_strcmp_(CPU *c) { RET((uint32_t)strcmp(AS(0), AS(1))); }
 static void ucrt_stricmp_(CPU *c) { RET((uint32_t)strcasecmp(AS(0), AS(1))); }
 static void ucrt_tolower_(CPU *c) { RET((uint32_t)tolower(AI(0) & 0xFF)); }
+/* Windows UCRT uses 16-bit wchar_t/wint_t. Preserve WEOF and return a
+ * zero-extended UTF-16 code unit, matching the guest ABI on arm64. */
+static void ucrt_towlower_(CPU *c)
+{
+    const uint32_t ch = (uint32_t)AU(0);
+    if (ch == 0xFFFFu || ch == 0xFFFFFFFFu) RET(0xFFFFu);
+    RET((uint32_t)(uint16_t)towlower((wint_t)(uint16_t)ch));
+}
 static void ucrt_iswpunct_(CPU *c) { RET((uint32_t)iswpunct((wint_t)AU(0))); }
 static uint16_t wlow(uint16_t x) { return (x >= 'A' && x <= 'Z') ? (uint16_t)(x + 32) : x; }
 static void ucrt_wcsicmp_(CPU *c)
@@ -684,6 +692,7 @@ static const w64_export_t ucrt_exports[] = {
     { "api-ms-win-crt-string-l1-1-0.dll", "strcmp", ucrt_strcmp_ },
     { "api-ms-win-crt-string-l1-1-0.dll", "_stricmp", ucrt_stricmp_ },
     { "api-ms-win-crt-string-l1-1-0.dll", "tolower", ucrt_tolower_ },
+    { "api-ms-win-crt-string-l1-1-0.dll", "towlower", ucrt_towlower_ },
     { "api-ms-win-crt-string-l1-1-0.dll", "iswpunct", ucrt_iswpunct_ },
     { "api-ms-win-crt-string-l1-1-0.dll", "_wcsicmp", ucrt_wcsicmp_ },
     { "api-ms-win-crt-string-l1-1-0.dll", "_wcsnicmp", ucrt_wcsnicmp_ },
