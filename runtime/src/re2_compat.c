@@ -1413,18 +1413,42 @@ static void mf_CreateSourceReader_(CPU *c)
                 uint32_t *got_out = (uint32_t *)calloc(2, sizeof(uint32_t));
                 uint64_t total = 0;
                 uint8_t hdr[16] = { 0 };
+                int unsupported_asf = 0;
                 if (chunk && pos_out && got_out && gvt) {
-                    if (is_istream) {
-                        /* IStream::Seek(this, 0, STREAM_SEEK_SET=0, &pos) -> slot 5 */
-                        uint64_t seek_fn = rd64(gvt + 5 * 8);
-                        if (seek_fn) w64_call(c, seek_fn, 4, guest_obj, 0ull, 0ull, (uint64_t)(uintptr_t)pos_out);
-                    } else {
-                        /* IMFByteStream::SetCurrentPosition(this, 0) -> slot 10 */
-                        uint64_t seek_fn = rd64(gvt + 10 * 8);
-                        if (seek_fn) w64_call(c, seek_fn, 2, guest_obj, 0ull);
-                    }
+                    /* Resolve stream methods once. Probe the ASF header before copying
+                     * the entire movie to a temporary file: Android's NDK extractor
+                     * rejects this container on the target device, so the full 100+ MiB
+                     * staging copy is wasted and the reader falls back to the same shim. */
+                    uint64_t seek_fn = is_istream ? rd64(gvt + 5 * 8) : rd64(gvt + 10 * 8);
                     uint64_t read_fn = rd64(gvt + (is_istream ? 3 * 8 : 5 * 8));
-                    while (read_fn && total < (512ull << 20)) {
+                    if (seek_fn) {
+                        if (is_istream)
+                            w64_call(c, seek_fn, 4, guest_obj, 0ull, 0ull, (uint64_t)(uintptr_t)pos_out);
+                        else
+                            w64_call(c, seek_fn, 2, guest_obj, 0ull);
+                    }
+
+                    static const uint8_t kAsfHeaderGuid[16] = {
+                        0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11,
+                        0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C
+                    };
+                    if (seek_fn && read_fn) {
+                        *got_out = 0;
+                        int32_t probe_hr = (int32_t)w64_call(c, read_fn, 4, guest_obj,
+                            (uint64_t)(uintptr_t)hdr, 16ull, (uint64_t)(uintptr_t)got_out);
+                        if (probe_hr >= 0 && *got_out == sizeof(kAsfHeaderGuid)
+                         && memcmp(hdr, kAsfHeaderGuid, sizeof(kAsfHeaderGuid)) == 0)
+                            unsupported_asf = 1;
+
+                        /* Restore stream position before normal extraction or
+                         * the caller's subsequent reads. */
+                        if (is_istream)
+                            w64_call(c, seek_fn, 4, guest_obj, 0ull, 0ull, (uint64_t)(uintptr_t)pos_out);
+                        else
+                            w64_call(c, seek_fn, 2, guest_obj, 0ull);
+                    }
+
+                    while (read_fn && !unsupported_asf && total < (512ull << 20)) {
                         *got_out = 0;
                         int32_t hr = (int32_t)w64_call(c, read_fn, 4, guest_obj,
                                                        (uint64_t)(uintptr_t)chunk, 262144ull,
@@ -1444,7 +1468,11 @@ static void mf_CreateSourceReader_(CPU *c)
                     }
                 }
                 free(chunk); free(pos_out); free(got_out);
-                if (total > 64) {
+                if (unsupported_asf) {
+                    w64_log("[mf-codec] reader %p: ASF/WMV container detected; skipping full %s staging copy and using existing shim fallback",
+                            (void *)sr, is_istream ? "IStream" : "IMFByteStream");
+                    close(fd);
+                } else if (total > 64) {
                     lseek(fd, 0, SEEK_SET);
                     w64_log("[mf-codec] reader %p: buffered %.2f MiB from %s (hdr=%02x%02x%02x%02x '%c%c%c%c')",
                             (void *)sr, (double)total / (1024.0 * 1024.0),
