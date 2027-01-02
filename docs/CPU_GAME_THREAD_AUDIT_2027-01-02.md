@@ -268,3 +268,8 @@ atomic increments. При выключенном профайлере остаё
 - Thread-local buckets имеют фиксированный размер 64; при заполнении новые уникальные адреса могут не попасть в histogram. Счётчик prof_total продолжает учитывать все guest samples.
 - Sampling выполняется только для адресов внутри guest PE module; host imports/waits остаются вне guest-PC histogram.
 - Профилирование включено только при W64_PROF; оно диагностическое и само по себе не ускоряет игру.
+## Host/guest thread correlation
+
+По логу 22:25 видно, что guest TID в prof-thread (например, 4096) не совпадает с Linux TID в thread-cpu (например, 29456). Поэтому прямое сопоставление двух отчётов по числовому TID невозможно. В registry добавлен host_tid, получаемый через SYS_gettid при attach; prof-thread теперь печатает guest_tid, host_tid, start, samples и live. Это позволит сопоставить горячие guest PCs с реальным CPU time того же Linux thread. Поле samples также показывает объём выборки, чтобы не трактовать 100% от нескольких редких samples как значимую нагрузку.
+
+Изменение диагностическое; оно не меняет расписание потоков или выполнение игры.
