@@ -663,6 +663,138 @@ replace(
 )
 
 
+# ---- Vulkan buffer allocator phase profiler (diagnostic-only) -------------
+# Split slow staging-buffer creation into global-pool allocation, VkBuffer
+# creation, memory requirements, memory allocation and bind phases.
+replace("src/dxvk/dxvk_memory.cpp",
+        "#include <algorithm>",
+        "#include <algorithm>\n#include <chrono>\n#include <cstdlib>")
+replace("src/dxvk/dxvk_memory.cpp",
+        "namespace dxvk {",
+        """namespace dxvk {
+
+  static bool hpVkAllocTraceEnabled() {
+    static const bool enabled = [] {
+      const char* e = std::getenv("HP_DXVK_STAGING_TRACE");
+      return e && *e && std::atoi(e) != 0;
+    }();
+    return enabled;
+  }
+
+  using HpVkAllocClock = std::chrono::steady_clock;""")
+replace("src/dxvk/dxvk_memory.cpp",
+        """  Rc<DxvkResourceAllocation> DxvkMemoryAllocator::createBufferResource(
+    const VkBufferCreateInfo&         createInfo,
+    const DxvkAllocationInfo&         allocationInfo,
+          DxvkLocalAllocationCache*   allocationCache) {
+    Rc<DxvkResourceAllocation> allocation;""",
+        """  Rc<DxvkResourceAllocation> DxvkMemoryAllocator::createBufferResource(
+    const VkBufferCreateInfo&         createInfo,
+    const DxvkAllocationInfo&         allocationInfo,
+          DxvkLocalAllocationCache*   allocationCache) {
+    const bool hpTrace = hpVkAllocTraceEnabled();
+    const auto hpStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+    uint64_t hpGlobalAllocNs = 0, hpCreateBufferNs = 0, hpRequirementsNs = 0;
+    uint64_t hpMemoryAllocNs = 0, hpBindNs = 0;
+    auto hpLog = [&] {
+      if (!hpTrace) return;
+      const uint64_t totalNs = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        HpVkAllocClock::now() - hpStart).count());
+      if (totalNs < 1000000ull) return;
+      Logger::info(str::format("[vk-buffer-alloc] size=", createInfo.size,
+        " properties=0x", std::hex, allocationInfo.properties, std::dec,
+        " global_pool_ms=", double(hpGlobalAllocNs) / 1.0e6,
+        " vk_create_buffer_ms=", double(hpCreateBufferNs) / 1.0e6,
+        " requirements_ms=", double(hpRequirementsNs) / 1.0e6,
+        " memory_alloc_ms=", double(hpMemoryAllocNs) / 1.0e6,
+        " bind_ms=", double(hpBindNs) / 1.0e6,
+        " total_ms=", double(totalNs) / 1.0e6));
+    };
+    Rc<DxvkResourceAllocation> allocation;""")
+once("""          allocation = allocateMemory(memoryRequirements, allocationInfo);
+
+          if (likely(allocation && allocation->m_buffer))
+            return allocation;""",
+"""          const auto hpPoolStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+          allocation = allocateMemory(memoryRequirements, allocationInfo);
+          if (hpTrace)
+            hpGlobalAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+              HpVkAllocClock::now() - hpPoolStart).count());
+
+          if (likely(allocation && allocation->m_buffer)) {
+            hpLog();
+            return allocation;
+          }""", "global alloc primary")
+once("""            allocation = allocateMemory(memoryRequirements, fallbackInfo);
+
+            if (likely(allocation && allocation->m_buffer))
+              return allocation;""",
+"""            const auto hpPoolStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+            allocation = allocateMemory(memoryRequirements, fallbackInfo);
+            if (hpTrace)
+              hpGlobalAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                HpVkAllocClock::now() - hpPoolStart).count());
+
+            if (likely(allocation && allocation->m_buffer)) {
+              hpLog();
+              return allocation;
+            }""", "global alloc fallback")
+once("""            return nullptr;
+          }
+""",
+"""            hpLog();
+            return nullptr;
+          }
+""", "null allocation return")
+once("""    VkBuffer buffer = VK_NULL_HANDLE;
+    VkResult vr = vk->vkCreateBuffer(vk->device(),
+      &createInfo, nullptr, &buffer);""",
+"""    VkBuffer buffer = VK_NULL_HANDLE;
+    const auto hpCreateStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+    VkResult vr = vk->vkCreateBuffer(vk->device(),
+      &createInfo, nullptr, &buffer);
+    if (hpTrace)
+      hpCreateBufferNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        HpVkAllocClock::now() - hpCreateStart).count());""", "vk create buffer")
+once("""      VkMemoryRequirements2 requirements = { VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2 };
+      vk->vkGetBufferMemoryRequirements2(vk->device(), &requirementInfo, &requirements);""",
+"""      VkMemoryRequirements2 requirements = { VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2 };
+      const auto hpReqStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+      vk->vkGetBufferMemoryRequirements2(vk->device(), &requirementInfo, &requirements);
+      if (hpTrace)
+        hpRequirementsNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+          HpVkAllocClock::now() - hpReqStart).count());""", "memory requirements")
+once("""        allocation = allocateMemory(requirements.memoryRequirements, allocationInfo);""",
+"""        const auto hpMemoryStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+        allocation = allocateMemory(requirements.memoryRequirements, allocationInfo);
+        if (hpTrace)
+          hpMemoryAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            HpVkAllocClock::now() - hpMemoryStart).count());""", "dedicated memory allocation")
+once("""        allocation = allocateMemory(requirements.memoryRequirements, fallbackInfo);""",
+"""        const auto hpMemoryStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+        allocation = allocateMemory(requirements.memoryRequirements, fallbackInfo);
+        if (hpTrace)
+          hpMemoryAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            HpVkAllocClock::now() - hpMemoryStart).count());""", "dedicated fallback allocation")
+once("""      vr = vk->vkBindBufferMemory(vk->device(), allocation->m_buffer,
+        allocation->m_memory, allocation->m_address & DxvkPageAllocator::ChunkAddressMask);""",
+"""      const auto hpBindStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+      vr = vk->vkBindBufferMemory(vk->device(), allocation->m_buffer,
+        allocation->m_memory, allocation->m_address & DxvkPageAllocator::ChunkAddressMask);
+      if (hpTrace)
+        hpBindNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+          HpVkAllocClock::now() - hpBindStart).count());""", "bind buffer memory")
+once("""    return allocation;
+  }
+
+
+  Rc<DxvkResourceAllocation> DxvkMemoryAllocator::createImageResource(""",
+"""    hpLog();
+    return allocation;
+  }
+
+
+  Rc<DxvkResourceAllocation> DxvkMemoryAllocator::createImageResource(""", "success log");
 # 10b. Non-blocking GPU timestamp query ring for DXVK graphics command lists.
 # The upstream GPLALL header uses a templated Rc declaration (for example
 # Rc<DxvkCommandList> m_cmd;), so match the member name rather than its type.
