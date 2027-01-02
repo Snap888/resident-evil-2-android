@@ -154,8 +154,8 @@ replace("src/d3d11/d3d11_initializer.cpp",
 # Counts initial-data bytes copied into host-visible buffers/textures versus
 # bytes copied into temporary staging buffers for device-local uploads.
 replace("src/d3d11/d3d11_initializer.cpp",
-        "#include <chrono>\n#include <cstdlib>",
-        "#include <chrono>\n#include <cstdlib>\n#include <atomic>")
+        "#include <cstring>",
+        "#include <cstring>\n#include <atomic>")
 replace("src/d3d11/d3d11_initializer.cpp",
         "namespace dxvk {",
         """namespace dxvk {
