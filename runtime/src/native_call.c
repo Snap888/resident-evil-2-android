@@ -299,16 +299,13 @@ static int range_contains(const native_range_t *ranges, unsigned count, uint64_t
 static __thread uint64_t t_exec_range_lo;
 static __thread uint64_t t_exec_range_hi;
 
-int w64_native_code(uint64_t va)
+static int native_elf_code(uint64_t va)
 {
     /* Fastest case: a thread is still dispatching into its last native image. */
     const uint64_t cached_lo = t_exec_range_lo;
     const uint64_t cached_hi = t_exec_range_hi;
     if (__builtin_expect(va >= cached_lo && va < cached_hi, 1))
         return 1;
-
-    /* Guest PE and sentinel targets cannot be native ELF code. */
-    if (w64_module_by_va(va) || W64_IS_SENTINEL(va)) return 0;
 
     unsigned n = __atomic_load_n(&g_exec_count, __ATOMIC_ACQUIRE);
     unsigned found = 0;
@@ -328,6 +325,21 @@ int w64_native_code(uint64_t va)
         return 1;
     }
     return 0;
+}
+
+/* The dispatcher has already resolved the guest PE module once. This variant
+ * avoids repeating that lookup before checking the immutable ELF ranges. */
+int w64_native_code_host(uint64_t va)
+{
+    return !W64_IS_SENTINEL(va) && native_elf_code(va);
+}
+
+int w64_native_code(uint64_t va)
+{
+    /* Fast rejection for guest PE and HLE targets; callers outside dispatch
+     * still get the complete safe classification. */
+    if (w64_module_by_va(va) || W64_IS_SENTINEL(va)) return 0;
+    return native_elf_code(va);
 }
 
 int w64_native_image(uint64_t va)
