@@ -579,8 +579,20 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         total += n;
         texture_hash_add_pair(&h, &check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
         const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
-        for (uint64_t y = 0; y < rows; ++y)
-            texture_hash_add_pair(&h, &check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
+        if (init[i].SysMemPitch == row_bytes) {
+            // Most tightly packed texture subresources are contiguous. Hash
+            // the whole payload in one pass instead of finalizing the two
+            // fingerprints once per row; dimensions and pitch are already
+            // part of the descriptor fingerprint above.
+            const uint64_t payload_bytes = row_bytes * rows;
+            if (payload_bytes > SIZE_MAX) return false;
+            texture_hash_add_pair(&h, &check, row, size_t(payload_bytes));
+        } else {
+            // Preserve row-padding semantics: padding bytes are not texture
+            // content and must not affect cache identity.
+            for (uint64_t y = 0; y < rows; ++y)
+                texture_hash_add_pair(&h, &check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
+        }
     }
     *key = h; *verify = check; *bytes = total;
     return total && total <= texture_cache_limit_bytes();
