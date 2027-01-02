@@ -996,7 +996,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     case NK_GPU_CS_UAV: {
         const UINT start = UINT(a[1]);
         const UINT count = UINT(a[2]);
-        auto** views = reinterpret_cast<ID3D11UnorderedAccessView* const*>(a[3]);
+        ID3D11UnorderedAccessView* const* views = reinterpret_cast<ID3D11UnorderedAccessView* const*>(a[3]);
         gpu_flow_set_uavs(c, start, count, views);
         return call();
     }
