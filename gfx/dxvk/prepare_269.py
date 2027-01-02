@@ -79,14 +79,15 @@ replace("src/d3d11/d3d11_context.h",
 # ---- Actual Vulkan multi-draw telemetry ----------------------------------
 # Count only the branch that records one vkCmdDrawIndexedIndirect with drawCount > 1.
 replace("src/dxvk/dxvk_context.cpp", "#include <algorithm>\n",
-        "#include <algorithm>\n#include <atomic>\n")
+        "#include <algorithm>\n#include <atomic>\n#include <cstdlib>\n")
 replace("src/dxvk/dxvk_context.cpp",
         """        m_cmd->addStatCtr(DxvkStatCounter::CmdDrawCalls, 1u);
 
         if (unroll) {
           // Assume this is an automatically merged draw, if the app
           // explicitly uses multidraw then don't count it as merged.""",
-        """        if (Indexed && count > 1u) {
+        """        static const bool hpMultiDrawTrace = [] { const char* e = std::getenv("HP_DXVK_MULTIDRAW_TRACE"); return e && *e && std::atoi(e) != 0; }();
+        if (Indexed && hpMultiDrawTrace && count > 1u) {
           static std::atomic<uint64_t> hpMultiDrawCalls { 0 };
           static std::atomic<uint64_t> hpMultiDrawDraws { 0 };
           const uint64_t calls = hpMultiDrawCalls.fetch_add(1, std::memory_order_relaxed) + 1;
