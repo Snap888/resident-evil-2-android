@@ -1,0 +1,1717 @@
+=== Resident Evil 2 Android Diagnostic Header ===
+App: v0.3.14 (code 24, Lazy JIT re2jit-v4)
+Device: asus ASUS_AI2205_C (Android 15 / API 35 / SoC SM8550)
+Launcher Settings: res=720 preset=balanced fps=60 driver=custom:drv_1798665176533 touch=auto dxvk=1.9.2 present=mailbox wsi_trace=false gpu_timestamps=false
+Custom Vulkan Driver: Turnip Gen8 V37 (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so)
+GPU: Adreno740v2
+Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+DXVK backend: 1.9.2 | requested: 1.9.2
+Render: 1280x564 | physical display: 2448x1080 | Preset: balanced | FPS: 60 | JIT: re2jit-v4
+GameDir: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/game
+=================================================
+
+=== runtime.log ===
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x7783e3a000..0x7784129ec0)
+[texture-cache] backend=1.9.2 budget=256 MiB (configured maximum)
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[mobile-perf] display=2448x1080 render=1280x564 gpu=Adreno740v2 adreno7=1 interlaced=1 override=auto
+[android] wrote re2_config.ini (DX11 Borderless 1280x564, PCResolution=0, preset=balanced, 60 fps, gpu=Adreno740v2, mobile_perf=1, adreno7_mobile_high=1, rmethod=1, fsr=1, tex=5, mesh=2, shadow=3, ao=2, volume=1, low_ram=0)
+[display-mode] index=0 size=1280x564 selected=1
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] DXVK backend: 1.9.2 | requested: 1.9.2
+[diag] Render: 1280x564 | physical display: 2448x1080 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x79f584fb70
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] Lazy JIT ready (1 PE images, 80555 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[pak-disk-cache] permanently disabled; reading original PAK files (OS page cache + bounded RAM block cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x779297b566
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x76ecff8ad0 (CSteamID)
+[dxvk] hp: loaded VkPipelineCache (6904 KB)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x77840d99bc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x77840e8298 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e7cf8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410d36c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x778410d224 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x77841142a8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x778411507c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x778410d09c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] db6f6ddb-ac77-4e88-8253-819df9bbf140
+[native] callback target=0x778410e398 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e0e28 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840df1a0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x77840debd0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d99cc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840da638 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x77840dad64 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840dea08 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d9ed8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840db248 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d9be4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840db7b0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x77840da2b4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x778410ed54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+[native] callback target=0x778410f8b0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x77841106b4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840fece0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[io-read] end id=1 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=2 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=4 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=6 tid=1054 result=437888 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=437888 overlapped=0 event=0
+[io-read] end id=7 tid=1054 result=16 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_001.pak off=-1 size=16 overlapped=0 event=0
+[io-read] end id=12 tid=1054 result=139536 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_003.pak off=-1 size=139536 overlapped=0 event=0
+[io-read] end id=15 tid=1054 result=16 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_005.pak off=-1 size=16 overlapped=0 event=0
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[io-read] end id=22 tid=1068 result=115277 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605817948 size=115277 overlapped=1 event=0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[native] callback target=0x77841106e4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7784109804 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106f4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[io-read] end id=24 tid=1068 result=36 errno=0 elapsed=8000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644158450 size=36 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[native] callback target=0x77840d02a4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d53c4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840aca6c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6640 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=28 tid=1068 result=45436 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=668700623 size=45436 overlapped=1 event=0
+[native] callback target=0x77840b1be0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b1060 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ae4dc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106a4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[native] callback target=0x77840dca54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e8c04 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dd674 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[io-read] end id=33 tid=1068 result=74547 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603014764 size=74547 overlapped=1 event=0
+[native] callback target=0x77840e9b80 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dbb54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x77840de470 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840ddf5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840de214 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[io-read] end id=35 tid=1068 result=160794 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17606030072 size=160794 overlapped=1 event=0
+[io-read] end id=36 tid=1068 result=83 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17643650605 size=83 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[io-read] end id=41 tid=1068 result=153112 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603089311 size=153112 overlapped=1 event=0
+[io-read] end id=44 tid=1068 result=160021 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=673038804 size=160021 overlapped=1 event=0
+[io-read] end id=55 tid=1068 result=4904 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603947477 size=4904 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x77840ddce8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x77840eb284 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1280x564, fmt 28, flags 0x2)
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x778410b1f0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x7784108364 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dd890 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840ea32c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ddacc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840eaad8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b845c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bc9d8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b97d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ba894 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bb930 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bda98 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be3c4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be64c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b6e44 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dcf48 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840e93b8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bd30c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d67d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x77840c2f5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=58 tid=1068 result=28070 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4743290 size=28070 overlapped=1 event=0
+[native] callback target=0x77840c30cc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c1ccc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c216c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c2978 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b761c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b727c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bd494 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b607c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=71 tid=1068 result=79 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17642569153 size=79 overlapped=1 event=0
+[io-read] end id=74 tid=1068 result=171955 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=668895500 size=171955 overlapped=1 event=0
+[wasapi] MMDeviceEnumerator created
+[xaudio2.9] XAudio2Create -> 0x77939c4260
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x76ceadeb98
+[io-read] end id=84 tid=1068 result=56157 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17638850017 size=56157 overlapped=1 event=0
+[io-read] end id=88 tid=1068 result=179135 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17639041645 size=179135 overlapped=1 event=0
+[io-read] end id=91 tid=1068 result=53824 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=5540690 size=53824 overlapped=1 event=0
+[pak-prefetch] completed=1 offset=17639220780 bytes=131072 readahead=ok
+[io-read] end id=93 tid=1068 result=156098 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669714392 size=156098 overlapped=1 event=0
+[io-read] end id=96 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3492412 size=262144 overlapped=1 event=0
+[io-read] end id=97 tid=1068 result=206741 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3754556 size=206741 overlapped=1 event=0
+[io-read] end id=104 tid=1068 result=13668 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=670488152 size=13668 overlapped=1 event=0
+[io-read] end id=191 tid=1068 result=76206 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1595042 size=76206 overlapped=1 event=0 sampled
+[io-read] end id=196 tid=1068 result=91684 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1767806 size=91684 overlapped=1 event=0 sampled
+[io-read] end id=211 tid=1068 result=51358 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=2614582 size=51358 overlapped=1 event=0 sampled
+[io-read] end id=238 tid=1068 result=21608 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=227058 size=21608 overlapped=1 event=0 sampled
+[io-read] end id=253 tid=1068 result=38226 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=420398 size=38226 overlapped=1 event=0 sampled
+[io-read] end id=256 tid=1068 result=1990 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17642942877 size=1990 overlapped=1 event=0 sampled
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b3864df
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x77840fec8c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410c8c0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b1f40 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bdf98 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b2dd4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be544 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bced8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b7038 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[native] callback target=0x77840b895c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b8d90 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1280x564, fmt 28, flags 0x2)
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x77840ab9d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[native] callback target=0x77840b7864 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b7be4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b625c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[texture-cache] hits=5 misses=251 hit_bytes=65616 miss_bytes=112123801 evictions=0 entries=251 resident=109495 KiB limit=262144 KiB
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[pak-cache] reads=1024 hits=11 misses=1013 hit_bytes=396300 miss_bytes=205988901 admissions=1 probationary=120 stores=121 stored_bytes=5741170 evictions=0 evicted_bytes=0 invalidations=0 resident=5606 KiB hot_resident=160 KiB hot_admissions=3 hot_invalidations=0 size_reads=131/140/128/625/0 size_hits=11/0/0/0/0 size_read_bytes=6043356/12482920/24018925/163840000/0 size_hit_bytes=396300/0/0/0/0
+[io-read] end id=2909 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22988321021 size=262144 overlapped=1 event=0 sampled
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.000 frames 486400 (48.6kHz) cbs 475 q 0..4096 qlow 2 underruns 0
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x779298127e
+[native] callback target=0x77840d07d0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d1170 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=8 misses=504 hit_bytes=131184 miss_bytes=295556281 evictions=117 entries=387 resident=261262 KiB limit=262144 KiB
+[native] callback target=0x77840b686c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6930 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b6650 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b8f18 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410b19c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ab980 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d574c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6280 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[pak-cache] reads=2048 hits=14 misses=2034 hit_bytes=554125 miss_bytes=426617292 admissions=4 probationary=216 stores=220 stored_bytes=11010008 evictions=0 evicted_bytes=0 invalidations=0 resident=10751 KiB hot_resident=904 KiB hot_admissions=9 hot_invalidations=0 size_reads=230/244/250/1324/0 size_hits=14/0/0/0/0 size_read_bytes=10865547/21839456/47387758/347078656/0 size_hit_bytes=554125/0/0/0/0
+[io-read] end id=4235 tid=1010 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=2619679060 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.320 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7784110704 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[xaudio2] last 10.0s: peak 0.194 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 1000 presents
+[xaudio2] last 10.0s: peak 0.101 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.074 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.075 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.098 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[native] callback target=0x77840bbe30 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.123 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.074 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#0 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[xaudio2] last 10.0s: peak 0.135 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.226 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] SteamUtils008#3 -> 0x6b38bb6a
+[native] callback target=0x77840e9bd4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840e8c58 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ef9bc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840eb2d8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840feec8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=20 misses=748 hit_bytes=5510512 miss_bytes=536682681 evictions=420 entries=328 resident=260671 KiB limit=262144 KiB
+[io-read] end id=6543 tid=1004 result=16384 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=13895108488 size=16384 overlapped=1 event=0 sampled
+[pak-cache] reads=3072 hits=24 misses=3048 hit_bytes=1115896 miss_bytes=650290298 admissions=21 probationary=291 stores=312 stored_bytes=18715710 evictions=0 evicted_bytes=0 invalidations=0 resident=18277 KiB hot_resident=5281 KiB hot_admissions=32 hot_invalidations=0 size_reads=315/338/428/1991/0 size_hits=24/0/0/0/0 size_read_bytes=14952416/30743305/83781769/521928704/0 size_hit_bytes=1115896/0/0/0/0
+[xaudio2] last 10.0s: peak 0.308 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=20 misses=1004 hit_bytes=5510512 miss_bytes=705408281 evictions=623 entries=381 resident=258021 KiB limit=262144 KiB
+[texture-cache] hits=25 misses=1255 hit_bytes=7075184 miss_bytes=801414425 evictions=734 entries=521 resident=261807 KiB limit=262144 KiB
+[texture-cache] hits=33 misses=1503 hit_bytes=10728816 miss_bytes=889500953 evictions=886 entries=617 resident=261986 KiB limit=262144 KiB
+[pak-cache] reads=4096 hits=29 misses=4067 hit_bytes=1336877 miss_bytes=843963724 admissions=34 probationary=433 stores=467 stored_bytes=27424424 evictions=0 evicted_bytes=0 invalidations=0 resident=26781 KiB hot_resident=7111 KiB hot_admissions=50 hot_invalidations=0 size_reads=462/510/606/2518/0 size_hits=29/0/0/0/0 size_read_bytes=22228421/45720043/117273545/660078592/0 size_hit_bytes=1336877/0/0/0/0
+[io-read] end id=8465 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22867567731 size=262144 overlapped=1 event=0 sampled
+[native] callback target=0x77840b9e5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840baf14 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 468 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[android] gamepad GameSir-X4A for Xbox Consumer Control
+[mf-codec] reader 0x79758e1270: buffered 126.66 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x79758e1270 setDataSourceFd failed (-10000, 132813453 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x79758e1270 (16 NV12 frames + EOS)
+[mf] shim reader 0x79758e1270 delivering first sample (video, stream=0xfffffffe)
+[pak-cache] reads=5120 hits=39 misses=5081 hit_bytes=1796088 miss_bytes=1080521039 admissions=57 probationary=486 stores=543 stored_bytes=33698335 evictions=0 evicted_bytes=0 invalidations=0 resident=32908 KiB hot_resident=11184 KiB hot_admissions=79 hot_invalidations=0 size_reads=524/581/697/3318/0 size_hits=38/1/0/0/0 size_read_bytes=24952984/52019387/135550964/869793792/0 size_hit_bytes=1701974/94114/0/0/0
+[texture-cache] hits=47 misses=1745 hit_bytes=14259568 miss_bytes=1007983897 evictions=1038 entries=707 resident=261844 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.210 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 663020 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[io-read] end id=10390 tid=1068 result=33957 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=23268672478 size=33957 overlapped=1 event=0 sampled
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[texture-cache] hits=48 misses=2000 hit_bytes=14275952 miss_bytes=1097821369 evictions=1325 entries=675 resident=260795 KiB limit=262144 KiB
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.106 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[pak-cache] reads=6144 hits=63 misses=6081 hit_bytes=2941708 miss_bytes=1275228994 admissions=157 probationary=599 stores=755 stored_bytes=61369784 evictions=0 evicted_bytes=0 invalidations=0 resident=59931 KiB hot_resident=33796 KiB hot_admissions=201 hot_invalidations=0 size_reads=661/768/853/3862/0 size_hits=62/1/0/0/0 size_read_bytes=31695661/68383039/165691874/1012400128/0 size_hit_bytes=2847594/94114/0/0/0
+[xaudio2] last 10.0s: peak 0.169 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.279 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 666808 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.381 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.596 frames 480000 (48.0kHz) cbs 469 q 3072..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.479 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[io-read] end id=12138 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18347573882 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.328 frames 480512 (48.0kHz) cbs 470 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.557 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[mf] shim reader 0x79758e1270 reached EOS after 17 samples
+[mf] IMFSourceReader::Release 0x79758e1270 destroyed (delivered 18 samples, decoded=0)
+[mf-codec] reader 0x7975965b00: buffered 126.66 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x7975965b00 setDataSourceFd failed (-10000, 132813453 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x7975965b00 (16 NV12 frames + EOS)
+[mf] shim reader 0x7975965b00 delivering first sample (video, stream=0xfffffffe)
+[mf] IMFSourceReader::Release 0x7975965b00 destroyed (delivered 15 samples, decoded=0)
+[pak-cache] reads=7168 hits=75 misses=7093 hit_bytes=4378048 miss_bytes=1505811337 admissions=167 probationary=671 stores=838 stored_bytes=66865151 evictions=0 evicted_bytes=0 invalidations=0 resident=65297 KiB hot_resident=35841 KiB hot_admissions=213 hot_invalidations=0 size_reads=738/850/934/4646/0 size_hits=67/3/3/2/0 size_read_bytes=35348674/75899904/181019783/1217921024/0 size_hit_bytes=3056098/256586/541076/524288/0
+[native] callback target=0x77840e940c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=111 misses=2193 hit_bytes=47503728 miss_bytes=1155675321 evictions=1498 entries=695 resident=260831 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.645 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 728248 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[xaudio2] last 10.0s: peak 0.411 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.420 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=118 misses=2442 hit_bytes=53377392 miss_bytes=1261555897 evictions=1743 entries=699 resident=262011 KiB limit=262144 KiB
+[io-read] end id=14885 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18588268115 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.429 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=118 misses=2698 hit_bytes=53377392 miss_bytes=1311666361 evictions=1813 entries=885 resident=261491 KiB limit=262144 KiB
+[pak-cache] reads=8192 hits=135 misses=8057 hit_bytes=8481377 miss_bytes=1684712198 admissions=274 probationary=793 stores=1067 stored_bytes=91269057 evictions=0 evicted_bytes=0 invalidations=0 resident=89129 KiB hot_resident=55579 KiB hot_admissions=352 hot_invalidations=0 size_reads=903/1073/1089/5127/0 size_hits=110/14/8/3/0 size_read_bytes=43292150/94770798/211118339/1344012288/0 size_hit_bytes=5150851/1141922/1402172/786432/0
+[texture-cache] hits=122 misses=2950 hit_bytes=54786416 miss_bytes=1407798969 evictions=2103 entries=847 resident=261926 KiB limit=262144 KiB
+[io-read] end id=16335 tid=1004 result=16384 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=101204141 size=16384 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.284 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.758 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=124 misses=3204 hit_bytes=55474544 miss_bytes=1506252409 evictions=2344 entries=860 resident=260791 KiB limit=262144 KiB
+[pak-cache] reads=9216 hits=153 misses=9063 hit_bytes=10261683 miss_bytes=1872884899 admissions=318 probationary=938 stores=1256 stored_bytes=104642598 evictions=0 evicted_bytes=0 invalidations=0 resident=102190 KiB hot_resident=62286 KiB hot_admissions=406 hot_invalidations=0 size_reads=1061/1270/1243/5642/0 size_hits=123/15/8/7/0 size_read_bytes=50962651/112000358/241167125/1479016448/0 size_hit_bytes=5814885/1209618/1402172/1835008/0
+[xaudio2] last 10.0s: peak 0.587 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=130 misses=3454 hit_bytes=57194864 miss_bytes=1579695737 evictions=2697 entries=757 resident=261779 KiB limit=262144 KiB
+[io-read] end id=18135 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=32602164 size=262144 overlapped=1 event=0 sampled
+[mf-codec] reader 0x79759a5240: buffered 96.20 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x79759a5240 setDataSourceFd failed (-10000, 100872149 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x79759a5240 (16 NV12 frames + EOS)
+[mf] shim reader 0x79759a5240 delivering first sample (video, stream=0xfffffffe)
+[xaudio2] last 10.0s: peak 0.787 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=131 misses=3709 hit_bytes=57718640 miss_bytes=1651233913 evictions=2816 entries=893 resident=261891 KiB limit=262144 KiB
+[pak-cache] reads=10240 hits=168 misses=10072 hit_bytes=11090362 miss_bytes=2061921692 admissions=356 probationary=1124 stores=1457 stored_bytes=119251620 evictions=0 evicted_bytes=0 invalidations=0 resident=116456 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1238/1439/1399/6164/0 size_hits=137/15/9/7/0 size_read_bytes=59858694/126067419/271230325/1615855616/0 size_hit_bytes=6475905/1209618/1569831/1835008/0
+[texture-cache] hits=158 misses=3938 hit_bytes=61323120 miss_bytes=1745316985 evictions=3153 entries=785 resident=261144 KiB limit=262144 KiB
+[io-read] end id=20340 tid=1068 result=71379 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22270046635 size=71379 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.183 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=249 misses=4103 hit_bytes=86431088 miss_bytes=1797552761 evictions=3240 entries=863 resident=262119 KiB limit=262144 KiB
+[pak-cache] reads=11264 hits=371 misses=10893 hit_bytes=36126315 miss_bytes=2227757456 admissions=636 probationary=1466 stores=1799 stored_bytes=177586179 evictions=0 evicted_bytes=0 invalidations=0 resident=173424 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1393/1627/1561/6683/0 size_hits=229/54/31/57/0 size_read_bytes=67378916/142054033/302542470/1751908352/0 size_hit_bytes=10965499/4403223/5815385/14942208/0
+[xaudio2] last 10.0s: peak 0.179 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=416 misses=4192 hit_bytes=137781616 miss_bytes=1822942841 evictions=3349 entries=843 resident=262138 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 1767788 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[mf] IMFSourceReader::Release 0x79759a5240 destroyed (delivered 15 samples, decoded=0)
+[xaudio2] last 10.0s: peak 0.488 frames 480768 (48.1kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=538 misses=4326 hit_bytes=184589680 miss_bytes=1858161273 evictions=3476 entries=850 resident=261796 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.539 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.640 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.295 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 1832168 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.755 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.507 frames 480000 (48.0kHz) cbs 469 q 2816..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.746 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.841 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[pak-cache] reads=12288 hits=626 misses=11662 hit_bytes=71841230 miss_bytes=2378104016 admissions=857 probationary=1766 stores=2099 stored_bytes=225789324 evictions=0 evicted_bytes=0 invalidations=0 resident=220497 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1566/1826/1712/7184/0 size_hits=324/104/62/136/0 size_read_bytes=76018908/159258643/331425199/1883242496/0 size_hit_bytes=15704147/8555145/11930354/35651584/0
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.964 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=657 misses=4463 hit_bytes=218220400 miss_bytes=1911846009 evictions=3606 entries=857 resident=261640 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[android] orderly exit requested from in-game menu
+[android] orderly shutdown requested
+[android] exit 0
+[export-log] filtered 75 noisy lines
+
+=== stderr.log ===
+[perf] DXVK GPU timestamp query ring disabled; render-latency HUD disabled
+[perf] DXVK compiler threads=1 (override RE2_DXVK_COMPILER_THREADS=1..4)
+[perf] DXVK minSwapchainLatency=False; queue target=2 frame(s) (override RE2_DXVK_FRAME_LATENCY=1..4)
+[perf] present-mode=mailbox requested=mailbox (Android low-latency profile)
+[dxvk-loader] loaded DXVK backend: 1.9.2 (code=0x7783e3a000..0x7784129ec0)
+[texture-cache] backend=1.9.2 budget=256 MiB (configured maximum)
+[dxvk-loader] selected backend=1.9.2 requested=1.9.2
+[mobile-perf] display=2448x1080 render=1280x564 gpu=Adreno740v2 adreno7=1 interlaced=1 override=auto
+[android] wrote re2_config.ini (DX11 Borderless 1280x564, PCResolution=0, preset=balanced, 60 fps, gpu=Adreno740v2, mobile_perf=1, adreno7_mobile_high=1, rmethod=1, fsr=1, tex=5, mesh=2, shadow=3, ao=2, volume=1, low_ram=0)
+[display-mode] index=0 size=1280x564 selected=1
+[diag] GPU: Adreno740v2
+[diag] Vulkan driver: Custom 'Turnip Gen8 V37' (/data/user/0/ch.plum.re2recomp/files/drivers/drv_1798665176533/libvulkan_freedreno.so, gpu='Adreno740v2')
+[diag] DXVK backend: 1.9.2 | requested: 1.9.2
+[diag] Render: 1280x564 | physical display: 2448x1080 | Preset: balanced | FPS cap: 60 | JIT: re2jit-v4
+[diag] Game storage: removable-direct
+[diag] Game: /storage/emulated/0/Download/Flud/RESIDENT EVIL 2 | User: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user | Saves: /data/user/0/ch.plum.re2recomp/files/saves
+[android] surface 0x79f584fb70
+[mod] re2                      0x140000000-0x147731000 entry 0x143d8c82c tls 0 imports 542
+[mod] 1 modules, 0 imports bound between modules, 542 to host functions (17 not implemented)
+[jit] cache path=/storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache/re2jit-v4-aarch64-c7-t3-5118e72ea821d68f.bin loaded=80555 bytes=250910864
+[jit] init base=0x140000000 size=0x7731000 code=0x140001000..0x143e10b47 pdata=253362 eh=6235 cached=80555 sha16=5118e72ea821d68f
+[jit] Lazy JIT ready (1 PE images, 80555 cached functions from /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/jit_cache)
+[pak-disk-cache] permanently disabled; reading original PAK files (OS page cache + bounded RAM block cache)
+[run] entry 0x143d8c82c
+[cpu] reporting 5/8 logical CPUs (big.LITTLE perf cores >=50% of 1024, fps=60)
+[d3dkmt] reporting dedicated VRAM budget: 5596 MiB
+[user32] CreateWindowExW via requested=1920x1080 client=1280x564 style 0xca0000 -> 0x10010
+[user32] ShowWindow(0x10010, 1)
+[user32] activate 0x10010 (1280x564)
+[steam] SteamAPI_Init -> 1
+[steam] interface SteamClient017 -> fake
+[steam] interface SteamUser019 -> fake
+[steam] interface SteamFriends015 -> fake
+[steam] interface SteamUtils008 -> fake
+[steam] interface SteamMatchMaking009 -> fake
+[steam] interface SteamMatchMakingServers002 -> fake
+[steam] interface STEAMUSERSTATS_INTERFACE_VERSION011 -> fake
+[steam] interface STEAMAPPS_INTERFACE_VERSION008 -> fake
+[steam] interface SteamNetworking005 -> fake
+[steam] interface STEAMREMOTESTORAGE_INTERFACE_VERSION013 -> fake
+[steam] interface STEAMSCREENSHOTS_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMHTTP_INTERFACE_VERSION002 -> fake
+[steam] interface STEAMUNIFIEDMESSAGES_INTERFACE_VERSION001 -> fake
+[steam] interface SteamController003 -> fake
+[steam] interface STEAMUGC_INTERFACE_VERSION008 -> fake
+[steam] interface STEAMAPPLIST_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSIC_INTERFACE_VERSION001 -> fake
+[steam] interface STEAMMUSICREMOTE_INTERFACE_VERSION001 -> fake
+[steam] SteamClient017#30 -> 0
+[steam] STEAMAPPS_INTERFACE_VERSION008#4 -> 0x779297b566
+[steam] SteamUtils008#23 -> 0
+[steam] SteamUser019#2 -> 0x76ecff8ad0 (CSteamID)
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    dxvk.numCompilerThreads = 1
+info:    d3d11.relaxedBarriers = False
+info:    d3d11.disableMsaa = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (6904 KB)
+[dxvk] hp: loaded VkPipelineCache (6904 KB)
+info:  DXVK: Read 332 valid state cache entries
+info:  DXVK: Using 1 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (2 threads)
+[dxvk] hp: DXVK async pipeline compiler enabled (2 threads)
+[d3d11] D3D11CreateDevice(adapter 0x0, driver 1, flags 0, 1 levels) -> 0, feature level 0xb000
+[d3d11] device created from 0x1424ac8ce 0x145ee3398 0x141e345c2 0x146180740 0x145ee3398 0x141ea1cdf 0x141ea1cdf 0x141ea1cdf
+[native] callback target=0x77840d99bc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] vtable slots: ClearDSV 53 MinLOD 55/56, adapter desc 8/10/11/18, output desc 7/27
+[native] callback target=0x77840e8298 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e7cf8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410d36c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+[dxvk] GetAdapterLUID: native stub
+[native] callback target=0x778410d224 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x77841142a8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x778411507c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x778410d09c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  db6f6ddb-ac77-4e88-8253-819df9bbf140
+[dxvk] db6f6ddb-ac77-4e88-8253-819df9bbf140
+[native] callback target=0x778410e398 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e0e28 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840df1a0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+[native] callback target=0x77840debd0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d99cc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840da638 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+[dxvk] 068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+[dxvk] ae02eedb-c735-4690-8d52-5a8dc20213aa
+[native] callback target=0x77840dad64 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840dea08 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d9ed8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840db248 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840d9be4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840db7b0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[dxvk] 7b7166ec-21c7-44ae-b21a-c9ae321ae369
+[native] callback target=0x77840da2b4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[user32] ShowWindow(0x10010, 5)
+[dinput8] DirectInput8Create -> stub IDirectInput8 (XInput active)
+[com] CoCreateInstance(4590F811-1D3A-11D0-891F-00AA004B2E24) refused
+[native] callback target=0x778410ed54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[dxgi] CreateSwapChain 1920x1080 fmt 28, 3 buffers, effect 2, flags 0, windowed 1, hwnd 0x10010
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  5
+info:    Exclusive FS: 1
+[native] callback target=0x778410f8b0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+[dxvk] DXGI: MakeWindowAssociation: Ignoring flags
+[native] callback target=0x77841106b4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840fece0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[io-read] end id=1 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=2 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=4 tid=1054 result=524288 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=524288 overlapped=0 event=0
+[io-read] end id=6 tid=1054 result=437888 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=-1 size=437888 overlapped=0 event=0
+[io-read] end id=7 tid=1054 result=16 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_001.pak off=-1 size=16 overlapped=0 event=0
+[io-read] end id=12 tid=1054 result=139536 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_003.pak off=-1 size=139536 overlapped=0 event=0
+[io-read] end id=15 tid=1054 result=16 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_005.pak off=-1 size=16 overlapped=0 event=0
+[steam] RemoteStorage #13(./win64_save/data00-128.bin) -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#13 -> 0
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#15 -> 0x12c0
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#1 -> 0x12c0
+[io-read] end id=22 tid=1068 result=115277 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17605817948 size=115277 overlapped=1 event=0
+[xinput] pad 0 polled (connected=1)
+[user32] cursor shown (show 0, null 0, clip 0)
+[native] callback target=0x77841106e4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x7784109804 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106f4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[io-read] end id=24 tid=1068 result=36 errno=0 elapsed=8000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17644158450 size=36 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[native] callback target=0x77840d02a4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d53c4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840aca6c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6640 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=28 tid=1068 result=45436 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=668700623 size=45436 overlapped=1 event=0
+[native] callback target=0x77840b1be0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b1060 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ae4dc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77841106a4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+[dxvk] 29038f61-3839-4626-91fd-086879011a05
+[native] callback target=0x77840dca54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840e8c04 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dd674 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[dxvk] 50c83a1c-e072-4c48-87b0-3630fa36a6d0
+[io-read] end id=33 tid=1068 result=74547 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603014764 size=74547 overlapped=1 event=0
+[native] callback target=0x77840e9b80 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dbb54 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x77840de470 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840ddf5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840de214 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[io-read] end id=35 tid=1068 result=160794 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17606030072 size=160794 overlapped=1 event=0
+[io-read] end id=36 tid=1068 result=83 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17643650605 size=83 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[io-read] end id=41 tid=1068 result=153112 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603089311 size=153112 overlapped=1 event=0
+[io-read] end id=44 tid=1068 result=160021 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=673038804 size=160021 overlapped=1 event=0
+[io-read] end id=55 tid=1068 result=4904 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17603947477 size=4904 overlapped=1 event=0
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x77840ddce8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[dxvk] 3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+[native] callback target=0x77840eb284 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] frame pacer active: 60 fps (16.67 ms)
+[dxgi] pacer sleep-tail=40 us
+[dxgi] 1 presents
+[dxgi] ResizeBuffers(3, 1280x564, fmt 28, flags 0x2)
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[native] callback target=0x778410b1f0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+[adpf] createSession returned NULL (device/ROM unsupported)
+[native] callback target=0x7784108364 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dd890 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840ea32c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ddacc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[native] callback target=0x77840eaad8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b845c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bc9d8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b97d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ba894 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bb930 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bda98 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be3c4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be64c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b6e44 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840dcf48 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+[dxvk] 790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[dxvk] 310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+[native] callback target=0x77840e93b8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bd30c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d67d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[d3d11] render-target change: DXVK default
+[native] callback target=0x77840c2f5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=58 tid=1068 result=28070 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=4743290 size=28070 overlapped=1 event=0
+[native] callback target=0x77840c30cc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c1ccc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c216c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840c2978 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b761c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b727c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bd494 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b607c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[io-read] end id=71 tid=1068 result=79 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17642569153 size=79 overlapped=1 event=0
+[io-read] end id=74 tid=1068 result=171955 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=668895500 size=171955 overlapped=1 event=0
+[wasapi] MMDeviceEnumerator created
+[xaudio2.9] XAudio2Create -> 0x77939c4260
+[xaudio2.9] CreateMasteringVoice (2 ch, 48000 Hz)
+[xaudio2] CreateSourceVoice 2 ch 48000 Hz 32-bit float cb=0x76ceadeb98
+Low latency audio enabled
+[io-read] end id=84 tid=1068 result=56157 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17638850017 size=56157 overlapped=1 event=0
+[io-read] end id=88 tid=1068 result=179135 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17639041645 size=179135 overlapped=1 event=0
+[io-read] end id=91 tid=1068 result=53824 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=5540690 size=53824 overlapped=1 event=0
+[pak-prefetch] completed=1 offset=17639220780 bytes=131072 readahead=ok
+[io-read] end id=93 tid=1068 result=156098 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=669714392 size=156098 overlapped=1 event=0
+[io-read] end id=96 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3492412 size=262144 overlapped=1 event=0
+[io-read] end id=97 tid=1068 result=206741 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=3754556 size=206741 overlapped=1 event=0
+[io-read] end id=104 tid=1068 result=13668 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_004.pak off=670488152 size=13668 overlapped=1 event=0
+[io-read] end id=191 tid=1068 result=76206 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1595042 size=76206 overlapped=1 event=0 sampled
+[io-read] end id=196 tid=1068 result=91684 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=1767806 size=91684 overlapped=1 event=0 sampled
+[io-read] end id=211 tid=1068 result=51358 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=2614582 size=51358 overlapped=1 event=0 sampled
+[io-read] end id=238 tid=1068 result=21608 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=227058 size=21608 overlapped=1 event=0 sampled
+[io-read] end id=253 tid=1068 result=38226 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=420398 size=38226 overlapped=1 event=0 sampled
+[io-read] end id=256 tid=1068 result=1990 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=17642942877 size=1990 overlapped=1 event=0 sampled
+[mod] LoadLibrary iZotope.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary McDSP.dll -> not available
+[mod] LoadLibrary ISACEffect.dll -> not available
+[android] audio opened: driver=AAudio dev=48000Hz 2ch frames=768 (req=48000Hz 2ch) ll=1
+[xaudio2] mixer thread started (48000 Hz stereo, sink SDL3, dev_frames 768, target_q 4096)
+[dxgi] 100 presents
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#16 -> 0x6b3864df
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[user32] ShowWindow(0x10010, 5)
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[native] callback target=0x77840fec8c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410c8c0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b1f40 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bdf98 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b2dd4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840be544 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840bced8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b7038 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[native] callback target=0x77840b895c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b8d90 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[dxgi] ResizeBuffers(3, 1280x564, fmt 28, flags 0x2)
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x77840ab9d4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[steam] STEAMAPPS_INTERFACE_VERSION008#10 -> 0
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[native] callback target=0x77840b7864 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b7be4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b625c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+[steam] STEAMUSERSTATS_INTERFACE_VERSION011#0 -> 0
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[dxvk] D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[texture-cache] hits=5 misses=251 hit_bytes=65616 miss_bytes=112123801 evictions=0 entries=251 resident=109495 KiB limit=262144 KiB
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[pak-cache] reads=1024 hits=11 misses=1013 hit_bytes=396300 miss_bytes=205988901 admissions=1 probationary=120 stores=121 stored_bytes=5741170 evictions=0 evicted_bytes=0 invalidations=0 resident=5606 KiB hot_resident=160 KiB hot_admissions=3 hot_invalidations=0 size_reads=131/140/128/625/0 size_hits=11/0/0/0/0 size_read_bytes=6043356/12482920/24018925/163840000/0 size_hit_bytes=396300/0/0/0/0
+[io-read] end id=2909 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22988321021 size=262144 overlapped=1 event=0 sampled
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.000 frames 486400 (48.6kHz) cbs 475 q 0..4096 qlow 2 underruns 0
+[steam] SteamUser019#1 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] SteamFriends015#3 -> 0
+[steam] SteamUtils008#4 -> 0x779298127e
+[native] callback target=0x77840d07d0 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d1170 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=8 misses=504 hit_bytes=131184 miss_bytes=295556281 evictions=117 entries=387 resident=261262 KiB limit=262144 KiB
+[native] callback target=0x77840b686c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6930 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b6650 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840b8f18 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x778410b19c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ab980 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d574c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840d6280 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[pak-cache] reads=2048 hits=14 misses=2034 hit_bytes=554125 miss_bytes=426617292 admissions=4 probationary=216 stores=220 stored_bytes=11010008 evictions=0 evicted_bytes=0 invalidations=0 resident=10751 KiB hot_resident=904 KiB hot_admissions=9 hot_invalidations=0 size_reads=230/244/250/1324/0 size_hits=14/0/0/0/0 size_read_bytes=10865547/21839456/47387758/347078656/0 size_hit_bytes=554125/0/0/0/0
+[io-read] end id=4235 tid=1010 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=2619679060 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.320 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[user32] ShowWindow(0x10010, 5)
+[dxgi] ResizeBuffers(3, 1920x1080, fmt 28, flags 0x2)
+[native] callback target=0x7784110704 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[dxvk] bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[xaudio2] last 10.0s: peak 0.194 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[dxgi] 1000 presents
+[xaudio2] last 10.0s: peak 0.101 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.074 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.075 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.098 frames 480768 (48.1kHz) cbs 470 q 3328..4096 qlow 0 underruns 0
+[native] callback target=0x77840bbe30 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[xaudio2] last 10.0s: peak 0.123 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.074 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] STEAMREMOTESTORAGE_INTERFACE_VERSION013#0 -> 0x1
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1835864 B) -> 1835864
+[xaudio2] last 10.0s: peak 0.135 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.226 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[jit] compiled count=1 target=0x14053e89d insns=29 bytes=644 eh=0
+[jit] compiled count=2 target=0x141c55af3 insns=326 bytes=10076 eh=0
+[steam] SteamUtils008#3 -> 0x6b38bb6a
+[native] callback target=0x77840e9bd4 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840e8c58 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840ef9bc image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840eb2d8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840feec8 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=20 misses=748 hit_bytes=5510512 miss_bytes=536682681 evictions=420 entries=328 resident=260671 KiB limit=262144 KiB
+[jit] compiled count=3 target=0x140defebc insns=26 bytes=1136 eh=0
+[io-read] end id=6543 tid=1004 result=16384 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=13895108488 size=16384 overlapped=1 event=0 sampled
+[pak-cache] reads=3072 hits=24 misses=3048 hit_bytes=1115896 miss_bytes=650290298 admissions=21 probationary=291 stores=312 stored_bytes=18715710 evictions=0 evicted_bytes=0 invalidations=0 resident=18277 KiB hot_resident=5281 KiB hot_admissions=32 hot_invalidations=0 size_reads=315/338/428/1991/0 size_hits=24/0/0/0/0 size_read_bytes=14952416/30743305/83781769/521928704/0 size_hit_bytes=1115896/0/0/0/0
+[xaudio2] last 10.0s: peak 0.308 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=20 misses=1004 hit_bytes=5510512 miss_bytes=705408281 evictions=623 entries=381 resident=258021 KiB limit=262144 KiB
+[texture-cache] hits=25 misses=1255 hit_bytes=7075184 miss_bytes=801414425 evictions=734 entries=521 resident=261807 KiB limit=262144 KiB
+[texture-cache] hits=33 misses=1503 hit_bytes=10728816 miss_bytes=889500953 evictions=886 entries=617 resident=261986 KiB limit=262144 KiB
+[pak-cache] reads=4096 hits=29 misses=4067 hit_bytes=1336877 miss_bytes=843963724 admissions=34 probationary=433 stores=467 stored_bytes=27424424 evictions=0 evicted_bytes=0 invalidations=0 resident=26781 KiB hot_resident=7111 KiB hot_admissions=50 hot_invalidations=0 size_reads=462/510/606/2518/0 size_hits=29/0/0/0/0 size_read_bytes=22228421/45720043/117273545/660078592/0 size_hit_bytes=1336877/0/0/0/0
+[io-read] end id=8465 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22867567731 size=262144 overlapped=1 event=0 sampled
+[native] callback target=0x77840b9e5c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[native] callback target=0x77840baf14 image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[jit] compiled count=4 target=0x1417dae49 insns=2 bytes=36 eh=0
+[jit] compiled count=5 target=0x141680a00 insns=33 bytes=652 eh=0
+[jit] compiled count=6 target=0x140811da9 insns=29 bytes=1480 eh=0
+[jit] compiled count=7 target=0x140811e1b insns=21 bytes=1068 eh=0
+[xaudio2] last 10.0s: peak 0.033 frames 480000 (48.0kHz) cbs 468 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.217 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[android] gamepad GameSir-X4A for Xbox Consumer Control
+[mf-codec] reader 0x79758e1270: buffered 126.66 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x79758e1270 setDataSourceFd failed (-10000, 132813453 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x79758e1270 (16 NV12 frames + EOS)
+[mf] shim reader 0x79758e1270 delivering first sample (video, stream=0xfffffffe)
+[jit] compiled count=8 target=0x143b84d30 insns=12 bytes=184 eh=0
+[jit] compiled count=16 target=0x141f9e2b0 insns=8 bytes=200 eh=0
+[pak-cache] reads=5120 hits=39 misses=5081 hit_bytes=1796088 miss_bytes=1080521039 admissions=57 probationary=486 stores=543 stored_bytes=33698335 evictions=0 evicted_bytes=0 invalidations=0 resident=32908 KiB hot_resident=11184 KiB hot_admissions=79 hot_invalidations=0 size_reads=524/581/697/3318/0 size_hits=38/1/0/0/0 size_read_bytes=24952984/52019387/135550964/869793792/0 size_hit_bytes=1701974/94114/0/0/0
+[jit] compiled count=32 target=0x141f9e56a insns=5 bytes=200 eh=0
+[texture-cache] hits=47 misses=1745 hit_bytes=14259568 miss_bytes=1007983897 evictions=1038 entries=707 resident=261844 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.210 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 663020 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[io-read] end id=10390 tid=1068 result=33957 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=23268672478 size=33957 overlapped=1 event=0 sampled
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 663020 B) -> 663020
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[texture-cache] hits=48 misses=2000 hit_bytes=14275952 miss_bytes=1097821369 evictions=1325 entries=675 resident=260795 KiB limit=262144 KiB
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.106 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[pak-cache] reads=6144 hits=63 misses=6081 hit_bytes=2941708 miss_bytes=1275228994 admissions=157 probationary=599 stores=755 stored_bytes=61369784 evictions=0 evicted_bytes=0 invalidations=0 resident=59931 KiB hot_resident=33796 KiB hot_admissions=201 hot_invalidations=0 size_reads=661/768/853/3862/0 size_hits=62/1/0/0/0 size_read_bytes=31695661/68383039/165691874/1012400128/0 size_hit_bytes=2847594/94114/0/0/0
+[xaudio2] last 10.0s: peak 0.169 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.279 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 666808 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 666808 B) -> 666808
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.381 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[jit] compiled count=64 target=0x140524c62 insns=4 bytes=44 eh=0
+[xaudio2] last 10.0s: peak 0.596 frames 480000 (48.0kHz) cbs 469 q 3072..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.479 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[io-read] end id=12138 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18347573882 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.328 frames 480512 (48.0kHz) cbs 470 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.557 frames 480256 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[mf] shim reader 0x79758e1270 reached EOS after 17 samples
+[mf] IMFSourceReader::Release 0x79758e1270 destroyed (delivered 18 samples, decoded=0)
+[mf-codec] reader 0x7975965b00: buffered 126.66 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x7975965b00 setDataSourceFd failed (-10000, 132813453 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x7975965b00 (16 NV12 frames + EOS)
+[mf] shim reader 0x7975965b00 delivering first sample (video, stream=0xfffffffe)
+[mf] IMFSourceReader::Release 0x7975965b00 destroyed (delivered 15 samples, decoded=0)
+[pak-cache] reads=7168 hits=75 misses=7093 hit_bytes=4378048 miss_bytes=1505811337 admissions=167 probationary=671 stores=838 stored_bytes=66865151 evictions=0 evicted_bytes=0 invalidations=0 resident=65297 KiB hot_resident=35841 KiB hot_admissions=213 hot_invalidations=0 size_reads=738/850/934/4646/0 size_hits=67/3/3/2/0 size_read_bytes=35348674/75899904/181019783/1217921024/0 size_hit_bytes=3056098/256586/541076/524288/0
+[native] callback target=0x77840e940c image=/data/app/~~BYDved7tzVcZljJgahOWvw==/ch.plum.re2recomp-uDUS0S7BadrBRmusJHSXsg==/lib/arm64/libhp_dxvk_192.so symbol=?
+[texture-cache] hits=111 misses=2193 hit_bytes=47503728 miss_bytes=1155675321 evictions=1498 entries=695 resident=260831 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.645 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 728248 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 728248 B) -> 728248
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[xaudio2] last 10.0s: peak 0.411 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.420 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=118 misses=2442 hit_bytes=53377392 miss_bytes=1261555897 evictions=1743 entries=699 resident=262011 KiB limit=262144 KiB
+[io-read] end id=14885 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=18588268115 size=262144 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.429 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=118 misses=2698 hit_bytes=53377392 miss_bytes=1311666361 evictions=1813 entries=885 resident=261491 KiB limit=262144 KiB
+[pak-cache] reads=8192 hits=135 misses=8057 hit_bytes=8481377 miss_bytes=1684712198 admissions=274 probationary=793 stores=1067 stored_bytes=91269057 evictions=0 evicted_bytes=0 invalidations=0 resident=89129 KiB hot_resident=55579 KiB hot_admissions=352 hot_invalidations=0 size_reads=903/1073/1089/5127/0 size_hits=110/14/8/3/0 size_read_bytes=43292150/94770798/211118339/1344012288/0 size_hit_bytes=5150851/1141922/1402172/786432/0
+[texture-cache] hits=122 misses=2950 hit_bytes=54786416 miss_bytes=1407798969 evictions=2103 entries=847 resident=261926 KiB limit=262144 KiB
+[io-read] end id=16335 tid=1004 result=16384 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=101204141 size=16384 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.284 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.758 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=124 misses=3204 hit_bytes=55474544 miss_bytes=1506252409 evictions=2344 entries=860 resident=260791 KiB limit=262144 KiB
+[pak-cache] reads=9216 hits=153 misses=9063 hit_bytes=10261683 miss_bytes=1872884899 admissions=318 probationary=938 stores=1256 stored_bytes=104642598 evictions=0 evicted_bytes=0 invalidations=0 resident=102190 KiB hot_resident=62286 KiB hot_admissions=406 hot_invalidations=0 size_reads=1061/1270/1243/5642/0 size_hits=123/15/8/7/0 size_read_bytes=50962651/112000358/241167125/1479016448/0 size_hit_bytes=5814885/1209618/1402172/1835008/0
+[xaudio2] last 10.0s: peak 0.587 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=130 misses=3454 hit_bytes=57194864 miss_bytes=1579695737 evictions=2697 entries=757 resident=261779 KiB limit=262144 KiB
+[io-read] end id=18135 tid=1068 result=262144 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak.patch_006.pak off=32602164 size=262144 overlapped=1 event=0 sampled
+[mf-codec] reader 0x79759a5240: buffered 96.20 MiB from IStream (hdr=3026b275 '.f..')
+[mf-codec] reader 0x79759a5240 setDataSourceFd failed (-10000, 100872149 bytes)
+[mf] MFCreateSourceReaderFromByteStream -> shim reader 0x79759a5240 (16 NV12 frames + EOS)
+[mf] shim reader 0x79759a5240 delivering first sample (video, stream=0xfffffffe)
+[xaudio2] last 10.0s: peak 0.787 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=131 misses=3709 hit_bytes=57718640 miss_bytes=1651233913 evictions=2816 entries=893 resident=261891 KiB limit=262144 KiB
+[pak-cache] reads=10240 hits=168 misses=10072 hit_bytes=11090362 miss_bytes=2061921692 admissions=356 probationary=1124 stores=1457 stored_bytes=119251620 evictions=0 evicted_bytes=0 invalidations=0 resident=116456 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1238/1439/1399/6164/0 size_hits=137/15/9/7/0 size_read_bytes=59858694/126067419/271230325/1615855616/0 size_hit_bytes=6475905/1209618/1569831/1835008/0
+[texture-cache] hits=158 misses=3938 hit_bytes=61323120 miss_bytes=1745316985 evictions=3153 entries=785 resident=261144 KiB limit=262144 KiB
+[io-read] end id=20340 tid=1068 result=71379 errno=0 elapsed=4000us path=/storage/emulated/0/Download/Flud/RESIDENT EVIL 2/re_chunk_000.pak off=22270046635 size=71379 overlapped=1 event=0 sampled
+[xaudio2] last 10.0s: peak 0.183 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=249 misses=4103 hit_bytes=86431088 miss_bytes=1797552761 evictions=3240 entries=863 resident=262119 KiB limit=262144 KiB
+[pak-cache] reads=11264 hits=371 misses=10893 hit_bytes=36126315 miss_bytes=2227757456 admissions=636 probationary=1466 stores=1799 stored_bytes=177586179 evictions=0 evicted_bytes=0 invalidations=0 resident=173424 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1393/1627/1561/6683/0 size_hits=229/54/31/57/0 size_read_bytes=67378916/142054033/302542470/1751908352/0 size_hit_bytes=10965499/4403223/5815385/14942208/0
+[xaudio2] last 10.0s: peak 0.179 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=416 misses=4192 hit_bytes=137781616 miss_bytes=1822942841 evictions=3349 entries=843 resident=262138 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 1767788 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1767788 B) -> 1767788
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[mf] IMFSourceReader::Release 0x79759a5240 destroyed (delivered 15 samples, decoded=0)
+[xaudio2] last 10.0s: peak 0.488 frames 480768 (48.1kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=538 misses=4326 hit_bytes=184589680 miss_bytes=1858161273 evictions=3476 entries=850 resident=261796 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 0.539 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.640 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.295 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[steam] RemoteStorage FileWrite(./win64_save/data000.bin, 1832168 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data00-1.bin, 4800 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[steam] RemoteStorage FileWrite(./win64_save/data021Slot.bin, 1120 B) -> ok
+[steam] RemoteStorage FileRead(./win64_save/data00-1.bin, 4800 B) -> 4800
+[steam] RemoteStorage FileRead(./win64_save/data000.bin, 1832168 B) -> 1832168
+[steam] RemoteStorage FileRead(./win64_save/data001Slot.bin, 1773348 B) -> 1773348
+[steam] RemoteStorage FileRead(./win64_save/data002Slot.bin, 1965632 B) -> 1965632
+[steam] RemoteStorage FileRead(./win64_save/data003Slot.bin, 2051844 B) -> 2051844
+[steam] RemoteStorage FileRead(./win64_save/data004Slot.bin, 1748308 B) -> 1748308
+[steam] RemoteStorage FileRead(./win64_save/data021Slot.bin, 1120 B) -> 1120
+[xaudio2] last 10.0s: peak 0.755 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.507 frames 480000 (48.0kHz) cbs 469 q 2816..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.746 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.841 frames 480000 (48.0kHz) cbs 468 q 3328..4096 qlow 0 underruns 0
+[pak-cache] reads=12288 hits=626 misses=11662 hit_bytes=71841230 miss_bytes=2378104016 admissions=857 probationary=1766 stores=2099 stored_bytes=225789324 evictions=0 evicted_bytes=0 invalidations=0 resident=220497 KiB hot_resident=65515 KiB hot_admissions=430 hot_invalidations=0 size_reads=1566/1826/1712/7184/0 size_hits=324/104/62/136/0 size_read_bytes=76018908/159258643/331425199/1883242496/0 size_hit_bytes=15704147/8555145/11930354/35651584/0
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 2560..4096 qlow 0 underruns 0
+[xaudio2] last 10.0s: peak 0.964 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[texture-cache] hits=657 misses=4463 hit_bytes=218220400 miss_bytes=1911846009 evictions=3606 entries=857 resident=261640 KiB limit=262144 KiB
+[xaudio2] last 10.0s: peak 1.000 frames 480000 (48.0kHz) cbs 469 q 3328..4096 qlow 0 underruns 0
+[android] orderly exit requested from in-game menu
+[android] orderly shutdown requested
+[jit] compiled count=128 target=0x1405eb729 insns=36 bytes=1104 eh=0
+[android] exit 0
+[export-log] filtered 150 noisy lines
+
+=== app_process64_d3d11.log ===
+info:  Game: app_process64
+info:  DXVK: native-1.9.2b-re2-android
+info:  Found config file: /storage/emulated/0/Android/data/ch.plum.re2recomp/files/user/dxvk.conf
+info:  Effective configuration:
+info:    dxvk.numCompilerThreads = 1
+info:    d3d11.relaxedBarriers = False
+info:    d3d11.disableMsaa = True
+info:    dxgi.maxFrameLatency = 2
+info:    dxvk.minSwapchainLatency = False
+info:  Built-in extension providers:
+info:    HP WSI
+info:  Enabled instance extensions:
+info:    VK_KHR_android_surface
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:  Turnip Adreno (TM) 740:
+info:    Driver: 26.2.99
+info:    Vulkan: 1.4.363
+info:    Memory Heap[0]: 
+info:      Size: 8395 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x7
+info:      Memory Type[1]: Property Flags = 0xf
+info:      Memory Type[2]: Property Flags = 0xb
+info:      Memory Type[3]: Property Flags = 0x11
+info:  D3D11CoreCreateDevice: Probing D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  D3D11CoreCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0
+info:  hp: robustBuffer/ImageAccess disabled on Android (nullDescriptor kept)
+info:  Device properties:
+info:    Device name:     : Turnip Adreno (TM) 740
+info:    Driver version   : 26.2.99
+info:  Enabled device extensions:
+info:    VK_EXT_4444_formats
+info:    VK_EXT_conservative_rasterization
+info:    VK_EXT_custom_border_color
+info:    VK_EXT_depth_clip_enable
+info:    VK_EXT_extended_dynamic_state
+info:    VK_EXT_host_query_reset
+info:    VK_EXT_load_store_op_none
+info:    VK_EXT_robustness2
+info:    VK_EXT_shader_demote_to_helper_invocation
+info:    VK_EXT_shader_stencil_export
+info:    VK_EXT_shader_viewport_index_layer
+info:    VK_EXT_transform_feedback
+info:    VK_EXT_vertex_attribute_divisor
+info:    VK_KHR_create_renderpass2
+info:    VK_KHR_depth_stencil_resolve
+info:    VK_KHR_draw_indirect_count
+info:    VK_KHR_driver_properties
+info:    VK_KHR_image_format_list
+info:    VK_KHR_sampler_mirror_clamp_to_edge
+info:    VK_KHR_shader_float_controls
+info:    VK_KHR_swapchain
+info:  Device features:
+info:    robustBufferAccess                     : 0
+info:    fullDrawIndexUint32                    : 1
+info:    imageCubeArray                         : 1
+info:    independentBlend                       : 1
+info:    geometryShader                         : 1
+info:    tessellationShader                     : 1
+info:    sampleRateShading                      : 1
+info:    dualSrcBlend                           : 1
+info:    logicOp                                : 1
+info:    multiDrawIndirect                      : 1
+info:    drawIndirectFirstInstance              : 1
+info:    depthClamp                             : 1
+info:    depthBiasClamp                         : 1
+info:    fillModeNonSolid                       : 1
+info:    depthBounds                            : 1
+info:    multiViewport                          : 1
+info:    samplerAnisotropy                      : 1
+info:    textureCompressionBC                   : 1
+info:    occlusionQueryPrecise                  : 1
+info:    pipelineStatisticsQuery                : 1
+info:    vertexPipelineStoresAndAtomics         : 0
+info:    fragmentStoresAndAtomics               : 1
+info:    shaderImageGatherExtended              : 1
+info:    shaderStorageImageExtendedFormats      : 0
+info:    shaderStorageImageReadWithoutFormat    : 1
+info:    shaderStorageImageWriteWithoutFormat   : 1
+info:    shaderClipDistance                     : 1
+info:    shaderCullDistance                     : 1
+info:    shaderFloat64                          : 0
+info:    shaderInt64                            : 1
+info:    variableMultisampleRate                : 1
+info:  VK_EXT_4444_formats
+info:    formatA4R4G4B4                         : 1
+info:    formatA4B4G4R4                         : 1
+info:  VK_EXT_custom_border_color
+info:    customBorderColors                     : 1
+info:    customBorderColorWithoutFormat         : 1
+info:  VK_EXT_depth_clip_enable
+info:    depthClipEnable                        : 1
+info:  VK_EXT_extended_dynamic_state
+info:    extendedDynamicState                   : 1
+info:  VK_EXT_host_query_reset
+info:    hostQueryReset                         : 1
+info:  VK_EXT_memory_priority
+info:    memoryPriority                         : 0
+info:  VK_EXT_robustness2
+info:    robustBufferAccess2                    : 0
+info:    robustImageAccess2                     : 0
+info:    nullDescriptor                         : 1
+info:  VK_EXT_shader_demote_to_helper_invocation
+info:    shaderDemoteToHelperInvocation         : 1
+info:  VK_EXT_transform_feedback
+info:    transformFeedback                      : 1
+info:    geometryStreams                        : 1
+info:  VK_EXT_vertex_attribute_divisor
+info:    vertexAttributeInstanceRateDivisor     : 1
+info:    vertexAttributeInstanceRateZeroDivisor : 1
+info:  VK_KHR_buffer_device_address
+info:    bufferDeviceAddress                    : 0
+info:  Queue families:
+info:    Graphics : 0
+info:    Transfer : 0
+info:  hp: TBDR read-only depth VK_ATTACHMENT_STORE_OP_NONE enabled
+warn:  hp: loaded VkPipelineCache (6904 KB)
+info:  DXVK: Read 332 valid state cache entries
+info:  DXVK: Using 1 compiler threads
+warn:  hp: DXVK async pipeline compiler enabled (2 threads)
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  GetAdapterLUID: native stub
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  db6f6ddb-ac77-4e88-8253-819df9bbf140
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  068346e8-aaec-4b84-add7-137f513f77a1
+warn:  ae02eedb-c735-4690-8d52-5a8dc20213aa
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  7b7166ec-21c7-44ae-b21a-c9ae321ae369
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  5
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  DXGI: MakeWindowAssociation: Ignoring flags
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  29038f61-3839-4626-91fd-086879011a05
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  50c83a1c-e072-4c48-87b0-3630fa36a6d0
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  3c8d99d1-4fbf-4181-a82c-af66bf7bd24e
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  790a45f7-0d42-4876-983a-0a55cfe6f4aa
+warn:  310d36a0-d2e7-4c0a-aa04-6a9d23b8886a
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+info:  Presenter: Actual swap chain properties:
+info:    Format:       VK_FORMAT_R8G8B8A8_UNORM
+info:    Present mode: VK_PRESENT_MODE_MAILBOX_KHR
+info:    Buffer size:  1280x564
+info:    Image count:  6
+info:    Exclusive FS: 1
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  D3D11: CopyImage: Incompatible texel size (src fmt=130 sz=8 -> dst fmt=100 sz=4)
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+warn:  bb2c6faa-b5fb-4082-8e6b-388b8cfa90e1
+[export-log] filtered 75 noisy lines
+
+=== logcat (recent process lines) ===
+--------- beginning of main
+01-02 12:00:54.907  4573  4573 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+01-02 12:00:54.907  4573  4573 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
+01-02 12:00:54.901  4573  4573 W .plum.re2recomp: type=1400 audit(0.0:138556): avc:  denied  { read } for  name="u:object_r:vendor_display_prop:s0" dev="tmpfs" ino=465 scontext=u:r:untrusted_app:s0:c18,c261,c512,c768 tcontext=u:object_r:vendor_display_prop:s0 tclass=file permissive=0 app=ch.plum.re2recomp
+01-02 12:00:59.170  4573  4573 D VRI[Launcher]: visibilityChanged oldVisibility=true newVisibility=false
+01-02 12:01:00.643  4573  4573 W libc    : Access denied finding property "vendor.display.enable_optimal_refresh_rate"
+01-02 12:01:00.643  4573  4573 W libc    : Access denied finding property "vendor.gpp.create_frc_extension"
