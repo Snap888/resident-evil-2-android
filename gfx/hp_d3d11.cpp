@@ -504,23 +504,42 @@ static inline uint64_t texture_hash_avalanche(uint64_t x) {
 }
 static void texture_hash_add_pair(uint64_t* h, uint64_t* check, const void* ptr, size_t n) {
     const auto* p = static_cast<const uint8_t*>(ptr);
-    uint64_t a = *h, b = *check;
+    /* Two independent lanes per fingerprint let the CPU overlap multiply/rotate
+     * dependency chains while reading 16-byte blocks. The final avalanche folds
+     * both lanes and the exact byte count into each 64-bit fingerprint. Cache
+     * keys are process-local, so this does not change any persisted format. */
+    uint64_t a0 = *h, a1 = *h ^ 0x9e3779b97f4a7c15ull;
+    uint64_t b0 = *check, b1 = *check ^ 0xc2b2ae3d27d4eb4full;
     size_t i = 0;
-    for (; i + sizeof(uint64_t) <= n; i += sizeof(uint64_t)) {
+    for (; i + 16 <= n; i += 16) {
+        uint64_t x, y;
+        std::memcpy(&x, p + i, sizeof(x));
+        std::memcpy(&y, p + i + sizeof(x), sizeof(y));
+        a0 = texture_hash_rotl(a0 ^ (x * 0x9e3779b185ebca87ull), 27) *
+            0xc2b2ae3d27d4eb4full + 0x165667b19e3779f9ull;
+        a1 = texture_hash_rotl(a1 ^ (y * 0x9e3779b185ebca87ull), 27) *
+            0xc2b2ae3d27d4eb4full + 0x165667b19e3779f9ull;
+        b0 = texture_hash_rotl(b0 ^ (x * 0x165667b19e3779f9ull), 31) *
+            0x9e3779b185ebca87ull + 0xc2b2ae3d27d4eb4full;
+        b1 = texture_hash_rotl(b1 ^ (y * 0x165667b19e3779f9ull), 31) *
+            0x9e3779b185ebca87ull + 0xc2b2ae3d27d4eb4full;
+    }
+    if (i + sizeof(uint64_t) <= n) {
         uint64_t word;
         std::memcpy(&word, p + i, sizeof(word));
-        a = texture_hash_rotl(a ^ (word * 0x9e3779b185ebca87ull), 27) *
+        a0 = texture_hash_rotl(a0 ^ (word * 0x9e3779b185ebca87ull), 27) *
             0xc2b2ae3d27d4eb4full + 0x165667b19e3779f9ull;
-        b = texture_hash_rotl(b ^ (word * 0x165667b19e3779f9ull), 31) *
+        b0 = texture_hash_rotl(b0 ^ (word * 0x165667b19e3779f9ull), 31) *
             0x9e3779b185ebca87ull + 0xc2b2ae3d27d4eb4full;
+        i += sizeof(uint64_t);
     }
     uint64_t tail = 0;
     for (unsigned shift = 0; i < n; ++i, shift += 8)
         tail |= uint64_t(p[i]) << shift;
-    a = texture_hash_avalanche(a ^ tail ^ (uint64_t(n) * 0x9e3779b185ebca87ull));
-    b = texture_hash_avalanche(b ^ (tail + uint64_t(n) * 0xc2b2ae3d27d4eb4full));
-    *h = a;
-    *check = b;
+    *h = texture_hash_avalanche(a0 ^ texture_hash_rotl(a1, 23) ^ tail ^
+        (uint64_t(n) * 0x9e3779b185ebca87ull));
+    *check = texture_hash_avalanche(b0 ^ texture_hash_rotl(b1, 37) ^
+        (tail + uint64_t(n) * 0xc2b2ae3d27d4eb4full));
 }
 static bool texture_cache_format_layout(DXGI_FORMAT format, uint32_t* bits, bool* block_compressed) {
     *block_compressed = false;
