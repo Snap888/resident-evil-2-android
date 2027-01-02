@@ -1165,10 +1165,26 @@ static bool gpu_flow_trace_on() {
     return enabled;
 }
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
-    if (d3d11_profile_on()) gpu_flow_note_indirect_call(kind, a);
+    /* Indirect-run candidate tracking is diagnostic correlation, not runtime
+     * work. Keep it behind the invasive GPU-flow switch rather than touching
+     * every draw in ordinary Full diagnostics. */
+    if (gpu_flow_trace_on()) gpu_flow_note_indirect_call(kind, a);
     auto call = [&]() {
         if (!d3d11_profile_on())
             return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+        if (kind < 0 || kind >= 96)
+            return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+
+        /* Four clock_gettime calls around every D3D11 command were materially
+         * perturbing the high-frequency indirect-draw path. Keep exact call
+         * counts, but time one in 32 calls per thread and scale the elapsed
+         * CPU/wall totals. The first call on each thread is sampled. */
+        static thread_local uint32_t sample_seq[96]{};
+        const bool sample = ((sample_seq[kind]++ & 31u) == 0u);
+        g_d3d11_calls[kind].fetch_add(1, std::memory_order_relaxed);
+        if (!sample)
+            return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+
         struct timespec t0{}, t1{};
         const uint64_t wall0 = profile_wall_ns();
         clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t0);
@@ -1178,11 +1194,9 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         uint64_t start_ns = (uint64_t)t0.tv_sec * 1000000000ull + (uint64_t)t0.tv_nsec;
         uint64_t end_ns = (uint64_t)t1.tv_sec * 1000000000ull + (uint64_t)t1.tv_nsec;
         uint64_t ns = end_ns >= start_ns ? end_ns - start_ns : 0;
-        if (kind >= 0 && kind < 96) {
-            g_d3d11_calls[kind].fetch_add(1, std::memory_order_relaxed);
-            g_d3d11_ns[kind].fetch_add(ns, std::memory_order_relaxed);
-            g_d3d11_wall_ns[kind].fetch_add(wall1 >= wall0 ? wall1 - wall0 : 0, std::memory_order_relaxed);
-        }
+        const uint64_t wall_ns = wall1 >= wall0 ? wall1 - wall0 : 0;
+        g_d3d11_ns[kind].fetch_add(ns * 32u, std::memory_order_relaxed);
+        g_d3d11_wall_ns[kind].fetch_add(wall_ns * 32u, std::memory_order_relaxed);
         return result;
     };
     auto* c = reinterpret_cast<ID3D11DeviceContext*>(a[0]);
@@ -1946,6 +1960,11 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         bkt[0], bkt[1], bkt[2], bkt[3], bkt[4], bkt[5],
                         w_gp_n, w_gp_us / 1000.0, w_cp_n, w_cp_us / 1000.0, w_sp_n, w_sp_us / 1000.0);
                 if (d3d11_profile_on()) {
+                    static bool sample_note = false;
+                    if (!sample_note) {
+                        w64_log("[d3d11-profiler] command timing samples=1/32 per thread; call counts exact, CPU/wall totals estimated");
+                        sample_note = true;
+                    }
                     const uint64_t tex_calls = g_d3d11_calls[NK_TEX2D].load(std::memory_order_relaxed);
                     const uint64_t tex_cpu_ns = g_d3d11_ns[NK_TEX2D].load(std::memory_order_relaxed);
                     const uint64_t tex_wall_ns = g_d3d11_wall_ns[NK_TEX2D].load(std::memory_order_relaxed);
