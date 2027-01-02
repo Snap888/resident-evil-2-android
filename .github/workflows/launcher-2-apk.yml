@@ -26,6 +26,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Test JIT lowering (host execution + ARM64 codegen)
+        env:
+          CARGO_HOME: ${{ github.workspace }}/work/cargo
+        run: cargo test --manifest-path jit/Cargo.toml --lib --locked
+
       - name: Build clean-room Lazy JIT APK
         run: |
           chmod +x ./build.sh
