@@ -764,12 +764,19 @@ once("""      VkMemoryRequirements2 requirements = { VK_STRUCTURE_TYPE_MEMORY_RE
       if (hpTrace)
         hpRequirementsNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
           HpVkAllocClock::now() - hpReqStart).count());""", "memory requirements")
-once("""        allocation = allocateMemory(requirements.memoryRequirements, allocationInfo);""",
-"""        const auto hpMemoryStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
+once("""      if (!allocation || !(requirements.memoryRequirements.memoryTypeBits & (1u << allocation->m_type->index))
+       || (allocation->m_size < requirements.memoryRequirements.size)
+       || (allocation->m_address & requirements.memoryRequirements.alignment))
+        allocation = allocateMemory(requirements.memoryRequirements, allocationInfo);""",
+"""      if (!allocation || !(requirements.memoryRequirements.memoryTypeBits & (1u << allocation->m_type->index))
+       || (allocation->m_size < requirements.memoryRequirements.size)
+       || (allocation->m_address & requirements.memoryRequirements.alignment)) {
+        const auto hpMemoryStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
         allocation = allocateMemory(requirements.memoryRequirements, allocationInfo);
         if (hpTrace)
           hpMemoryAllocNs += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
-            HpVkAllocClock::now() - hpMemoryStart).count());""", "dedicated memory allocation")
+            HpVkAllocClock::now() - hpMemoryStart).count());
+      }""", "dedicated memory allocation")
 once("""        allocation = allocateMemory(requirements.memoryRequirements, fallbackInfo);""",
 """        const auto hpMemoryStart = hpTrace ? HpVkAllocClock::now() : HpVkAllocClock::time_point{};
         allocation = allocateMemory(requirements.memoryRequirements, fallbackInfo);
