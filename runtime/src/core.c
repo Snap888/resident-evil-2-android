@@ -723,14 +723,21 @@ static uint64_t func_of(uint64_t rip)
 }
 #define PROF_N 8192
 static struct { uint64_t va; uint64_t n; } g_prof[PROF_N];
-static void prof_add(uint64_t f)
+/* Keep a second histogram for guest execution only. The all-thread profile
+ * intentionally includes time spent inside Win32 waits; that is useful for
+ * thread-state diagnosis but can hide the hottest guest code behind idle
+ * WaitForSingleObject / condition-variable samples. */
+static struct { uint64_t va; uint64_t n; } g_prof_guest[PROF_N];
+static void prof_add_to(struct { uint64_t va; uint64_t n; } *table, uint64_t f)
 {
     uint32_t h = (uint32_t)((f * 0x9E3779B97F4A7C15ull) >> 51) & (PROF_N - 1);
     for (int k = 0; k < PROF_N; k++, h = (h + 1) & (PROF_N - 1)) {
-        if (g_prof[h].va == f) { g_prof[h].n++; return; }
-        if (!g_prof[h].va) { g_prof[h].va = f; g_prof[h].n = 1; return; }
+        if (table[h].va == f) { table[h].n++; return; }
+        if (!table[h].va) { table[h].va = f; table[h].n = 1; return; }
     }
 }
+static void prof_add(uint64_t f) { prof_add_to(g_prof, f); }
+static void prof_guest_add(uint64_t f) { prof_add_to(g_prof_guest, f); }
 static void *profiler(void *arg)
 {
     /* every 20 s: top guest functions and host imports (by name) of that window, per mille of
@@ -752,7 +759,10 @@ static void *profiler(void *arg)
              * into slot zero (which is indistinguishable from an empty hash entry).
              * This exposes hot JIT PCs even when no static dispatch symbol exists. */
             uint64_t sample = func_of(rip);
-            prof_add(sample ? sample : rip); total++;
+            sample = sample ? sample : rip;
+            prof_add(sample);
+            prof_guest_add(sample);
+            total++;
         }
         pthread_mutex_unlock(&g_slot_mu);
         if (w64_now_ns() - last > 20000000000ull) {
@@ -774,7 +784,28 @@ static void *profiler(void *arg)
                 w64_log("[prof] %5.1f%% %#llx %s", 100.0 * (double)topn[k] / (double)(total ? total : 1),
                         (unsigned long long)va, nm ? nm : "guest-pc");
             }
+            uint64_t guest_top[20] = { 0 }, guest_topn[20] = { 0 };
+            uint64_t guest_total = 0;
+            for (int h = 0; h < PROF_N; h++) {
+                if (!g_prof_guest[h].va) continue;
+                guest_total += g_prof_guest[h].n;
+                for (int k = 0; k < 20; k++)
+                    if (g_prof_guest[h].n > guest_topn[k]) {
+                        memmove(&guest_top[k + 1], &guest_top[k], (19 - k) * 8);
+                        memmove(&guest_topn[k + 1], &guest_topn[k], (19 - k) * 8);
+                        guest_top[k] = g_prof_guest[h].va;
+                        guest_topn[k] = g_prof_guest[h].n;
+                        break;
+                    }
+            }
+            w64_log("[prof-guest] %llu guest samples (wait/import samples excluded)",
+                    (unsigned long long)guest_total);
+            for (int k = 0; k < 20 && guest_top[k]; k++)
+                w64_log("[prof-guest] %5.1f%% %#llx guest-pc",
+                    100.0 * (double)guest_topn[k] / (double)(guest_total ? guest_total : 1),
+                    (unsigned long long)guest_top[k]);
             memset(g_prof, 0, sizeof g_prof);
+            memset(g_prof_guest, 0, sizeof g_prof_guest);
             total = 0;
         }
     }
