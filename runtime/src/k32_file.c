@@ -904,6 +904,21 @@ static int pak_cache_read(int fd, off_t offset, void *dst, uint32_t size)
     return result;
 }
 
+/* Entries are detached from the shared LRU/hash under the mutex, but their
+ * payloads are freed after unlock. Large streaming bursts can evict many
+ * blocks; keeping allocator work outside the global read-cache lock prevents
+ * unrelated demand readers from waiting on free(). The detached prev link is
+ * private to this temporary list after pak_cache_remove(). */
+static void pak_cache_free_detached(pak_cache_entry_t *list)
+{
+    while (list) {
+        pak_cache_entry_t *next = list->prev;
+        free(list->data);
+        free(list);
+        list = next;
+    }
+}
+
 static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size, int pin_hot)
 {
     if (offset < 0 || size < W64_PAK_CACHE_MIN_BLOCK || size > W64_PAK_CACHE_MAX_BLOCK
@@ -926,6 +941,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     e->offset = offset;
     e->size = size;
 
+    pak_cache_entry_t *garbage = NULL;
     pthread_mutex_lock(&g_pak_cache_mu);
     /* Stable PAK generations skip the full-LRU stale-entry scan. */
     if (pak_generation_changed(&st)) {
@@ -942,8 +958,8 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
                     g_pak_cache_hot_invalidations++;
                 }
                 g_pak_cache_invalidations++;
-                free(q->data);
-                free(q);
+                q->prev = garbage;
+                garbage = q;
             }
         }
     }
@@ -962,6 +978,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
                 g_pak_cache_hot_admissions++;
             }
             pthread_mutex_unlock(&g_pak_cache_mu);
+            pak_cache_free_detached(garbage);
             free(e->data); free(e);
             return;
         }
@@ -979,6 +996,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
         while (old && old->pinned_hot) old = old->prev;
         if (!old) {
             pthread_mutex_unlock(&g_pak_cache_mu);
+            pak_cache_free_detached(garbage);
             free(e->data); free(e);
             return;
         }
@@ -986,8 +1004,8 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
         g_pak_cache_bytes -= old->size;
         g_pak_cache_evictions++;
         g_pak_cache_evicted_bytes += old->size;
-        free(old->data);
-        free(old);
+        old->prev = garbage;
+        garbage = old;
     }
     pak_cache_front(e);
     pak_cache_hash_insert(e);
@@ -1002,6 +1020,7 @@ static void pak_cache_store(int fd, off_t offset, const void *src, uint32_t size
     g_pak_cache_stored_bytes += size;
     const uint64_t pak_resident = g_pak_cache_bytes;
     pthread_mutex_unlock(&g_pak_cache_mu);
+    pak_cache_free_detached(garbage);
 
     /* PAK and immutable textures share one CPU-cache budget. Trim texture
      * entries after releasing the PAK mutex; COM Release may enter DXVK. */
