@@ -71,10 +71,14 @@ RIP against the loaded guest PE module map. This second filter is important:
 while a guest thread executes a host import implementation, its saved CPU RIP
 may temporarily point into host helper code even when the import-slot marker
 is no longer active. Those host addresses are discarded rather than mislabeled
-as guest PCs. Addresses retained by this view are guest virtual addresses, not
-host/JIT machine-code addresses; they are useful for grouping hot guest code
-and correlating it with the PE image or a symbol map. This remains a 1 ms
-sampling profile, not an exact instruction counter or call-stack profile.
+as guest PCs. For lazy-JIT code without a static dispatch entry, the profiler
+falls back to the loaded PE exception directory (.pdata) and groups samples by
+the containing `RUNTIME_FUNCTION` start RVA. If a RIP is not covered by a valid
+.pdata range (for example, a leaf thunk), it remains a raw guest virtual PC.
+These addresses are guest PE addresses, not host/JIT machine-code addresses.
+They can be correlated with the executable's unwind/function-range inventory,
+but do not provide private PDB symbol names. This remains a 1 ms sampling
+profile, not an exact instruction counter or call-stack profile.
 
 ## DXVK 2.6.9 pipeline compilation
 
