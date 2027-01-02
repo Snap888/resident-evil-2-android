@@ -268,3 +268,10 @@ Captures: SM8550 / Adreno 740 / Turnip Gen8 V37 / 1280x564 / Balanced / 60 FPS /
 - The 2.6.9 capture contains repeated MediaCodec `setDataSourceFd failed (-10000)` messages for large video assets. Treat as a separate video playback/decoder compatibility issue, not a graphics-cache or Vulkan error.
 
 Validation plan after the 384 MiB build: repeat the same traversal and compare texture hit rate by bytes, evictions, protected bytes, process memory/LMK behavior, frame p50/p95/p99, CPU time, and GPU timestamps. If memory pressure rises or frame percentiles do not improve, reduce the budget to 320 MiB or restore 256 MiB.
+
+
+## Follow-up cache CPU audit: 2027-01-02
+
+The pre-384 MiB captures show that texture content-key generation is measurable but not the dominant per-frame cost. The final DXVK 2.6.9 150-frame window reported 214 key calculations / 21.50 ms, 209 lookups / 0.46 ms, and 178 insertions / 1.32 ms (about 0.14 ms of key-generation CPU time per frame in that window). DXVK 1.9.2 reported 111 key calculations / 12.70 ms, 111 lookups / 0.41 ms, and 40 insertions / 0.18 ms in its final window. These are window-local measurements, not controlled A/B comparisons.
+
+Do not replace the full-content hash with descriptor-only matching or a partial hash: equal dimensions/format/usage do not establish equal texture contents. The next cache decision is gated on a runtime capture with the 384 MiB limit: compare hit bytes, evictions, resident/protected bytes, process memory/LMK, and frame percentiles. Keep PAK cache unchanged during this test. The 384 MiB build is still awaiting CI completion at the time of this audit; no runtime result is claimed.
