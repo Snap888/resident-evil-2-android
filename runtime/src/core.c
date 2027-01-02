@@ -748,7 +748,11 @@ static void *profiler(void *arg)
             if (sl >= 0) { prof_add(HLE_SENTINEL(sl)); total++; continue; }   /* inside an import */
             uint64_t rip = t->c->rip;
             if (!rip) continue;
-            prof_add(func_of(rip)); total++;
+            /* Keep unmapped guest instruction pointers instead of folding them
+             * into slot zero (which is indistinguishable from an empty hash entry).
+             * This exposes hot JIT PCs even when no static dispatch symbol exists. */
+            uint64_t sample = func_of(rip);
+            prof_add(sample ? sample : rip); total++;
         }
         pthread_mutex_unlock(&g_slot_mu);
         if (w64_now_ns() - last > 20000000000ull) {
@@ -768,7 +772,7 @@ static void *profiler(void *arg)
                 const char *nm = NULL;
                 if (va >= HLE_SENTINEL(0) && va < HLE_SENTINEL(W64_SENT_SLOTS)) nm = g_slots[(va - HLE_SENTINEL(0)) / 8].name;
                 w64_log("[prof] %5.1f%% %#llx %s", 100.0 * (double)topn[k] / (double)(total ? total : 1),
-                        (unsigned long long)va, nm ? nm : "");
+                        (unsigned long long)va, nm ? nm : "guest-pc");
             }
             memset(g_prof, 0, sizeof g_prof);
             total = 0;
