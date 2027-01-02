@@ -149,6 +149,93 @@ replace("src/d3d11/d3d11_initializer.cpp",
           ExecuteFlushLocked();""")
 
 
+
+# ---- Direct vs staging upload byte telemetry (diagnostic-only) -------------
+# Counts initial-data bytes copied into host-visible buffers/textures versus
+# bytes copied into temporary staging buffers for device-local uploads.
+replace("src/d3d11/d3d11_initializer.cpp",
+        "#include <chrono>\n#include <cstdlib>",
+        "#include <chrono>\n#include <cstdlib>\n#include <atomic>")
+replace("src/d3d11/d3d11_initializer.cpp",
+        "namespace dxvk {",
+        """namespace dxvk {
+
+  static void hpRecordUploadBytes(bool direct, uint64_t bytes) {
+    static const bool enabled = [] {
+      const char* e = std::getenv("HP_DXVK_UPLOAD_TRACE");
+      return e && *e && std::atoi(e) != 0;
+    }();
+    if (!enabled || !bytes)
+      return;
+
+    static std::atomic<uint64_t> directBytes { 0 };
+    static std::atomic<uint64_t> stagingBytes { 0 };
+    static std::atomic<uint64_t> nextReport { 64ull * 1024ull * 1024ull };
+    if (direct)
+      directBytes.fetch_add(bytes, std::memory_order_relaxed);
+    else
+      stagingBytes.fetch_add(bytes, std::memory_order_relaxed);
+
+    const uint64_t directTotal = directBytes.load(std::memory_order_relaxed);
+    const uint64_t stagingTotal = stagingBytes.load(std::memory_order_relaxed);
+    const uint64_t total = directTotal + stagingTotal;
+    uint64_t threshold = nextReport.load(std::memory_order_relaxed);
+    if (total >= threshold
+        && nextReport.compare_exchange_strong(threshold,
+             ((total / (64ull * 1024ull * 1024ull)) + 1ull) * (64ull * 1024ull * 1024ull),
+             std::memory_order_relaxed)) {
+      Logger::info(str::format("[dxvk-upload] direct_bytes=", directTotal,
+        " staging_bytes=", stagingTotal, " total_bytes=", total));
+    }
+  }""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """      std::memcpy(stagingSlice.mapPtr(0), pInitialData->pSysMem, stagingSlice.length());
+
+      EmitCs(stagingSize, [""",
+        """      std::memcpy(stagingSlice.mapPtr(0), pInitialData->pSysMem, stagingSlice.length());
+      hpRecordUploadBytes(false, stagingSize);
+
+      EmitCs(stagingSize, [""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    if (pInitialData && pInitialData->pSysMem)
+      std::memcpy(pBuffer->GetMapPtr(), pInitialData->pSysMem, pBuffer->Desc()->ByteWidth);
+    else""",
+        """    if (pInitialData && pInitialData->pSysMem) {
+      std::memcpy(pBuffer->GetMapPtr(), pInitialData->pSysMem, pBuffer->Desc()->ByteWidth);
+      hpRecordUploadBytes(true, pBuffer->Desc()->ByteWidth);
+    } else""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """        auto stagingSize = stagingSlice.length();
+
+        EmitCs(stagingSize, [""",
+        """        auto stagingSize = stagingSlice.length();
+        hpRecordUploadBytes(false, stagingSize);
+
+        EmitCs(stagingSize, [""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    auto formatInfo = image->formatInfo();
+
+    for (uint32_t layer = 0; layer < pTexture->Desc()->ArraySize; layer++) {""",
+        """    auto formatInfo = image->formatInfo();
+    uint64_t hpDirectTextureBytes = 0;
+
+    for (uint32_t layer = 0; layer < pTexture->Desc()->ArraySize; layer++) {""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """              auto size = blockCount.width * formatInfo->elementSize;
+
+              auto dst = pTexture->GetMapPtr""",
+        """              auto size = blockCount.width * formatInfo->elementSize;
+              hpDirectTextureBytes += uint64_t(size);
+
+              auto dst = pTexture->GetMapPtr""")
+replace("src/d3d11/d3d11_initializer.cpp",
+        """    // Initialize the image on the GPU
+    EmitCs(0u, [""",
+        """    hpRecordUploadBytes(true, hpDirectTextureBytes);
+
+    // Initialize the image on the GPU
+    EmitCs(0u, [""")
+
 # ---- Staging allocator phase profiler (diagnostic-only) -------------------
 # Measure queue serialization, pre-flush, GPU retirement and Vulkan allocation.
 # Exact anchors match the pinned Digger1955/dxvk-all revision e9a8af02.
