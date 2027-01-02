@@ -558,6 +558,9 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
     TEX_HASH_FIELD(Format); TEX_HASH_FIELD(SampleDesc); TEX_HASH_FIELD(Usage); TEX_HASH_FIELD(BindFlags);
     TEX_HASH_FIELD(CPUAccessFlags); TEX_HASH_FIELD(MiscFlags);
 #undef TEX_HASH_FIELD
+    // Preflight every subresource before touching texture payload bytes. Large
+    // immutable textures that cannot fit the cache are not cache candidates;
+    // hashing them only adds synchronous CPU work on the resource-creation path.
     uint64_t total = 0;
     const uint32_t count = d->MipLevels * d->ArraySize;
     for (uint32_t i = 0; i < count; ++i) {
@@ -572,30 +575,43 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
             ? uint64_t((width + 3) / 4) * bits * 2
             : uint64_t(width) * bits / 8;
         const uint64_t rows = block_compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
-        if (!row_bytes || init[i].SysMemPitch < row_bytes ||
+        if (!row_bytes || !init[i].SysMemPitch || init[i].SysMemPitch < row_bytes ||
             rows > UINT64_MAX / init[i].SysMemPitch) return false;
         const uint64_t n = uint64_t(init[i].SysMemPitch) * rows;
         if (UINT64_MAX - total < n) return false;
         total += n;
+        if (total > texture_cache_limit_bytes()) return false;
+    }
+
+    // Only cache-sized resources reach the content hash. Include the complete
+    // descriptor and all logical texel bytes; row padding remains excluded.
+    TEX_HASH_FIELD(Width); TEX_HASH_FIELD(Height); TEX_HASH_FIELD(MipLevels); TEX_HASH_FIELD(ArraySize);
+    TEX_HASH_FIELD(Format); TEX_HASH_FIELD(SampleDesc); TEX_HASH_FIELD(Usage); TEX_HASH_FIELD(BindFlags);
+    TEX_HASH_FIELD(CPUAccessFlags); TEX_HASH_FIELD(MiscFlags);
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint32_t mip = i % d->MipLevels;
+        const uint32_t width = std::max(1u, d->Width >> mip);
+        const uint32_t height = std::max(1u, d->Height >> mip);
+        bool block_compressed = false;
+        uint32_t bits = 0;
+        if (!texture_cache_format_layout(d->Format, &bits, &block_compressed)) return false;
+        const uint64_t row_bytes = block_compressed
+            ? uint64_t((width + 3) / 4) * bits * 2
+            : uint64_t(width) * bits / 8;
+        const uint64_t rows = block_compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
         texture_hash_add_pair(&h, &check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
         const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
         if (init[i].SysMemPitch == row_bytes) {
-            // Most tightly packed texture subresources are contiguous. Hash
-            // the whole payload in one pass instead of finalizing the two
-            // fingerprints once per row; dimensions and pitch are already
-            // part of the descriptor fingerprint above.
             const uint64_t payload_bytes = row_bytes * rows;
             if (payload_bytes > SIZE_MAX) return false;
             texture_hash_add_pair(&h, &check, row, size_t(payload_bytes));
         } else {
-            // Preserve row-padding semantics: padding bytes are not texture
-            // content and must not affect cache identity.
             for (uint64_t y = 0; y < rows; ++y)
-                texture_hash_add_pair(&h, &check, row + y * init[i].SysMemPitch, (size_t)row_bytes);
+                texture_hash_add_pair(&h, &check, row + y * init[i].SysMemPitch, size_t(row_bytes));
         }
     }
     *key = h; *verify = check; *bytes = total;
-    return total && total <= texture_cache_limit_bytes();
+    return total != 0;
 }
 
 // Both independent fingerprints are produced in one content pass above.
