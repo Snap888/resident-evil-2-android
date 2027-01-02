@@ -160,7 +160,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
         "namespace dxvk {",
         """namespace dxvk {
 
-  static void hpRecordUploadBytes(bool direct, uint64_t bytes) {
+  static void hpRecordUploadBytes(bool direct, bool texture, uint64_t bytes) {
     static const bool enabled = [] {
       const char* e = std::getenv("HP_DXVK_UPLOAD_TRACE");
       return e && *e && std::atoi(e) != 0;
@@ -168,24 +168,32 @@ replace("src/d3d11/d3d11_initializer.cpp",
     if (!enabled || !bytes)
       return;
 
-    static std::atomic<uint64_t> directBytes { 0 };
-    static std::atomic<uint64_t> stagingBytes { 0 };
+    static std::atomic<uint64_t> directBufferBytes { 0 };
+    static std::atomic<uint64_t> directTextureBytes { 0 };
+    static std::atomic<uint64_t> stagingBufferBytes { 0 };
+    static std::atomic<uint64_t> stagingTextureBytes { 0 };
     static std::atomic<uint64_t> nextReport { 64ull * 1024ull * 1024ull };
-    if (direct)
-      directBytes.fetch_add(bytes, std::memory_order_relaxed);
-    else
-      stagingBytes.fetch_add(bytes, std::memory_order_relaxed);
 
-    const uint64_t directTotal = directBytes.load(std::memory_order_relaxed);
-    const uint64_t stagingTotal = stagingBytes.load(std::memory_order_relaxed);
-    const uint64_t total = directTotal + stagingTotal;
+    auto& counter = direct
+      ? (texture ? directTextureBytes : directBufferBytes)
+      : (texture ? stagingTextureBytes : stagingBufferBytes);
+    counter.fetch_add(bytes, std::memory_order_relaxed);
+
+    const uint64_t directBuffer = directBufferBytes.load(std::memory_order_relaxed);
+    const uint64_t directTexture = directTextureBytes.load(std::memory_order_relaxed);
+    const uint64_t stagingBuffer = stagingBufferBytes.load(std::memory_order_relaxed);
+    const uint64_t stagingTexture = stagingTextureBytes.load(std::memory_order_relaxed);
+    const uint64_t total = directBuffer + directTexture + stagingBuffer + stagingTexture;
     uint64_t threshold = nextReport.load(std::memory_order_relaxed);
     if (total >= threshold
         && nextReport.compare_exchange_strong(threshold,
              ((total / (64ull * 1024ull * 1024ull)) + 1ull) * (64ull * 1024ull * 1024ull),
              std::memory_order_relaxed)) {
-      Logger::info(str::format("[dxvk-upload] direct_bytes=", directTotal,
-        " staging_bytes=", stagingTotal, " total_bytes=", total));
+      Logger::info(str::format("[dxvk-upload] direct_buffer_bytes=", directBuffer,
+        " direct_texture_bytes=", directTexture,
+        " staging_buffer_bytes=", stagingBuffer,
+        " staging_texture_bytes=", stagingTexture,
+        " total_bytes=", total));
     }
   }""")
 replace("src/d3d11/d3d11_initializer.cpp",
@@ -193,7 +201,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
 
       EmitCs(stagingSize, [""",
         """      std::memcpy(stagingSlice.mapPtr(0), pInitialData->pSysMem, stagingSlice.length());
-      hpRecordUploadBytes(false, stagingSize);
+      hpRecordUploadBytes(false, true, stagingSize);
 
       EmitCs(stagingSize, [""")
 replace("src/d3d11/d3d11_initializer.cpp",
@@ -202,7 +210,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
     else""",
         """    if (pInitialData && pInitialData->pSysMem) {
       std::memcpy(pBuffer->GetMapPtr(), pInitialData->pSysMem, pBuffer->Desc()->ByteWidth);
-      hpRecordUploadBytes(true, pBuffer->Desc()->ByteWidth);
+      hpRecordUploadBytes(true, false, pBuffer->Desc()->ByteWidth);
     } else""")
 replace("src/d3d11/d3d11_initializer.cpp",
         """        auto stagingSize = stagingSlice.length();
@@ -231,7 +239,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
 replace("src/d3d11/d3d11_initializer.cpp",
         """    // Initialize the image on the GPU
     EmitCs(0u, [""",
-        """    hpRecordUploadBytes(true, hpDirectTextureBytes);
+        """    hpRecordUploadBytes(true, true, hpDirectTextureBytes);
 
     // Initialize the image on the GPU
     EmitCs(0u, [""")
