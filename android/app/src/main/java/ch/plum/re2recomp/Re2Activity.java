@@ -334,6 +334,8 @@ public class Re2Activity extends SDLActivity {
          * independently opt-in instead of coupling it to Full diagnostics. */
         nativeSetenv("HP_NATIVE_FAST_PROFILE", "0");
         nativeSetenv("HP_THREAD_PROFILE", allLogs ? "1" : "0");
+        /* Sample guest RIPs to identify hot RE Engine functions across workers. */
+        nativeSetenv("W64_PROF", allLogs ? "1" : "0");
         nativeSetenv("HP_GUEST_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("RE2_JIT_PROFILE", allLogs ? "1" : "0");
         nativeSetenv("HP_PACER_TRACE", allLogs ? "1" : "0");
