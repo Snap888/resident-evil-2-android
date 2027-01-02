@@ -445,20 +445,25 @@ static void hp_trace_render_target(ID3D11RenderTargetView* view, const char* rol
 
 // ---- immutable runtime texture cache ---------------------------------------------------------
 namespace {
-struct RuntimeTextureEntry { ID3D11Texture2D* texture = nullptr; uint64_t bytes = 0; uint64_t verify_hash = 0; std::list<uint64_t>::iterator lru; };
+struct RuntimeTextureEntry {
+    ID3D11Texture2D* texture = nullptr;
+    uint64_t bytes = 0;
+    uint64_t verify_hash = 0;
+    bool protected_entry = false;
+    std::list<uint64_t>::iterator lru;
+};
 static std::mutex g_texture_cache_mu;
 static std::unordered_map<uint64_t, RuntimeTextureEntry> g_texture_cache;
-static std::list<uint64_t> g_texture_cache_lru;
-// Direct-mapped ghost history: admit an immutable texture only after its exact
-// content key is observed twice. This prevents one-shot streaming textures from
-// evicting reusable entries while keeping the probation path allocation-free.
-static constexpr size_t kTextureCacheGhostSlots = 8192;
-struct RuntimeTextureGhost { uint64_t key = 0; uint64_t verify_hash = 0; bool seen = false; };
-static RuntimeTextureGhost g_texture_cache_ghost[kTextureCacheGhostSlots];
+// Segmented LRU: first-use resources enter probation; a second use promotes them
+// to protected. Streaming one-offs are evicted before repeatedly used textures.
+static std::list<uint64_t> g_texture_cache_probation_lru;
+static std::list<uint64_t> g_texture_cache_protected_lru;
 static uint64_t g_texture_cache_bytes = 0;
+static uint64_t g_texture_cache_probation_bytes = 0;
+static uint64_t g_texture_cache_protected_bytes = 0;
 static std::atomic<uint64_t> g_texture_cache_hits{0}, g_texture_cache_misses{0}, g_texture_cache_evictions{0};
 static std::atomic<uint64_t> g_texture_cache_hit_bytes{0}, g_texture_cache_miss_bytes{0};
-static std::atomic<uint64_t> g_texture_cache_probationary{0}, g_texture_cache_promoted{0};
+static std::atomic<uint64_t> g_texture_cache_promotions{0}, g_texture_cache_demotions{0};
 static uint64_t texture_cache_limit_bytes() {
     static const uint64_t limit = [] {
         const char* value = std::getenv("HP_TEXTURE_CACHE_LIMIT_MB");
@@ -595,8 +600,38 @@ static ID3D11Texture2D* texture_cache_find(uint64_t key,
         g_texture_cache_miss_bytes.fetch_add(bytes, std::memory_order_relaxed);
         return nullptr;
     }
-    g_texture_cache_lru.splice(g_texture_cache_lru.begin(), g_texture_cache_lru, it->second.lru);
-    it->second.lru = g_texture_cache_lru.begin();
+    if (it->second.protected_entry) {
+        g_texture_cache_protected_lru.splice(g_texture_cache_protected_lru.begin(),
+            g_texture_cache_protected_lru, it->second.lru);
+        it->second.lru = g_texture_cache_protected_lru.begin();
+    } else {
+        g_texture_cache_probation_lru.erase(it->second.lru);
+        g_texture_cache_probation_bytes -= it->second.bytes;
+        g_texture_cache_protected_lru.push_front(key);
+        it->second.lru = g_texture_cache_protected_lru.begin();
+        it->second.protected_entry = true;
+        g_texture_cache_protected_bytes += it->second.bytes;
+        g_texture_cache_promotions.fetch_add(1, std::memory_order_relaxed);
+
+        // Keep 25% of the byte budget available to new/probationary resources.
+        const uint64_t protected_limit = (texture_cache_limit_bytes() * 3) / 4;
+        while (g_texture_cache_protected_bytes > protected_limit &&
+               g_texture_cache_protected_lru.size() > 1) {
+            const uint64_t demote_key = g_texture_cache_protected_lru.back();
+            auto demote = g_texture_cache.find(demote_key);
+            if (demote == g_texture_cache.end()) {
+                g_texture_cache_protected_lru.pop_back();
+                continue;
+            }
+            g_texture_cache_protected_lru.pop_back();
+            g_texture_cache_protected_bytes -= demote->second.bytes;
+            g_texture_cache_probation_lru.push_front(demote_key);
+            demote->second.protected_entry = false;
+            demote->second.lru = g_texture_cache_probation_lru.begin();
+            g_texture_cache_probation_bytes += demote->second.bytes;
+            g_texture_cache_demotions.fetch_add(1, std::memory_order_relaxed);
+        }
+    }
     it->second.texture->AddRef();
     g_texture_cache_hits.fetch_add(1, std::memory_order_relaxed);
     g_texture_cache_hit_bytes.fetch_add(bytes, std::memory_order_relaxed);
@@ -610,33 +645,31 @@ static void texture_cache_insert(uint64_t key, uint64_t verify, uint64_t bytes, 
         auto existing = g_texture_cache.find(key);
         if (existing != g_texture_cache.end()) return;
 
-        const size_t ghost_index = size_t(key ^ (key >> 32)) & (kTextureCacheGhostSlots - 1);
-        RuntimeTextureGhost& ghost = g_texture_cache_ghost[ghost_index];
-        if (!ghost.seen || ghost.key != key || ghost.verify_hash != verify) {
-            ghost.key = key;
-            ghost.verify_hash = verify;
-            ghost.seen = true;
-            g_texture_cache_probationary.fetch_add(1, std::memory_order_relaxed);
-            return;
-        }
-        ghost.seen = false;
-        g_texture_cache_promoted.fetch_add(1, std::memory_order_relaxed);
-
-        while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes() && !g_texture_cache_lru.empty()) {
-            const uint64_t victim_key = g_texture_cache_lru.back();
+        while (g_texture_cache_bytes + bytes > texture_cache_limit_bytes()) {
+            const bool evict_probation = !g_texture_cache_probation_lru.empty();
+            auto& lru = evict_probation
+                ? g_texture_cache_probation_lru : g_texture_cache_protected_lru;
+            if (lru.empty()) break;
+            const uint64_t victim_key = lru.back();
             auto victim = g_texture_cache.find(victim_key);
-            if (victim != g_texture_cache.end()) {
-                g_texture_cache_bytes -= victim->second.bytes;
-                if (victim->second.texture) release.push_back(victim->second.texture);
-                g_texture_cache.erase(victim);
-                g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
-            }
-            g_texture_cache_lru.pop_back();
+            lru.pop_back();
+            if (victim == g_texture_cache.end()) continue;
+            g_texture_cache_bytes -= victim->second.bytes;
+            if (victim->second.protected_entry)
+                g_texture_cache_protected_bytes -= victim->second.bytes;
+            else
+                g_texture_cache_probation_bytes -= victim->second.bytes;
+            if (victim->second.texture) release.push_back(victim->second.texture);
+            g_texture_cache.erase(victim);
+            g_texture_cache_evictions.fetch_add(1, std::memory_order_relaxed);
         }
+        if (g_texture_cache_bytes + bytes > texture_cache_limit_bytes()) return;
         texture->AddRef();
-        g_texture_cache_lru.push_front(key);
-        g_texture_cache.emplace(key, RuntimeTextureEntry{texture, bytes, verify, g_texture_cache_lru.begin()});
+        g_texture_cache_probation_lru.push_front(key);
+        g_texture_cache.emplace(key, RuntimeTextureEntry{
+            texture, bytes, verify, false, g_texture_cache_probation_lru.begin()});
         g_texture_cache_bytes += bytes;
+        g_texture_cache_probation_bytes += bytes;
     }
     // COM Release can enter DXVK destruction paths; never call it under the cache mutex.
     for (auto* victim : release) victim->Release();
@@ -648,9 +681,11 @@ static void texture_cache_clear() {
         release.reserve(g_texture_cache.size());
         for (auto& item : g_texture_cache) if (item.second.texture) release.push_back(item.second.texture);
         g_texture_cache.clear();
-        g_texture_cache_lru.clear();
-        std::memset(g_texture_cache_ghost, 0, sizeof(g_texture_cache_ghost));
+        g_texture_cache_probation_lru.clear();
+        g_texture_cache_protected_lru.clear();
         g_texture_cache_bytes = 0;
+        g_texture_cache_probation_bytes = 0;
+        g_texture_cache_protected_bytes = 0;
     }
     for (auto* texture : release) texture->Release();
 }
@@ -661,15 +696,16 @@ static void texture_cache_report() {
     const uint64_t hit_bytes = g_texture_cache_hit_bytes.load(std::memory_order_relaxed);
     const uint64_t miss_bytes = g_texture_cache_miss_bytes.load(std::memory_order_relaxed);
     if ((hits + misses) && ((hits + misses) % 256 == 0)) {
-        const uint64_t probationary = g_texture_cache_probationary.exchange(0, std::memory_order_relaxed);
-        const uint64_t promoted = g_texture_cache_promoted.exchange(0, std::memory_order_relaxed);
+        const uint64_t promotions = g_texture_cache_promotions.exchange(0, std::memory_order_relaxed);
+        const uint64_t demotions = g_texture_cache_demotions.exchange(0, std::memory_order_relaxed);
         std::lock_guard<std::mutex> lock(g_texture_cache_mu);
-        w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB probationary=%llu promoted=%llu ghost_slots=%llu",
+        w64_log("[texture-cache] hits=%llu misses=%llu hit_bytes=%llu miss_bytes=%llu evictions=%llu entries=%zu resident=%llu KiB limit=%llu KiB probation=%llu KiB protected=%llu KiB promotions=%llu demotions=%llu",
             (unsigned long long)hits, (unsigned long long)misses, (unsigned long long)hit_bytes, (unsigned long long)miss_bytes,
             (unsigned long long)evictions, g_texture_cache.size(),
             (unsigned long long)(g_texture_cache_bytes >> 10), (unsigned long long)(texture_cache_limit_bytes() >> 10),
-            (unsigned long long)probationary, (unsigned long long)promoted,
-            (unsigned long long)kTextureCacheGhostSlots);
+            (unsigned long long)(g_texture_cache_probation_bytes >> 10),
+            (unsigned long long)(g_texture_cache_protected_bytes >> 10),
+            (unsigned long long)promotions, (unsigned long long)demotions);
     }
 }
 } // namespace
