@@ -37,6 +37,16 @@ def replace_all(rel, old, new, expected=None):
         sys.exit(f"prepare_269.py: expected {expected if expected is not None else 'at least 1'} matches in {rel}, found {count}:\n{old[:200]}")
     p.write_text(t.replace(old, new))
 
+def once(old, new, label):
+    """Replace one expected DXVK memory-allocation call site."""
+    rel = "src/dxvk/dxvk_memory.cpp"
+    p = dst / rel
+    t = p.read_text()
+    count = t.count(old)
+    if count != 1:
+        sys.exit(f"prepare_269.py: expected one match for {label} in {rel}, found {count}:\n{old[:200]}")
+    p.write_text(t.replace(old, new, 1))
+
 # ---- Indirect draw batching: allow padded argument records ----------------
 # Keep sequences limited to consecutive offsets and the same D3D11 state.
 replace("src/d3d11/d3d11_context.h",
