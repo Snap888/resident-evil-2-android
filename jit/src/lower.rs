@@ -945,6 +945,7 @@ pub(crate) struct Lowerer<'a, 'b> {
     pub(crate) sig_x87: cranelift_codegen::ir::SigRef,
     pub(crate) sig_x87_4: cranelift_codegen::ir::SigRef,
     pub(crate) sig_unsupported: cranelift_codegen::ir::SigRef,
+    pub(crate) sig_pause: cranelift_codegen::ir::SigRef,
 }
 
 impl<'a, 'b> Lowerer<'a, 'b> {
@@ -2134,10 +2135,22 @@ impl<'a, 'b> Lowerer<'a, 'b> {
 
         let m = ins.mnemonic();
         match m {
+            Mnemonic::Pause => {
+                // x86 PAUSE is a spin-loop hint, not a memory-ordering fence.
+                // Emit the host architecture's spin hint (YIELD on AArch64)
+                // instead of a full Cranelift fence (DMB ISH on ARM64).
+                let fn_addr = self.b.ins().symbol_value(
+                    types::I64,
+                    self.helper_ptr(HelperId::Pause),
+                );
+                self.b.ins().call_indirect(self.sig_pause, fn_addr, &[]);
+                return Ok(false);
+            }
+
             Mnemonic::Nop | Mnemonic::Fnop | Mnemonic::Prefetcht0 | Mnemonic::Prefetcht1
             | Mnemonic::Prefetcht2 | Mnemonic::Prefetchnta | Mnemonic::Prefetchw
-            | Mnemonic::Pause | Mnemonic::Lfence | Mnemonic::Sfence | Mnemonic::Mfence => {
-                if matches!(m, Mnemonic::Pause | Mnemonic::Mfence | Mnemonic::Sfence | Mnemonic::Lfence) {
+            | Mnemonic::Lfence | Mnemonic::Sfence | Mnemonic::Mfence => {
+                if matches!(m, Mnemonic::Mfence | Mnemonic::Sfence | Mnemonic::Lfence) {
                     self.b.ins().fence();
                 }
                 return Ok(false);
@@ -3799,6 +3812,7 @@ pub fn compile_function_for_isa_with_tso(
         let sig_x87 = mk_sig(&mut b, &[types::I64, types::I64, types::I32], Some(types::I32));
         let sig_x87_4 = mk_sig(&mut b, &[types::I64, types::I32, types::I64, types::I32], Some(types::I32));
         let sig_unsupported = mk_sig(&mut b, &[types::I64, types::I64, types::I32], Some(types::I32));
+        let sig_pause = mk_sig(&mut b, &[], None);
 
         let mut blocks = HashMap::with_capacity(decoded.block_starts.len());
         for &start in &decoded.block_starts {
@@ -3842,6 +3856,7 @@ pub fn compile_function_for_isa_with_tso(
             sig_x87,
             sig_x87_4,
             sig_unsupported,
+            sig_pause,
         };
 
         lower.load_state_from_cpu();
@@ -4087,6 +4102,20 @@ mod tests {
         for i in 0..4 {
             cpu.xmm[idx][i * 4..(i + 1) * 4].copy_from_slice(&v[i].to_le_bytes());
         }
+    }
+
+    #[test]
+    fn test_pause_lowers_to_host_spin_hint_helper() {
+        // PAUSE; RET. The ARM64 JIT must carry a relocatable helper reference,
+        // not lower PAUSE to a DMB memory fence.
+        let decoded = decode_snippet(&[0xF3, 0x90, 0xC3]);
+        let isa = make_arm64_isa(false);
+        let compiled = compile_function_for_isa(&decoded, 0, true, isa.as_ref())
+            .expect("ARM64 PAUSE compile failed");
+        assert!(compiled.relocs.iter().any(|(_, id)| *id == HelperId::Pause as u16));
+
+        // Also resolve and execute the host helper relocation on the test host.
+        let _ = run_snippet(&[0xF3, 0x90, 0xC3], |_| {});
     }
 
     #[test]
