@@ -403,3 +403,43 @@ Commits: `44c1d415` добавил raw RIP histogram; `09b04f4e` исправи�
 2. Установить APK и повторить тот же участок/камеру/маршрут: сравнить frame_ms, between_present_cpu_ms, thread-cpu TID 11512/11516/11517/11511, а также общую CPU нагрузку. Проверить, что spin helper действительно вызывается без DMB в AArch64 коде.
 3. Если CPU polling уменьшится, следующая цель — функции 0x141e5ac00 и 0x141e59f2e; до получения имён/семантики не менять их memory management или queue ownership.
 4. Отдельный холодный/прогретый тест с одинаковой сценой и записью температуры/частот устройства нужен, чтобы отделить тепловой троттлинг от изменения нагрузки сцены.
+
+
+## Log 23:18 (2027-01-02) — ring-buffer polling and worker queues
+
+Source: `re2-log-20270102-231818.txt`; App v0.3.14 code 24, Lazy JIT `re2jit-v4`, SM8550 / Adreno 740, Turnip Gen8 V37, DXVK 2.6.9-gplall, 1280x564, Balanced, MAILBOX, 512 MiB texture cache.
+
+### Frame / CPU / GPU
+
+- 20 unique frame-profiler windows after exact-line deduplication. Last ten windows: frame average 60.61 ms; between-Present CPU average 30.76 ms; Present CPU average 0.32 ms; Present wall average 13.20 ms. Last-ten p50 values span 37.1–50.4 ms and p95 spans 56.4–146.2 ms. The maximum frame outlier reaches 4160.9 ms and is not representative of steady-state throughput.
+- The ten frame windows with a following GPU timestamp average 13.73 ms GPU execution (10.73–17.26 ms). CPU work before Present remains the largest sustained component; GPU is still a secondary limit. Present wall time is much larger than Present CPU, indicating wait/queue time rather than CPU execution inside the Present call.
+- The run begins with some near-60-FPS windows (frame avg 17.3–18.5 ms), then later windows degrade to 43–102 ms average. There is no scene marker or thermal/frequency telemetry, so this cannot distinguish scene complexity from thermal throttling or prove a regression.
+
+### Per-thread profile and PE disassembly
+
+- Frame/render host TID 24016 ↔ guest TID 4132: 2240 samples; top function buckets include 0x1424b1814 (9.2%), 0x141ea6f1b (8.3%), and 0x141e49fb0 (7.8%). No single function dominates the frame thread.
+- host TID 24029 ↔ guest TID 4184: 2822 samples; 61.7% in 0x141e5a713 and 33.9% in 0x141e5a670. Disassembly confirms 0x141e5a713 is the hot ring-buffer polling/copy path: it reads cursors 0x1471090b0 and 0x1471090b8, calls 0x141ea2130 (PAUSE; RET) while empty, then copies available bytes and advances the cursors. The caller at 0x141e5a670 is a separate .pdata function.
+- host TID 24033 ↔ guest TID 4200: 1819 samples; 99.9% in 0x141e5ac00. This function is a worker/event queue loop: it waits through WaitForSingleObject, manipulates linked-list nodes, and enters/leaves critical sections. Its sampled guest execution is active queue processing, not time spent sleeping inside the host wait import.
+- host TID 24034 ↔ guest TID 4204: 830 samples; 65.8% in 0x141e5b0b0 and 32.4% in 0x141e59f2e. The latter reads the same cursor pair, checks a 128 KiB ring-buffer threshold and a state flag, waits with PAUSE while the buffer is below threshold, then copies data and updates cursors.
+- host TID 24028 ↔ guest TID 4180: 2210 samples; 25.5% in 0x141e49fb0 and 14.2% in 0x141ddb9d0. The latter repeatedly uses LOCK CMPXCHG to update a packed 32-bit state; after 10,000 failed attempts it executes PAUSE and retries. This is a synchronization/state-transition path; do not change its atomic semantics.
+- host TID 24017 ↔ guest TID 4136: 1875 samples; 15.8% in 0x141ddb9d0, 14.2% in 0x141dc5c4b, and 13.1% in 0x141e49fb0. 0x141dc5c4b includes event/critical-section handling and WaitForSingleObject call sites. Do not patch it without identifying the protected state and ownership.
+- These functions are strongly consistent with worker/streaming and synchronization paths, but the owning subsystem is not established by this PE's available symbols. Do not label them as audio, Wwise, or rendering code solely from nearby objdump symbol names.
+
+### Cache and JIT observations
+
+- Texture cache final counters: 1643 hits / 2965 misses; hit bytes 455.6 MB / miss bytes 1130.2 MB; resident 523845 KiB / 524288 KiB; 1489 evictions. Texture-key computation totals about 396 ms across 19 150-frame windows (about 20.8 ms/window, 0.14 ms/frame); find and insert timings are much smaller. This is measurable but not the primary 30.8 ms/frame CPU cost.
+- PAK cache: 835 hits / 8192 reads (10.2% requests), hit bytes 110.3 MB / miss bytes 1423.7 MB, resident 198886 KiB, no evictions. Low hit rate is consistent with one-pass streaming; do not increase cache limits.
+- 2707 unique JIT-profile entries account for about 14.76 seconds cumulative compile time; p95 compile is 14.52 ms and the maximum is 258.05 ms. This total spans the entire run and is not per-frame time. Without compile-event/frame correlation, it is only a candidate for isolated stalls, not the explanation for sustained late CPU load.
+
+### Targeted JIT backoff change
+
+- The previous change correctly lowered x86 PAUSE to AArch64 YIELD instead of a memory fence. This log still shows the guest queue polling path as a large worker CPU consumer; YIELD is a processor hint and does not deschedule the thread.
+- Added per-thread bounded scheduler backoff in `se_jit_pause()`: on Android/AArch64, every 1024 guest PAUSE instructions also calls `sched_yield()`, then emits the architectural YIELD hint. This gives a runnable producer/consumer peer or lock owner a scheduling opportunity without sleeping on every iteration or changing guest memory ordering.
+- Commit: `af7e6cd9a0237a9105526fef86a899141dc905ec`. JIT lowering tests (host execution + ARM64 codegen) passed; Android APK compilation/verification is still required. This is a measured-target hypothesis, not a claimed FPS gain.
+
+### Next validation
+
+1. Install the APK built from commit `af7e6cd` only after both APK workflows complete and artifact verification succeeds.
+2. Replay the same route/scene after warm-up. Compare the ring-buffer thread's per-thread samples, frame p50/p95, between-Present CPU, GPU timestamps, and long-tail stalls. Host TIDs change each run; correlate by guest TID/start VA and hot function addresses, not by fixed Linux TID.
+3. If queue polling falls but the render-thread CPU remains high, investigate 0x141e5ac00's active list-processing path and 0x141e49fb0 call sites before changing any synchronization.
+4. Keep cache budgets unchanged. The current counters show neither PAK eviction pressure nor a texture-cache hashing cost large enough to justify raising memory limits.
