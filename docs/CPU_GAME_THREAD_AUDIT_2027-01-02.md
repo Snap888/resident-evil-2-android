@@ -273,3 +273,28 @@ atomic increments. При выключенном профайлере остаё
 По логу 22:25 видно, что guest TID в prof-thread (например, 4096) не совпадает с Linux TID в thread-cpu (например, 29456). Поэтому прямое сопоставление двух отчётов по числовому TID невозможно. В registry добавлен host_tid, получаемый через SYS_gettid при attach; prof-thread теперь печатает guest_tid, host_tid, start, samples и live. Это позволит сопоставить горячие guest PCs с реальным CPU time того же Linux thread. Поле samples также показывает объём выборки, чтобы не трактовать 100% от нескольких редких samples как значимую нагрузку.
 
 Изменение диагностическое; оно не меняет расписание потоков или выполнение игры.
+## Улики из лога 22:25 (2027-01-02)
+
+Конфигурация: RE2 Lazy JIT re2jit-v4, Snapdragon 8 Gen 2 / Adreno 740, Turnip V37, DXVK 2.6.9, 1280x564, Balanced, MAILBOX, texture cache 512 MiB.
+
+### CPU и frame pacing
+- В последних 12 окнах по 150 кадров frame_ms avg находится в диапазоне 45.47–64.30 ms; p50 41.9–54.1 ms, p95 52.8–108.5 ms. Между Present основной поток расходует в среднем 18.73–33.49 ms CPU на кадр. Это указывает на сильную CPU-составляющую задержки; измерения не являются контролируемым A/B.
+- В тех же поздних окнах GPU timestamp avg обычно 13–18 ms, max отдельных окон до 79.04 ms. GPU также создаёт тяжёлые пики, но его среднее execution time заметно ниже CPU work между Present.
+- Последние pacer windows: wait_frames=0, late_frames=150/150, late_max до 98.613 ms. Значит, ограничитель 60 FPS не удерживает поток в ожидании; кадры опаздывают из-за работы/ожидания ниже по конвейеру.
+- WSI acquire/fence обычно короткие; present wall имеет редкие длинные выбросы. В одном outlier frame present CPU достиг 55.42 ms. Это отдельный источник редких hitch, но не объясняет устойчивые 45–64 ms frame windows.
+
+### Потоки и горячие guest PCs
+- Per-thread профилировщик выдал 16 отчётных интервалов, 33 активных guest thread в каждом. Главный guest thread: guest TID 4096, start=0x143d8c82c. В первом окне его top PCs: 0x141e39040 (13.9%), 0x141dc1bd9 (10.1%), 0x141e36560 (7.4%).
+- Повторяющийся worker entry start=0x141ea2020 встречается у большинства worker threads. Среди guest hot PCs в агрегированном профиле: 0x141e5ac00, 0x141e5a713, 0x1424de4e0, 0x141e59f2e, 0x141dcb37b, 0x141e5a670, 0x141e5b0b0. Адреса проверены как функции из .pdata текущего re2.exe; символических имён основного engine PDB в бинарнике нет, поэтому имена подсистем пока не приписываются.
+- Общий [prof] histogram в одном окне показывает большую долю потоков в WaitForSingleObject и SleepConditionVariableCS. Это wall-time sampling всех потоков, а не проценты CPU. Не следует принимать 42.2% WaitForSingleObject за 42.2% процессорного времени.
+- Старый лог не позволял связать guest TID с Linux TID из [thread-cpu]. В следующем билде профилировщик печатает оба ID и число samples на поток.
+
+### DXVK, Vulkan и кеши
+- DXVK multi-draw накопительно: indexed_vk_calls=618496, draws=10266354, merged_draws=9647858. Уже объединено около 94% индексированных draw commands; дальнейшее принудительное слияние без проверки совместимости состояния не является приоритетом.
+- Последнее texture-cache состояние: 2099 hits / 2765 misses (около 43.2% запросов), hit_bytes=705330288, miss_bytes=1055521913 (около 40.0% байтов), 1104 evictions; resident 524274 KiB при лимите 524288 KiB. Кеш практически заполнен и вытесняет ресурсы.
+- Последнее PAK cache состояние: 1760 hits / 9216 reads (около 19.1%), hit_bytes=278099569 против miss_bytes=1452611477 (около 16.1% байтов), resident 194800 KiB, без evictions. Суммарно PAK + texture cache занимают около 707 MiB из расчётного бюджета 768 MiB.
+- Последний dxvk-upload snapshot накопительно около 2.03 GB: ~1.06 GB staging textures и ~0.97 GB staging buffers. По накопительным счётчикам нельзя заключить, что весь объём повторно загружается каждый кадр.
+- XAudio2 сообщает underruns=0; аудио underrun не выглядит причиной этих просадок.
+
+### Приоритет следующего этапа
+Сначала сопоставить host_tid из нового prof-thread с [thread-cpu], затем профилировать активный guest PC на JIT safepoint/dispatch boundary для главного frame thread. Только после этого адресно менять RE Engine hot paths. DXVK batching уже близок к насыщению; случайное увеличение кешей или изменение Vulkan очередей не подтверждено этими данными.
