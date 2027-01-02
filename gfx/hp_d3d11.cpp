@@ -589,13 +589,10 @@ static bool immutable_texture_key(const D3D11_TEXTURE2D_DESC* d,
         const uint32_t mip = i % d->MipLevels;
         const uint32_t width = std::max(1u, d->Width >> mip);
         const uint32_t height = std::max(1u, d->Height >> mip);
-        bool block_compressed = false;
-        uint32_t bits = 0;
-        if (!texture_cache_format_layout(d->Format, &bits, &block_compressed)) return false;
         const uint64_t row_bytes = block_compressed
-            ? uint64_t((width + 3) / 4) * bits * 2
+            ? ((uint64_t(width) + 3) / 4) * bits * 2
             : uint64_t(width) * bits / 8;
-        const uint64_t rows = block_compressed ? uint64_t((height + 3) / 4) : uint64_t(height);
+        const uint64_t rows = block_compressed ? ((uint64_t(height) + 3) / 4) : uint64_t(height);
         texture_hash_add_pair(&h, &check, &init[i].SysMemPitch, sizeof(init[i].SysMemPitch));
         const auto* row = static_cast<const uint8_t*>(init[i].pSysMem);
         if (init[i].SysMemPitch == row_bytes) {
