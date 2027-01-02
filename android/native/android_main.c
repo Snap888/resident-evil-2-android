@@ -685,11 +685,20 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
-    /* 384 MiB gives the high-churn RE Engine texture set more reuse headroom
-     * while keeping the retained COM-resource cache bounded on unified memory. */
-    const char *texture_budget_mb = "384";
+    /* The launcher selects a bounded cache tier. Keep a defensive whitelist here as
+     * well: malformed values must never turn into an unbounded COM-resource cache. */
+    const char *requested_texture_budget = getenv("HP_TEXTURE_CACHE_LIMIT_MB");
+    const char *texture_budget_mb = "256";
+    if (requested_texture_budget && (
+        strcmp(requested_texture_budget, "64") == 0 ||
+        strcmp(requested_texture_budget, "128") == 0 ||
+        strcmp(requested_texture_budget, "256") == 0 ||
+        strcmp(requested_texture_budget, "512") == 0 ||
+        strcmp(requested_texture_budget, "1024") == 0 ||
+        strcmp(requested_texture_budget, "2048") == 0))
+        texture_budget_mb = requested_texture_budget;
     setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
-    w64_log("[texture-cache] backend=%s budget=%s MiB (configured maximum)",
+    w64_log("[texture-cache] backend=%s budget=%s MiB (launcher-selected maximum)",
         hp_dxvk_backend_name(), texture_budget_mb);
     if (is_dxvk_269) {
         /* Java supplies a profile-specific directory keyed by graphics preset,
