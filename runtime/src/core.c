@@ -9,6 +9,7 @@
 #include <stdatomic.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
 #ifdef __ANDROID__
@@ -246,7 +247,7 @@ const char *w64_hostfn_name(uint64_t va)
 
 static __thread uint64_t t_cur_slot;
 /* thread registry for the watchdog (W64_WATCH=<seconds>) */
-typedef struct { CPU *c; uint8_t *teb; volatile int64_t slot; uint64_t tid, start_va, prof_total; uint64_t prof_va[64], prof_n[64]; volatile int suspend, parked; } treg_t;
+typedef struct { CPU *c; uint8_t *teb; volatile int64_t slot; uint64_t tid, host_tid, start_va, prof_total; uint64_t prof_va[64], prof_n[64]; volatile int suspend, parked; } treg_t;
 static treg_t g_threads[256];
 static int g_nthreads, g_live_threads;
 static __thread treg_t *t_reg;
@@ -542,7 +543,7 @@ void w64_thread_attach(CPU *c)
     t_reg = NULL;
     for (int i = 0; i < g_nthreads && !t_reg; i++) if (!g_threads[i].c) t_reg = &g_threads[i];   /* entry of an exited thread */
     if (!t_reg && g_nthreads < 256) t_reg = &g_threads[g_nthreads++];
-    if (t_reg) { t_reg->c = c; t_reg->teb = teb; t_reg->slot = -1; t_reg->tid = tid; t_reg->start_va = 0; t_reg->prof_total = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
+    if (t_reg) { t_reg->c = c; t_reg->teb = teb; t_reg->slot = -1; t_reg->tid = tid; t_reg->host_tid = (uint64_t)syscall(SYS_gettid); t_reg->start_va = 0; t_reg->prof_total = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
     g_live_threads++;
     pthread_mutex_unlock(&g_slot_mu);
 }
@@ -573,7 +574,7 @@ void w64_thread_detach(void)
     uint8_t *teb = w64_teb;
     if (!c || !teb) return;
     pthread_mutex_lock(&g_slot_mu);
-    if (t_reg) { t_reg->c = NULL; t_reg->teb = NULL; t_reg->slot = -1; t_reg->tid = 0; t_reg->start_va = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
+    if (t_reg) { t_reg->c = NULL; t_reg->teb = NULL; t_reg->slot = -1; t_reg->tid = 0; t_reg->host_tid = 0; t_reg->start_va = 0; memset(t_reg->prof_va, 0, sizeof t_reg->prof_va); memset(t_reg->prof_n, 0, sizeof t_reg->prof_n); }
     g_live_threads--;
     pthread_mutex_unlock(&g_slot_mu);
     t_reg = NULL;
@@ -857,7 +858,7 @@ static void *profiler(void *arg)
 
             /* Snapshot per-thread guest hot PCs while the registry lock protects
              * slot reuse. Logging/sorting happens after releasing the lock. */
-            struct { uint64_t tid, start, total, va[3], n[3]; } thread_top[256];
+            struct { uint64_t tid, host_tid, start, total, va[3], n[3]; } thread_top[256];
             int thread_count = 0;
             pthread_mutex_lock(&g_slot_mu);
             for (int i = 0; i < g_nthreads; i++) {
@@ -865,6 +866,7 @@ static void *profiler(void *arg)
                 if (!t->c || !t->tid || !t->start_va) continue;
                 int out = thread_count++;
                 thread_top[out].tid = t->tid;
+                thread_top[out].host_tid = t->host_tid;
                 thread_top[out].start = t->start_va;
                 thread_top[out].total = t->prof_total;
                 memset(thread_top[out].va, 0, sizeof thread_top[out].va);
@@ -888,9 +890,11 @@ static void *profiler(void *arg)
             int live_snapshot = g_live_threads;
             pthread_mutex_unlock(&g_slot_mu);
             for (int i = 0; i < thread_count; i++) {
-                w64_log("[prof-thread] tid=%llu start=%#llx live=%d",
+                w64_log("[prof-thread] guest_tid=%llu host_tid=%llu start=%#llx samples=%llu live=%d",
                     (unsigned long long)thread_top[i].tid,
-                    (unsigned long long)thread_top[i].start, live_snapshot);
+                    (unsigned long long)thread_top[i].host_tid,
+                    (unsigned long long)thread_top[i].start,
+                    (unsigned long long)thread_top[i].total, live_snapshot);
                 for (int k = 0; k < 3 && thread_top[i].va[k]; k++)
                     w64_log("[prof-thread]   %5.1f%% pc=%#llx",
                         100.0 * (double)thread_top[i].n[k] /
