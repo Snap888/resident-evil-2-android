@@ -37,6 +37,36 @@ def replace_all(rel, old, new, expected=None):
         sys.exit(f"prepare_269.py: expected {expected if expected is not None else 'at least 1'} matches in {rel}, found {count}:\\n{old[:200]}")
     p.write_text(t.replace(old, new))
 
+# ---- Indirect draw batching: allow padded argument records ----------------
+# Consecutive D3D11 indirect calls on the same argument buffer may use a stride
+# larger than 32 bytes. Vulkan accepts any 4-byte-aligned stride >= command
+# size. The old 32-byte heuristic needlessly split such sequences into one
+# Vulkan draw per D3D11 call. Keep batching restricted to consecutive offsets,
+# the same buffer (SetDrawBuffers emits a command and clears m_csDataType when
+# its cookie changes), and the same graphics state. Use 64-bit arithmetic for
+# the next-offset calculation to avoid wraparound.
+replace("src/d3d11/d3d11_context.h",
+        """    static uint32_t GetIndirectCommandStride(const D3D11CmdDrawIndirectData* cmdData, uint32_t offset, uint32_t minStride) {
+      if (likely(cmdData->stride))
+        return cmdData->offset + cmdData->count * cmdData->stride == offset ? cmdData->stride : 0;
+
+      uint32_t stride = offset - cmdData->offset;
+      return stride >= minStride && stride <= 32 ? stride : 0;
+    }""",
+        """    static uint32_t GetIndirectCommandStride(const D3D11CmdDrawIndirectData* cmdData, uint32_t offset, uint32_t minStride) {
+      if (likely(cmdData->stride)) {
+        const uint64_t nextOffset = uint64_t(cmdData->offset)
+          + uint64_t(cmdData->count) * uint64_t(cmdData->stride);
+        return nextOffset == uint64_t(offset) ? cmdData->stride : 0;
+      }
+
+      if (offset <= cmdData->offset)
+        return 0;
+
+      const uint32_t stride = offset - cmdData->offset;
+      return stride >= minStride && (stride & 3u) == 0u ? stride : 0;
+    }""")
+
 # 1. Generate version.h & buildenv.h
 gen = dst / "generated"
 gen.mkdir(exist_ok=True)
