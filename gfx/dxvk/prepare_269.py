@@ -153,7 +153,7 @@ replace("src/d3d11/d3d11_initializer.cpp",
 # host-visible VkBuffer allocation. No timers or logging on the normal path.
 replace("src/d3d11/d3d11_initializer.cpp",
         "#include \"d3d11_initializer.h\"",
-        "#include \"d3d11_initializer.h\"\\n#include <chrono>\\n#include <cstdlib>")
+        "#include \"d3d11_initializer.h\"\n#include <chrono>\n#include <cstdlib>")
 replace("src/d3d11/d3d11_initializer.cpp",
         """  VkDeviceSize alignedSize = dxvk::align(Size, StagingBufferAlignment);
   VkDeviceSize maxPending = std::max(alignedSize, MaxMemoryInFlight);""",
