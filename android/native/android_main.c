@@ -685,8 +685,9 @@ __attribute__((visibility("default"))) int SDL_main(int argc, char *argv[])
         return 1;
     }
     int is_dxvk_269 = strstr(hp_dxvk_backend_name(), "2.6") != NULL;
-    /* Bound the reusable D3D11 texture cache on unified-memory Android devices. */
-    const char *texture_budget_mb = "256";
+    /* 384 MiB gives the high-churn RE Engine texture set more reuse headroom
+     * while keeping the retained COM-resource cache bounded on unified memory. */
+    const char *texture_budget_mb = "384";
     setenv("HP_TEXTURE_CACHE_LIMIT_MB", texture_budget_mb, 1);
     w64_log("[texture-cache] backend=%s budget=%s MiB (configured maximum)",
         hp_dxvk_backend_name(), texture_budget_mb);
