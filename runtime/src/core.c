@@ -797,8 +797,11 @@ static void *profiler(void *arg)
     (void)arg;
     uint64_t last = w64_now_ns(), total = 0;
     for (;;) {
-        usleep(1000);
-        pthread_mutex_lock(&g_slot_mu);
+        /* Keep diagnostic sampling out of the guest-thread critical path:
+         * 500 Hz is sufficient for a 20 s statistical window, and trylock
+         * avoids making a guest attach/detach wait behind the sampler. */
+        usleep(2000);
+        if (pthread_mutex_trylock(&g_slot_mu) != 0) continue;
         for (int i = 0; i < g_nthreads; i++) {
             treg_t *t = &g_threads[i];
             if (!t->c) continue;
