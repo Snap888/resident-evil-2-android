@@ -66,12 +66,15 @@ of the CPU time between Present calls before changing the fast dispatcher.
 With Full diagnostics / `W64_PROF=1`, the runtime emits both the existing
 all-thread `[prof]` histogram and a separate `[prof-guest]` histogram every
 20 seconds. The guest-only view excludes samples inside host Win32 imports
-(including waits and condition-variable sleeps), so idle worker threads do not
-dilute the relative distribution of guest instruction pointers. Addresses are
-guest virtual addresses, not host/JIT machine-code addresses; they are useful
-for grouping hot guest code and correlating it with the PE image or a symbol
-map. This remains a 1 ms sampling profile, not an exact instruction counter
-or call-stack profile.
+(including waits and condition-variable sleeps) and now validates each sampled
+RIP against the loaded guest PE module map. This second filter is important:
+while a guest thread executes a host import implementation, its saved CPU RIP
+may temporarily point into host helper code even when the import-slot marker
+is no longer active. Those host addresses are discarded rather than mislabeled
+as guest PCs. Addresses retained by this view are guest virtual addresses, not
+host/JIT machine-code addresses; they are useful for grouping hot guest code
+and correlating it with the PE image or a symbol map. This remains a 1 ms
+sampling profile, not an exact instruction counter or call-stack profile.
 
 ## DXVK 2.6.9 pipeline compilation
 
