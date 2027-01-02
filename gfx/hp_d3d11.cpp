@@ -804,8 +804,14 @@ static void gpu_flow_set_uavs(void* context, UINT start, UINT count,
         if (!view) continue;
         ID3D11Resource* resource = nullptr;
         view->GetResource(&resource);
-        resources[i - start] = resource;
-        if (resource) resource->Release();
+        if (resource) {
+            IUnknown* identity = nullptr;
+            if (SUCCEEDED(resource->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&identity))) && identity) {
+                resources[i - start] = identity;
+                identity->Release();
+            }
+            resource->Release();
+        }
     }
     std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
     auto& slots = g_gpu_cs_uav_resources[context];
@@ -825,12 +831,20 @@ static bool gpu_flow_has_bound_uav(void* context) {
 }
 static bool gpu_flow_indirect_matches_uav(void* context, void* args_buffer) {
     if (!context || !args_buffer) return false;
-    std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
-    auto it = g_gpu_cs_uav_resources.find(context);
-    if (it == g_gpu_cs_uav_resources.end()) return false;
-    for (void* resource : it->second)
-        if (resource && resource == args_buffer) return true;
-    return false;
+    IUnknown* args_identity = nullptr;
+    auto* args = reinterpret_cast<IUnknown*>(args_buffer);
+    if (FAILED(args->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&args_identity))) || !args_identity)
+        return false;
+    bool matched = false;
+    {
+        std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
+        auto it = g_gpu_cs_uav_resources.find(context);
+        if (it != g_gpu_cs_uav_resources.end())
+            for (void* resource : it->second)
+                if (resource && resource == args_identity) { matched = true; break; }
+    }
+    args_identity->Release();
+    return matched;
 }
 static bool d3d11_profile_on() {
     static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
