@@ -804,6 +804,10 @@ static std::atomic<uint64_t> g_gpu_flow_dispatch_indirect_match{0};
 static std::atomic<uint64_t> g_gpu_flow_copy_structure{0};
 static std::atomic<uint64_t> g_gpu_flow_copy_from_dispatched_uav{0};
 static std::atomic<uint64_t> g_gpu_flow_uav_bind_resources{0};
+static std::atomic<uint64_t> g_gpu_flow_indirect_args_created{0};
+static std::atomic<uint64_t> g_gpu_flow_indirect_args_uav_created{0};
+static std::atomic<uint64_t> g_gpu_flow_unverified_draw_matches{0};
+static std::vector<IUnknown*> g_gpu_flow_indirect_arg_buffers;
 
 static IUnknown* gpu_flow_identity(IUnknown* object) {
     if (!object) return nullptr;
@@ -865,6 +869,29 @@ static void gpu_flow_set_uavs(void* context, UINT start, UINT count,
         if (old) g_gpu_flow_uav_bind_resources.fetch_add(1, std::memory_order_relaxed);
     }
 }
+static void gpu_flow_mark_indirect_args(ID3D11Buffer* buffer, const D3D11_BUFFER_DESC* desc) {
+    if (!buffer || !desc || !(desc->MiscFlags & D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS)) return;
+    IUnknown* identity = gpu_flow_identity(buffer);
+    if (!identity) return;
+    std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
+    if (std::find(g_gpu_flow_indirect_arg_buffers.begin(),
+        g_gpu_flow_indirect_arg_buffers.end(), identity) != g_gpu_flow_indirect_arg_buffers.end()) {
+        identity->Release();
+        return;
+    }
+    if (g_gpu_flow_indirect_arg_buffers.size() >= 512) {
+        identity->Release();
+        return;
+    }
+    g_gpu_flow_indirect_arg_buffers.push_back(identity); // retain identity until process teardown
+    g_gpu_flow_indirect_args_created.fetch_add(1, std::memory_order_relaxed);
+    if (desc->BindFlags & D3D11_BIND_UNORDERED_ACCESS)
+        g_gpu_flow_indirect_args_uav_created.fetch_add(1, std::memory_order_relaxed);
+}
+static bool gpu_flow_is_indirect_args(IUnknown* identity) {
+    return std::find(g_gpu_flow_indirect_arg_buffers.begin(),
+        g_gpu_flow_indirect_arg_buffers.end(), identity) != g_gpu_flow_indirect_arg_buffers.end();
+}
 static void gpu_flow_record_dispatch(void* context) {
     std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
     auto it = g_gpu_flow_contexts.find(context);
@@ -923,13 +950,14 @@ static int gpu_flow_indirect_match(void* context, void* args_buffer) {
         auto it = g_gpu_flow_contexts.find(context);
         if (it != g_gpu_flow_contexts.end()) {
             const auto& state = it->second;
+            const bool is_indirect_args = gpu_flow_is_indirect_args(identity);
             if (std::find(state.dispatch_written.begin(), state.dispatch_written.end(), identity)
                     != state.dispatch_written.end())
-                match = 1;
+                match = is_indirect_args ? 1 : 3;
             else if (std::find(state.copy_count_destinations.begin(),
                     state.copy_count_destinations.end(), identity)
                     != state.copy_count_destinations.end())
-                match = 2;
+                match = is_indirect_args ? 2 : 4;
         }
     }
     identity->Release();
@@ -1013,6 +1041,8 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
         const int match = gpu_flow_indirect_match(c, reinterpret_cast<void*>(a[1]));
         if (match == 1) g_gpu_flow_indirect_uav_match.fetch_add(1, std::memory_order_relaxed);
         else if (match == 2) g_gpu_flow_indirect_copy_match.fetch_add(1, std::memory_order_relaxed);
+        else if (match == 3 || match == 4)
+            g_gpu_flow_unverified_draw_matches.fetch_add(1, std::memory_order_relaxed);
         return call();
     }
     case NK_GPU_COPY_STRUCTURE_COUNT:
@@ -1124,6 +1154,10 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             }
         }
         if (uint32_t(r) == 0 && d) {
+            if (profile_buffer && (d->MiscFlags & D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS) && a[3]) {
+                ID3D11Buffer* created = *reinterpret_cast<ID3D11Buffer**>(a[3]);
+                gpu_flow_mark_indirect_args(created, d);
+            }
             if (profile_buffer) buffer_signature_record(*d);
             int k = d->Usage == D3D11_USAGE_STAGING ? RK_STAGING : (d->BindFlags & D3D11_BIND_VERTEX_BUFFER) ? RK_VB
                   : (d->BindFlags & D3D11_BIND_INDEX_BUFFER) ? RK_IB : (d->BindFlags & D3D11_BIND_CONSTANT_BUFFER) ? RK_CB
@@ -1802,15 +1836,20 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                     const uint64_t flow_dispatch_indirect_match = g_gpu_flow_dispatch_indirect_match.exchange(0, std::memory_order_relaxed);
                     const uint64_t flow_copy = g_gpu_flow_copy_structure.exchange(0, std::memory_order_relaxed);
                     const uint64_t flow_copy_source = g_gpu_flow_copy_from_dispatched_uav.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_unverified = g_gpu_flow_unverified_draw_matches.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_args_created = g_gpu_flow_indirect_args_created.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_args_uav = g_gpu_flow_indirect_args_uav_created.exchange(0, std::memory_order_relaxed);
                     const uint64_t flow_uav = g_gpu_flow_uav_bind_resources.exchange(0, std::memory_order_relaxed);
                     w64_log("[gpu-driven-d3d11] 150f dispatch_total=%llu direct_draw_total=%llu indirect_draw_total=%llu%s",
                         (unsigned long long)gpu_dispatches, (unsigned long long)gpu_direct_draws,
                         (unsigned long long)gpu_indirect_draws,
                         gpu_used ? gpu_detail : " (no compute/indirect/draw/UAV calls observed)");
-                    w64_log("[gpu-flow] 150f dispatch_with_bound_uav=%llu dispatch_written_resources=%llu dispatch_indirect_args_match=%llu draw_indirect_args_match_dispatch_uav=%llu draw_indirect_args_match_copy_count_dest=%llu cs_uav_resource_binds=%llu copy_structure_count=%llu copy_from_dispatched_uav=%llu",
+                    w64_log("[gpu-flow] 150f dispatch_with_bound_uav=%llu dispatch_written_resources=%llu dispatch_indirect_args_match=%llu draw_indirect_args_match_confirmed_dispatch_uav=%llu draw_indirect_args_match_confirmed_copy_count=%llu draw_indirect_args_match_unverified=%llu indirect_args_buffers_created=%llu indirect_args_uav_buffers_created=%llu cs_uav_resource_binds=%llu copy_structure_count=%llu copy_from_dispatched_uav=%llu",
                         (unsigned long long)flow_dispatch, (unsigned long long)flow_written,
                         (unsigned long long)flow_dispatch_indirect_match,
                         (unsigned long long)flow_match, (unsigned long long)flow_copy_match,
+                        (unsigned long long)flow_unverified,
+                        (unsigned long long)flow_args_created, (unsigned long long)flow_args_uav,
                         (unsigned long long)flow_uav, (unsigned long long)flow_copy,
                         (unsigned long long)flow_copy_source);
                     gpu_flow_reset_window();
