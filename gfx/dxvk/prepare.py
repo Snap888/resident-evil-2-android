@@ -97,6 +97,42 @@ replace("src/dxvk/dxvk_context.cpp",
             " draws=", draws, " merged_draws=", draws - calls));
       }""")
 
+# ---- Fast path for unchanged compute UAV bindings ------------------------
+# The common repeated binding of the same UAV pointers cannot introduce a new
+# hazard: conflicting RTV/SRV/UAV transitions are resolved when those states
+# change. Preserve explicit counter resets and maxCount bookkeeping.
+replace("src/d3d11/d3d11_context.cpp",
+        """    D3D10DeviceLock lock = LockContext();
+
+    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))""",
+        """    D3D10DeviceLock lock = LockContext();
+
+    bool hpSameUavs = true;
+    for (uint32_t i = 0; i < NumUAVs; i++) {
+      auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
+      if (m_state.uav.views[StartSlot + i] != uav) {
+        hpSameUavs = false;
+        break;
+      }
+    }
+
+    if (hpSameUavs) {
+      if (pUAVInitialCounts) {
+        for (uint32_t i = 0; i < NumUAVs; i++) {
+          auto uav = static_cast<D3D11UnorderedAccessView*>(ppUnorderedAccessViews[i]);
+          auto ctr = pUAVInitialCounts[i];
+          if (ctr != ~0u && uav && uav->HasCounter())
+            UpdateUnorderedAccessViewCounter(uav, ctr);
+        }
+      }
+
+      m_state.uav.maxCount = std::clamp(StartSlot + NumUAVs,
+        m_state.uav.maxCount, uint32_t(m_state.uav.views.size()));
+      return;
+    }
+
+    if (TestRtvUavHazards(0, nullptr, NumUAVs, ppUnorderedAccessViews))""")
+
 # ---- ARM64: no x86 intrinsics -------------------------------------------
 replace("src/util/util_bit.h", "#pragma once", "#pragma once\n#include <cstdint>")
 replace("src/util/util_bit.h", "#ifndef _MSC_VER", "#if defined(__i386__) || defined(__x86_64__)\n#ifndef _MSC_VER")
