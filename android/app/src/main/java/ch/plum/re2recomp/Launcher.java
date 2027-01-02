@@ -476,6 +476,7 @@ public class Launcher extends Activity {
           .append(" driver=").append(p.getString(VulkanDriverManager.PREF_DRIVER_MODE, "auto"))
           .append(" touch=").append(p.getString(PREF_TOUCH, "auto"))
           .append(" dxvk=").append(p.getString(PREF_DXVK_BACKEND, "1.9.2"))
+          .append(" texture_cache_mb=").append(p.getInt(PREF_TEXTURE_CACHE_MB, 256))
           .append(" present=").append(p.getString(PREF_DXVK_PRESENT_MODE, "auto"))
           .append(" wsi_trace=").append(p.getBoolean(PREF_WSI_TRACE, false))
           .append(" gpu_timestamps=").append(p.getBoolean(PREF_GPU_PROFILE, false)).append('\n');
