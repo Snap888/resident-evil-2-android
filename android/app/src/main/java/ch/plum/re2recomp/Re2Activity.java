@@ -346,6 +346,12 @@ public class Re2Activity extends SDLActivity {
                 ? in.getStringExtra("dxvk_backend")
                 : prefs.getString(Launcher.PREF_DXVK_BACKEND, "1.9.2");
         nativeSetenv("RE2_DXVK_BACKEND", dxvkBackend != null ? dxvkBackend : "1.9.2");
+        int textureCacheMb = (in != null && in.hasExtra("texture_cache_mb"))
+                ? in.getIntExtra("texture_cache_mb", 256)
+                : prefs.getInt(Launcher.PREF_TEXTURE_CACHE_MB, 256);
+        if (textureCacheMb != 64 && textureCacheMb != 128 && textureCacheMb != 256 && textureCacheMb != 512 && textureCacheMb != 1024 && textureCacheMb != 2048) textureCacheMb = 256;
+        nativeSetenv("HP_TEXTURE_CACHE_LIMIT_MB", String.valueOf(textureCacheMb));
+        Log.i("RE2Recomp", "DXVK immutable texture cache budget: " + textureCacheMb + " MiB");
         Log.i("RE2Recomp", "DXVK backend requested: " + dxvkBackend);
         boolean dxvkAsync = (in != null && in.hasExtra("dxvk_async"))
                 ? in.getBooleanExtra("dxvk_async", true)
