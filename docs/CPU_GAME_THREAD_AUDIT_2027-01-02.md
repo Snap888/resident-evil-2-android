@@ -371,3 +371,12 @@ atomic increments. При выключенном профайлере остаё
 3. Do not alter `LOCK CMPXCHG`, event waits, or guest ring-buffer code without call-site/ownership analysis. The `CPU.rip` sampler reports PE function buckets, not instruction-level cycle attribution.
 4. Next useful test: replay the same fixed route/scene for 3–5 minutes after shader/asset warmup, capture one run with Full diagnostics OFF and one with it ON. Compare frame p50/p95, main-thread CPU, GPU timestamps, process CPU, and Android thermal/frequency telemetry. The current log contains no thermal/frequency data, so it cannot distinguish scene complexity from thermal throttling.
 5. For deeper guest attribution, add a low-overhead call-site/caller histogram around the three hot worker functions or use a symbolized engine build; do not inject speculative guest patches.
+
+
+### Диагностика после лога 22:49: raw RIP по каждому потоку
+
+В `runtime/src/core.c` добавлен второй независимый per-thread histogram точных guest RIP (`prof_pc_va/prof_pc_n`) рядом с существующими `.pdata` function buckets. В следующем Full diagnostics логе появятся строки `[prof-thread-pc] ... rip=...`; существующие `[prof-thread] ... function=...` сохраняют группировку по функции. Это позволит проверить, распределяются ли samples по телу горячей функции или `CPU.rip` остаётся на одной точке входа/dispatch boundary. Raw-PC и function histogram имеют независимые таблицы и независимый проход при формировании top-3.
+
+Это диагностическая доработка, а не ускорение игрового кода. Она добавляет ещё один небольшой hash update на guest sample при включённом `W64_PROF`; overhead должен быть измерен A/B. Не использовать raw RIP как доказательство instruction-level CPU cycles: это statistical sampling 500 Hz, а не hardware PMU/per-instruction profiler.
+
+Commits: `44c1d415` добавил raw RIP histogram; `09b04f4e` исправил независимый проход raw-PC buckets при отчёте. Следующая сборка должна пройти CI, прежде чем использовать APK.
