@@ -902,14 +902,18 @@ static int gpu_flow_indirect_match(void* context, void* args_buffer) {
         if (!queried) return 0;
         std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
         auto& cache = g_gpu_flow_contexts[context].indirect_identity_cache;
-        auto inserted = cache.emplace(args_buffer, queried);
-        if (inserted.second) {
-            identity = queried; // cache owns queried; take a separate local reference
-            identity->AddRef();
+        if (cache.size() >= 256) {
+            identity = queried; // bounded cache: use this temporary reference for this call only
         } else {
-            queried->Release();
-            identity = inserted.first->second;
-            if (identity) identity->AddRef();
+            auto inserted = cache.emplace(args_buffer, queried);
+            if (inserted.second) {
+                identity = queried; // cache owns queried; take a separate local reference
+                identity->AddRef();
+            } else {
+                queried->Release();
+                identity = inserted.first->second;
+                if (identity) identity->AddRef();
+            }
         }
     }
     if (!identity) return 0;
@@ -951,7 +955,7 @@ static void gpu_flow_copy_structure_count(void* context, ID3D11Buffer* destinati
         auto& state = g_gpu_flow_contexts[context];
         source_was_dispatched = std::find(state.dispatch_written.begin(),
             state.dispatch_written.end(), source) != state.dispatch_written.end();
-        if (source_was_dispatched &&
+        if (source_was_dispatched && state.copy_count_destinations.size() < 128 &&
             std::find(state.copy_count_destinations.begin(),
                 state.copy_count_destinations.end(), dest) == state.copy_count_destinations.end()) {
             state.copy_count_destinations.push_back(dest); // keep the QI reference
