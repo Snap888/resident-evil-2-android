@@ -294,3 +294,13 @@ The latest 1.9.2 window measured 281 texture key computations / 35.77 ms CPU (ab
 
 
 The slow-buffer trace also identifies a startup allocation burst: both backends spend ~43–45 ms in a single 64 MiB default-usage vertex-buffer CreateBuffer with initial data at frame 0; 1.9.2 additionally reports a 32 MiB vertex buffer at 21.06 ms, and 2.6.9 a 32 MiB one at 22.03 ms. These are startup stalls, distinct from the later 2–18 ms scene-streaming allocations. Do not pool/reuse these DEFAULT buffers by descriptor: later UpdateSubresource/Copy operations may mutate them, and descriptor equality does not establish content or lifetime identity.
+
+
+## 2027-01-02 follow-up: selectable texture-cache tiers and Vulkan multi-draw validation
+
+- Added a launcher selector for the immutable D3D11 texture cache: 64, 128, 256, 512, 1024 or 2048 MiB. The selected value is passed through the game Activity and validated again in native startup before setting `HP_TEXTURE_CACHE_LIMIT_MB`. Invalid values fall back to 256 MiB. The diagnostic header and runtime log include the effective limit.
+- The default is 256 MiB, not 1024/2048 MiB: the cache retains COM texture objects and competes with the PAK cache, Vulkan allocations, game memory and Android's shared-memory budget. Larger tiers are user-selectable but must be validated for memory pressure and LMK before recommending them.
+- Updated indirect-draw stride validation in both DXVK preparation pipelines. Both explicit and inferred strides must be at least the Vulkan command structure size and 4-byte aligned; next-offset arithmetic is 64-bit. This preserves the contiguous argument-record requirement while permitting valid padded records larger than 32 bytes.
+- Added backend-specific `[dxvk-multidraw]` counters at the actual indexed Vulkan indirect-command recording point. DXVK 1.9.2 counts `drawCount > 1` on its direct path; DXVK 2.6.9 counts only the branch that emits one Vulkan multi-draw command, excluding the order-sensitive barrier fallback that emits separate commands. This replaces candidate-run estimates with actual recorded multi-draw counts.
+- The counters report cumulative actual Vulkan multi-draw command calls, indexed draw records and merged draw count every 4096 multi-draw commands. They are instrumentation, not a performance claim. Compare CPU time per frame and actual command counts in matched device captures.
+- No texture-cache tier above 384 MiB is recommended until a 512 MiB run is checked for peak process memory, Vulkan heap budget, Android LMK and texture-cache eviction/hit-byte changes. Do not interpret a higher cache hit ratio alone as proof of higher FPS.
