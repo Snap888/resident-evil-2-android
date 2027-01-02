@@ -785,6 +785,53 @@ static void hp_thread_cpu_report() {
     w64_log("[thread-cpu] snapshot threads=%u process_cpu_ms=%.2f task_sum_ms=%.2f top=[%s]",
         count, double(process_delta) / 1000000.0, thread_ms, top);
 }
+// GPU-driven flow correlation: record the resource identities currently exposed through
+// CS UAV slots, then check whether an indirect draw consumes one of those same resources.
+// Raw identities are used only while the context keeps the UAV bound; no COM reference is retained.
+static std::mutex g_gpu_flow_mu;
+static std::unordered_map<void*, std::vector<void*>> g_gpu_cs_uav_resources;
+static std::atomic<uint64_t> g_gpu_flow_dispatch_with_uav{0};
+static std::atomic<uint64_t> g_gpu_flow_indirect_uav_match{0};
+static std::atomic<uint64_t> g_gpu_flow_copy_structure{0};
+static std::atomic<uint64_t> g_gpu_flow_uav_bind_resources{0};
+static void gpu_flow_set_uavs(void* context, UINT start, UINT count,
+                              ID3D11UnorderedAccessView* const* views) {
+    if (!context || start >= D3D11_PS_CS_UAV_REGISTER_COUNT) return;
+    const UINT end = std::min<UINT>(D3D11_PS_CS_UAV_REGISTER_COUNT, start + count);
+    std::vector<void*> resources(end - start, nullptr);
+    for (UINT i = start; i < end; ++i) {
+        ID3D11UnorderedAccessView* view = views ? views[i - start] : nullptr;
+        if (!view) continue;
+        ID3D11Resource* resource = nullptr;
+        view->GetResource(&resource);
+        resources[i - start] = resource;
+        if (resource) resource->Release();
+    }
+    std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
+    auto& slots = g_gpu_cs_uav_resources[context];
+    if (slots.size() < D3D11_PS_CS_UAV_REGISTER_COUNT)
+        slots.resize(D3D11_PS_CS_UAV_REGISTER_COUNT, nullptr);
+    for (UINT i = start; i < end; ++i) {
+        slots[i] = resources[i - start];
+        if (slots[i]) g_gpu_flow_uav_bind_resources.fetch_add(1, std::memory_order_relaxed);
+    }
+}
+static bool gpu_flow_has_bound_uav(void* context) {
+    std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
+    auto it = g_gpu_cs_uav_resources.find(context);
+    if (it == g_gpu_cs_uav_resources.end()) return false;
+    for (void* resource : it->second) if (resource) return true;
+    return false;
+}
+static bool gpu_flow_indirect_matches_uav(void* context, void* args_buffer) {
+    if (!context || !args_buffer) return false;
+    std::lock_guard<std::mutex> lock(g_gpu_flow_mu);
+    auto it = g_gpu_cs_uav_resources.find(context);
+    if (it == g_gpu_cs_uav_resources.end()) return false;
+    for (void* resource : it->second)
+        if (resource && resource == args_buffer) return true;
+    return false;
+}
 static bool d3d11_profile_on() {
     static const bool enabled = [] { const char* e = std::getenv("HP_D3D11_PROFILE"); return e && *e && std::atoi(e) != 0; }();
     return enabled;
@@ -811,6 +858,28 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
     };
     auto* c = reinterpret_cast<ID3D11DeviceContext*>(a[0]);
     switch (kind) {
+    case NK_GPU_CS_UAV: {
+        const UINT start = UINT(a[1]);
+        const UINT count = UINT(a[2]);
+        auto** views = reinterpret_cast<ID3D11UnorderedAccessView* const*>(a[3]);
+        gpu_flow_set_uavs(c, start, count, views);
+        return call();
+    }
+    case NK_GPU_DISPATCH: {
+        if (gpu_flow_has_bound_uav(c))
+            g_gpu_flow_dispatch_with_uav.fetch_add(1, std::memory_order_relaxed);
+        return call();
+    }
+    case NK_GPU_DRAW_INDEXED_INDIRECT:
+    case NK_GPU_DRAW_INDIRECT: {
+        if (gpu_flow_indirect_matches_uav(c, reinterpret_cast<void*>(a[1])))
+            g_gpu_flow_indirect_uav_match.fetch_add(1, std::memory_order_relaxed);
+        return call();
+    }
+    case NK_GPU_COPY_STRUCTURE_COUNT: {
+        g_gpu_flow_copy_structure.fetch_add(1, std::memory_order_relaxed);
+        return call();
+    }
     case NK_RTTRACE: {
         uint64_t result = call();
         UINT count = UINT(a[1] > 8 ? 8 : a[1]);
@@ -1582,10 +1651,17 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                             double(wall_ns) / 1000000.0);
                         if (n > 0) gpu_used += std::min(size_t(n), sizeof(gpu_detail) - gpu_used - 1);
                     }
+                    const uint64_t flow_dispatch = g_gpu_flow_dispatch_with_uav.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_match = g_gpu_flow_indirect_uav_match.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_copy = g_gpu_flow_copy_structure.exchange(0, std::memory_order_relaxed);
+                    const uint64_t flow_uav = g_gpu_flow_uav_bind_resources.exchange(0, std::memory_order_relaxed);
                     w64_log("[gpu-driven-d3d11] 150f dispatch_total=%llu direct_draw_total=%llu indirect_draw_total=%llu%s",
                         (unsigned long long)gpu_dispatches, (unsigned long long)gpu_direct_draws,
                         (unsigned long long)gpu_indirect_draws,
                         gpu_used ? gpu_detail : " (no compute/indirect/draw/UAV calls observed)");
+                    w64_log("[gpu-flow] 150f dispatch_with_bound_uav=%llu indirect_args_same_as_bound_uav=%llu cs_uav_resource_binds=%llu copy_structure_count=%llu",
+                        (unsigned long long)flow_dispatch, (unsigned long long)flow_match,
+                        (unsigned long long)flow_uav, (unsigned long long)flow_copy);
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
                             (unsigned long long)tex_calls, double(tex_cpu_ns) / 1000000.0, double(tex_wall_ns) / 1000000.0,
