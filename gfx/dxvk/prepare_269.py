@@ -91,6 +91,21 @@ replace("src/dxvk/dxvk_context.cpp",
           // Assume this is an automatically merged draw, if the app
           // explicitly uses multidraw then don't count it as merged.""")
 
+# ---- Avoid an empty pre-flush for a single oversized staging upload ------
+# An upload larger than MaxMemoryPerSubmission must still be flushed after it
+# is recorded (EmitCs enforces that). Flushing before allocation when there is
+# no staging upload in flight only creates an empty submission boundary.
+replace("src/d3d11/d3d11_initializer.cpp",
+        """        // Flush pending commands to guarantee forward progress
+        if (m_memoryRecorded - m_memorySignaled + alignedSize > MaxMemoryPerSubmission)
+          ExecuteFlushLocked();""",
+        """        // Flush only when older staging uploads are actually pending.
+        // If this is the first (possibly oversized) upload, there is nothing
+        // to retire yet; EmitCs will flush it after recording the upload.
+        const VkDeviceSize pendingMemory = m_memoryRecorded - m_memorySignaled;
+        if (pendingMemory && pendingMemory + alignedSize > MaxMemoryPerSubmission)
+          ExecuteFlushLocked();")
+
 # 1. Generate version.h & buildenv.h
 gen = dst / "generated"
 gen.mkdir(exist_ok=True)
