@@ -75,8 +75,8 @@ replace("src/d3d11/d3d11_context.h",
 # ---- Actual Vulkan multi-draw telemetry ----------------------------------
 # DXVK Native 1.9.2 has a direct indexed-indirect recording path (no generic
 # unroll/barrier branch). Count only calls with Vulkan drawCount > 1.
-replace("src/dxvk/dxvk_context.cpp", "#include <cstring>\\n",
-        "#include <cstring>\\n#include <atomic>\\n")
+replace("src/dxvk/dxvk_context.cpp", "#include <cstring>\n",
+        "#include <cstring>\n#include <atomic>\n")
 replace("src/dxvk/dxvk_context.cpp",
         """      m_cmd->cmdDrawIndexedIndirect(
         descriptor.buffer.buffer,
