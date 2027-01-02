@@ -253,3 +253,18 @@ atomic increments. При выключенном профайлере остаё
 - потоковую синхронизацию и resource lifetime.
 
 Ожидаемый эффект — меньше host-side lookup работы на частых guest dispatches. Изменение не доказывает прирост FPS; проверить его нужно A/B на одной сцене с Full diagnostics выключенным, сравнив `between_present_cpu_ms`, frame p50/p95 и CPU/TID.
+
+## Per-thread guest-PC histogram (2027-01-02)
+
+Добавлен второй уровень атрибуции в W64_PROF: для каждого активного guest thread сохраняются tid, start_va и ограниченная таблица из 64 guest-PC buckets. На каждом профилирующем sample адрес добавляется в histogram соответствующего registry slot. Каждые 20 секунд profiler делает snapshot под g_slot_mu, сбрасывает окно thread-local histogram и выполняет логирование уже после unlock.
+
+Новые строки:
+- [prof-thread] tid=... start=... live=... — guest TID и адрес запуска потока.
+- [prof-thread] ... pc=... — до трёх самых часто встреченных guest PCs этого потока; проценты считаются от всех samples потока в текущем окне, а не только от top-3.
+- Таблица очищается при attach/detach и повторном использовании registry slot, чтобы данные разных потоков не смешивались.
+
+Ограничения:
+- Это разрез существующего sampled CPU.rip, а не новый JIT-aware call-stack profiler. Если JIT исполняет блок и mirror CPU.rip не обновляется на каждой инструкции, выборка может отражать boundary/stale PC.
+- Thread-local buckets имеют фиксированный размер 64; при заполнении новые уникальные адреса могут не попасть в histogram. Счётчик prof_total продолжает учитывать все guest samples.
+- Sampling выполняется только для адресов внутри guest PE module; host imports/waits остаются вне guest-PC histogram.
+- Профилирование включено только при W64_PROF; оно диагностическое и само по себе не ускоряет игру.
