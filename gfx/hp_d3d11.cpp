@@ -1165,12 +1165,26 @@ static bool gpu_flow_trace_on() {
     return enabled;
 }
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
+    const bool profile = d3d11_profile_on();
+    const bool flow = gpu_flow_trace_on();
+
+    /* In normal gameplay, GPU command forwarding needs no bridge-side
+     * inspection. Bypass the profiling lambda and command-kind switch for
+     * the hot D3D11 command range when both diagnostic features are off.
+     * Resource creation, render-target tracing and texture-cache hooks keep
+     * their existing specialized paths below. */
+    if (!profile && !flow &&
+        ((kind >= NK_GPU_DISPATCH && kind <= NK_GPU_DRAW_INDEXED_INSTANCED) ||
+         kind == NK_GPU_CLEAR_STATE))
+        return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5],
+            a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+
     /* Indirect-run candidate tracking is diagnostic correlation, not runtime
      * work. Keep it behind the invasive GPU-flow switch rather than touching
      * every draw in ordinary Full diagnostics. */
-    if (gpu_flow_trace_on()) gpu_flow_note_indirect_call(kind, a);
+    if (flow) gpu_flow_note_indirect_call(kind, a);
     auto call = [&]() {
-        if (!d3d11_profile_on())
+        if (!profile)
             return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
         if (kind < 0 || kind >= 96)
             return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
