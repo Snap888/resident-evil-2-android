@@ -1385,16 +1385,20 @@ static void ReadFile_(CPU *c)
             uint64_t tid = w64_thread_id();
             off_t previous_end = __atomic_load_n(&o->last_read_end, __ATOMIC_RELAXED);
             uint64_t previous_tid = __atomic_load_n(&o->last_read_tid, __ATOMIC_RELAXED);
-            /* Only prefetch after contiguous ranges from one guest thread. On
-             * FUSE-backed /storage, use a smaller 128 KiB hint and at most one
-             * hint per 512 KiB of forward progress; direct files keep 256 KiB. */
-            if (previous_tid == tid && previous_end == off && requested >= (128u << 10)) {
+            /* Predict only after contiguous ranges from the same guest thread.
+             * On shared /storage (FUSE), issue a much smaller 64 KiB hint and
+             * throttle it to one per MiB of forward progress. The isolated
+             * low-priority worker runs only when demand I/O is idle, so this
+             * never occupies either demand worker or blocks the game thread. */
+            const uint32_t min_sequence = storage_fuse_path ? (64u << 10) : (128u << 10);
+            if (previous_tid == tid && previous_end == off && requested >= min_sequence) {
                 prefetch_offset = off + (off_t)requested;
-                prefetch_size = requested > ((storage_fuse_path ? 128u : 256u) << 10)
-                    ? ((storage_fuse_path ? 128u : 256u) << 10) : requested;
+                const size_t max_hint = storage_fuse_path ? (64u << 10) : (256u << 10);
+                prefetch_size = requested > max_hint ? max_hint : requested;
                 off_t last_prefetch = __atomic_load_n(&o->last_prefetch_end, __ATOMIC_RELAXED);
+                const off_t min_progress = storage_fuse_path ? (1u << 20) : (512u << 10);
                 if (!storage_fuse_path || !last_prefetch
-                    || prefetch_offset >= last_prefetch + (512u << 10))
+                    || prefetch_offset >= last_prefetch + min_progress)
                     prefetch_pending = 1;
             }
             __atomic_store_n(&o->last_read_end, off + (off_t)requested, __ATOMIC_RELAXED);
@@ -1424,9 +1428,10 @@ static void ReadFile_(CPU *c)
             }
         }
     }
-    /* Shared Android storage has no speculative PAK prefetch worker activity:
-     * the /storage/ path guard above disables it. Avoid taking/broadcasting the
-     * global async-I/O mutex around every synchronous demand read on that path. */
+    /* The speculative prefetch worker is intentionally separate from demand
+     * workers. Shared-storage hints are capped at 64 KiB and admitted only after
+     * sequential reads; synchronous /storage demand reads still avoid the
+     * global async-I/O mutex. */
     int pak_cacheable = pak_file && off >= 0
         && requested >= W64_PAK_CACHE_MIN_BLOCK
         && requested <= W64_PAK_CACHE_MAX_BLOCK;
