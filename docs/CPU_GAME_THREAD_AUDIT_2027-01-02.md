@@ -236,3 +236,20 @@ atomic increments. При выключенном профайлере остаё
 ### Что пока не является «полной оптимизацией»
 
 Нельзя безопасно переписать закрытый RE Engine game loop без исходников игры или валидных guest function call stacks. Текущий pass оптимизирует наблюдаемую оболочку runtime и исправляет охват профайлера. Следующий технически обоснованный шаг — JIT-aware sampled guest PC collection из активного `SeCpu.rip` на safepoint/dispatch boundary, с TID-local buffers и без чтения несинхронизированного `CPU.rip`; затем hot guest functions можно ранжировать и оптимизировать адресно.
+
+
+## Оптимизация dispatch CPU path (2027-01-02)
+
+В `dispatch()` ранее происходили две проверки одного и того же адреса гостевого PE:
+1. `w64_native_code(target)` вызывал `w64_module_by_va(target)`, чтобы исключить PE-адрес из native ELF.
+2. После hash lookup `dispatch()` повторно вызывал `w64_module_by_va(target)` для import-thunk и Lazy JIT.
+
+Теперь `dispatch()` разрешает PE-модуль один раз и повторно использует `tm`. Если адрес не принадлежит PE, вызывается `w64_native_code_host()`, которая проверяет только sentinel и неизменяемые ELF executable ranges. Полная `w64_native_code()` сохранена для остальных callers (включая JIT fast path) и по-прежнему безопасно отбрасывает guest PE targets.
+
+Это сокращает повторный TLS/range check на каждом guest dispatch и не меняет:
+- порядок приоритета native COM → lifted hash → import thunk → Lazy JIT;
+- Win64 ABI, регистры, stack и guest return address;
+- JIT compile/cache semantics;
+- потоковую синхронизацию и resource lifetime.
+
+Ожидаемый эффект — меньше host-side lookup работы на частых guest dispatches. Изменение не доказывает прирост FPS; проверить его нужно A/B на одной сцене с Full diagnostics выключенным, сравнив `between_present_cpu_ms`, frame p50/p95 и CPU/TID.
