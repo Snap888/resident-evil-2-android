@@ -809,6 +809,38 @@ static std::atomic<uint64_t> g_gpu_flow_indirect_args_uav_created{0};
 static std::atomic<uint64_t> g_gpu_flow_unverified_draw_matches{0};
 static std::vector<IUnknown*> g_gpu_flow_indirect_arg_buffers;
 
+static std::atomic<uint64_t> g_indirect_run2{0}, g_indirect_run3{0};
+static std::atomic<uint64_t> g_indirect_run4plus{0}, g_indirect_candidate_draws{0};
+static std::atomic<uint64_t> g_indirect_max_run{0};
+struct IndirectRunTls { void* context=nullptr; void* buffer=nullptr; uint32_t next_offset=0; uint32_t count=0; };
+static thread_local IndirectRunTls g_indirect_run_tls;
+static void gpu_flow_finish_indirect_run() {
+    const uint32_t n=g_indirect_run_tls.count;
+    if (n>=2) {
+        if(n==2) g_indirect_run2.fetch_add(1,std::memory_order_relaxed);
+        else if(n==3) g_indirect_run3.fetch_add(1,std::memory_order_relaxed);
+        else g_indirect_run4plus.fetch_add(1,std::memory_order_relaxed);
+        g_indirect_candidate_draws.fetch_add(n,std::memory_order_relaxed);
+        uint64_t old=g_indirect_max_run.load(std::memory_order_relaxed);
+        while(old<n && !g_indirect_max_run.compare_exchange_weak(old,n,std::memory_order_relaxed)) {}
+    }
+    g_indirect_run_tls={};
+}
+static void gpu_flow_note_indirect_call(int kind,const uint64_t* a) {
+    if(kind!=NK_GPU_DRAW_INDEXED_INDIRECT) { gpu_flow_finish_indirect_run(); return; }
+    void* context=reinterpret_cast<void*>(a[0]);
+    void* buffer=reinterpret_cast<void*>(a[1]);
+    const uint32_t offset=uint32_t(a[2]);
+    auto& run=g_indirect_run_tls;
+    if(run.count && run.context==context && run.buffer==buffer && run.next_offset==offset && offset<=UINT32_MAX-20u) {
+        ++run.count; run.next_offset=offset+20u;
+    } else {
+        gpu_flow_finish_indirect_run();
+        run.context=context; run.buffer=buffer; run.count=1;
+        run.next_offset=offset<=UINT32_MAX-20u ? offset+20u : UINT32_MAX;
+    }
+}
+
 static IUnknown* gpu_flow_identity(IUnknown* object) {
     if (!object) return nullptr;
     IUnknown* identity = nullptr;
@@ -1000,6 +1032,7 @@ static bool d3d11_profile_on() {
     return enabled;
 }
 extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
+    if (d3d11_profile_on()) gpu_flow_note_indirect_call(kind, a);
     auto call = [&]() {
         if (!d3d11_profile_on())
             return reinterpret_cast<NFn>(fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
@@ -1154,7 +1187,7 @@ extern "C" uint64_t hp_native_trace(int kind, uint64_t fn, const uint64_t* a) {
             }
         }
         if (uint32_t(r) == 0 && d) {
-            if (profile_buffer && (d->MiscFlags & D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS) && a[3]) {
+            if ((d->MiscFlags & D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS) && a[3]) {
                 ID3D11Buffer* created = *reinterpret_cast<ID3D11Buffer**>(a[3]);
                 gpu_flow_mark_indirect_args(created, d);
             }
@@ -1852,6 +1885,14 @@ extern "C" int32_t hp_native_present(int kind, void* self, uint64_t fn, uint32_t
                         (unsigned long long)flow_args_created, (unsigned long long)flow_args_uav,
                         (unsigned long long)flow_uav, (unsigned long long)flow_copy,
                         (unsigned long long)flow_copy_source);
+                    const uint64_t ir2=g_indirect_run2.exchange(0,std::memory_order_relaxed);
+                    const uint64_t ir3=g_indirect_run3.exchange(0,std::memory_order_relaxed);
+                    const uint64_t ir4=g_indirect_run4plus.exchange(0,std::memory_order_relaxed);
+                    const uint64_t idraw=g_indirect_candidate_draws.exchange(0,std::memory_order_relaxed);
+                    const uint64_t imax=g_indirect_max_run.exchange(0,std::memory_order_relaxed);
+                    w64_log("[indirect-batch-candidates] 150f runs2=%llu runs3=%llu runs4plus=%llu candidate_draws=%llu max_run=%llu state_compatibility=not_proven",
+                        (unsigned long long)ir2,(unsigned long long)ir3,(unsigned long long)ir4,
+                        (unsigned long long)idraw,(unsigned long long)imax);
                     gpu_flow_reset_window();
                     if (tex_calls || buf_calls)
                         w64_log("[resource-phase] 150f CreateTexture2D calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f | CreateBuffer calls=%llu native_cpu_ms=%.2f native_wall_ms=%.2f",
