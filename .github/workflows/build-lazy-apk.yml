@@ -62,6 +62,11 @@ jobs:
           restore-keys: |
             re2-arm64-${{ runner.os }}-
 
+      - name: Test JIT lowering (host execution + ARM64 codegen)
+        env:
+          CARGO_HOME: ${{ github.workspace }}/work/cargo
+        run: cargo test --manifest-path jit/Cargo.toml --lib --locked
+
       - name: Build clean-room Lazy JIT APK
         shell: bash
         run: |
