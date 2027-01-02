@@ -18,6 +18,15 @@ pub static NT_BRIDGE_FN: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut(
 /// Direct NT JIT/kernel lookup callback registered by `lib.rs` (avoids circular init).
 pub static NT_DIRECT_LOOKUP: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
 
+/// Host-architecture spin-loop hint used to lower the x86 PAUSE instruction.
+/// Rust emits YIELD on AArch64 and PAUSE on x86; unlike a memory fence this
+/// does not impose ordering that x86 PAUSE itself does not provide.
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn se_jit_pause() {
+    core::hint::spin_loop();
+}
+
 /// Stable helper IDs for position-independent relocatable machine code (`cache.rs`).
 #[repr(u16)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -44,9 +53,10 @@ pub enum HelperId {
     X87Op = 19,
     Unsupported = 20,
     CallNtDirect = 21,
+    Pause = 22,
 }
 
-pub const HELPER_COUNT: usize = 22;
+pub const HELPER_COUNT: usize = 23;
 
 /// Resolve a `HelperId` to its current process virtual address (ASLR-safe across runs).
 pub fn helper_address(id: u16) -> Option<u64> {
@@ -74,6 +84,7 @@ pub fn helper_address(id: u16) -> Option<u64> {
         19 => se_jit_x87_op as *const () as usize,
         20 => se_jit_unsupported as *const () as usize,
         21 => se_jit_call_nt_direct as *const () as usize,
+        22 => se_jit_pause as *const () as usize,
         _ => return None,
     };
     Some(ptr as u64)
